@@ -1,15 +1,18 @@
 # ShiftGuard-FM inspection service (FastAPI) and console (Streamlit) share this image.
-FROM python:3.12-slim
+FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src \
-    MLFLOW_DISABLE_TELEMETRY=true SHIFTGUARD_ROOT=/app
+    MLFLOW_DISABLE_TELEMETRY=true SHIFTGUARD_ROOT=/app TORCH_HOME=/app/.torch
 WORKDIR /app
 COPY requirements-serve.txt .
 RUN pip install --no-cache-dir -r requirements-serve.txt
-# The champion uses frozen DINOv2-S/14 features, so image requests need CPU PyTorch.
-# The backbone code and weights are fetched by torch.hub on the first /predict call.
-RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision
+# The champion uses frozen DINOv2-S/14 features, so image requests need CPU PyTorch (pinned).
+COPY requirements-torch.txt .
+RUN pip install --no-cache-dir -r requirements-torch.txt
 COPY params.yaml .
 COPY src/ src/
+# Fetch the DINOv2 code and weights at build time so /predict never waits on a download
+# and the container serves offline.
+RUN python -c "from shiftguard.features import load_backbone; load_backbone('dinov2_vits14')"
 COPY app/ app/
 COPY models/ models/
 COPY results/ results/

@@ -15,11 +15,15 @@ services:
     healthcheck:
       disable: true
   mlflow:
-    # tracking UI over the committed run database: docker compose --profile tracking up
-    image: python:3.12-slim
-    working_dir: /app
-    command: ["sh", "-c", "pip install -q mlflow==3.18.1 && mlflow ui --backend-store-uri sqlite:////app/mlruns.db --host 0.0.0.0 --port 5000"]
-    volumes: ["./mlruns.db:/app/mlruns.db:ro", "./mlartifacts:/app/mlartifacts:ro"]
+    # MLflow UI over the local run database. mlruns.db and mlruns/ are made by `dvc repro`
+    # (train and registry stages) and are not committed, so run the pipeline first, then:
+    #   docker compose --profile tracking up mlflow
+    # The project folder is mounted at the same path it was run from, so the absolute
+    # artifact paths MLflow stored (mlruns/...) resolve inside the container.
+    image: python:3.13-slim
+    working_dir: ${PWD}
+    command: ["sh", "-c", "test -f mlruns.db || { echo 'mlruns.db not found: run dvc repro first'; exit 1; }; pip install -q mlflow==3.18.1 && mlflow ui --backend-store-uri sqlite:///mlruns.db --host 0.0.0.0 --port 5000"]
+    volumes: [".:${PWD}"]
     ports: ["5000:5000"]
     healthcheck:
       disable: true

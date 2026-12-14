@@ -2,9 +2,9 @@
 `previous` alias, rollback, and loading the champion back through the pyfunc flavour."""
 
 import numpy as np
+from conftest import synth
 from mlflow import MlflowClient
 
-from conftest import synth
 from shiftguard.model import calibrated_deployable
 
 MCFG = {"pca_components": 8, "C": 1.0, "review_rate": 0.1}

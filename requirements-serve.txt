@@ -1,15 +1,15 @@
 # runtime for the API / console containers (no DVC, no training extras)
-numpy>=2.0
-pandas>=2.2,<3
-scipy
+numpy==2.5.5
+pandas==2.3.3  # evidently 0.7 does not support pandas 3
+scipy==1.18.1
 scikit-learn==1.10.0
 scikit-image==0.26.0
-pillow
-pyyaml
-joblib
+pillow==13.0.0
+pyyaml==6.0.4
+joblib==1.6.0
 mlflow-skinny==3.18.1
 fastapi==0.168.0
-uvicorn
-python-multipart
+uvicorn==0.56.0
+python-multipart==0.0.34
 streamlit==1.68.0
-requests
+requests==2.34.2

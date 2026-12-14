@@ -1,20 +1,21 @@
-# pipeline (Colab / laptop). Pinned to the versions the results were produced with.
-numpy>=2.0
-pandas>=2.2,<3  # evidently 0.7 does not support pandas 3
-scipy
+# pipeline (laptop / CI), Python 3.13. Every package is pinned to the version the results
+# were produced with. CPU PyTorch is in requirements-torch.txt (separate package index).
+numpy==2.5.5
+pandas==2.3.3  # evidently 0.7 does not support pandas 3
+scipy==1.18.1
 scikit-learn==1.10.0
 scikit-image==0.26.0
-pillow
-pyyaml
-joblib
+pillow==13.0.0
+pyyaml==6.0.4
+joblib==1.6.0
 mlflow==3.18.1
 dvc==3.67.1
 evidently==0.7.23
 fastapi==0.168.0
-uvicorn
-python-multipart
+uvicorn==0.56.0
+python-multipart==0.0.34
 streamlit==1.68.0
-requests
-pytest
-httpx
-ruff
+requests==2.34.2
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.7

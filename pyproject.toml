@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "shiftguard-fm"
 version = "0.1.0"
 description = "Drift-aware, self-monitoring industrial visual inspection on frozen foundation-model features"
-requires-python = ">=3.10"
+requires-python = ">=3.13"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -20,6 +20,6 @@ filterwarnings = [
     "ignore::DeprecationWarning:starlette.*",
     "ignore:Using `httpx` with `starlette.testclient`",
     "ignore::DeprecationWarning:sqlalchemy.*",
-    "ignore:.*SADeprecationWarning",
-    "ignore:Add type hints to the `predict` method:UserWarning",
+    "ignore::DeprecationWarning:mlflow.store.*",
+    "ignore::UserWarning:mlflow.pyfunc.utils.data_validation",
 ]

@@ -16,9 +16,21 @@ stages:
       - results/leakage_audit.json:
           cache: false
 
+  fetch_features:
+    # Frozen DINOv2-S/14 and ResNet18 features are extracted once by the extract-features
+    # GitHub Actions workflow (or the Colab notebook) and published on the `features`
+    # branch. This stage copies them and checks they match data/processed/manifest.csv;
+    # it stops with an error if they are missing or were made from other images.
+    cmd: python -m shiftguard.fetch_features
+    deps:
+      - data/processed/manifest.csv
+      - src/shiftguard/fetch_features.py
+    outs:
+      - data/features/dinov2_vits14.npz
+      - data/features/resnet18.npz
+
   features:
-    # handcrafted runs here; resnet18 / dinov2_vits14 .npz files come from the
-    # extract-features GitHub Actions workflow (or the Colab notebook) into data/features/.
+    # the handcrafted baseline is cheap, so it is computed here
     cmd: python -m shiftguard.features --backbone handcrafted
     deps:
       - data/processed
@@ -121,6 +133,7 @@ stages:
       - results/tuning/selected.json
       - data/features
       - src/shiftguard/registry.py
+      - data/processed
       - src/shiftguard/simulate.py
       - src/shiftguard/controller.py
     params:
@@ -134,6 +147,12 @@ stages:
       - results/registry_log.json:
           cache: false
       - tests/fixtures/golden.npz:
+          cache: false
+      - tests/fixtures/golden_image.png:
+          cache: false
+      - tests/fixtures/golden_image_features.npy:
+          cache: false
+      - results/registry_snapshot.json:
           cache: false
 
   monitor:
@@ -162,7 +181,6 @@ stages:
       - results/monitoring_summary.json
       - results/tuning/grid.csv
       - results/tuning/selected.json
-      - results/latency_runner.json
       - results/tuning/policy_check.csv
       - results/check/check_summary.csv
     outs:

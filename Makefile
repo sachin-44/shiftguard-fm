@@ -8,7 +8,7 @@ test:
 	pytest -q
 
 lint:
-	ruff check src app tests && ruff format --check src app tests
+	ruff check src app tests scripts && ruff format --check src app tests scripts
 
 gate:             ## the CI release gate on the golden set
 	python -m shiftguard.release_gate --model models/champion.joblib --golden tests/fixtures/golden.npz

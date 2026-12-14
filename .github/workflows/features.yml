@@ -1,15 +1,19 @@
 name: extract-features
 
 # Extracts frozen DINOv2-S/14 and ResNet18 features for the VisA subset on CPU runners
-# (no GPU needed) and publishes them on the `features` branch, so the rest of the pipeline
-# can run anywhere with `dvc repro`. Equivalent to the Colab notebook. The two backbones run
-# in parallel jobs; both rebuild the same manifest from params.yaml.
+# (no GPU needed). Variants already published are reused; only missing shift variants are
+# extracted (--only-missing). The DINOv2 code revision is pinned to a commit and the
+# published features are re-checked against it. Results go to:
+#   - the `features` branch (what `dvc repro fetch_features` copies with git), and
+#   - an immutable GitHub release with SHA256SUMS and provenance.json (for Colab / downloads).
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [.github/workflows/features.yml]
+    inputs:
+      release_tag:
+        description: "tag for the immutable release of the feature files"
+        required: true
+        default: features-v2
 
 permissions:
   contents: write
@@ -17,34 +21,74 @@ permissions:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 300
     strategy:
       matrix:
         backbone: [dinov2_vits14, resnet18]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Install (CPU torch)
+          python-version: "3.13"
+      - name: Install (pinned, CPU torch)
         run: |
-          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
-          pip install numpy "pandas<3" pillow scikit-image scipy joblib pyyaml
+          pip install -r requirements-torch.txt
+          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4
+      - name: Pin the DINOv2 revision
+        run: |
+          REF=$(grep -E '^\s+dinov2_ref:' params.yaml | awk '{print $2}')
+          if [ "$REF" = "main" ]; then REF=$(git ls-remote https://github.com/facebookresearch/dinov2 refs/heads/main | cut -f1); fi
+          echo "DINOV2_REF=$REF" >> "$GITHUB_ENV"
+          echo "DINOv2 revision: $REF"
       - name: Download VisA subset, build manifest and splits
         run: python -m shiftguard.data
         env:
           PYTHONPATH: src
-      - name: Features
-        run: python -m shiftguard.features --backbone ${{ matrix.backbone }}
+      - name: Start from the published features
+        run: |
+          git fetch origin features
+          mkdir -p data/features
+          git show origin/features:manifest.csv > /tmp/published_manifest.csv
+          cmp /tmp/published_manifest.csv data/processed/manifest.csv
+          git show origin/features:${{ matrix.backbone }}.npz > data/features/${{ matrix.backbone }}.npz
+      - name: Re-check published DINOv2 features at the pinned revision
+        if: matrix.backbone == 'dinov2_vits14'
+        run: python scripts/check_dinov2_consistency.py 64 data/features/consistency_dinov2_vits14.json
         env:
           PYTHONPATH: src
-      - run: cp data/processed/manifest.csv data/features/manifest_${{ matrix.backbone }}.csv
+      - name: Features for the missing variants
+        run: python -m shiftguard.features --backbone ${{ matrix.backbone }} --only-missing
+        env:
+          PYTHONPATH: src
+      - name: Provenance
+        run: |
+          cp data/processed/manifest.csv data/features/manifest_${{ matrix.backbone }}.csv
+          python - <<'PY'
+          import hashlib, json, os, pathlib, torch, numpy as np
+          b = "${{ matrix.backbone }}"
+          ckpt = pathlib.Path(torch.hub.get_dir()) / "checkpoints"
+          w = sorted(ckpt.glob("*.pth"))
+          rep = {
+              "backbone": b,
+              "torch": torch.__version__,
+              "variants": sorted(k for k in np.load(f"data/features/{b}.npz").files if k != "ms_per_image"),
+              "weights": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in w},
+          }
+          if b == "dinov2_vits14":
+              rep["dinov2_ref"] = os.environ["DINOV2_REF"]
+              rep["consistency_with_previous_release"] = json.load(open("data/features/consistency_dinov2_vits14.json"))
+          json.dump(rep, open(f"data/features/provenance_{b}.json", "w"), indent=2)
+          print(json.dumps(rep, indent=2))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: features-${{ matrix.backbone }}
           path: |
             data/features/${{ matrix.backbone }}.npz
             data/features/manifest_${{ matrix.backbone }}.csv
+            data/features/provenance_${{ matrix.backbone }}.json
 
   publish:
     needs: extract
@@ -55,15 +99,30 @@ jobs:
         with:
           path: /tmp/art
           merge-multiple: true
+      - name: Checksums and provenance
+        run: |
+          cd /tmp/art
+          cmp manifest_dinov2_vits14.csv manifest_resnet18.csv
+          cp manifest_dinov2_vits14.csv manifest.csv
+          python3 -c "import json; json.dump({'run_id': '${{ github.run_id }}', 'commit': '${{ github.sha }}', 'backbones': [json.load(open(f'provenance_{b}.json')) for b in ('dinov2_vits14', 'resnet18')]}, open('provenance.json', 'w'), indent=2)"
+          sha256sum dinov2_vits14.npz resnet18.npz manifest.csv provenance.json > SHA256SUMS
+          cat SHA256SUMS provenance.json
       - name: Publish to the features branch
         run: |
-          cmp /tmp/art/manifest_dinov2_vits14.csv /tmp/art/manifest_resnet18.csv
-          cp /tmp/art/manifest_dinov2_vits14.csv /tmp/art/manifest.csv
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --orphan features
           git rm -rf --quiet . || true
-          cp /tmp/art/dinov2_vits14.npz /tmp/art/resnet18.npz /tmp/art/manifest.csv .
-          git add dinov2_vits14.npz resnet18.npz manifest.csv
-          git commit -m "Frozen DINOv2-S/14 and ResNet18 features for 6 VisA categories (run ${{ github.run_id }})"
+          cp /tmp/art/{dinov2_vits14.npz,resnet18.npz,manifest.csv,provenance.json,SHA256SUMS} .
+          git add dinov2_vits14.npz resnet18.npz manifest.csv provenance.json SHA256SUMS
+          git commit -m "DINOv2-S/14 and ResNet18 features, 9 shift variants (run ${{ github.run_id }}, release ${{ inputs.release_tag }})"
           git push -f origin features
+      - name: Immutable release with the same files
+        run: |
+          cd /tmp/art
+          gh release create "${{ inputs.release_tag }}" dinov2_vits14.npz resnet18.npz manifest.csv provenance.json SHA256SUMS \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Frozen features ${{ inputs.release_tag }}" \
+            --notes "DINOv2-S/14 and ResNet18 features for the 6 VisA categories, 9 shift variants. Checksums in SHA256SUMS; DINOv2 revision and weight checksums in provenance.json. Made by run ${{ github.run_id }}."
+        env:
+          GH_TOKEN: ${{ github.token }}

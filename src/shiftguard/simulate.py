@@ -42,7 +42,10 @@ from .model import calibrated_deployable, fit_head
 TUNING_SCENARIOS = ["stable", "lighting", "prevalence", "blur", "contaminated", "failed_update"]
 # heavy_blur is PRE-REGISTERED and held out: never used for tuning or design. It is the case
 # where retraining is expected to help (a defocus strong enough to hurt frozen DINOv2).
-SCENARIOS = TUNING_SCENARIOS + ["heavy_blur"]
+# Three NEW shift families, PRE-REGISTERED for the confirmatory run (docs/PREREGISTRATION.md):
+# chosen and committed before any model or policy was run on them; never used for tuning.
+NEW_FAMILY_SCENARIOS = ["camera_shift", "jpeg", "lens_dirt"]
+SCENARIOS = TUNING_SCENARIOS + ["heavy_blur"] + NEW_FAMILY_SCENARIOS
 POLICIES = [
     "static",
     "drift_only",
@@ -77,8 +80,8 @@ def scenario_plan(name: str, t: int, cfg: dict) -> dict:
         variant = "lighting"
     if after and name in ("blur", "contaminated", "failed_update"):
         variant = "blur"
-    if after and name == "heavy_blur":
-        variant = "heavy_blur"
+    if after and name in ("heavy_blur", *NEW_FAMILY_SCENARIOS):
+        variant = name
     rate = cfg["high_defect_rate"] if (after and name == "prevalence") else cfg["base_defect_rate"]
     return {"variant": variant, "rate": rate, "contaminate": after and name == "contaminated"}
 
@@ -241,7 +244,13 @@ def run_policy(
         if s.perf_degraded and not in_cooldown and policy not in ("static", "drift_only", "sg_no_label_check"):
             # Are the labels that triggered the alarm themselves trustworthy? (recent window only)
             s.label_noise = C.feedback_noise(
-                world.F["clean"][world.idx["train"]], world.y[world.idx["train"]], Xw, yw, noise_fit, seed=seed, groups=gw
+                world.F["clean"][world.idx["train"]],
+                world.y[world.idx["train"]],
+                Xw,
+                yw,
+                noise_fit,
+                seed=seed,
+                groups=gw,
             )
             s.label_noise_high = s.label_noise > ccfg["gate"]["max_feedback_noise"]
         if promoted_at is not None and previous is not None and policy not in ("sg_no_rollback", "drift_only"):
@@ -385,7 +394,14 @@ def build_world(p: dict, backbone: str, seed: int) -> World:
     F = dict(np.load(path(p["features"]["dir"], f"{backbone}.npz")))
     # the same calibrated recipe as E4 (train.py) and as every retrained candidate
     champ = calibrated_deployable(
-        F["clean"][idx["train"]], y[idx["train"]], F["clean"][idx["val"]], y[idx["val"]], backbone, p["model"], seed, "v1"
+        F["clean"][idx["train"]],
+        y[idx["train"]],
+        F["clean"][idx["val"]],
+        y[idx["val"]],
+        backbone,
+        p["model"],
+        seed,
+        "v1",
     )
     c = p["controller"]
     mon = DriftMonitor(c["drift_pcs"], c["drift_alpha"], c["drift_share"], seed).fit(F["clean"][idx["train"]])

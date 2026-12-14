@@ -1,7 +1,10 @@
 """CI release gate: block a champion that misses the release thresholds on the golden set.
 
-The golden set is the clean TEST split of seed 0 (never used for training, thresholds or
-the controller), exported by the registry stage to tests/fixtures/golden.npz.
+The golden set is the clean VALIDATION split of the first confirmatory seed, the same set the
+promotion gate uses, exported by the registry stage to tests/fixtures/golden.npz. Test data
+never reaches CI. Calibration and the threshold were fitted on these images, so the numbers
+are optimistic: this is a guard against a broken or badly regressed model, not an estimate
+of accuracy (the confirmatory test-split results are in docs/RESULTS.md).
 
   python -m shiftguard.release_gate --model models/champion.joblib --golden tests/fixtures/golden.npz
 """

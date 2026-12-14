@@ -12,11 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Lint
-        run: ruff check src app tests
+      - name: Lint and format
+        run: ruff check src app tests scripts && ruff format --check src app tests scripts
       - name: Unit and integration tests
         run: pytest -q
         env:
@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
       - name: Release gate on the golden set
@@ -46,6 +46,9 @@ jobs:
     needs: model-gate
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
       - name: Build image
         run: docker build -t shiftguard-fm:ci .
       - name: Smoke-test the API container
@@ -54,4 +57,6 @@ jobs:
           for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
           curl -sf localhost:8000/model
           curl -sf localhost:8000/controller/table
+          pip install -q numpy==2.5.5 pillow==13.0.0 requests==2.34.2
+          python scripts/smoke_predict.py http://localhost:8000
           docker logs sg

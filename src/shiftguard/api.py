@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import io
 import os
-from contextlib import asynccontextmanager
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import joblib
@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from . import __version__
 from . import controller as C
 from .config import ROOT
+
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -76,7 +77,12 @@ def featurize(img: np.ndarray) -> np.ndarray:
     from .features import embed, load_backbone
 
     if STATE["backbone_model"] is None:
-        STATE["backbone_model"] = load_backbone(backbone)
+        try:
+            STATE["backbone_model"] = load_backbone(backbone)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(
+                503, f"{backbone} backbone is not available here ({e}); /predict/features still works"
+            ) from e
     return embed(STATE["backbone_model"], backbone, img[None])
 
 

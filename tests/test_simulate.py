@@ -16,6 +16,9 @@ def world():
     base = rng.normal(0, 1, (n, d)) + y[:, None] * 1.0
     F = {"clean": base, "lighting": base + 0.3, "blur": base * 0.5 + rng.normal(0, 1, (n, d)) * 0.8 + 0.6}
     F["heavy_blur"] = base * 0.3 + rng.normal(0, 1, (n, d)) * 1.2 + 0.9
+    F["camera_shift"] = base * 0.8 + rng.normal(0, 1, (n, d)) * 0.5
+    F["jpeg"] = base + rng.normal(0, 1, (n, d)) * 0.4 - 0.3
+    F["lens_dirt"] = base * 0.9 - 0.5
     split = rng.choice(["train", "val", "test", "stream"], n, p=[0.4, 0.15, 0.15, 0.3])
     idx = {s: np.nonzero(split == s)[0] for s in ("train", "val", "test", "stream")}
     mcfg = {**p["model"], "pca_components": 16}

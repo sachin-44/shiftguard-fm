@@ -7,6 +7,9 @@ CFG = {
     "blur": {"sigma": 1.0},
     "heavy_blur": {"sigma": 2.5},
     "noise": {"sigma": 12.0},
+    "camera_shift": {"max_angle": 10.0, "max_shift": 12.0},
+    "jpeg": {"quality": 10},
+    "lens_dirt": {"n_spots": 8, "radius": [6.0, 16.0], "opacity": 0.7},
 }
 IMG = (np.random.default_rng(0).random((64, 64, 3)) * 255).astype(np.uint8)
 
@@ -32,3 +35,22 @@ def test_all_variants_keep_shape_and_dtype():
     for v in shifts.VARIANTS:
         out = shifts.apply(IMG, v, "a", CFG)
         assert out.shape == IMG.shape and out.dtype == np.uint8
+
+
+def test_new_families_behave_as_described():
+    smooth = np.tile(np.linspace(40, 220, 64, dtype=np.float32)[None, :, None], (64, 1, 3)).astype(np.uint8)
+    a = shifts.apply(smooth, "camera_shift", "img-1", CFG)
+    assert not np.array_equal(a, smooth)
+    assert not np.array_equal(a, shifts.apply(smooth, "camera_shift", "img-2", CFG))  # per-part pose
+    assert np.array_equal(a, shifts.apply(smooth, "camera_shift", "img-1", CFG))  # deterministic
+    j = shifts.apply(IMG, "jpeg", "a", CFG)
+    assert np.abs(j.astype(int) - IMG).mean() > 5  # quality 10 is lossy
+    d1 = shifts.apply(smooth, "lens_dirt", "img-1", CFG)
+    d2 = shifts.apply(smooth, "lens_dirt", "img-2", CFG)
+    assert d1.mean() < smooth.mean() and np.array_equal(d1, d2)  # same spots on every image
+
+
+def test_params_and_code_list_the_same_variants():
+    from shiftguard.config import load_params
+
+    assert tuple(load_params()["shifts"]["variants"]) == shifts.VARIANTS

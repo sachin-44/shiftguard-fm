@@ -15,7 +15,9 @@ Output: data/features/<backbone>.npz with one array per variant, rows aligned to
 from __future__ import annotations
 
 import argparse
+import os
 import time
+from pathlib import Path
 
 import numpy as np
 from joblib import Parallel, delayed
@@ -59,6 +61,34 @@ IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
+def dinov2_pins() -> tuple[str, str | None]:
+    """The DINOv2 code revision and weight checksum pinned in params.yaml (features:)."""
+    from .config import load_params
+
+    f = load_params()["features"]
+    return os.environ.get("DINOV2_REF") or f.get("dinov2_ref", "main"), f.get("dinov2_weights_sha256")
+
+
+def _load_dinov2(torch, pretrained: bool):
+    """DINOv2-S/14 at the pinned facebookresearch/dinov2 commit. Uses the torch.hub cache when
+    it is there (the Docker image fills it at build time) so serving needs no network, and
+    checks the weight file against the pinned SHA-256."""
+    import hashlib
+
+    ref, want = dinov2_pins()
+    local = Path(torch.hub.get_dir()) / f"facebookresearch_dinov2_{ref}"
+    if local.is_dir():
+        m = torch.hub.load(str(local), "dinov2_vits14", source="local", pretrained=pretrained)
+    else:
+        m = torch.hub.load(f"facebookresearch/dinov2:{ref}", "dinov2_vits14", pretrained=pretrained, trust_repo=True)
+    ckpt = Path(torch.hub.get_dir()) / "checkpoints" / "dinov2_vits14_pretrain.pth"
+    if pretrained and want and ckpt.exists():
+        got = hashlib.sha256(ckpt.read_bytes()).hexdigest()
+        if got != want:
+            raise RuntimeError(f"DINOv2 weights checksum {got} does not match the pinned {want}")
+    return m
+
+
 def load_backbone(name: str, pretrained: bool = True, device: str = "cpu"):
     import torch
 
@@ -69,7 +99,7 @@ def load_backbone(name: str, pretrained: bool = True, device: str = "cpu"):
         m = torchvision.models.resnet18(weights=weights)
         m.fc = torch.nn.Identity()
     elif name == "dinov2_vits14":
-        m = torch.hub.load("facebookresearch/dinov2", "dinov2_vits14", pretrained=pretrained)
+        m = _load_dinov2(torch, pretrained)
     else:
         raise ValueError(name)
     return m.eval().to(device)
@@ -100,10 +130,10 @@ def shifted_images(images: np.ndarray, ids: list[str], variant: str, cfg: dict) 
     return np.stack([shifts.apply(im, variant, i, cfg) for im, i in zip(images, ids, strict=True)])
 
 
-def extract(backbone: str, images: np.ndarray, ids: list[str], p: dict, device: str = "cpu") -> dict:
+def extract(backbone: str, images: np.ndarray, ids: list[str], p: dict, device: str = "cpu", variants=None) -> dict:
     feats, timing = {}, {}
     model = None if backbone == "handcrafted" else load_backbone(backbone, device=device)
-    for variant in p["shifts"]["variants"]:
+    for variant in variants or p["shifts"]["variants"]:
         imgs = shifted_images(images, ids, variant, p["shifts"])
         t0 = time.perf_counter()
         feats[variant] = handcrafted(imgs) if model is None else embed(model, backbone, imgs, device)
@@ -119,13 +149,24 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backbone", default="handcrafted")
     ap.add_argument("--device", default="cpu")
+    ap.add_argument(
+        "--only-missing",
+        action="store_true",
+        help="keep the variants already in data/features/<backbone>.npz and extract only the missing ones",
+    )
     args = ap.parse_args()
     p = load_params()
     proc = path(p["data"]["processed_dir"], "x").parent
     images = np.load(proc / "images.npy")
     ids = pd.read_csv(proc / "manifest.csv")["id"].tolist()
-    feats = extract(args.backbone, images, ids, p, args.device)
-    np.savez_compressed(path(p["features"]["dir"], f"{args.backbone}.npz"), **feats)
+    out = path(p["features"]["dir"], f"{args.backbone}.npz")
+    old = dict(np.load(out)) if (args.only_missing and out.exists()) else {}
+    todo = [v for v in p["shifts"]["variants"] if v not in old]
+    feats = extract(args.backbone, images, ids, p, args.device, variants=todo)
+    if old:
+        n_old = len(p["shifts"]["variants"]) - len(todo)
+        feats["ms_per_image"] = (old["ms_per_image"] * n_old + feats["ms_per_image"] * len(todo)) / (n_old + len(todo))
+    np.savez_compressed(out, **{**old, **feats})
 
 
 if __name__ == "__main__":

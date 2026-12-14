@@ -93,6 +93,28 @@ def registry_events(client: MlflowClient, name: str, versions: dict, log: list):
     return on_event
 
 
+def export_snapshot(client, name: str, out) -> dict:
+    """Write the Model Registry state (every version, its tags, run metrics and the aliases) to
+    JSON, so the registry can be inspected without the MLflow database."""
+    model = client.get_registered_model(name)
+    versions = []
+    for mv in sorted(client.search_model_versions(f"name='{name}'"), key=lambda m: int(m.version)):
+        run = client.get_run(mv.run_id) if mv.run_id else None
+        versions.append(
+            {
+                "version": mv.version,
+                "aliases": list(mv.aliases),
+                "tags": dict(mv.tags),
+                "run_id": mv.run_id,
+                "metrics": dict(run.data.metrics) if run else {},
+                "params": dict(run.data.params) if run else {},
+            }
+        )
+    snap = {"model_name": name, "aliases": dict(model.aliases), "versions": versions}
+    out.write_text(json.dumps(snap, indent=2, default=_json))
+    return snap
+
+
 def main() -> None:
     p = frozen_params(load_params())
     name = p["mlflow"]["model_name"]
@@ -128,13 +150,28 @@ def main() -> None:
     final_model = mlflow.pyfunc.load_model(f"models:/{name}@champion").unwrap_python_model().model
     joblib.dump(final_model, path("models", "champion.joblib"))
     joblib.dump(world.monitor, path("models", "drift_monitor.joblib"))
-    te = world.idx["test"]
+    # Release fixture for the CI gate: the GOLDEN set, i.e. the clean VALIDATION images of the
+    # first confirmatory seed (the same set the promotion gate uses). The test split is never
+    # exported, so CI never looks at test data. Thresholds and calibration were set on these
+    # images, so the gate is a regression guard against a broken model, not an estimate.
+    va = world.idx["val"]
     np.savez_compressed(
         path("tests", "fixtures", "golden.npz"),
-        X=world.F["clean"][te].astype(np.float32),
-        y=world.y[te],
+        X=world.F["clean"][va].astype(np.float32),
+        y=world.y[va],
         backbone=backbone,
+        seed=seed,
+        split="val",
     )
+    # One real golden image (already 224x224, lossless PNG) and its published feature row, so the
+    # Docker smoke test can check that /predict on the image matches /predict/features on the row.
+    from PIL import Image
+
+    images = np.load(path(p["data"]["processed_dir"], "images.npy"), mmap_mode="r")
+    k = int(va[np.flatnonzero(world.y[va] == 1)[0]])
+    Image.fromarray(np.asarray(images[k])).save(path("tests", "fixtures", "golden_image.png"))
+    np.save(path("tests", "fixtures", "golden_image_features.npy"), world.F["clean"][k].astype(np.float32))
+    export_snapshot(client, name, path("results", "registry_snapshot.json"))
     print(json.dumps({k: v for k, v in out.items() if k != "events"}, default=_json)[:400])
     for e in log:
         print(e["event"], e.get("t"), e.get("model", e.get("to")), e.get("registry_version"))
