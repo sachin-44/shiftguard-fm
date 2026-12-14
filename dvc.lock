@@ -86,9 +86,9 @@ stages:
     deps:
     - path: data/features
       hash: md5
-      md5: a8f6090b54d4c8b2ebd52736f0ca191d.dir
-      size: 84491959
-      nfiles: 1
+      md5: 74d6b82b3b017a0558643a10b838cd05.dir
+      size: 150256189
+      nfiles: 3
     - path: data/processed
       hash: md5
       md5: cbc1989bddb9de350cb9e90215a47b57.dir
@@ -117,24 +117,24 @@ stages:
     outs:
     - path: models/offline_best.joblib
       hash: md5
-      md5: ff255bed1516c164816fa497260b11a3
-      size: 1005048
+      md5: a6f41e7a34369a0299567d4df37e9847
+      size: 419690
     - path: results/offline_runs.csv
       hash: md5
-      md5: 2cf3eff246e872eabced1a676c49957c
-      size: 6407
+      md5: 77168896534552d21d7f08db2c892525
+      size: 19681
     - path: results/offline_summary.csv
       hash: md5
-      md5: 7acf166511f40b379c5b86f3a08c5e8c
-      size: 4215
+      md5: 228a45cd94d975bd9b344a99569791f9
+      size: 12321
   stream:
     cmd: python -m shiftguard.simulate
     deps:
     - path: data/features
       hash: md5
-      md5: a8f6090b54d4c8b2ebd52736f0ca191d.dir
-      size: 84491959
-      nfiles: 1
+      md5: 74d6b82b3b017a0558643a10b838cd05.dir
+      size: 150256189
+      nfiles: 3
     - path: data/processed
       hash: md5
       md5: cbc1989bddb9de350cb9e90215a47b57.dir
@@ -193,32 +193,32 @@ stages:
     outs:
     - path: results/stream/stream_runs.csv
       hash: md5
-      md5: 8ca6ee6e94ae1b1fcf9c8ea420c9e592
-      size: 16824
+      md5: a330f802737d6d06ee730bc048b221ac
+      size: 16934
     - path: results/stream/stream_summary.csv
       hash: md5
-      md5: 8d63beb508e4d07f77217112716006e3
-      size: 16977
+      md5: 878aed54a18345ce84df24977a0be852
+      size: 17037
     - path: results/stream/stream_traces.json
       hash: md5
-      md5: 488b2f44a9e3cce5728cb95789943170
-      size: 1424218
+      md5: 816c542118e7fb4131141aef195a3dff
+      size: 1415410
   registry:
     cmd: python -m shiftguard.registry
     deps:
     - path: data/features
       hash: md5
-      md5: a8f6090b54d4c8b2ebd52736f0ca191d.dir
-      size: 84491959
-      nfiles: 1
+      md5: 74d6b82b3b017a0558643a10b838cd05.dir
+      size: 150256189
+      nfiles: 3
     - path: src/shiftguard/controller.py
       hash: md5
       md5: 59b2b1ec145769e8a98e1915a71abc8f
       size: 6692
     - path: src/shiftguard/registry.py
       hash: md5
-      md5: 5e0e5f7e99421da947610987c8273500
-      size: 5332
+      md5: 4c300adfa70f90df3ad3bf0fd13a6397
+      size: 5357
     - path: src/shiftguard/simulate.py
       hash: md5
       md5: 0ebe6dbdc6d8679d518c443b6a88b088
@@ -250,28 +250,28 @@ stages:
     outs:
     - path: models/champion.joblib
       hash: md5
-      md5: ac32d611bbb791e64981f3fe42402af0
-      size: 1004601
+      md5: 646ba2d33e1c4922eb3cec856c0e5621
+      size: 419243
     - path: models/drift_monitor.joblib
       hash: md5
-      md5: 146a45ae18e6a722c4d1b12557a6a555
-      size: 261571
+      md5: 7c4aaba81f3c98e47be2a12c5c65a57b
+      size: 161843
     - path: results/registry_log.json
       hash: md5
-      md5: 9fc024f78d3228b255d319acb7332575
-      size: 2633
+      md5: 94e859281b44ca37a753875ce2027a2a
+      size: 2037
     - path: tests/fixtures/golden.npz
       hash: md5
-      md5: 318c90575bb01c3dfe4f5608aa899cd6
-      size: 2536130
+      md5: 645d0ef219f530bdd4a4fd75503063fc
+      size: 1203409
   monitor:
     cmd: python -m shiftguard.monitoring
     deps:
     - path: data/features
       hash: md5
-      md5: a8f6090b54d4c8b2ebd52736f0ca191d.dir
-      size: 84491959
-      nfiles: 1
+      md5: 74d6b82b3b017a0558643a10b838cd05.dir
+      size: 150256189
+      nfiles: 3
     - path: src/shiftguard/drift.py
       hash: md5
       md5: 01e031515a036deef119adc1de9d8e85
@@ -304,13 +304,13 @@ stages:
     outs:
     - path: reports/evidently
       hash: md5
-      md5: 378072861a3d317e21070f78f188dc4c.dir
-      size: 18750991
+      md5: 87bbb7e4e648c0a274e73a78b7cd8039.dir
+      size: 18761863
       nfiles: 4
     - path: results/monitoring_summary.json
       hash: md5
-      md5: 630e900596b6dc333acd48cf3ed6f925
-      size: 493
+      md5: 855010f284b26f8512b722263e327910
+      size: 496
   report:
     cmd: python -m shiftguard.report
     deps:
@@ -320,26 +320,26 @@ stages:
       size: 1437
     - path: results/monitoring_summary.json
       hash: md5
-      md5: 630e900596b6dc333acd48cf3ed6f925
-      size: 493
+      md5: 855010f284b26f8512b722263e327910
+      size: 496
     - path: results/offline_summary.csv
       hash: md5
-      md5: 7acf166511f40b379c5b86f3a08c5e8c
-      size: 4215
+      md5: 228a45cd94d975bd9b344a99569791f9
+      size: 12321
     - path: results/registry_log.json
       hash: md5
-      md5: 9fc024f78d3228b255d319acb7332575
-      size: 2633
+      md5: 94e859281b44ca37a753875ce2027a2a
+      size: 2037
     - path: results/stream/stream_summary.csv
       hash: md5
-      md5: 8d63beb508e4d07f77217112716006e3
-      size: 16977
+      md5: 878aed54a18345ce84df24977a0be852
+      size: 17037
     - path: src/shiftguard/report.py
       hash: md5
-      md5: dc7588b0d2601a853a5272e2ca88d8d5
-      size: 7291
+      md5: 5983bb8350cd8fece03bd916196a5195
+      size: 7512
     outs:
     - path: docs/RESULTS.md
       hash: md5
-      md5: c411fb82855b0c9650156324ca60c6b0
-      size: 13530
+      md5: 0a15ee545fc0ac3d48263ba5655bba3d
+      size: 16050

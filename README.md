@@ -120,29 +120,44 @@ Scenarios (24 batches × 25 parts, change at batch 8): `stable`, `lighting`, `pr
 
 ## Headline results
 
-All numbers below are copied from [`docs/RESULTS.md`](docs/RESULTS.md), which the `report` stage
-generates from the files in `results/`. Results in this repository were produced with the
-**handcrafted backbone (E1)**; see [Honest limitations](#honest-limitations) for why and how to
-produce the DINOv2 numbers.
+All numbers are copied from [`docs/RESULTS.md`](docs/RESULTS.md), which the `report` stage generates
+from the files in `results/`. Mean ± 95% CI over 3 seeds. The production replay uses the
+**DINOv2-S/14** backbone (the strongest available, picked automatically).
 
-| What | Result (mean ± 95% CI, 3 seeds) |
-|---|---|
-| Clean test images (E1) | AUROC 0.930 ± 0.049, balanced accuracy 0.852 ± 0.057 |
-| Camera defocus, no adaptation | balanced accuracy 0.547 ± 0.167, 90% of good parts rejected |
-| Platt calibration (E4) | ECE 0.069 → 0.035 on clean images |
-| Harmful model updates, all six scenarios summed | **ShiftGuard 0.67 vs drift-only retraining 2.67** |
-| Harmful updates with 35% wrong feedback labels | **ShiftGuard 0 vs drift-only 1.33** (gate blocked 3.67 candidates) |
-| Faulty deployment (registry replay, seed 0) | v2 shipped broken at batch 13, rolled back to v1 at batch 16, correct v3 promoted at 17 |
-| Decision errors, all six scenarios summed | ShiftGuard 1,017 vs drift-only 787 vs static 1,311 |
-| Evidently vs controller drift test | agreed on 100% of windows |
-| Leakage audit | 0 exact and 0 near duplicates across splits, all seeds |
+**Offline (test split, balanced accuracy unless noted)**
 
-What this shows: the gate and rollback do what they are for (far fewer harmful updates, a broken
-deployment caught within three batches), at a cost. With the weak handcrafted backbone, blurred
-images stay hard even after retraining, so the gate often keeps the old model and ShiftGuard leaves
-more decision errors than retraining unconditionally. Removing the gate (`sg_no_gate`) recovers that
-accuracy (801 errors) and brings the harmful updates back (2.67). Full tables, ablations and latency
-are in [`docs/RESULTS.md`](docs/RESULTS.md); the write-up is [`docs/REPORT.md`](docs/REPORT.md).
+| Backbone | Clean (AUROC) | Clean | Dimmer lighting | Defocus blur | Sensor noise |
+|---|---|---|---|---|---|
+| Handcrafted (E1) | 0.930 ± 0.049 | 0.852 ± 0.057 | 0.860 ± 0.057 | 0.547 ± 0.167 | 0.525 ± 0.056 |
+| ResNet18, ImageNet (E2) | 0.952 ± 0.044 | 0.885 ± 0.055 | 0.729 ± 0.030 | 0.556 ± 0.223 | 0.682 ± 0.200 |
+| **DINOv2-S/14 (E3)** | **0.961 ± 0.033** | **0.890 ± 0.045** | **0.899 ± 0.038** | **0.809 ± 0.162** | **0.784 ± 0.189** |
+
+Platt calibration (E4) halves DINOv2's calibration error on clean images (ECE 0.050 → 0.024).
+
+**Production replay with DINOv2 (all six scenarios summed)**
+
+| Policy | Harmful updates | Unneeded retrains | Decision errors |
+|---|---|---|---|
+| Static model | 0 | 0 | 318 |
+| Retrain on every drift alarm | 3.33 | 4.33 | 335 |
+| **ShiftGuard** | **1.00** | **2.67** | 339 |
+| ShiftGuard without the gate | 3.33 | 2.33 | 352 |
+
+- **Contaminated feedback (35% wrong labels):** harmful updates 1.33 for drift-only retraining,
+  0.33 for ShiftGuard (the gate blocked 3.0 candidates per run), 2.33 without the gate.
+- **Faulty deployment (registry replay, seed 0):** a candidate was blocked at batch 16 for showing no
+  gain; a later one passed the gate and was promoted at batch 20 but shipped with a feature-order
+  bug; the watch window rolled the `champion` alias back to v1 at batch 23, three batches later.
+- **Evidently vs the controller's drift test:** agreed on 100% of evaluation windows.
+- **Leakage audit:** 0 exact and 0 near duplicates across splits, all seeds.
+
+What this shows: the foundation-model backbone itself is the biggest win. DINOv2 keeps 0.81
+balanced accuracy under defocus where handcrafted features fall to 0.55, so most shifts do not
+need a new model at all, and the static DINOv2 model makes the fewest decision errors. Retraining
+on every drift alarm then mostly adds risk (3.33 harmful updates). ShiftGuard cuts harmful updates
+by 70% and unneeded retrains by 38% at about the same error count; it is not perfect (1.00 harmful
+update vs 0 for never updating). Full tables, ablations and latency are in
+[`docs/RESULTS.md`](docs/RESULTS.md); the write-up is [`docs/REPORT.md`](docs/REPORT.md).
 
 ## Reproduce
 
@@ -157,8 +172,9 @@ make mlflow          # browse runs and the model registry at http://localhost:50
 make bench           # CPU latency per image
 ```
 
-**DINOv2 and ResNet18 features.** Open `notebooks/colab_extract_features.ipynb` in Google Colab
-(GPU runtime), run all cells, and put the downloaded `dinov2_vits14.npz` and `resnet18.npz` into
+**DINOv2 and ResNet18 features.** Either run the `extract-features` GitHub Actions workflow (CPU,
+about 50 minutes; it publishes `dinov2_vits14.npz` and `resnet18.npz` on the `features` branch),
+or open `notebooks/colab_extract_features.ipynb` in Google Colab on a GPU. Put both files into
 `data/features/`. Then `dvc repro` reruns training and the stream replay; the stream stage picks the
 strongest available backbone automatically (DINOv2 > ResNet18 > handcrafted).
 
@@ -180,19 +196,19 @@ curl -F "file=@part.png" localhost:8000/predict
 
 ## Honest limitations
 
-- **Backbone.** This build environment could not reach the hosts that serve pretrained DINOv2 and
-  ResNet18 weights, so the committed results use the handcrafted backbone. All DINOv2/ResNet18 code
-  paths are implemented and tested; the Colab notebook produces their features. DINOv2 latency was
-  measured with the real architecture and random weights (compute does not depend on weight values).
+- **Backbone features were extracted on a GitHub Actions CPU runner** (the build machine could not
+  reach the weight hosts); the runner rebuilt the same 2,804 images, and its manifest matched the
+  local one byte for byte. DINOv2 latency in `docs/RESULTS.md` was measured locally with the same
+  architecture and random weights (compute does not depend on weight values).
 - **Verified labels are replayed ground truth**, not a live QA station; contamination is simulated.
 - **The faulty deployment is injected** (feature-order bug), not observed in the wild.
 - **Stream sampling.** Each scenario draws its batches from the stream split with replacement, so
   the same image can appear more than once in a 600-part stream.
 - **Three categories, three seeds.** Confidence intervals are wide; differences that overlap should
   be read as "no clear difference".
-- **Trade-off, not a free lunch.** The gate blocks some candidates that would have helped
-  (see `blocked` in the blur rows), so ShiftGuard can leave more errors on the table than
-  unconditional retraining in exchange for never shipping a harmful update.
+- **Never updating is hard to beat with a strong backbone.** On these shifts the static DINOv2 model
+  makes the fewest decision errors; the controller's value is in avoiding harmful updates when an
+  update is attempted, not in beating a model that never changes.
 
 ## Repository layout
 

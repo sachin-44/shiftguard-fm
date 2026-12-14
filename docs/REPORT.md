@@ -41,60 +41,67 @@ conditions and is never visible to any policy. Every policy sees exactly the sam
 
 ## 4. Results
 
-The numbers in this build come from the **handcrafted backbone** (colour histogram, LBP, HOG),
-because the build machine could not download pretrained DINOv2 or ResNet18 weights. The Colab
-notebook produces the DINOv2 and ResNet18 features; rerunning `dvc repro` then regenerates every
-table below with the foundation-model backbone. Full tables: `docs/RESULTS.md`. Mean ± 95% CI over
-3 seeds.
+Full tables: `docs/RESULTS.md` (generated from `results/`). Mean ± 95% CI over 3 seeds. DINOv2 and
+ResNet18 features were extracted on a GitHub Actions CPU runner from the same 2,804 images.
 
-**Offline (E1, E4).** On clean test images: AUROC 0.930 ± 0.049, balanced accuracy 0.852 ± 0.057.
-Lighting barely moves it (AUROC 0.921), but defocus blur drops balanced accuracy to 0.547 ± 0.167,
-with 90% of good parts rejected. Platt calibration halves the calibration error on clean images
-(ECE 0.069 → 0.035) without changing the ranking.
+**Offline (E1–E4), balanced accuracy on the test split.**
 
-**Production replay (E5–E8).**
+| Backbone | Clean | Dimmer lighting | Defocus blur | Sensor noise |
+|---|---|---|---|---|
+| Handcrafted | 0.852 ± 0.057 | 0.860 ± 0.057 | 0.547 ± 0.167 | 0.525 ± 0.056 |
+| ResNet18 (ImageNet) | 0.885 ± 0.055 | 0.729 ± 0.030 | 0.556 ± 0.223 | 0.682 ± 0.200 |
+| DINOv2-S/14 | 0.890 ± 0.045 | 0.899 ± 0.038 | 0.809 ± 0.162 | 0.784 ± 0.189 |
 
-| Scenario | Policy | Decision errors | Harmful updates | Blocked | Rollbacks |
-|---|---|---|---|---|---|
-| blur | static | 358.3 ± 114.8 | 0 | 0 | 0 |
-| blur | drift-only retraining | 170.0 ± 52.3 | 0.33 | 0 | 0 |
-| blur | ShiftGuard | 224.0 ± 344.5 | 0 | 1.67 | 0 |
-| contaminated labels | drift-only retraining | 204.0 ± 84.0 | 1.33 | 0 | 0 |
-| contaminated labels | ShiftGuard | 321.7 ± 151.6 | 0 | 3.67 | 0 |
-| failed update | drift-only retraining | 172.7 ± 1.4 | 1.00 | 0 | 0 |
-| failed update | ShiftGuard | 224.7 ± 77.9 | 0.33 | 0.67 | 0.33 |
+DINOv2 has the best clean AUROC (0.961 ± 0.033) and is far more robust: under defocus it keeps 0.809
+balanced accuracy, where handcrafted features and ResNet18 fall close to chance. ResNet18 is also
+hurt by the dimmer lighting that DINOv2 ignores. Platt calibration halves DINOv2's calibration error
+on clean images (ECE 0.050 → 0.024) without changing the ranking.
 
-Summed over all six scenarios, ShiftGuard made **0.67 harmful updates against 2.67 for drift-only
-retraining (75% fewer)**, with no harmful update at all in the contaminated-label scenario. In the
-lighting scenario ShiftGuard made one harmful promotion (seed 0), which its watch window rolled
-back; in the stable and defect-rate scenarios no policy made a harmful update.
+**Production replay (E5–E8), DINOv2 backbone, six scenarios summed.**
 
-**Model registry replay (failed update, seed 0).** v2 passed the gate and was promoted at batch 13,
-but the deployed artifact had a feature-order bug. The watch window caught the regression and
-rolled the `champion` alias back to v1 at batch 16, three batches later. A correct v3 was promoted
-at batch 17; a later v4 was blocked at batch 23 because it was worse than v3 on recent verified
-images.
+| Policy | Harmful updates | Unneeded retrains | Decision errors |
+|---|---|---|---|
+| Static model | 0 | 0 | 318 |
+| Retrain on every drift alarm | 3.33 | 4.33 | 335 |
+| ShiftGuard | 1.00 | 2.67 | 339 |
+| ShiftGuard without the gate | 3.33 | 2.33 | 352 |
+
+With 35% wrong feedback labels, drift-triggered retraining made 1.33 harmful updates per run and
+ShiftGuard 0.33, because the gate blocked 3.0 candidates per run; without the gate the figure rose
+to 2.33. In the faulty-deployment scenario ShiftGuard served the broken model for 3.0 batches
+against 4.0 for drift-only retraining.
+
+**Model registry replay (failed update, seed 0).** A candidate was blocked at batch 16 because it
+showed no gain on recent verified images. A later candidate passed the gate and was promoted at
+batch 20, but the deployed artifact had a feature-order bug. The watch window caught it and rolled
+the `champion` alias back to v1 at batch 23.
 
 **Evidently cross-check.** Evidently's drift preset and the controller's drift test agreed on every
-evaluation window (agreement 1.00): no drift on clean data, drift on blurred data, and the dimmer
-lighting not flagged as dataset drift.
+evaluation window (agreement 1.00): drift on blurred data, none on clean data, and the dimmer
+lighting not flagged in any window.
 
 ## 5. What the results say
 
-1. The safety machinery works as intended: the gate stops updates trained on bad labels, and the
-   watch window plus rollback catches a broken deployment within a few batches.
-2. It is a trade-off. With this weak backbone, blurred images are hard to tell apart even after
-   retraining, so the gate often finds no clear gain and keeps the old model. ShiftGuard therefore
-   leaves more decision errors than retraining unconditionally (1,017 vs 787 summed). The ablation
-   without the gate (`sg_no_gate`) recovers most of that accuracy but brings the harmful updates back
-   (2.67), which isolates the gate as the source of both effects.
-3. Several confidence intervals overlap because there are only three seeds; those differences should
-   be read as "no clear difference".
+1. The foundation model is the biggest win. DINOv2's frozen features absorb most of these shifts,
+   so the static DINOv2 model makes the fewest decision errors (318), and most retraining is not
+   needed.
+2. Because of that, retraining on every drift alarm mostly adds risk: 3.33 harmful updates and 4.33
+   unneeded retrains, for no fewer errors.
+3. ShiftGuard cuts harmful updates by 70% and unneeded retrains by 38% at about the same error count
+   as drift-only retraining. The ablation without the gate brings the harmful updates back (3.33),
+   which isolates the gate as the main safety component. ShiftGuard is not perfect: it still made one
+   harmful update in total, against none for never updating.
+4. With the weaker handcrafted backbone (earlier run, same pipeline) retraining was genuinely needed
+   under blur, and the same gate then cost accuracy by blocking useful candidates. How much the
+   controller should allow depends on how robust the backbone already is.
+5. Many confidence intervals overlap because there are only three seeds; those differences should be
+   read as "no clear difference".
 
 ## 6. Limitations and next steps
 
-- Run the Colab notebook and regenerate all tables with DINOv2 features (the main experiment).
 - Verified labels are replayed ground truth; the contaminated feed and the faulty deployment are
   injected.
 - Stream batches are sampled with replacement from the stream split.
+- The controller thresholds were set during development on the same scenarios; a separate tuning
+  set of scenarios would make the comparison stricter.
 - Extend to more VisA categories and more seeds to tighten the intervals.

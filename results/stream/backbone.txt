@@ -1,1 +1,1 @@
-handcrafted
+dinov2_vits14

@@ -1,18 +1,18 @@
 {
-  "backbone": "handcrafted",
+  "backbone": "dinov2_vits14",
   "reference": "train split, clean",
   "window_size": 100,
   "variants": {
     "clean": {
-      "evidently_drift_share_full_stream": 0.0,
+      "evidently_drift_share_full_stream": 0.05,
       "windows_flagged_by_evidently": 0.0
     },
     "lighting": {
-      "evidently_drift_share_full_stream": 0.25,
+      "evidently_drift_share_full_stream": 0.55,
       "windows_flagged_by_evidently": 0.0
     },
     "blur": {
-      "evidently_drift_share_full_stream": 0.9,
+      "evidently_drift_share_full_stream": 0.8,
       "windows_flagged_by_evidently": 1.0
     }
   },

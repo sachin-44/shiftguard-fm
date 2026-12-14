@@ -5,6 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src \
 WORKDIR /app
 COPY requirements-serve.txt .
 RUN pip install --no-cache-dir -r requirements-serve.txt
+# The champion uses frozen DINOv2-S/14 features, so image requests need CPU PyTorch.
+# The backbone code and weights are fetched by torch.hub on the first /predict call.
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision
 COPY params.yaml .
 COPY src/ src/
 COPY app/ app/

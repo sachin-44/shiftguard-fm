@@ -1,7 +1,7 @@
 {
   "model_name": "shiftguard-head",
-  "backbone": "handcrafted",
-  "final_champion_version": 3,
+  "backbone": "dinov2_vits14",
+  "final_champion_version": 1,
   "events": [
     {
       "t": null,
@@ -11,7 +11,28 @@
       "alias": "champion"
     },
     {
-      "t": 13,
+      "t": 16,
+      "event": "block",
+      "model": "v2",
+      "gate": {
+        "passed": false,
+        "checks": {
+          "golden_ok": true,
+          "gain_ok": false,
+          "feedback_ok": true
+        },
+        "values": {
+          "golden_champion": 0.9017777777777778,
+          "golden_candidate": 0.8951111111111111,
+          "holdout_champion": 0.8534883720930233,
+          "holdout_candidate": 0.8593023255813954,
+          "feedback_noise": 0.06164383561643835,
+          "holdout_defects": 5
+        }
+      }
+    },
+    {
+      "t": 20,
       "event": "promote",
       "model": "v2",
       "registry_version": 2,
@@ -24,84 +45,40 @@
           "feedback_ok": true
         },
         "values": {
-          "golden_champion": 0.8831111111111112,
-          "golden_candidate": 0.8733333333333333,
-          "holdout_champion": 0.771186440677966,
-          "holdout_candidate": 0.8322033898305086,
-          "feedback_noise": 0.08,
+          "golden_champion": 0.9017777777777778,
+          "golden_candidate": 0.8791111111111112,
+          "holdout_champion": 0.7228260869565217,
+          "holdout_candidate": 1.0,
+          "feedback_noise": 0.05106382978723404,
           "holdout_defects": 10
-        }
-      }
-    },
-    {
-      "t": 16,
-      "event": "rollback",
-      "from": "v2-faulty",
-      "to": "v1",
-      "registry_version": 1
-    },
-    {
-      "t": 17,
-      "event": "promote",
-      "model": "v3",
-      "registry_version": 3,
-      "deployed_artifact": "v3",
-      "gate": {
-        "passed": true,
-        "checks": {
-          "golden_ok": true,
-          "gain_ok": true,
-          "feedback_ok": true
-        },
-        "values": {
-          "golden_champion": 0.8831111111111112,
-          "golden_candidate": 0.9111111111111112,
-          "holdout_champion": 0.7055555555555555,
-          "holdout_candidate": 0.95,
-          "feedback_noise": 0.09895833333333333,
-          "holdout_defects": 12
         }
       }
     },
     {
       "t": 23,
-      "event": "block",
-      "model": "v4",
-      "gate": {
-        "passed": false,
-        "checks": {
-          "golden_ok": true,
-          "gain_ok": false,
-          "feedback_ok": true
-        },
-        "values": {
-          "golden_champion": 0.9111111111111112,
-          "golden_candidate": 0.9035555555555556,
-          "holdout_champion": 0.9170329670329671,
-          "holdout_candidate": 0.8225274725274725,
-          "feedback_noise": 0.07357859531772576,
-          "holdout_defects": 10
-        }
-      }
+      "event": "rollback",
+      "from": "v2-faulty",
+      "to": "v1",
+      "registry_version": 1
     }
   ],
   "summary": {
     "seed": 0,
     "scenario": "failed_update",
     "policy": "shiftguard",
-    "decision_errors": 230,
-    "system_recall": 1.0,
-    "false_reject_rate": 0.4291044776119403,
-    "review_coverage": 0.07833333333333334,
-    "post_change_oracle_ba": 0.6899046985815602,
+    "decision_errors": 74,
+    "system_recall": 0.75,
+    "false_reject_rate": 0.10820895522388059,
+    "review_coverage": 0.06333333333333334,
+    "post_change_oracle_ba": 0.7194961583924351,
     "recovery_batches": 3,
-    "retrains": 3,
-    "promotions": 2,
+    "retrains": 2,
+    "promotions": 1,
     "blocked": 1,
     "rollbacks": 1,
-    "unnecessary_retrains": 1,
+    "unnecessary_retrains": 0,
     "harmful_updates": 1,
     "prevalence_alerts": 0,
-    "investigations": 12
+    "investigations": 11
   }
 }
