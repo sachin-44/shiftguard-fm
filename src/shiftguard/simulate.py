@@ -520,7 +520,7 @@ def available_backbone(p: dict) -> str:
     if not f.exists():
         raise FileNotFoundError(
             f"{f} is missing. Run `dvc repro fetch_features` (copies the features published by the "
-            "extract-features workflow), or run notebooks/colab_extract_features.ipynb. To run the whole "
+            "extract-features workflow), or run notebooks/colab_reproduction.ipynb. To run the whole "
             "pipeline on the handcrafted baseline instead, set model.backbone: handcrafted in params.yaml."
         )
     return b

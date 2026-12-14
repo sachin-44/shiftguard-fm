@@ -25,6 +25,9 @@ stages:
     deps:
       - data/processed/manifest.csv
       - src/shiftguard/fetch_features.py
+    params:
+      - features.release_tag
+      - features.sha256
     outs:
       - data/features/dinov2_vits14.npz
       - data/features/resnet18.npz

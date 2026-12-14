@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.lock
       - name: Lint and format
         run: ruff check src app tests scripts && ruff format --check src app tests scripts
       - name: Unit and integration tests
@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.lock
       - name: Release gate on the golden set
         run: python -m shiftguard.release_gate --model models/champion.joblib --golden tests/fixtures/golden.npz
         env:

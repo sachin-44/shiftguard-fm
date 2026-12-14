@@ -134,11 +134,17 @@ with monitor_tab:
         st.json(json.loads(ms.read_text()))
 
 with results_tab:
-    st.subheader("Offline baselines (test split, mean of the 5 test seeds)")
+    conf = ROOT / "results" / "confirmatory.json"
+    if conf.exists():
+        c = json.loads(conf.read_text())
+        st.subheader(f"Pre-registered confirmatory result ({len(c['seeds'])} new seeds, {len(c['suite'])} scenarios)")
+        rows = [{"role": "primary", **c["primary"]}] + [{"role": "secondary", **r} for r in c["secondary"]]
+        st.dataframe(pd.DataFrame(rows).round(3), hide_index=True, use_container_width=True)
+    st.subheader("Offline baselines (test split, mean over the confirmatory seeds)")
     off = ROOT / "results" / "offline_summary.csv"
     if off.exists():
         st.dataframe(pd.read_csv(off).round(3), hide_index=True, use_container_width=True)
-    st.subheader("Stream experiments (mean of the 5 test seeds)")
+    st.subheader("Stream experiments (mean over the confirmatory seeds)")
     ss = results_dir() / "stream_summary.csv"
     if ss.exists():
         st.dataframe(pd.read_csv(ss).round(3), hide_index=True, use_container_width=True)

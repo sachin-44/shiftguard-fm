@@ -5,9 +5,10 @@ Backbones
   resnet18       torchvision ImageNet ResNet-18, global-pooled 512-d (needs torch + weights)
   dinov2_vits14  Meta DINOv2 ViT-S/14, [CLS ; mean patch] 768-d (needs torch + weights)
 
-The foundation backbones are frozen; nothing is fine-tuned. On a machine without the
-weights (or without a GPU), run notebooks/colab_extract_features.ipynb on Google Colab and
-copy data/features/<backbone>.npz back; every later stage picks it up automatically.
+The foundation backbones are frozen; nothing is fine-tuned. The DINOv2 / ResNet18 files used
+for the results are made by the extract-features GitHub Actions workflow and fetched by the
+`fetch_features` DVC stage (checksummed release); notebooks/colab_reproduction.ipynb re-checks
+them on Colab. This stage computes the cheap handcrafted features locally.
 
 Output: data/features/<backbone>.npz with one array per variant, rows aligned to manifest.csv.
 """
