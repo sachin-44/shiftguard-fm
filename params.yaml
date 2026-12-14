@@ -60,12 +60,15 @@ features:
   backbones: [handcrafted, resnet18, dinov2_vits14]
   # exact DINOv2 code revision (facebookresearch/dinov2 commit) and weight file checksum,
   # recorded by the extract-features workflow (data/features provenance.json)
-  dinov2_ref: main
-  dinov2_weights_sha256: null
+  dinov2_ref: 7764ea0f912e53c92e82eb78a2a1631e92725fc8
+  dinov2_weights_sha256: b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9
   # immutable release of the feature files and their SHA-256 checksums (fetch_features stage)
   release_repo: sachin-44/shiftguard-fm
   release_tag: features-v2
-  sha256: {}
+  sha256:
+    manifest.csv: fac906bb5a40f264ae97836507f054ed8b648ac3b76a59794ba32c8e5068dc18
+    dinov2_vits14.npz: 2bcb9549eef5cebc58c3a15fe578cc9312860e6ddbb8c4b07b414d937cb62b35
+    resnet18.npz: 919b6d3242052d8a133ac4e55ec3f4568d5ab4a64405caeca468a06965c4454b
   dir: data/features
 
 model:
