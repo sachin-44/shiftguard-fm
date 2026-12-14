@@ -40,22 +40,44 @@ def fastapi_docs(page: Page) -> None:
     op.get_by_role("button", name="Try it out").click()
     op.locator("input[type=file]").set_input_files(str(SAMPLE))
     op.get_by_role("button", name="Execute").click()
-    op.locator(".response .highlight-code").first.wait_for(timeout=240000)
+    live = op.locator(".live-responses-table .response-col_description").first
+    live.wait_for(timeout=240000)
     page.wait_for_timeout(1000)
-    op.scroll_into_view_if_needed()
-    op.locator(".responses-wrapper").scroll_into_view_if_needed()
+    op.locator(".live-responses-table").scroll_into_view_if_needed()
+    page.mouse.wheel(0, -250)
+    page.wait_for_timeout(500)
     shot(page, "api_predict.png")
 
 
+def close_assistant(page: Page) -> None:
+    """Close MLflow's optional chat side panel so the page itself is visible."""
+    try:
+        header = page.get_by_text("MLflow Assistant", exact=True).first
+        header.wait_for(timeout=5000)
+        panel = header.locator("xpath=ancestor::div[.//button][1]")
+        panel.locator("button").last.click()
+        page.wait_for_timeout(1000)
+    except Exception as e:  # noqa: BLE001
+        print("assistant panel not closed:", e)
+
+
 def mlflow_pages(page: Page) -> None:
+    page.goto("http://localhost:5000/")
+    page.wait_for_timeout(4000)
+    try:
+        page.get_by_text("Model training", exact=True).first.click()
+        page.wait_for_timeout(2000)
+    except Exception as e:  # noqa: BLE001
+        print("mode switch failed:", e)
+    close_assistant(page)
     page.goto("http://localhost:5000/#/models/shiftguard-head")
     page.wait_for_selector("text=shiftguard-head", timeout=60000)
     page.wait_for_timeout(4000)
+    close_assistant(page)
     shot(page, "mlflow_registry.png")
-    page.goto("http://localhost:5000/")
-    page.wait_for_timeout(4000)
-    page.get_by_text("offline-baselines", exact=True).first.click()
-    page.wait_for_timeout(6000)
+    page.goto("http://localhost:5000/#/experiments/1/runs")
+    page.wait_for_timeout(8000)
+    close_assistant(page)
     shot(page, "mlflow_runs.png")
 
 

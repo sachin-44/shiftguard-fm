@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"  # same as the run that logged the MLflow models
       - name: Install (CPU torch)
         run: |
           pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
