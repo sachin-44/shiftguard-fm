@@ -31,7 +31,10 @@ data:
   url: https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar
   raw_dir: data/raw
   processed_dir: data/processed
-  categories: [pcb1, cashew, candle, chewinggum, fryum, pipe_fryum]
+  # pipe_fryum was in the pre-registered list but failed the leakage audit before any model was
+  # run: 384 of its 600 images chain into one near-duplicate group (32x32 grey MAE < 2), so no
+  # leakage-free stratified split exists. It was replaced by capsules (0 near-duplicate pairs).
+  categories: [pcb1, cashew, candle, chewinggum, fryum, capsules]
   image_size: 224
   # stratified by (category, label); stream = pool the live simulation draws from
   fractions: {train: 0.40, val: 0.15, test: 0.15, stream: 0.30}

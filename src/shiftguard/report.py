@@ -75,6 +75,64 @@ def stream_table(df: pd.DataFrame, scenario: str, policies: list[str]) -> str:
     return "\n".join(rows)
 
 
+def _paired(runs: pd.DataFrame, scenario: str, a: str, b: str, col: str) -> tuple[float, float, int, int]:
+    """Mean and 95% t half-width of (a - b) per seed, and in how many seeds a < b."""
+    from scipy import stats
+
+    x = runs[(runs.scenario == scenario)].pivot_table(index="seed", columns="policy", values=col)
+    d = (x[a] - x[b]).dropna().to_numpy(dtype=float)
+    h = stats.t.ppf(0.975, len(d) - 1) * d.std(ddof=1) / len(d) ** 0.5 if len(d) > 1 else 0.0
+    return float(d.mean()), float(h), int((d < 0).sum()), len(d)
+
+
+def heavy_blur_section(st: pd.DataFrame, p: dict) -> list[str]:
+    runs = pd.read_csv(path("results", "stream", "stream_runs.csv"))
+    sigma = p["shifts"]["heavy_blur"]["sigma"]
+    out = [
+        "### heavy_blur (pre-registered, held out)",
+        "",
+        f"Defocus sigma {sigma} from batch {p['stream']['change_at']}, fixed before any run and never used "
+        "for tuning or design. It is meant to be the case where retraining helps.",
+        "",
+        stream_table(st, "heavy_blur", POLICY_ORDER),
+        "",
+        "Paired difference per seed (same stream for both policies), decision errors:",
+        "",
+        "| Comparison | Mean difference | Seeds where the first is better |",
+        "|---|---|---|",
+    ]
+    for a, b in (("shiftguard", "static"), ("drift_only", "static"), ("shiftguard", "drift_only")):
+        m, h, k, n = _paired(runs, "heavy_blur", a, b, "decision_errors")
+        out.append(f"| {a} minus {b} | {m:+.1f} ± {h:.1f} | {k} of {n} |")
+    out.append("")
+    return out
+
+
+def check_section(ck: pd.DataFrame, p: dict) -> list[str]:
+    c = p["check"]
+    out = [
+        "## Fresh test of the label-quality rule (pre-registered)",
+        "",
+        f"Seeds {', '.join(str(s) for s in c['seeds'])} (new splits and streams) and contamination "
+        f"{' and '.join(f'{k:.0%}' for k in c['contamination'])}, fixed before the run; scenario "
+        f"`{c['scenario']}`; thresholds frozen from tuning. Neither the rule nor any threshold was changed "
+        "after seeing these results.",
+        "",
+        "| Flipped labels | Policy | Decision errors | Harmful updates | Unneeded retrains | Blocked | Label alerts |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for _, r in ck.iterrows():
+        name = f"**{r.policy}**" if r.policy == "shiftguard" else r.policy
+        out.append(
+            f"| {r.contamination:.0%} | {name} | {_pm(r.decision_errors, r.decision_errors_ci95, 1)} | "
+            f"{_pm(r.harmful_updates, r.harmful_updates_ci95, 2)} | "
+            f"{_pm(r.unnecessary_retrains, r.unnecessary_retrains_ci95, 2)} | "
+            f"{_pm(r.blocked, r.blocked_ci95, 2)} | {_pm(r.label_alerts, r.label_alerts_ci95, 2)} |"
+        )
+    out.append("")
+    return out
+
+
 def main():
     p = load_params()
     seeds = p["seeds"]
@@ -92,7 +150,7 @@ def main():
     out += [
         "## Data and leakage audit",
         "",
-        f"- Images: {audit['n_images']} (VisA pcb1, cashew, candle); split per seed: "
+        f"- Images: {audit['n_images']} (VisA " + ", ".join(p["data"]["categories"]) + "); split per seed: "
         + ", ".join(f"{k} {v}" for k, v in s0["split_sizes"].items()),
         "- Defects per split: " + ", ".join(f"{k} {v}" for k, v in s0["defects_per_split"].items()),
         f"- Near-duplicate rule: {audit['near_duplicate_rule']}; cross-split exact duplicates: "
@@ -167,19 +225,21 @@ def main():
     main_pol = ["static", "drift_only", "shiftguard"]
     for sc in SCENARIO_ORDER:
         out += [f"### {sc}", "", stream_table(st, sc, main_pol), ""]
+    if "heavy_blur" in set(st.scenario):
+        out += heavy_blur_section(st, p)
     out += ["## Ablations (E7)", ""]
     for sc in ["lighting", "blur", "contaminated", "failed_update"]:
         out += [f"### {sc}", "", stream_table(st, sc, POLICY_ORDER), ""]
 
     tot_pol = [q for q in POLICY_ORDER if q in set(st.policy)]
     totals = (
-        st[st.policy.isin(tot_pol)]
+        st[st.policy.isin(tot_pol) & st.scenario.isin(SCENARIO_ORDER)]
         .groupby("policy")[["harmful_updates", "unnecessary_retrains", "decision_errors"]]
         .sum()
         .reindex(tot_pol)
     )
     out += [
-        "## Totals across all six scenarios (sum of per-scenario means)",
+        "## Totals across the six main scenarios (sum of per-scenario means; heavy_blur reported separately)",
         "",
         "| Policy | Harmful updates | Unneeded retrains | Decision errors |",
         "|---|---|---|---|",
@@ -188,6 +248,10 @@ def main():
         name = f"**{pol}**" if pol == "shiftguard" else pol
         out.append(f"| {name} | {r.harmful_updates:.2f} | {r.unnecessary_retrains:.2f} | {r.decision_errors:.1f} |")
     out.append("")
+
+    chk = path("results", "check", "check_summary.csv")
+    if chk.exists():
+        out += check_section(pd.read_csv(chk), p)
 
     reg = json.loads(path("results", "registry_log.json").read_text())
     out += ["## Model registry replay (failed_update, seed 0)", ""]

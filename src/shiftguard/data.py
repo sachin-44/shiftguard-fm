@@ -83,13 +83,19 @@ def duplicate_groups(n: int, pairs: list[tuple[int, int]]) -> np.ndarray:
 def make_splits(
     manifest: pd.DataFrame, fractions: dict[str, float], seeds: list[int], groups: np.ndarray | None = None
 ) -> pd.DataFrame:
-    """Stratified by (category, label); near-duplicate groups always land in one split."""
+    """Stratified by (category, label); near-duplicate groups always land in one split.
+
+    A group is placed as a whole in the stratum of (its category, its highest label), so a group
+    that mixes a normal and a defective image is never split across train and test.
+    """
     groups = np.arange(len(manifest)) if groups is None else groups
     out = pd.DataFrame({"id": manifest["id"]})
+    g_label = pd.Series(manifest["label"].to_numpy()).groupby(groups).transform("max").to_numpy()
+    strata = pd.DataFrame({"category": manifest["category"].to_numpy(), "glabel": g_label})
     for seed in seeds:
         rng = np.random.default_rng(seed)
         assign = np.empty(len(manifest), dtype=object)
-        for _, idx in manifest.groupby(["category", "label"]).groups.items():
+        for _, idx in strata.groupby(["category", "glabel"]).groups.items():
             idx = np.asarray(list(idx))
             g = np.unique(groups[idx])
             g = rng.permutation(g)
@@ -122,11 +128,12 @@ def near_duplicates(images: np.ndarray, max_mae: float) -> tuple[list, np.ndarra
     n = len(t)
     nn = np.full(n, np.inf, dtype=np.float32)
     pairs = []
-    for i in range(0, n, 256):
-        d = np.abs(t[i : i + 256, None, :] - t[None, :, :]).mean(-1)
+    step = 32  # 32 x N x 1024 floats per chunk keeps peak memory under ~1 GB on CI runners
+    for i in range(0, n, step):
+        d = np.abs(t[i : i + step, None, :] - t[None, :, :]).mean(-1)
         for r in range(d.shape[0]):
             d[r, i + r] = np.inf
-        nn[i : i + 256] = d.min(1)
+        nn[i : i + step] = d.min(1)
         rows, cols = np.nonzero(d < max_mae)
         pairs += [(i + a, b) for a, b in zip(rows, cols, strict=True) if i + a < b]
     return pairs, nn

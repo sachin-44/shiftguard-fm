@@ -47,3 +47,19 @@ def test_audit_flags_cross_split_exact_duplicate():
     rep = leakage_audit(m, s, images)
     assert rep["seeds"]["seed_0"]["cross_split_exact_duplicates"] == 1
     assert rep["passed"] is False
+
+
+def test_mixed_label_group_stays_in_one_split():
+    import numpy as np
+    import pandas as pd
+
+    from shiftguard.data import make_splits
+
+    n = 200
+    m = pd.DataFrame({"id": [f"i{k}" for k in range(n)], "category": "a", "label": [1] * 20 + [0] * 180})
+    groups = np.arange(n)
+    groups[25] = groups[3]  # a normal image grouped with a defective one
+    fr = {"train": 0.4, "val": 0.15, "test": 0.15, "stream": 0.3}
+    s = make_splits(m, fr, [0, 1, 2, 3], groups)
+    for c in [c for c in s.columns if c.startswith("seed_")]:
+        assert s.loc[3, c] == s.loc[25, c]

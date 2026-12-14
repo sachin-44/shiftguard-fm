@@ -1,6 +1,6 @@
 """Stage `monitor`: Evidently AI drift and performance reports.
 
-reports/evidently/drift_<variant>.html   DataDriftPreset on the 20 embedding PCA components
+reports/evidently/drift_<variant>.html   DataDriftPreset (clean, lighting, blur, heavy_blur) on the 20 embedding PCA components
                                          (reference = training images, current = stream images
                                          under that condition)
 reports/evidently/performance_blur.html  ClassificationPreset, reference = clean test images,
@@ -59,7 +59,7 @@ def main() -> None:
         "variants": {},
     }
     agree, total = 0, 0
-    for variant in ("clean", "lighting", "blur"):
+    for variant in ("clean", "lighting", "blur", "heavy_blur"):
         snap, share = evidently_drift(
             world.monitor, X_ref, world.F[variant][stream], c["drift_share"], c["drift_alpha"]
         )
