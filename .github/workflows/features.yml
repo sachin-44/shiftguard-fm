@@ -92,37 +92,7 @@ jobs:
 
   publish:
     needs: extract
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: /tmp/art
-          merge-multiple: true
-      - name: Checksums and provenance
-        run: |
-          cd /tmp/art
-          cmp manifest_dinov2_vits14.csv manifest_resnet18.csv
-          cp manifest_dinov2_vits14.csv manifest.csv
-          python3 -c "import json; json.dump({'run_id': '${{ github.run_id }}', 'commit': '${{ github.sha }}', 'backbones': [json.load(open(f'provenance_{b}.json')) for b in ('dinov2_vits14', 'resnet18')]}, open('provenance.json', 'w'), indent=2)"
-          sha256sum dinov2_vits14.npz resnet18.npz manifest.csv provenance.json > SHA256SUMS
-          cat SHA256SUMS provenance.json
-      - name: Publish to the features branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --orphan features
-          git rm -rf --quiet . || true
-          cp /tmp/art/{dinov2_vits14.npz,resnet18.npz,manifest.csv,provenance.json,SHA256SUMS} .
-          git add dinov2_vits14.npz resnet18.npz manifest.csv provenance.json SHA256SUMS
-          git commit -m "DINOv2-S/14 and ResNet18 features, 9 shift variants (run ${{ github.run_id }}, release ${{ inputs.release_tag }})"
-          git push -f origin features
-      - name: Immutable release with the same files
-        run: |
-          cd /tmp/art
-          gh release create "${{ inputs.release_tag }}" dinov2_vits14.npz resnet18.npz manifest.csv provenance.json SHA256SUMS \
-            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --title "Frozen features ${{ inputs.release_tag }}" \
-            --notes "DINOv2-S/14 and ResNet18 features for the 6 VisA categories, 9 shift variants. Checksums in SHA256SUMS; DINOv2 revision and weight checksums in provenance.json. Made by run ${{ github.run_id }}."
-        env:
-          GH_TOKEN: ${{ github.token }}
+    uses: ./.github/workflows/publish-features.yml
+    with:
+      run_id: ${{ github.run_id }}
+      release_tag: ${{ inputs.release_tag }}

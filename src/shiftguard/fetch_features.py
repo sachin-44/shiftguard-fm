@@ -50,17 +50,25 @@ def from_release(repo: str, tag: str, token: str) -> dict[str, bytes]:
     return out
 
 
+def _git_show(ref: str, name: str) -> bytes:
+    r = subprocess.run(["git", "show", f"{ref}:{name}"], capture_output=True, check=False)
+    if r.returncode != 0:
+        raise SystemExit(
+            f"Could not read {name} from {ref}: {r.stderr.decode().strip()}\n"
+            "Set GITHUB_TOKEN to download the release instead, or run the extract-features workflow."
+        )
+    return r.stdout
+
+
 def from_branch(ref: str) -> dict[str, bytes]:
+    """The branch keeps each .npz in 90 MB parts (git hosting refuses files over 100 MB)."""
     subprocess.run(["git", "fetch", "-q", "origin", "features"], check=False)
+    listing = subprocess.run(["git", "ls-tree", "--name-only", ref], capture_output=True, text=True, check=False)
+    names = listing.stdout.split()
     out = {}
     for name in FILES:
-        r = subprocess.run(["git", "show", f"{ref}:{name}"], capture_output=True, check=False)
-        if r.returncode != 0:
-            raise SystemExit(
-                f"Could not read {name} from {ref}: {r.stderr.decode().strip()}\n"
-                "Set GITHUB_TOKEN to download the release instead, or run the extract-features workflow."
-            )
-        out[name] = r.stdout
+        parts = sorted(n for n in names if n.startswith(f"{name}.part-"))
+        out[name] = b"".join(_git_show(ref, n) for n in parts) if parts else _git_show(ref, name)
     return out
 
 

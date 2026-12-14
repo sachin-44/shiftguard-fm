@@ -55,14 +55,14 @@ flowchart LR
 |---|---|
 | Python + scikit-learn | Classifier head (StandardScaler, PCA, LogisticRegression), Platt calibration, metrics |
 | PyTorch + DINOv2 | Frozen foundation-model feature extractor (DINOv2-S/14, CLS + mean patch token, 768-d) |
-| Google Colab | GPU path for the DINOv2 / ResNet18 feature extraction (`notebooks/colab_extract_features.ipynb`, runs the same commands as the GitHub workflow). The published features came from the GitHub Actions workflow, not from Colab (see limitations) |
-| DVC | Reproducible pipeline `prepare → features → train → tune → check → stream → registry → monitor → report` (`dvc.yaml`, `params.yaml`) |
+| Google Colab | Independent reproduction (`notebooks/colab_reproduction.ipynb`): fetches the released features, checks their checksums, re-extracts DINOv2 on a GPU for a sample of images under every shift and compares, then can rerun the whole pipeline. The published features came from the GitHub Actions workflow (see limitations) |
+| DVC | Reproducible pipeline `prepare → fetch_features + features → train → tune → check → stream → registry → monitor → report` (`dvc.yaml`, `params.yaml`); `fetch_features` downloads the DINOv2 / ResNet18 files and checks them against SHA-256 pins |
 | MLflow | Experiment tracking for every offline run and every stream replay; Model Registry with `champion` and `previous` aliases, promotion and rollback |
 | Evidently AI | Data-drift and classification-performance reports; independent cross-check of the controller's drift test |
 | FastAPI | `/predict` (image), `/predict/features`, `/monitor/drift`, `/controller/decide`, `/model`, `/health` |
 | Streamlit | Console: inspect an image, replay a scenario, see registry history and Evidently reports |
 | Docker / Compose | API and console images; optional MLflow tracking server |
-| GitHub Actions | CI: Ruff lint, pytest, a model release gate on a frozen golden set, Docker build and smoke test. Also the `extract-features` workflow (DINOv2 / ResNet18 embeddings) and the `benchmark` workflow (latency with pretrained DINOv2) |
+| GitHub Actions | CI: Ruff lint and format check, pytest, a model release gate on the golden set (validation images), Docker build with DINOv2 weights baked in, and a smoke test that sends a real image to `/predict` and checks it against the published features. Also `extract-features` (DINOv2 / ResNet18 embeddings, published as a checksummed release), `benchmark` (latency) and `screenshots` (demo images of the running services) |
 
 ## Data and splits
 
@@ -71,13 +71,16 @@ flowchart LR
   defective. (`pipe_fryum` was planned but failed the leakage audit before any model was run: 384 of
   its 600 images chain into one near-duplicate group, so it was replaced by `capsules`.) Downloaded from the public AWS
   bucket by `python -m shiftguard.data`.
-- **Splits per seed:** five test seeds (0–4), three separate tuning seeds (100–102) and five check seeds (200–204) for the fresh label-rule test. Train 40%, validation 15%, test 15%, stream 30%, stratified by
+- **Splits per seed:** ten confirmatory seeds (300–309, fixed in [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md) and never used before) and three separate tuning seeds (100–102). Seeds 0–4 and 200–204 were used during development and no longer produce any reported number. Train 40%, validation 15%, test 15%, stream 30%, stratified by
   category × label. Near-identical images (32×32 grey mean absolute difference < 2) are grouped and
   always land in the same split.
 - **Leakage audit** (`results/leakage_audit.json`): zero exact and zero near-duplicate pairs cross
-  splits for all 13 seeds.
+  splits for all 13 seeds (10 confirmatory, 3 tuning).
 - **Shifts are applied after splitting** and are deterministic per image and seed:
-  `lighting` (dimmer lamp, harmless), `blur` (camera defocus, sigma 1), `heavy_blur` (sigma 2.5), `noise`, `lighting_blur`.
+  `lighting` (dimmer lamp, harmless), `blur` (camera defocus, sigma 1), `heavy_blur` (sigma 2.5), `noise`, `lighting_blur`,
+  and three **new families fixed before any model saw them**: `camera_shift` (bumped mount: rotation up
+  to 10 degrees, offset up to 12 px), `jpeg` (quality 10 compression) and `lens_dirt` (the same eight
+  dark spots on every image).
 - **Verified labels.** Production feedback is simulated by replaying VisA ground truth for a share of
   each batch, with a two-batch delay. The `contaminated` scenario flips 35% of those labels to mimic a
   faulty QA feed. This is a stand-in for a real downstream inspection station, and is said plainly
@@ -98,10 +101,17 @@ predictions, the input embeddings, and delayed verified labels.
 | R6 | Otherwise | Continue |
 
 **Promotion gate** (a candidate must pass all three):
-1. no regression on the frozen golden set (clean validation images) beyond 0.03 balanced accuracy;
+1. no regression on the golden set (the clean validation images of the seed; the same set picks the
+   threshold and calibration, and the CI release gate uses it too) beyond 0.03 balanced accuracy;
 2. at least `min_gain` balanced accuracy over the champion on held-out recent verified images (≥ 4 defects);
 3. feedback label-noise estimate ≤ `max_feedback_noise` (3-fold cross-validated disagreement between
-   the recent feedback labels and heads trained on trusted data plus the other feedback folds).
+   the recent feedback labels and heads trained on trusted data plus the other feedback folds; folds
+   are split by image, so a repeated image never sits on both sides).
+
+The gate's held-out recent images (40% of the recent images, split by image ID) are only held out for
+policies that use the gate; retraining without a gate trains on all of its feedback. Every candidate
+is built by the same recipe as the first champion: head fitted on the feedback, Platt-calibrated, and
+threshold and review band picked on the golden set, never on the training rows.
 
 **How the thresholds were chosen.** `perf_drop`, `min_gain` and `max_feedback_noise` are picked by
 the `tune` stage on tuning seeds 100–102 with a differently configured stream (change at batch 6
@@ -212,30 +222,33 @@ write-up is [`docs/REPORT.md`](docs/REPORT.md).
 
 ## Reproduce
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && pip install -e .
+Python 3.13 on Linux. Every package is pinned: `requirements.lock` is the full environment the
+results were produced with, `requirements.txt` the direct dependencies, `requirements-torch.txt`
+CPU PyTorch.
 
-dvc repro            # download VisA (1.9 GB) → splits + audit → features → offline experiments
-                     # → controller tuning (tuning seeds) → stream replay (test seeds) → registry → monitoring → tables
-pytest -q            # 30 tests: data, shifts, model, controller, drift, simulation, API
+```bash
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps
+
+export GITHUB_TOKEN=...   # read access to this private repository (for the feature release)
+dvc repro            # download VisA (1.9 GB) → splits + leakage audit → fetch DINOv2/ResNet18 features
+                     # (checksummed) + handcrafted features → offline experiments → tuning (tuning seeds)
+                     # → label-rule check → confirmatory replay (seeds 300-309) → registry → monitoring → tables
+pytest -q            # 40 tests: data, shifts, model, controller, drift, simulation, statistics, registry, API
+make lint            # ruff check + ruff format --check (same as CI)
 make gate            # release gate on the golden set (same check CI runs)
 make mlflow          # browse runs and the model registry at http://localhost:5000
-make bench           # CPU latency per image
 ```
 
-**DINOv2 and ResNet18 features.** Two equivalent ways:
-
-1. **GitHub Actions (used for the published results).** Run the `extract-features` workflow
-   (CPU, about 50 minutes). It publishes `dinov2_vits14.npz`, `resnet18.npz` and the image manifest
-   on the `features` branch.
-2. **Google Colab (GPU).** Open `notebooks/colab_extract_features.ipynb`, choose a T4 GPU runtime,
-   and add a read-only GitHub token as the Colab secret `GH_TOKEN` (the repository is private). The
-   notebook clones the repo, downloads VisA, runs the same two extraction commands (falls back to CPU
-   if no GPU is attached), can run `dvc repro` in place, and downloads the two files.
-
-Put both files into `data/features/`. Then `dvc repro` reruns training and everything after it; the
-stream stage picks the strongest available backbone automatically (DINOv2 > ResNet18 > handcrafted).
+**DINOv2 and ResNet18 features.** Embedding 4,709 images under 9 shifts is too slow for a laptop
+CPU, so the `extract-features` GitHub Actions workflow does it once (CPU runners, DINOv2 pinned to
+one commit of `facebookresearch/dinov2`) and publishes the files twice: as the immutable release
+`features-v2` (with `SHA256SUMS` and `provenance.json`: DINOv2 commit, weight checksums, PyTorch
+version) and on the `features` branch. The `fetch_features` stage downloads them (release when
+`GITHUB_TOKEN` is set, otherwise the branch through git), checks each file against the SHA-256
+pinned in `params.yaml`, and checks that they were made from the same image manifest. If anything
+is missing or different, the pipeline stops with an error; nothing falls back to another backbone.
+`notebooks/colab_reproduction.ipynb` re-extracts a sample on a Colab GPU and compares.
 
 All settings live in `params.yaml`; changing one makes `dvc repro` rerun only the affected stages.
 
@@ -245,7 +258,7 @@ All settings live in `params.yaml`; changing one makes `dvc repro` rerun only th
 make serve           # FastAPI on :8000 (loads models:/shiftguard-head@champion or models/champion.joblib)
 make console         # Streamlit console on :8501
 docker compose up --build                     # API + console
-docker compose --profile tracking up          # plus an MLflow server
+docker compose --profile tracking up mlflow   # MLflow UI over mlruns.db (run dvc repro first)
 ```
 
 ```bash

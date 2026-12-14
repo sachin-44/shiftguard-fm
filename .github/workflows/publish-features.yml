@@ -1,0 +1,65 @@
+name: publish-features
+
+# Publishes the feature files made by an extract-features run: an immutable GitHub release
+# (SHA256SUMS, provenance.json) and the `features` branch. GitHub refuses files over 100 MB in
+# git, so on the branch each .npz is stored in 90 MB parts (fetch_features joins them and checks
+# the joined file against the same SHA-256). Can also be started by hand for an earlier run.
+
+on:
+  workflow_call:
+    inputs:
+      run_id: {type: string, required: true}
+      release_tag: {type: string, required: true}
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "extract-features run whose artifacts to publish"
+        required: true
+      release_tag:
+        description: "tag for the immutable release"
+        required: true
+        default: features-v2
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/art
+          merge-multiple: true
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Checksums and provenance
+        run: |
+          cd /tmp/art
+          cmp manifest_dinov2_vits14.csv manifest_resnet18.csv
+          cp manifest_dinov2_vits14.csv manifest.csv
+          python3 -c "import json; json.dump({'run_id': '${{ inputs.run_id }}', 'commit': '${{ github.sha }}', 'backbones': [json.load(open(f'provenance_{b}.json')) for b in ('dinov2_vits14', 'resnet18')]}, open('provenance.json', 'w'), indent=2)"
+          sha256sum dinov2_vits14.npz resnet18.npz manifest.csv provenance.json > SHA256SUMS
+          cat SHA256SUMS provenance.json
+      - name: Immutable release
+        run: |
+          cd /tmp/art
+          gh release create "${{ inputs.release_tag }}" dinov2_vits14.npz resnet18.npz manifest.csv provenance.json SHA256SUMS \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Frozen features ${{ inputs.release_tag }}" \
+            --notes "DINOv2-S/14 and ResNet18 features for the 6 VisA categories, 9 shift variants. Checksums in SHA256SUMS; DINOv2 commit and weight checksums in provenance.json. Made by extract-features run ${{ inputs.run_id }}."
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Same files on the features branch (npz in 90 MB parts)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan features
+          git rm -rf --quiet . || true
+          cp /tmp/art/{manifest.csv,provenance.json,SHA256SUMS} .
+          for b in dinov2_vits14 resnet18; do split -b 90M -d /tmp/art/$b.npz $b.npz.part-; done
+          git add manifest.csv provenance.json SHA256SUMS *.part-*
+          git commit -m "Features for release ${{ inputs.release_tag }} (extract-features run ${{ inputs.run_id }}), npz split into parts"
+          git push -f origin features
