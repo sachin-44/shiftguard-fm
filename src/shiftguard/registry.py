@@ -21,6 +21,7 @@ import mlflow
 import mlflow.pyfunc
 import numpy as np
 from mlflow import MlflowClient
+from mlflow.exceptions import MlflowException
 
 from .config import load_params, path
 from .simulate import _json, available_backbone, build_world, frozen_params, make_stream, run_policy
@@ -127,6 +128,11 @@ def main() -> None:
     log: list[dict] = []
     versions: dict[str, str] = {}
 
+    # Start from an empty registered model so a rerun does not stack versions from older runs.
+    try:
+        client.delete_registered_model(name)
+    except MlflowException:
+        pass
     v1 = register(world.champion, name, {"stage": "initial", "gate": "offline"}, client)
     versions[world.champion.version] = v1
     client.set_registered_model_alias(name, "champion", v1)

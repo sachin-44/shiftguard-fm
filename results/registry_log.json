@@ -9,47 +9,27 @@
       "model": "v1",
       "registry_version": 1,
       "alias": "champion"
-    },
-    {
-      "t": 20,
-      "event": "block",
-      "model": "v2",
-      "gate": {
-        "passed": false,
-        "checks": {
-          "golden_ok": true,
-          "gain_ok": false,
-          "feedback_ok": true
-        },
-        "values": {
-          "golden_champion": 0.9192099567099568,
-          "golden_candidate": 0.90748556998557,
-          "holdout_champion": 0.7793478260869565,
-          "holdout_candidate": 0.7673913043478261,
-          "feedback_noise": 0.12,
-          "holdout_defects": 10
-        }
-      }
     }
   ],
   "summary": {
-    "seed": 0,
+    "seed": 300,
     "scenario": "failed_update",
     "policy": "shiftguard",
-    "decision_errors": 72,
-    "system_recall": 0.8125,
-    "false_reject_rate": 0.11194029850746269,
-    "review_coverage": 0.105,
-    "post_change_oracle_ba": 0.8304473304473304,
+    "decision_errors": 52,
+    "system_recall": 0.88,
+    "false_reject_rate": 0.08363636363636363,
+    "review_coverage": 0.08166666666666667,
+    "post_change_oracle_ba": 0.866089466089466,
     "recovery_batches": null,
-    "retrains": 1,
+    "retrains": 0,
     "promotions": 0,
-    "blocked": 1,
+    "blocked": 0,
     "rollbacks": 0,
-    "unnecessary_retrains": 1,
+    "unnecessary_retrains": 0,
     "harmful_updates": 0,
     "prevalence_alerts": 0,
     "label_alerts": 0,
-    "investigations": 13
+    "investigations": 15,
+    "verified_labels": 462
   }
 }

@@ -7,15 +7,15 @@
     "clean": {
       "n_stream_images": 1413,
       "evidently_drift_share_full_stream": 0.0,
-      "mean_window_drift_share": 0.05000000000000001,
+      "mean_window_drift_share": 0.037500000000000006,
       "windows_flagged_by_evidently": 0.0,
       "windows_flagged_by_controller": 0.0,
       "windows_flagged_by_evidently_400_images": 0.0
     },
     "lighting": {
       "n_stream_images": 1413,
-      "evidently_drift_share_full_stream": 0.4,
-      "mean_window_drift_share": 0.08000000000000002,
+      "evidently_drift_share_full_stream": 0.35,
+      "mean_window_drift_share": 0.08250000000000002,
       "windows_flagged_by_evidently": 0.0,
       "windows_flagged_by_controller": 0.0,
       "windows_flagged_by_evidently_400_images": 0.0
@@ -23,7 +23,7 @@
     "blur": {
       "n_stream_images": 1413,
       "evidently_drift_share_full_stream": 1.0,
-      "mean_window_drift_share": 0.755,
+      "mean_window_drift_share": 0.7549999999999999,
       "windows_flagged_by_evidently": 1.0,
       "windows_flagged_by_controller": 1.0,
       "windows_flagged_by_evidently_400_images": 1.0
@@ -31,7 +31,7 @@
     "heavy_blur": {
       "n_stream_images": 1413,
       "evidently_drift_share_full_stream": 1.0,
-      "mean_window_drift_share": 0.9925,
+      "mean_window_drift_share": 0.9974999999999999,
       "windows_flagged_by_evidently": 1.0,
       "windows_flagged_by_controller": 1.0,
       "windows_flagged_by_evidently_400_images": 1.0

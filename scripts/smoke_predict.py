@@ -36,9 +36,7 @@ print(
 )
 assert acc > 0.6, "champion predictions look broken"
 
-if not Path("tests/fixtures/golden_image.png").exists():
-    print("SKIPPED real-image check: tests/fixtures/golden_image.png not exported yet (registry stage)")
-    sys.exit(0)
+assert Path("tests/fixtures/golden_image.png").exists(), "missing tests/fixtures/golden_image.png"
 raw = open("tests/fixtures/golden_image.png", "rb").read()
 r = requests.post(f"{url}/predict", files={"file": ("golden.png", raw, "image/png")}, timeout=300)
 r.raise_for_status()
