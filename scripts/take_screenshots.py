@@ -57,6 +57,9 @@ def close_assistant(page: Page) -> None:
     """
     try:
         page.wait_for_timeout(1500)
+        if not page.get_by_placeholder("Ask a question").first.is_visible():
+            print("assistant panel not open")
+            return
         width = page.viewport_size["width"]
         best = None
         for b in page.locator("button").all():
