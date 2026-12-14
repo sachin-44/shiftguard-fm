@@ -328,6 +328,10 @@ stages:
   report:
     cmd: python -m shiftguard.report
     deps:
+    - path: results/latency_runner.json
+      hash: md5
+      md5: 83f272c543c7919268c0f96a28ded7be
+      size: 314
     - path: results/leakage_audit.json
       hash: md5
       md5: c180aa74071b01fc6df67ea7f53c83ae
@@ -367,8 +371,8 @@ stages:
     outs:
     - path: docs/RESULTS.md
       hash: md5
-      md5: 51e2cf34388e51d502d6382b99b719ec
-      size: 20490
+      md5: 7828bb26bc29fa3acf4c988b8c71a997
+      size: 20774
   tune:
     cmd: python -m shiftguard.tune
     deps:

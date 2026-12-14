@@ -213,6 +213,16 @@ Agreement between Evidently and the controller's drift test: 1.00
 
 Why a condition can drift on the whole stream but not in one window: the KS test's power depends on sample size. The whole-stream test uses every stream image; a window has far fewer, so the same small shift crosses p < 0.05 on fewer columns and stays under the 50% rule. This is a deliberate trade: a 100-image window reacts within 4 batches but misses weak shifts. Weak shifts that do hurt accuracy are still caught by the controller's label-based performance check.
 
+## Latency on the GitHub Actions runner (pretrained DINOv2 weights)
+
+| Component | ms/image |
+|---|---|
+| handcrafted_features | 31.65 |
+| dinov2_vits14 | 106.99 |
+| head_and_decision | 0.23 |
+
+DINOv2 weights: pretrained; CPU: AMD EPYC 9V45 96-Core Processor, 2 cores, batch size 1.
+
 ## Latency in the development container
 
 | Component | ms/image |

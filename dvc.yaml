@@ -140,6 +140,7 @@ stages:
       - results/monitoring_summary.json
       - results/tuning/grid.csv
       - results/tuning/selected.json
+      - results/latency_runner.json
       - results/tuning/policy_check.csv
     outs:
       - docs/RESULTS.md:

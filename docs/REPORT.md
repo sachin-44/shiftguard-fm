@@ -124,8 +124,8 @@ on clean images (ECE 0.045 → 0.022) without changing the ranking.
 - Test seeds 0–2 and the test scenarios were seen while the system was built; rule R2 and the gate
   fix were designed after seeing the contaminated test scenario and then checked on the tuning
   scenarios. Test seeds 3–4 and the tuned thresholds are untouched by development.
-- DINOv2 latency with pretrained weights is measured on the GitHub Actions runner
-  (`results/latency_runner.json`); the development container could only time the same architecture
+- DINOv2 latency with pretrained weights, measured on the 2-core GitHub Actions runner, is 107 ms
+  per image plus 0.23 ms for the head (`results/latency_runner.json`); the development container could only time the same architecture
   with random weights.
 - Extend to more VisA categories and more seeds to tighten the intervals, and give the gate a
   check of the packaged artifact so a faulty build is caught before promotion rather than after.

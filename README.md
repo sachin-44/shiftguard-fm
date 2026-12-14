@@ -255,8 +255,9 @@ curl -F "file=@part.png" localhost:8000/predict
   CPU runner (its manifest matched the local one byte for byte). The Colab notebook runs the same
   commands on a GPU; it is provided and checked for syntax, but the published numbers did not come
   from a Colab run.
-- **Latency.** `results/latency_runner.json` is measured on the GitHub Actions runner with the
-  pretrained DINOv2 weights (`benchmark` workflow). The development-container numbers in
+- **Latency.** Measured on the GitHub Actions runner (2 cores, AMD EPYC) with the pretrained DINOv2
+  weights by the `benchmark` workflow: 107 ms per image for DINOv2-S/14 and 0.23 ms for the head and
+  decision, batch size 1 (`results/latency_runner.json`). The development-container numbers in
   `results/latency.json` used random weights because the weights could not be downloaded there
   (compute does not depend on the weight values).
 - **What was seen during development.** Test seeds 0–2 and the six test scenarios were used while
