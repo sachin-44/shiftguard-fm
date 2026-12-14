@@ -11,7 +11,7 @@ import hashlib
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-VARIANTS = ("clean", "lighting", "blur", "noise", "lighting_blur")
+VARIANTS = ("clean", "lighting", "blur", "noise", "lighting_blur", "heavy_blur")
 
 
 def _rng(image_id: str, variant: str) -> np.random.Generator:
@@ -51,6 +51,8 @@ def apply(img: np.ndarray, variant: str, image_id: str, cfg: dict) -> np.ndarray
         return blur(img, **cfg["blur"])
     if variant == "noise":
         return noise(img, cfg["noise"]["sigma"], _rng(image_id, variant))
+    if variant == "heavy_blur":
+        return blur(img, **cfg["heavy_blur"])
     if variant == "lighting_blur":
         return blur(lighting(img, **cfg["lighting"]), **cfg["blur"])
     raise ValueError(f"unknown variant {variant!r}")

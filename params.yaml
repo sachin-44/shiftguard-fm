@@ -17,20 +17,31 @@ tuning:                     # controller thresholds are chosen ONLY on these, th
     harmful_update: 25      # one harmful promotion is treated as costly as 25 wrong decisions
     unnecessary_retrain: 10
 
+check:
+  # PRE-REGISTERED before any run (commit "Pre-register..."): a fresh test of the label-quality
+  # rule R2 on settings it was never designed or tuned on. New seeds (new splits and streams)
+  # and two new contamination rates. The rule and all thresholds stay frozen; whatever comes
+  # out is reported.
+  seeds: [200, 201, 202, 203, 204]
+  contamination: [0.15, 0.50]
+  scenario: contaminated
+  policies: [static, drift_only, shiftguard, sg_no_label_check]
+
 data:
   url: https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar
   raw_dir: data/raw
   processed_dir: data/processed
-  categories: [pcb1, cashew, candle]
+  categories: [pcb1, cashew, candle, chewinggum, fryum, pipe_fryum]
   image_size: 224
   # stratified by (category, label); stream = pool the live simulation draws from
   fractions: {train: 0.40, val: 0.15, test: 0.15, stream: 0.30}
 
 shifts:
   # fixed, seeded image transforms, applied AFTER splitting (see src/shiftguard/shifts.py)
-  variants: [clean, lighting, blur, noise, lighting_blur]
+  variants: [clean, lighting, blur, noise, lighting_blur, heavy_blur]
   lighting: {gain: 0.80, contrast: 0.90, warm_cast: 0.0}   # dimmer lamp: visible drift, little harm
   blur: {sigma: 1.0}                                      # defocus: drift that hurts accuracy
+  heavy_blur: {sigma: 2.5}                                # PRE-REGISTERED: strong defocus meant to exceed what frozen DINOv2 absorbs
   noise: {sigma: 12.0}
 
 features:

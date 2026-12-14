@@ -2,7 +2,12 @@ import numpy as np
 
 from shiftguard import shifts
 
-CFG = {"lighting": {"gain": 0.8, "contrast": 0.9, "warm_cast": 0.0}, "blur": {"sigma": 1.0}, "noise": {"sigma": 12.0}}
+CFG = {
+    "lighting": {"gain": 0.8, "contrast": 0.9, "warm_cast": 0.0},
+    "blur": {"sigma": 1.0},
+    "heavy_blur": {"sigma": 2.5},
+    "noise": {"sigma": 12.0},
+}
 IMG = (np.random.default_rng(0).random((64, 64, 3)) * 255).astype(np.uint8)
 
 

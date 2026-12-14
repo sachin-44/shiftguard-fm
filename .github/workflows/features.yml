@@ -1,8 +1,9 @@
 name: extract-features
 
-# Extracts frozen DINOv2-S/14 and ResNet18 features for the VisA subset on a CPU runner
-# (no GPU needed for 2,804 images) and publishes them on the `features` branch, so the
-# rest of the pipeline can run anywhere with `dvc repro`. Equivalent to the Colab notebook.
+# Extracts frozen DINOv2-S/14 and ResNet18 features for the VisA subset on CPU runners
+# (no GPU needed) and publishes them on the `features` branch, so the rest of the pipeline
+# can run anywhere with `dvc repro`. Equivalent to the Colab notebook. The two backbones run
+# in parallel jobs; both rebuild the same manifest from params.yaml.
 
 on:
   workflow_dispatch:
@@ -16,7 +17,10 @@ permissions:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
+    strategy:
+      matrix:
+        backbone: [dinov2_vits14, resnet18]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,29 +34,36 @@ jobs:
         run: python -m shiftguard.data
         env:
           PYTHONPATH: src
-      - name: DINOv2-S/14 features
-        run: python -m shiftguard.features --backbone dinov2_vits14
+      - name: Features
+        run: python -m shiftguard.features --backbone ${{ matrix.backbone }}
         env:
           PYTHONPATH: src
-      - name: ResNet18 features
-        run: python -m shiftguard.features --backbone resnet18
-        env:
-          PYTHONPATH: src
+      - run: cp data/processed/manifest.csv data/features/manifest_${{ matrix.backbone }}.csv
       - uses: actions/upload-artifact@v4
         with:
-          name: features
+          name: features-${{ matrix.backbone }}
           path: |
-            data/features/dinov2_vits14.npz
-            data/features/resnet18.npz
-            data/processed/manifest.csv
+            data/features/${{ matrix.backbone }}.npz
+            data/features/manifest_${{ matrix.backbone }}.csv
+
+  publish:
+    needs: extract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/art
+          merge-multiple: true
       - name: Publish to the features branch
         run: |
-          mkdir /tmp/pub && cp data/features/dinov2_vits14.npz data/features/resnet18.npz data/processed/manifest.csv /tmp/pub/
+          cmp /tmp/art/manifest_dinov2_vits14.csv /tmp/art/manifest_resnet18.csv
+          cp /tmp/art/manifest_dinov2_vits14.csv /tmp/art/manifest.csv
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --orphan features
           git rm -rf --quiet . || true
-          cp /tmp/pub/* .
+          cp /tmp/art/dinov2_vits14.npz /tmp/art/resnet18.npz /tmp/art/manifest.csv .
           git add dinov2_vits14.npz resnet18.npz manifest.csv
-          git commit -m "Frozen DINOv2-S/14 and ResNet18 features for VisA pcb1, cashew, candle (run ${{ github.run_id }})"
+          git commit -m "Frozen DINOv2-S/14 and ResNet18 features for 6 VisA categories (run ${{ github.run_id }})"
           git push -f origin features

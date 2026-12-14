@@ -38,7 +38,11 @@ from .config import load_params, path
 from .drift import DriftMonitor
 from .model import build_deployable, fit_head
 
-SCENARIOS = ["stable", "lighting", "prevalence", "blur", "contaminated", "failed_update"]
+# the six scenarios used for tuning and for the main comparison
+TUNING_SCENARIOS = ["stable", "lighting", "prevalence", "blur", "contaminated", "failed_update"]
+# heavy_blur is PRE-REGISTERED and held out: never used for tuning or design. It is the case
+# where retraining is expected to help (a defocus strong enough to hurt frozen DINOv2).
+SCENARIOS = TUNING_SCENARIOS + ["heavy_blur"]
 POLICIES = [
     "static",
     "drift_only",
@@ -73,6 +77,8 @@ def scenario_plan(name: str, t: int, cfg: dict) -> dict:
         variant = "lighting"
     if after and name in ("blur", "contaminated", "failed_update"):
         variant = "blur"
+    if after and name == "heavy_blur":
+        variant = "heavy_blur"
     rate = cfg["high_defect_rate"] if (after and name == "prevalence") else cfg["base_defect_rate"]
     return {"variant": variant, "rate": rate, "contaminate": after and name == "contaminated"}
 

@@ -7,6 +7,7 @@ stages:
       - data
       - seeds
       - tuning.seeds
+      - check.seeds
     outs:
       - data/raw:
           persist: true
@@ -68,6 +69,27 @@ stages:
       - results/tuning/selected.json:
           cache: false
       - results/tuning/policy_check.csv:
+          cache: false
+
+  check:
+    # pre-registered fresh test of the label-quality rule (new seeds, new contamination rates)
+    cmd: python -m shiftguard.check
+    deps:
+      - data/features
+      - data/processed
+      - src/shiftguard/check.py
+      - src/shiftguard/simulate.py
+      - src/shiftguard/controller.py
+      - results/tuning/selected.json
+    params:
+      - check
+      - stream
+      - controller
+      - model
+    outs:
+      - results/check/check_runs.csv:
+          cache: false
+      - results/check/check_summary.csv:
           cache: false
 
   stream:
@@ -142,6 +164,7 @@ stages:
       - results/tuning/selected.json
       - results/latency_runner.json
       - results/tuning/policy_check.csv
+      - results/check/check_summary.csv
     outs:
       - docs/RESULTS.md:
           cache: false

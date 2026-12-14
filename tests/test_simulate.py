@@ -15,6 +15,7 @@ def world():
     y = (rng.random(n) < 0.12).astype(int)
     base = rng.normal(0, 1, (n, d)) + y[:, None] * 1.0
     F = {"clean": base, "lighting": base + 0.3, "blur": base * 0.5 + rng.normal(0, 1, (n, d)) * 0.8 + 0.6}
+    F["heavy_blur"] = base * 0.3 + rng.normal(0, 1, (n, d)) * 1.2 + 0.9
     split = rng.choice(["train", "val", "test", "stream"], n, p=[0.4, 0.15, 0.15, 0.3])
     idx = {s: np.nonzero(split == s)[0] for s in ("train", "val", "test", "stream")}
     head = fit_head(F["clean"][idx["train"]], y[idx["train"]], 16, 1.0, 0)

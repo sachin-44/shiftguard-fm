@@ -21,7 +21,7 @@ import json
 import pandas as pd
 
 from .config import load_params, path
-from .simulate import SCENARIOS, available_backbone, build_world, make_stream, run_policy
+from .simulate import TUNING_SCENARIOS, available_backbone, build_world, make_stream, run_policy
 
 
 def _set(cfg: dict, key: str, value) -> None:
@@ -40,7 +40,7 @@ def evaluate(p: dict, backbone: str, overrides: dict, seed: int, policy: str | N
     w = p["tuning"]["cost"]
     tot = {"decision_errors": 0, "harmful_updates": 0, "unnecessary_retrains": 0}
     per_scenario = {}
-    for scenario in SCENARIOS:
+    for scenario in TUNING_SCENARIOS:
         out, _ = run_policy(world, make_stream(world, scenario, seed), scenario, policy or p["tuning"]["policy"], seed)
         per_scenario[scenario] = out
         for k in tot:
