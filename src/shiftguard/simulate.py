@@ -36,7 +36,7 @@ from sklearn.metrics import balanced_accuracy_score, f1_score
 from . import controller as C
 from .config import load_params, path
 from .drift import DriftMonitor
-from .model import build_deployable, fit_head
+from .model import calibrated_deployable, fit_head
 
 # the six scenarios used for tuning and for the main comparison
 TUNING_SCENARIOS = ["stable", "lighting", "prevalence", "blur", "contaminated", "failed_update"]
@@ -165,6 +165,7 @@ def run_policy(
                 "prevalence_alerts",
                 "label_alerts",
                 "investigations",
+                "verified_labels",
             ],
             0,
         ),
@@ -205,6 +206,7 @@ def run_policy(
         rate = 1.0 if (t <= label_boost_until and policy != "sg_no_investigate") else cfg["label_rate"]
         for j in np.nonzero(b["label_coin"] < rate)[0]:
             labelled.append((t, int(b["items"][j]), int(b["y_feedback"][j])))
+            counts["verified_labels"] += 1  # human QA cost: INVESTIGATE buys extra labels
         arrived = [(bt, i, lab) for bt, i, lab in labelled if bt <= t - cfg["label_delay"]]
 
         # ---------------------------------------------------------- signals
@@ -220,6 +222,7 @@ def run_policy(
         if window:
             Xw = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in window])
             yw = np.array([lab for *_, lab in window])
+            gw = np.array([i for _, i, _ in window])  # image ids: the same image can recur in the stream
             s.verified_defect_rate = float(yw.mean())
             if len(yw) >= ccfg["min_labels"] and yw.sum() >= ccfg["min_defects"] and yw.sum() < len(yw):
                 pw = champ.proba(Xw) >= champ.threshold
@@ -238,7 +241,7 @@ def run_policy(
         if s.perf_degraded and not in_cooldown and policy not in ("static", "drift_only", "sg_no_label_check"):
             # Are the labels that triggered the alarm themselves trustworthy? (recent window only)
             s.label_noise = C.feedback_noise(
-                world.F["clean"][world.idx["train"]], world.y[world.idx["train"]], Xw, yw, noise_fit, seed=seed
+                world.F["clean"][world.idx["train"]], world.y[world.idx["train"]], Xw, yw, noise_fit, seed=seed, groups=gw
             )
             s.label_noise_high = s.label_noise > ccfg["gate"]["max_feedback_noise"]
         if promoted_at is not None and previous is not None and policy not in ("sg_no_rollback", "drift_only"):
@@ -283,35 +286,47 @@ def run_policy(
             fb = arrived[-400:]
             Xf = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in fb])
             yf = np.array([lab for *_, lab in fb])
-            # hold out 40% of the RECENT verified images (current conditions) for the gate
-            recent_fb = np.array([bt > t - cfg["label_delay"] - 2 * ccfg["perf_window"] for bt, *_ in fb])
-            hold = recent_fb & (rng.random(len(fb)) < 0.4)
-            tr = world.idx["train"]
-            Xtr = np.concatenate([world.F["clean"][tr], Xf[~hold]])
-            ytr = np.concatenate([world.y[tr], yf[~hold]])
-            w = np.concatenate([np.ones(len(tr)), np.full((~hold).sum(), 3.0)])
-            head = fit_head(Xtr, ytr, p["model"]["pca_components"], p["model"]["C"], seed, sample_weight=w)
-            Xthr = np.concatenate([golden[0], Xf[~hold]])
-            ythr = np.concatenate([golden[1], yf[~hold]])
-            cand = build_deployable(
-                head,
-                Xthr,
-                ythr,
-                champ.backbone,
-                0.0 if policy == "sg_no_abstain" else p["model"]["review_rate"],
-                f"v{version + 1}",
-            )
-            # keep the champion's validation baseline semantics: measure the candidate on the golden set
-            gp = cand.proba(golden[0])
-            cand.baseline["balanced_acc"] = float(balanced_accuracy_score(golden[1], gp >= cand.threshold))
-            cand.baseline["f1"] = float(f1_score(golden[1], gp >= cand.threshold))
+            items_f = np.array([i for _, i, _ in fb])
             use_gate = policy not in ("drift_only", "sg_no_gate")
+            hold = np.zeros(len(fb), dtype=bool)
+            train_rows = np.ones(len(fb), dtype=bool)
+            if use_gate:
+                # hold out 40% of the IMAGES seen recently (current conditions) for the gate; an image
+                # that recurs in the stream is either all in the holdout or all in training
+                recent_fb = np.array([bt > t - cfg["label_delay"] - 2 * ccfg["perf_window"] for bt, *_ in fb])
+                recent_items = np.unique(items_f[recent_fb])
+                hold_items = recent_items[rng.random(len(recent_items)) < 0.4]
+                in_hold = np.isin(items_f, hold_items)
+                hold = recent_fb & in_hold
+                train_rows = ~in_hold
+            # policies without a gate train on all of their verified feedback
+            tr = world.idx["train"]
+            Xtr = np.concatenate([world.F["clean"][tr], Xf[train_rows]])
+            ytr = np.concatenate([world.y[tr], yf[train_rows]])
+            w = np.concatenate([np.ones(len(tr)), np.full(train_rows.sum(), 3.0)])
+            # same recipe as the initial champion: Platt calibration, threshold and review band on the
+            # clean golden images only (never on the rows the head was fitted on)
+            cand = calibrated_deployable(
+                Xtr,
+                ytr,
+                golden[0],
+                golden[1],
+                champ.backbone,
+                p["model"],
+                seed,
+                f"v{version + 1}",
+                review_rate=0.0 if policy == "sg_no_abstain" else None,
+                sample_weight=w,
+            )
             if use_gate:
                 if s.label_noise is None:  # label check ablated: the gate estimates it on the recent window
                     rw = [(bt, i, lab) for bt, i, lab in arrived if bt > t - cfg["label_delay"] - ccfg["perf_window"]]
                     Xn = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in rw])
                     yn = np.array([lab for *_, lab in rw])
-                    s.label_noise = C.feedback_noise(world.F["clean"][tr], world.y[tr], Xn, yn, noise_fit, seed=seed)
+                    gn = np.array([i for _, i, _ in rw])
+                    s.label_noise = C.feedback_noise(
+                        world.F["clean"][tr], world.y[tr], Xn, yn, noise_fit, seed=seed, groups=gn
+                    )
                 noise = s.label_noise
                 gate_info = C.gate(champ, cand, golden, (Xf[hold], yf[hold]), noise, ccfg["gate"])
             if not use_gate or gate_info["passed"]:
@@ -363,15 +378,15 @@ def run_policy(
 
 
 def build_world(p: dict, backbone: str, seed: int) -> World:
-    from .model import build_deployable as bd
-
     proc = path(p["data"]["processed_dir"], "x").parent
     y = pd.read_csv(proc / "manifest.csv")["label"].to_numpy()
     split = pd.read_csv(proc / "splits.csv")[f"seed_{seed}"].to_numpy()
     idx = {s: np.nonzero(split == s)[0] for s in ("train", "val", "test", "stream")}
     F = dict(np.load(path(p["features"]["dir"], f"{backbone}.npz")))
-    head = fit_head(F["clean"][idx["train"]], y[idx["train"]], p["model"]["pca_components"], p["model"]["C"], seed)
-    champ = bd(head, F["clean"][idx["val"]], y[idx["val"]], backbone, p["model"]["review_rate"], "v1")
+    # the same calibrated recipe as E4 (train.py) and as every retrained candidate
+    champ = calibrated_deployable(
+        F["clean"][idx["train"]], y[idx["train"]], F["clean"][idx["val"]], y[idx["val"]], backbone, p["model"], seed, "v1"
+    )
     c = p["controller"]
     mon = DriftMonitor(c["drift_pcs"], c["drift_alpha"], c["drift_share"], seed).fit(F["clean"][idx["train"]])
     return World(F, y, idx, champ, mon, p)
@@ -406,6 +421,8 @@ def summarise(df: pd.DataFrame) -> pd.DataFrame:
         "blocked",
         "rollbacks",
         "recovery_batches",
+        "verified_labels",
+        "investigations",
     ]
     rows = []
     for (sc, pol), g in df.groupby(["scenario", "policy"], sort=False):
@@ -480,11 +497,17 @@ def frozen_params(p: dict) -> dict:
 
 
 def available_backbone(p: dict) -> str:
-    """Best backbone whose features exist (DINOv2 first)."""
-    for b in ("dinov2_vits14", "resnet18", "handcrafted"):
-        if path(p["features"]["dir"], f"{b}.npz").exists():
-            return b
-    raise FileNotFoundError("no features found; run the features stage")
+    """The production backbone named in params.yaml (`model.backbone`). There is no silent
+    fallback: if its features are missing the pipeline stops and says how to get them."""
+    b = p["model"]["backbone"]
+    f = path(p["features"]["dir"], f"{b}.npz")
+    if not f.exists():
+        raise FileNotFoundError(
+            f"{f} is missing. Run `dvc repro fetch_features` (copies the features published by the "
+            "extract-features workflow), or run notebooks/colab_extract_features.ipynb. To run the whole "
+            "pipeline on the handcrafted baseline instead, set model.backbone: handcrafted in params.yaml."
+        )
+    return b
 
 
 if __name__ == "__main__":

@@ -14,4 +14,12 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]
 testpaths = ["tests"]
-filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning", "ignore::UserWarning"]
+# Only third-party deprecation notices are silenced; warnings from this package still show.
+filterwarnings = [
+    "ignore::DeprecationWarning:fastapi.*",
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore:Using `httpx` with `starlette.testclient`",
+    "ignore::DeprecationWarning:sqlalchemy.*",
+    "ignore:.*SADeprecationWarning",
+    "ignore:Add type hints to the `predict` method:UserWarning",
+]

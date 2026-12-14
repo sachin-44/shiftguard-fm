@@ -1,7 +1,9 @@
 """Stage `registry`: MLflow Model Registry with a `champion` alias, gated promotion and rollback.
 
-1. Registers the initial champion (from the train stage) as version 1, alias `champion`.
-2. Replays the `failed_update` scenario (seed 0) with the ShiftGuard controller. Every
+1. Registers the initial champion as version 1, alias `champion`. It is built by
+   simulate.build_world with the same calibrated recipe as E4 (Platt scaling on the clean
+   validation images), so the registered, replayed and served models are all calibrated.
+2. Replays the `failed_update` scenario (first evaluation seed) with the ShiftGuard controller. Every
    promotion registers a new version and moves `champion`; a blocked candidate is logged
    but never registered; a rollback moves `champion` back to the previous version.
 3. Writes results/registry_log.json and exports the final champion to
@@ -57,24 +59,10 @@ def register(model, name: str, tags: dict, client: MlflowClient) -> str:
     return mv.version
 
 
-def main() -> None:
-    p = frozen_params(load_params())
-    name = p["mlflow"]["model_name"]
-    mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
-    mlflow.set_experiment("registry")
-    client = MlflowClient()
-    backbone = available_backbone(p)
-    seed = p["seeds"][0]
-    world = build_world(p, backbone, seed)
-    log: list[dict] = []
-    versions: dict[str, str] = {}
-
-    v1 = register(world.champion, name, {"stage": "initial", "gate": "offline"}, client)
-    versions[world.champion.version] = v1
-    client.set_registered_model_alias(name, "champion", v1)
-    log.append(
-        {"t": None, "event": "register", "model": world.champion.version, "registry_version": v1, "alias": "champion"}
-    )
+def registry_events(client: MlflowClient, name: str, versions: dict, log: list):
+    """Callback for simulate.run_policy that mirrors controller events into the registry:
+    promote = register a new version, move `previous` to the old champion and `champion` to the
+    new one; block = log only (nothing registered); rollback = move `champion` back."""
 
     def on_event(kind, t, model, info):
         if kind == "promote":
@@ -101,6 +89,30 @@ def main() -> None:
             log.append(
                 {"t": t, "event": "rollback", "from": info["from"], "to": info["to"], "registry_version": target}
             )
+
+    return on_event
+
+
+def main() -> None:
+    p = frozen_params(load_params())
+    name = p["mlflow"]["model_name"]
+    mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
+    mlflow.set_experiment("registry")
+    client = MlflowClient()
+    backbone = available_backbone(p)
+    seed = p["seeds"][0]
+    world = build_world(p, backbone, seed)
+    log: list[dict] = []
+    versions: dict[str, str] = {}
+
+    v1 = register(world.champion, name, {"stage": "initial", "gate": "offline"}, client)
+    versions[world.champion.version] = v1
+    client.set_registered_model_alias(name, "champion", v1)
+    log.append(
+        {"t": None, "event": "register", "model": world.champion.version, "registry_version": v1, "alias": "champion"}
+    )
+
+    on_event = registry_events(client, name, versions, log)
 
     stream = make_stream(world, "failed_update", seed)
     summary, trace = run_policy(world, stream, "failed_update", "shiftguard", seed, on_event=on_event)

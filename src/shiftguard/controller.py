@@ -109,7 +109,7 @@ def verified_degradation(
     return ba, bool(ba < baseline - drop and upper < baseline)
 
 
-def feedback_noise(X_base, y_base, X_fb, y_fb, fit, folds: int = 3, seed: int = 0) -> float:
+def feedback_noise(X_base, y_base, X_fb, y_fb, fit, folds: int = 3, seed: int = 0, groups=None) -> float:
     """Cross-validated label-noise estimate for the verified feedback (confident-learning style).
 
     Each feedback fold is predicted by a head trained on the trusted training images plus the
@@ -117,17 +117,27 @@ def feedback_noise(X_base, y_base, X_fb, y_fb, fit, folds: int = 3, seed: int = 
     stays low; randomly flipped labels are not, so disagreement jumps. Unlike comparing with
     the current champion, this does not confuse "the champion is wrong under the new
     conditions" with "the labels are wrong".
+
+    groups: image ids. The stream can show the same image twice, so folds are split by image
+    (StratifiedGroupKFold); otherwise a copy of the predicted image would sit in the fitting fold.
+
+    Threshold: the heads use class_weight="balanced", which multiplies the odds by n_normal /
+    n_defect. Predicting the most likely label (what a disagreement rate needs) therefore means
+    p >= 1 - prevalence of the fitting labels, not p >= 0.5.
     """
-    from sklearn.model_selection import StratifiedKFold
+    from sklearn.model_selection import StratifiedGroupKFold
 
     y_fb = np.asarray(y_fb)
-    if np.bincount(y_fb, minlength=2).min() < folds:
+    groups = np.arange(len(y_fb)) if groups is None else np.asarray(groups)
+    n_groups_per_class = [len(np.unique(groups[y_fb == c])) for c in (0, 1)]
+    if min(n_groups_per_class) < folds:
         return 0.0
-    pred = np.zeros(len(y_fb))
-    for a, b in StratifiedKFold(folds, shuffle=True, random_state=seed).split(X_fb, y_fb):
-        head = fit(np.concatenate([X_base, X_fb[a]]), np.concatenate([y_base, y_fb[a]]))
-        pred[b] = head.predict_proba(X_fb[b])[:, 1]
-    return float(((pred >= 0.5).astype(int) != y_fb).mean())
+    pred = np.zeros(len(y_fb), dtype=int)
+    for a, b in StratifiedGroupKFold(folds, shuffle=True, random_state=seed).split(X_fb, y_fb, groups):
+        y_fit = np.concatenate([y_base, y_fb[a]])
+        head = fit(np.concatenate([X_base, X_fb[a]]), y_fit)
+        pred[b] = head.predict_proba(X_fb[b])[:, 1] >= 1.0 - y_fit.mean()
+    return float((pred != y_fb).mean())
 
 
 def gate(champion, candidate, golden: tuple, holdout: tuple, noise: float, cfg: dict) -> dict:

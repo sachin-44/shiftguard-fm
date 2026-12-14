@@ -12,7 +12,7 @@ from shiftguard.drift import DriftMonitor
 def client(tmp_path, monkeypatch, model):
     joblib.dump(model, tmp_path / "m.joblib")
     joblib.dump(
-        DriftMonitor(5).fit(np.random.default_rng(0).normal(size=(200, model.head.n_features_in_))),
+        DriftMonitor(5).fit(np.random.default_rng(0).normal(size=(200, model.n_features))),
         tmp_path / "d.joblib",
     )
     monkeypatch.setenv("MODEL_PATH", str(tmp_path / "m.joblib"))
@@ -34,6 +34,8 @@ def test_endpoints(tmp_path, monkeypatch, trained):
         assert "drift" in c.post("/monitor/drift", json={"features": Xv[:50].tolist()}).json()
         assert len(c.get("/controller/table").json()) == len(C.DECISION_TABLE)
         assert c.post("/controller/decide", json={"input_drift": True}).json()["action"] == "investigate"
+        r2 = {"perf_degraded": True, "label_noise_high": True}
+        assert c.post("/controller/decide", json=r2).json() == {"rule": "R2", "action": C.ALERT_LABELS}
 
 
 def test_predict_image_with_handcrafted_model(tmp_path, monkeypatch, trained):

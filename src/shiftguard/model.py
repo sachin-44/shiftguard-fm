@@ -28,6 +28,7 @@ DECISIONS = ("normal", "defect", "review")
 
 
 def make_head(n_features: int, pca_components: int, C: float, seed: int) -> Pipeline:
+    # params.yaml keeps the familiar inverse strength C; scikit-learn 1.10 takes alpha = 1 / C
     k = min(pca_components, n_features)
     return Pipeline(
         [
@@ -35,7 +36,7 @@ def make_head(n_features: int, pca_components: int, C: float, seed: int) -> Pipe
             ("pca", PCA(n_components=k, random_state=seed)),
             (
                 "clf",
-                LogisticRegression(C=C, class_weight="balanced", max_iter=5000, random_state=seed),
+                LogisticRegression(alpha=1.0 / C, class_weight="balanced", max_iter=5000, random_state=seed),
             ),
         ]
     )
@@ -123,10 +124,31 @@ class DeployedModel:
     def proba(self, X) -> np.ndarray:
         return self.head.predict_proba(X)[:, 1]
 
+    @property
+    def n_features(self) -> int:
+        return int(self.head.n_features_in_)
+
+    @property
+    def calibrated(self) -> bool:
+        return isinstance(self.head, CalibratedClassifierCV)
+
     def decide(self, p: np.ndarray) -> np.ndarray:
         d = np.where(p >= self.threshold, "defect", "normal").astype(object)
         d[np.abs(p - self.threshold) < self.margin] = "review"
         return d
+
+
+def calibrated_deployable(
+    X_tr, y_tr, X_val, y_val, backbone: str, mcfg: dict, seed: int, version: str, review_rate=None, sample_weight=None
+):
+    """The one recipe used everywhere a model is deployed (initial champion, retrained
+    candidates, registry, API): fit the head on the training rows, Platt-calibrate it on the
+    clean validation (golden) images, then pick the threshold and review band on those same
+    images. The training rows never pick the threshold."""
+    head = fit_head(X_tr, y_tr, mcfg["pca_components"], mcfg["C"], seed, sample_weight=sample_weight)
+    cal = calibrate(head, X_val, y_val)
+    rr = mcfg["review_rate"] if review_rate is None else review_rate
+    return build_deployable(cal, X_val, y_val, backbone, rr, version)
 
 
 def build_deployable(head, X_val, y_val, backbone: str, review_rate: float, version: str = "unregistered"):

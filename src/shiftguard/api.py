@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import io
 import os
+from contextlib import asynccontextmanager
 import time
 from pathlib import Path
 
@@ -24,7 +25,13 @@ from . import __version__
 from . import controller as C
 from .config import ROOT
 
-app = FastAPI(title="ShiftGuard-FM", version=__version__)
+@asynccontextmanager
+async def lifespan(_app):
+    _startup()
+    yield
+
+
+app = FastAPI(title="ShiftGuard-FM", version=__version__, lifespan=lifespan)
 STATE: dict = {"model": None, "monitor": None, "source": None, "backbone_model": None}
 
 
@@ -44,11 +51,19 @@ def load_model():
     return joblib.load(path), str(path)
 
 
-@app.on_event("startup")
 def _startup() -> None:
     STATE["model"], STATE["source"] = load_model()
     mon = Path(os.environ.get("MONITOR_PATH", ROOT / "models" / "drift_monitor.joblib"))
     STATE["monitor"] = joblib.load(mon) if mon.exists() else None
+    # Load the image backbone now, not inside the first /predict request (the Docker image
+    # pre-fetches the DINOv2 weights at build time). SHIFTGUARD_LAZY_BACKBONE=1 skips this.
+    if STATE["model"].backbone != "handcrafted" and os.environ.get("SHIFTGUARD_LAZY_BACKBONE") != "1":
+        try:
+            from .features import load_backbone
+
+            STATE["backbone_model"] = load_backbone(STATE["model"].backbone)
+        except Exception as e:  # noqa: BLE001 (feature-vector endpoints still work without torch)
+            print(f"backbone not loaded at startup ({e}); /predict will try again on first use")
 
 
 def featurize(img: np.ndarray) -> np.ndarray:
@@ -75,6 +90,7 @@ class SignalsIn(BaseModel):
     perf_degraded: bool | None = None
     prevalence_shift: bool = False
     watch_regression: bool = False
+    label_noise_high: bool = False
     in_cooldown: bool = False
 
 
@@ -92,14 +108,15 @@ def model_info() -> dict:
         "backbone": m.backbone,
         "threshold": m.threshold,
         "review_margin": m.margin,
+        "calibrated": m.calibrated,
         "validation_metrics": m.baseline,
     }
 
 
 @app.post("/predict")
-async def predict(file: UploadFile = File(...)) -> dict:
+def predict(file: UploadFile = File(...)) -> dict:  # sync: FastAPI runs it in a worker thread
     try:
-        img = Image.open(io.BytesIO(await file.read())).convert("RGB").resize((224, 224), Image.BICUBIC)
+        img = Image.open(io.BytesIO(file.file.read())).convert("RGB").resize((224, 224), Image.BICUBIC)
     except Exception as e:  # noqa: BLE001
         raise HTTPException(400, f"not an image: {e}") from e
     t0 = time.perf_counter()
@@ -118,8 +135,8 @@ async def predict(file: UploadFile = File(...)) -> dict:
 def predict_features(batch: FeatureBatch) -> dict:
     m = STATE["model"]
     X = np.asarray(batch.features, dtype=np.float32)
-    if X.ndim != 2 or X.shape[1] != m.head.n_features_in_:
-        raise HTTPException(422, f"expected rows of {m.head.n_features_in_} features")
+    if X.ndim != 2 or X.shape[1] != m.n_features:
+        raise HTTPException(422, f"expected rows of {m.n_features} features")
     p = m.proba(X)
     return {"p_defect": p.tolist(), "decision": m.decide(p).tolist(), "model_version": m.version}
 
@@ -145,6 +162,7 @@ def decide(s: SignalsIn) -> dict:
         perf_degraded=s.perf_degraded,
         prevalence_shift=s.prevalence_shift,
         watch_regression=s.watch_regression,
+        label_noise_high=s.label_noise_high,
     )
     rule, action = C.decide(sig, s.in_cooldown)
     return {"rule": rule, "action": action}

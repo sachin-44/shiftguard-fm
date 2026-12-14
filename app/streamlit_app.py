@@ -45,7 +45,11 @@ with inspect_tab:
     if up is not None:
         st.image(up, width=300)
         if info:
-            r = requests.post(f"{API}/predict", files={"file": (up.name, up.getvalue())}, timeout=60).json()
+            resp = requests.post(f"{API}/predict", files={"file": (up.name, up.getvalue())}, timeout=120)
+            if not resp.ok:
+                st.error(f"The API returned {resp.status_code}: {resp.text[:300]}")
+                st.stop()
+            r = resp.json()
             colour = {"defect": "red", "normal": "green", "review": "orange"}[r["decision"]]
             st.markdown(f"### Decision: :{colour}[{r['decision'].upper()}]")
             st.write(f"P(defect) = {r['p_defect']:.3f} · model {r['model_version']} · {r['latency_ms']} ms")

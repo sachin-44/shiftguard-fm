@@ -53,6 +53,7 @@ features:
   dir: data/features
 
 model:
+  backbone: dinov2_vits14  # production backbone; the pipeline stops if its features are missing (no silent fallback)
   pca_components: 128
   C: 0.5
   review_rate: 0.10        # share of validation images routed to human review (abstention band)

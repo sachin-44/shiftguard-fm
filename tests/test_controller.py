@@ -62,3 +62,27 @@ def test_gate_blocks_regression_and_noisy_feedback(trained):
     assert same["checks"]["golden_ok"] and not same["checks"]["gain_ok"]  # no gain -> no promotion
     noisy = C.gate(model, model, (Xv, yv), (Xv, yv), 0.4, cfg)
     assert not noisy["checks"]["feedback_ok"] and not noisy["passed"]
+
+
+class _NearestNeighbour:
+    """Memorises its training rows: a duplicate of a predicted image in the fitting folds leaks."""
+
+    def fit(self, X, y):
+        self.X, self.y = X, y
+        return self
+
+    def predict_proba(self, X):
+        d = ((X[:, None, :] - self.X[None]) ** 2).sum(-1)
+        p = self.y[d.argmin(1)].astype(float)
+        return np.c_[1 - p, p]
+
+
+def test_feedback_noise_splits_folds_by_image():
+    rng = np.random.default_rng(0)
+    Xb, yb = rng.normal(50, 1, (20, 5)), np.array([0, 1] * 10)  # trusted rows far away
+    Xu, yu = rng.normal(0, 1, (60, 5)), (rng.random(60) < 0.3).astype(int)  # labels are pure noise
+    Xf, yf, ids = np.r_[Xu, Xu], np.r_[yu, yu], np.r_[np.arange(60), np.arange(60)]  # every image twice
+    fit = lambda X, y: _NearestNeighbour().fit(X, y)  # noqa: E731
+    leaky = C.feedback_noise(Xb, yb, Xf, yf, fit, seed=0)
+    grouped = C.feedback_noise(Xb, yb, Xf, yf, fit, seed=0, groups=ids)
+    assert leaky < 0.15 < grouped  # splitting by row hides the noise; splitting by image finds it
