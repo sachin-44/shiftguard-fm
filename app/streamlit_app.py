@@ -130,11 +130,11 @@ with monitor_tab:
         st.json(json.loads(ms.read_text()))
 
 with results_tab:
-    st.subheader("Offline baselines (test split, mean of 3 seeds)")
+    st.subheader("Offline baselines (test split, mean of the 5 test seeds)")
     off = ROOT / "results" / "offline_summary.csv"
     if off.exists():
         st.dataframe(pd.read_csv(off).round(3), hide_index=True, use_container_width=True)
-    st.subheader("Stream experiments (mean of 3 seeds)")
+    st.subheader("Stream experiments (mean of the 5 test seeds)")
     ss = results_dir() / "stream_summary.csv"
     if ss.exists():
         st.dataframe(pd.read_csv(ss).round(3), hide_index=True, use_container_width=True)

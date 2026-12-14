@@ -1,0 +1,64 @@
+name: screenshots
+
+# Takes the README demo screenshots from the real services: FastAPI (champion loaded from the
+# MLflow registry), the MLflow UI on the project's own tracking database, and the Streamlit
+# console on the committed results. The tracking database and two VisA test images come from
+# the `demo` branch. Pictures are published on the `screenshots` branch.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (CPU torch)
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -r requirements.txt playwright==1.66.0
+          pip install -e . --no-deps
+          python -m playwright install --with-deps chromium
+      - name: Fetch the tracking database and sample images
+        run: |
+          git fetch origin demo
+          mkdir demo && git --work-tree=demo checkout origin/demo -- .
+          git reset -q
+          cp demo/mlruns.db . && cp -r demo/mlruns .
+          # the database stores absolute artifact paths from the machine that ran the pipeline
+          sudo mkdir -p /home/user && sudo ln -s "$GITHUB_WORKSPACE" /home/user/shiftguard-fm
+      - name: Start the services
+        env:
+          PYTHONPATH: src
+          MLFLOW_TRACKING_URI: sqlite:///mlruns.db
+        run: |
+          nohup uvicorn shiftguard.api:app --port 8000 > api.log 2>&1 &
+          nohup mlflow ui --backend-store-uri sqlite:///mlruns.db --port 5000 > mlflow.log 2>&1 &
+          API_URL=http://localhost:8000 nohup streamlit run app/streamlit_app.py --server.headless true \
+            --server.port 8501 > streamlit.log 2>&1 &
+          for port in 8000 5000 8501; do
+            for i in $(seq 1 60); do curl -sf http://localhost:$port/$( [ $port = 8000 ] && echo health ) -o /dev/null && break; sleep 2; done
+          done
+          curl -s http://localhost:8000/model
+      - name: Screenshots
+        run: python scripts/take_screenshots.py /tmp/shots demo/samples/pcb1_anomaly_006.JPG
+      - name: Logs
+        if: always()
+        run: tail -n 40 api.log mlflow.log streamlit.log
+      - name: Publish to the screenshots branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan screenshots
+          git rm -rf --quiet . || true
+          cp /tmp/shots/*.png .
+          git add *.png
+          git commit -m "Demo screenshots (run ${{ github.run_id }})"
+          git push -f origin screenshots
