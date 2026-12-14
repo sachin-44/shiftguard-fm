@@ -1,0 +1,66 @@
+{
+  "n_images": 2804,
+  "near_duplicate_rule": "32x32 grey MAE < 2.0",
+  "seeds": {
+    "seed_0": {
+      "split_sizes": {
+        "train": 1122,
+        "val": 420,
+        "test": 421,
+        "stream": 841
+      },
+      "defects_per_split": {
+        "train": 120,
+        "val": 45,
+        "test": 45,
+        "stream": 90
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_1": {
+      "split_sizes": {
+        "train": 1122,
+        "val": 420,
+        "test": 421,
+        "stream": 841
+      },
+      "defects_per_split": {
+        "train": 120,
+        "val": 45,
+        "test": 45,
+        "stream": 90
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2": {
+      "split_sizes": {
+        "train": 1122,
+        "val": 420,
+        "test": 421,
+        "stream": 841
+      },
+      "defects_per_split": {
+        "train": 120,
+        "val": 45,
+        "test": 45,
+        "stream": 90
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    }
+  },
+  "nearest_neighbour_mae_percentiles": {
+    "0": 0.2509765625,
+    "1": 2.12890625,
+    "5": 2.5478515625,
+    "50": 3.96240234375
+  },
+  "exact_duplicate_groups": 0,
+  "near_duplicate_pairs": 7,
+  "passed": true
+}

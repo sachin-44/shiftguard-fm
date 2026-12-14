@@ -1,0 +1,20 @@
+{
+  "backbone": "handcrafted",
+  "reference": "train split, clean",
+  "window_size": 100,
+  "variants": {
+    "clean": {
+      "evidently_drift_share_full_stream": 0.0,
+      "windows_flagged_by_evidently": 0.0
+    },
+    "lighting": {
+      "evidently_drift_share_full_stream": 0.25,
+      "windows_flagged_by_evidently": 0.0
+    },
+    "blur": {
+      "evidently_drift_share_full_stream": 0.9,
+      "windows_flagged_by_evidently": 1.0
+    }
+  },
+  "evidently_vs_controller_agreement": 1.0
+}

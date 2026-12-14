@@ -1,0 +1,149 @@
+"""The ShiftGuard controller: a fixed decision table plus a promotion gate.
+
+Signals (computed every batch, see simulate.py):
+  input_drift        Evidently-style K-S drift on embedding PCA components (no labels needed)
+  uncertainty_high   share of images in the abstention band >= 2x its validation level
+  perf_degraded      balanced accuracy of the champion on recent VERIFIED labels dropped by
+                     more than `perf_drop` below its validation baseline (None if too few labels)
+  prevalence_shift   verified defect rate moved by >= 2x from the training defect rate
+  watch_regression   during the watch window after a promotion, the new champion scores worse
+                     than the previous champion on the same verified images
+
+Verified labels are VisA ground truth replayed with a delay (they stand in for a downstream
+QA station); they are never visible to the controller before `label_delay` batches.
+
+The rules are checked top to bottom; the first match wins.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+
+import numpy as np
+from sklearn.metrics import balanced_accuracy_score
+
+CONTINUE = "continue"
+INVESTIGATE = "investigate"  # keep champion, raise the verified-label rate
+ALERT_PREVALENCE = "alert_prevalence"  # tell production; do not retrain the model
+RETRAIN = "retrain_candidate"  # train a candidate and send it through the gate
+ROLLBACK = "rollback"  # restore the previous approved champion
+
+DECISION_TABLE = [
+    ("R1", "watch_regression", "New champion worse than previous one on verified images", ROLLBACK),
+    ("R2", "perf_degraded", "Verified balanced accuracy dropped (enough labels, no cooldown)", RETRAIN),
+    ("R3", "prevalence_shift", "Defect rate changed but verified accuracy is stable", ALERT_PREVALENCE),
+    ("R4", "input_drift or uncertainty_high", "Inputs changed, no verified degradation (yet)", INVESTIGATE),
+    ("R5", "otherwise", "Nothing changed", CONTINUE),
+]
+
+
+@dataclass
+class Signals:
+    input_drift: bool = False
+    drift_share: float = 0.0
+    uncertainty_high: bool = False
+    perf_degraded: bool | None = None
+    verified_ba: float | None = None
+    prevalence_shift: bool = False
+    verified_defect_rate: float | None = None
+    watch_regression: bool = False
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+def decide(s: Signals, in_cooldown: bool = False) -> tuple[str, str]:
+    """Return (rule id, action) for one batch."""
+    if s.watch_regression:
+        return "R1", ROLLBACK
+    if s.perf_degraded and not in_cooldown:
+        return "R2", RETRAIN
+    if s.prevalence_shift and not s.perf_degraded:
+        return "R3", ALERT_PREVALENCE
+    if s.input_drift or s.uncertainty_high or s.perf_degraded:
+        return "R4", INVESTIGATE
+    return "R5", CONTINUE
+
+
+def wilson_bounds(k: int, n: int, conf: float) -> tuple[float, float]:
+    """One-sided Wilson score bounds for a proportion k/n at confidence `conf`."""
+    from scipy.stats import norm
+
+    if n == 0:
+        return 0.0, 1.0
+    z = norm.ppf(conf)
+    ph = k / n
+    centre = (ph + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * np.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return float(max(0.0, centre - half)), float(min(1.0, centre + half))
+
+
+def verified_degradation(
+    y: np.ndarray, pred: np.ndarray, baseline: float, drop: float, conf: float
+) -> tuple[float, bool]:
+    """Balanced accuracy on verified labels and whether it is credibly below the baseline.
+
+    Degraded only if the point estimate is `drop` below the baseline AND even the optimistic
+    (upper Wilson) bound of balanced accuracy is below the baseline, so a handful of unlucky
+    labels cannot trigger a retrain.
+    """
+    y, pred = np.asarray(y), np.asarray(pred).astype(int)
+    pos, neg = y == 1, y == 0
+    tpr = pred[pos].mean() if pos.any() else np.nan
+    tnr = 1 - pred[neg].mean() if neg.any() else np.nan
+    ba = float((tpr + tnr) / 2)
+    tpr_hi = wilson_bounds(int(pred[pos].sum()), int(pos.sum()), conf)[1]
+    tnr_hi = wilson_bounds(int((1 - pred[neg]).sum()), int(neg.sum()), conf)[1]
+    upper = (tpr_hi + tnr_hi) / 2
+    return ba, bool(ba < baseline - drop and upper < baseline)
+
+
+def feedback_noise(X_base, y_base, X_fb, y_fb, fit, folds: int = 3, seed: int = 0) -> float:
+    """Cross-validated label-noise estimate for the verified feedback (confident-learning style).
+
+    Each feedback fold is predicted by a head trained on the trusted training images plus the
+    OTHER feedback folds. Genuine labels from a shifted domain are learnable, so disagreement
+    stays low; randomly flipped labels are not, so disagreement jumps. Unlike comparing with
+    the current champion, this does not confuse "the champion is wrong under the new
+    conditions" with "the labels are wrong".
+    """
+    from sklearn.model_selection import StratifiedKFold
+
+    y_fb = np.asarray(y_fb)
+    if np.bincount(y_fb, minlength=2).min() < folds:
+        return 0.0
+    pred = np.zeros(len(y_fb))
+    for a, b in StratifiedKFold(folds, shuffle=True, random_state=seed).split(X_fb, y_fb):
+        head = fit(np.concatenate([X_base, X_fb[a]]), np.concatenate([y_base, y_fb[a]]))
+        pred[b] = head.predict_proba(X_fb[b])[:, 1]
+    return float(((pred >= 0.5).astype(int) != y_fb).mean())
+
+
+def gate(champion, candidate, golden: tuple, holdout: tuple, noise: float, cfg: dict) -> dict:
+    """Promotion gate. All three checks must pass.
+
+    golden    clean, trusted validation images (never used for training): no regression
+    holdout   verified recent stream images held out from candidate training: must improve
+    noise     cross-validated label-noise estimate of the feedback (feedback_noise): must be low
+    """
+    Xg, yg = golden
+    Xh, yh = holdout
+
+    def ba(m, X, y):
+        return float(balanced_accuracy_score(y, m.proba(X) >= m.threshold)) if len(np.unique(y)) > 1 else np.nan
+
+    v = {
+        "golden_champion": ba(champion, Xg, yg),
+        "golden_candidate": ba(candidate, Xg, yg),
+        "holdout_champion": ba(champion, Xh, yh),
+        "holdout_candidate": ba(candidate, Xh, yh),
+        "feedback_noise": float(noise),
+    }
+    v["holdout_defects"] = int(np.sum(yh))
+    enough = v["holdout_defects"] >= cfg.get("min_holdout_defects", 1) and v["holdout_defects"] < len(yh)
+    checks = {
+        "golden_ok": v["golden_candidate"] >= v["golden_champion"] - cfg["golden_tolerance"],
+        "gain_ok": bool(enough and v["holdout_candidate"] - v["holdout_champion"] >= cfg["min_gain"]),
+        "feedback_ok": v["feedback_noise"] <= cfg["max_feedback_noise"],
+    }
+    return {"passed": all(checks.values()), "checks": checks, "values": v}

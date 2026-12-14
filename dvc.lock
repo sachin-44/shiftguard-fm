@@ -1,0 +1,345 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m shiftguard.data
+    deps:
+    - path: src/shiftguard/data.py
+      hash: md5
+      md5: fe8906030d14e35f487d5e356b26df94
+      size: 7836
+    params:
+      params.yaml:
+        data:
+          url: 
+            https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar
+          raw_dir: data/raw
+          processed_dir: data/processed
+          categories:
+          - pcb1
+          - cashew
+          - candle
+          image_size: 224
+          fractions:
+            train: 0.4
+            val: 0.15
+            test: 0.15
+            stream: 0.3
+        seeds:
+        - 0
+        - 1
+        - 2
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: cbc1989bddb9de350cb9e90215a47b57.dir
+      size: 422464464
+      nfiles: 3
+    - path: data/raw
+      hash: md5
+      md5: e8862f354604d78433297d602003dcee.dir
+      size: 2538639874
+      nfiles: 3108
+    - path: results/leakage_audit.json
+      hash: md5
+      md5: bcc6da08e6ad1121d5129dc50787a0d9
+      size: 1437
+  features:
+    cmd: python -m shiftguard.features --backbone handcrafted
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: cbc1989bddb9de350cb9e90215a47b57.dir
+      size: 422464464
+      nfiles: 3
+    - path: src/shiftguard/features.py
+      hash: md5
+      md5: a6923fcfd880c9db59cc4a70be4a214a
+      size: 5273
+    - path: src/shiftguard/shifts.py
+      hash: md5
+      md5: cfc6b7bac17e1096998871d3a892f324
+      size: 2078
+    params:
+      params.yaml:
+        shifts:
+          variants:
+          - clean
+          - lighting
+          - blur
+          - noise
+          - lighting_blur
+          lighting:
+            gain: 0.8
+            contrast: 0.9
+            warm_cast: 0.0
+          blur:
+            sigma: 1.0
+          noise:
+            sigma: 12.0
+    outs:
+    - path: data/features/handcrafted.npz
+      hash: md5
+      md5: 379be26ef4b88438b949f8b0eac8b711
+      size: 84491959
+  train:
+    cmd: python -m shiftguard.train
+    deps:
+    - path: data/features
+      hash: md5
+      md5: a8f6090b54d4c8b2ebd52736f0ca191d.dir
+      size: 84491959
+      nfiles: 1
+    - path: data/processed
+      hash: md5
+      md5: cbc1989bddb9de350cb9e90215a47b57.dir
+      size: 422464464
+      nfiles: 3
+    - path: src/shiftguard/model.py
+      hash: md5
+      md5: e54c0bdca7c9a9f01cd96d44a32fdc67
+      size: 5178
+    - path: src/shiftguard/train.py
+      hash: md5
+      md5: 9fb178817ef7b1592fe17c2696aff729
+      size: 5151
+    params:
+      params.yaml:
+        features:
+          backbones:
+          - handcrafted
+          - resnet18
+          - dinov2_vits14
+          dir: data/features
+        model:
+          pca_components: 128
+          C: 0.5
+          review_rate: 0.1
+    outs:
+    - path: models/offline_best.joblib
+      hash: md5
+      md5: ff255bed1516c164816fa497260b11a3
+      size: 1005048
+    - path: results/offline_runs.csv
+      hash: md5
+      md5: 2cf3eff246e872eabced1a676c49957c
+      size: 6407
+    - path: results/offline_summary.csv
+      hash: md5
+      md5: 7acf166511f40b379c5b86f3a08c5e8c
+      size: 4215
+  stream:
+    cmd: python -m shiftguard.simulate
+    deps:
+    - path: data/features
+      hash: md5
+      md5: a8f6090b54d4c8b2ebd52736f0ca191d.dir
+      size: 84491959
+      nfiles: 1
+    - path: data/processed
+      hash: md5
+      md5: cbc1989bddb9de350cb9e90215a47b57.dir
+      size: 422464464
+      nfiles: 3
+    - path: src/shiftguard/controller.py
+      hash: md5
+      md5: 59b2b1ec145769e8a98e1915a71abc8f
+      size: 6692
+    - path: src/shiftguard/drift.py
+      hash: md5
+      md5: 01e031515a036deef119adc1de9d8e85
+      size: 1543
+    - path: src/shiftguard/model.py
+      hash: md5
+      md5: e54c0bdca7c9a9f01cd96d44a32fdc67
+      size: 5178
+    - path: src/shiftguard/simulate.py
+      hash: md5
+      md5: 0ebe6dbdc6d8679d518c443b6a88b088
+      size: 19819
+    params:
+      params.yaml:
+        controller:
+          drift_pcs: 20
+          drift_window: 4
+          drift_alpha: 0.05
+          drift_share: 0.5
+          perf_window: 6
+          perf_drop: 0.08
+          min_labels: 30
+          min_defects: 6
+          confidence: 0.8
+          prevalence_ratio: 2.0
+          uncertainty_ratio: 2.0
+          cooldown: 4
+          watch_batches: 4
+          gate:
+            golden_tolerance: 0.03
+            min_gain: 0.02
+            max_feedback_noise: 0.25
+            min_holdout_defects: 4
+        model:
+          pca_components: 128
+          C: 0.5
+          review_rate: 0.1
+        stream:
+          n_batches: 24
+          batch_size: 25
+          change_at: 8
+          base_defect_rate: 0.1
+          high_defect_rate: 0.35
+          label_rate: 0.5
+          label_delay: 2
+          contamination: 0.35
+    outs:
+    - path: results/stream/stream_runs.csv
+      hash: md5
+      md5: 8ca6ee6e94ae1b1fcf9c8ea420c9e592
+      size: 16824
+    - path: results/stream/stream_summary.csv
+      hash: md5
+      md5: 8d63beb508e4d07f77217112716006e3
+      size: 16977
+    - path: results/stream/stream_traces.json
+      hash: md5
+      md5: 488b2f44a9e3cce5728cb95789943170
+      size: 1424218
+  registry:
+    cmd: python -m shiftguard.registry
+    deps:
+    - path: data/features
+      hash: md5
+      md5: a8f6090b54d4c8b2ebd52736f0ca191d.dir
+      size: 84491959
+      nfiles: 1
+    - path: src/shiftguard/controller.py
+      hash: md5
+      md5: 59b2b1ec145769e8a98e1915a71abc8f
+      size: 6692
+    - path: src/shiftguard/registry.py
+      hash: md5
+      md5: 5e0e5f7e99421da947610987c8273500
+      size: 5332
+    - path: src/shiftguard/simulate.py
+      hash: md5
+      md5: 0ebe6dbdc6d8679d518c443b6a88b088
+      size: 19819
+    params:
+      params.yaml:
+        controller:
+          drift_pcs: 20
+          drift_window: 4
+          drift_alpha: 0.05
+          drift_share: 0.5
+          perf_window: 6
+          perf_drop: 0.08
+          min_labels: 30
+          min_defects: 6
+          confidence: 0.8
+          prevalence_ratio: 2.0
+          uncertainty_ratio: 2.0
+          cooldown: 4
+          watch_batches: 4
+          gate:
+            golden_tolerance: 0.03
+            min_gain: 0.02
+            max_feedback_noise: 0.25
+            min_holdout_defects: 4
+        mlflow:
+          tracking_uri: sqlite:///mlruns.db
+          model_name: shiftguard-head
+    outs:
+    - path: models/champion.joblib
+      hash: md5
+      md5: ac32d611bbb791e64981f3fe42402af0
+      size: 1004601
+    - path: models/drift_monitor.joblib
+      hash: md5
+      md5: 146a45ae18e6a722c4d1b12557a6a555
+      size: 261571
+    - path: results/registry_log.json
+      hash: md5
+      md5: 9fc024f78d3228b255d319acb7332575
+      size: 2633
+    - path: tests/fixtures/golden.npz
+      hash: md5
+      md5: 318c90575bb01c3dfe4f5608aa899cd6
+      size: 2536130
+  monitor:
+    cmd: python -m shiftguard.monitoring
+    deps:
+    - path: data/features
+      hash: md5
+      md5: a8f6090b54d4c8b2ebd52736f0ca191d.dir
+      size: 84491959
+      nfiles: 1
+    - path: src/shiftguard/drift.py
+      hash: md5
+      md5: 01e031515a036deef119adc1de9d8e85
+      size: 1543
+    - path: src/shiftguard/monitoring.py
+      hash: md5
+      md5: 52813b0a676f45355dfe5709d4461039
+      size: 4217
+    params:
+      params.yaml:
+        controller:
+          drift_pcs: 20
+          drift_window: 4
+          drift_alpha: 0.05
+          drift_share: 0.5
+          perf_window: 6
+          perf_drop: 0.08
+          min_labels: 30
+          min_defects: 6
+          confidence: 0.8
+          prevalence_ratio: 2.0
+          uncertainty_ratio: 2.0
+          cooldown: 4
+          watch_batches: 4
+          gate:
+            golden_tolerance: 0.03
+            min_gain: 0.02
+            max_feedback_noise: 0.25
+            min_holdout_defects: 4
+    outs:
+    - path: reports/evidently
+      hash: md5
+      md5: 378072861a3d317e21070f78f188dc4c.dir
+      size: 18750991
+      nfiles: 4
+    - path: results/monitoring_summary.json
+      hash: md5
+      md5: 630e900596b6dc333acd48cf3ed6f925
+      size: 493
+  report:
+    cmd: python -m shiftguard.report
+    deps:
+    - path: results/leakage_audit.json
+      hash: md5
+      md5: bcc6da08e6ad1121d5129dc50787a0d9
+      size: 1437
+    - path: results/monitoring_summary.json
+      hash: md5
+      md5: 630e900596b6dc333acd48cf3ed6f925
+      size: 493
+    - path: results/offline_summary.csv
+      hash: md5
+      md5: 7acf166511f40b379c5b86f3a08c5e8c
+      size: 4215
+    - path: results/registry_log.json
+      hash: md5
+      md5: 9fc024f78d3228b255d319acb7332575
+      size: 2633
+    - path: results/stream/stream_summary.csv
+      hash: md5
+      md5: 8d63beb508e4d07f77217112716006e3
+      size: 16977
+    - path: src/shiftguard/report.py
+      hash: md5
+      md5: dc7588b0d2601a853a5272e2ca88d8d5
+      size: 7291
+    outs:
+    - path: docs/RESULTS.md
+      hash: md5
+      md5: c411fb82855b0c9650156324ca60c6b0
+      size: 13530

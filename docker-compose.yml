@@ -1,0 +1,26 @@
+services:
+  api:
+    build: .
+    image: shiftguard-fm:latest
+    ports: ["8000:8000"]
+    environment:
+      MODEL_PATH: /app/models/champion.joblib
+  console:
+    image: shiftguard-fm:latest
+    depends_on: [api]
+    command: ["streamlit", "run", "app/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      API_URL: http://api:8000
+    ports: ["8501:8501"]
+    healthcheck:
+      disable: true
+  mlflow:
+    # tracking UI over the committed run database: docker compose --profile tracking up
+    image: python:3.12-slim
+    working_dir: /app
+    command: ["sh", "-c", "pip install -q mlflow==3.18.1 && mlflow ui --backend-store-uri sqlite:////app/mlruns.db --host 0.0.0.0 --port 5000"]
+    volumes: ["./mlruns.db:/app/mlruns.db:ro", "./mlartifacts:/app/mlartifacts:ro"]
+    ports: ["5000:5000"]
+    healthcheck:
+      disable: true
+    profiles: ["tracking"]

@@ -1,0 +1,8 @@
+data/
+.dvc/cache
+.git
+mlruns.db
+mlartifacts/
+**/__pycache__
+.venv
+venv

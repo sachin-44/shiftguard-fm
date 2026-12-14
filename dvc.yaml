@@ -1,0 +1,117 @@
+stages:
+  prepare:
+    cmd: python -m shiftguard.data
+    deps:
+      - src/shiftguard/data.py
+    params:
+      - data
+      - seeds
+    outs:
+      - data/raw:
+          persist: true
+      - data/processed
+    metrics:
+      - results/leakage_audit.json:
+          cache: false
+
+  features:
+    # handcrafted runs here; resnet18 / dinov2_vits14 .npz files come from
+    # notebooks/colab_extract_features.ipynb and are added with `dvc add`.
+    cmd: python -m shiftguard.features --backbone handcrafted
+    deps:
+      - data/processed
+      - src/shiftguard/features.py
+      - src/shiftguard/shifts.py
+    params:
+      - shifts
+    outs:
+      - data/features/handcrafted.npz
+
+  train:
+    cmd: python -m shiftguard.train
+    deps:
+      - data/features
+      - data/processed
+      - src/shiftguard/train.py
+      - src/shiftguard/model.py
+    params:
+      - model
+      - features
+    outs:
+      - results/offline_runs.csv:
+          cache: false
+      - models/offline_best.joblib:
+          cache: false
+    metrics:
+      - results/offline_summary.csv:
+          cache: false
+
+  stream:
+    cmd: python -m shiftguard.simulate
+    deps:
+      - data/features
+      - data/processed
+      - src/shiftguard/simulate.py
+      - src/shiftguard/controller.py
+      - src/shiftguard/drift.py
+      - src/shiftguard/model.py
+    params:
+      - stream
+      - controller
+      - model
+    outs:
+      - results/stream/stream_runs.csv:
+          cache: false
+      - results/stream/stream_traces.json:
+          cache: false
+    metrics:
+      - results/stream/stream_summary.csv:
+          cache: false
+
+  registry:
+    cmd: python -m shiftguard.registry
+    deps:
+      - data/features
+      - src/shiftguard/registry.py
+      - src/shiftguard/simulate.py
+      - src/shiftguard/controller.py
+    params:
+      - mlflow
+      - controller
+    outs:
+      - models/champion.joblib:
+          cache: false
+      - models/drift_monitor.joblib:
+          cache: false
+      - results/registry_log.json:
+          cache: false
+      - tests/fixtures/golden.npz:
+          cache: false
+
+  monitor:
+    cmd: python -m shiftguard.monitoring
+    deps:
+      - data/features
+      - src/shiftguard/monitoring.py
+      - src/shiftguard/drift.py
+    params:
+      - controller
+    outs:
+      - reports/evidently:
+          cache: false
+    metrics:
+      - results/monitoring_summary.json:
+          cache: false
+
+  report:
+    cmd: python -m shiftguard.report
+    deps:
+      - src/shiftguard/report.py
+      - results/leakage_audit.json
+      - results/offline_summary.csv
+      - results/stream/stream_summary.csv
+      - results/registry_log.json
+      - results/monitoring_summary.json
+    outs:
+      - docs/RESULTS.md:
+          cache: false

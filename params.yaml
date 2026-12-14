@@ -1,0 +1,68 @@
+# Single source of truth for every stage (read by dvc.yaml and the code).
+seeds: [0, 1, 2]
+
+data:
+  url: https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar
+  raw_dir: data/raw
+  processed_dir: data/processed
+  categories: [pcb1, cashew, candle]
+  image_size: 224
+  # stratified by (category, label); stream = pool the live simulation draws from
+  fractions: {train: 0.40, val: 0.15, test: 0.15, stream: 0.30}
+
+shifts:
+  # fixed, seeded image transforms, applied AFTER splitting (see src/shiftguard/shifts.py)
+  variants: [clean, lighting, blur, noise, lighting_blur]
+  lighting: {gain: 0.80, contrast: 0.90, warm_cast: 0.0}   # dimmer lamp: visible drift, little harm
+  blur: {sigma: 1.0}                                      # defocus: drift that hurts accuracy
+  noise: {sigma: 12.0}
+
+features:
+  # handcrafted runs anywhere; resnet18 / dinov2_vits14 need torch + weights (Colab notebook)
+  backbones: [handcrafted, resnet18, dinov2_vits14]
+  dir: data/features
+
+model:
+  pca_components: 128
+  C: 0.5
+  review_rate: 0.10        # share of validation images routed to human review (abstention band)
+
+stream:
+  n_batches: 24
+  batch_size: 25
+  change_at: 8             # batch index where the scenario's change starts
+  base_defect_rate: 0.10
+  high_defect_rate: 0.35
+  label_rate: 0.5          # share of each batch that later gets a verified label
+  label_delay: 2           # batches before verified labels arrive (replayed VisA ground truth)
+  contamination: 0.35      # share of feedback labels flipped in the contaminated scenario
+
+controller:
+  drift_pcs: 20            # PCA components monitored for input drift
+  drift_window: 4          # batches pooled for the drift test (100 images)
+  drift_alpha: 0.05        # KS p-value threshold per component (Evidently default)
+  drift_share: 0.5         # share of drifted components that flags dataset drift (Evidently default)
+  perf_window: 6           # batches of verified labels used for performance checks
+  perf_drop: 0.08          # balanced-accuracy drop vs champion baseline that counts as degradation
+  min_labels: 30
+  min_defects: 6
+  confidence: 0.80         # one-sided Wilson bound: degradation must be beyond sampling noise
+  prevalence_ratio: 2.0    # alert when the Wilson bound of the verified defect rate is >= 2x (or <= 1/2x) the training rate
+  uncertainty_ratio: 2.0   # review rate / baseline review rate that raises an uncertainty flag
+  cooldown: 4              # batches between retrains
+  watch_batches: 4         # post-promotion watch window for rollback
+  gate:
+    golden_tolerance: 0.03   # candidate may not lose more than this BA on the clean golden set
+    min_gain: 0.02           # candidate must beat champion on held-out verified feedback
+    max_feedback_noise: 0.25 # max cross-validated label disagreement in the verified feedback
+    min_holdout_defects: 4   # gate needs at least this many verified defects after the change
+
+mlflow:
+  tracking_uri: sqlite:///mlruns.db
+  model_name: shiftguard-head
+
+release_gate:              # CI blocks a champion below these on the golden (clean test) set
+  min_auroc: 0.85
+  min_balanced_acc: 0.75
+  min_recall: 0.80
+  max_ece: 0.15

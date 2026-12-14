@@ -1,0 +1,63 @@
+import numpy as np
+import pytest
+
+from shiftguard import controller as C
+from shiftguard.model import fit_head
+
+
+@pytest.mark.parametrize(
+    "signals,cooldown,expected",
+    [
+        (dict(watch_regression=True, perf_degraded=True), False, ("R1", C.ROLLBACK)),
+        (dict(perf_degraded=True, input_drift=True), False, ("R2", C.RETRAIN)),
+        (dict(perf_degraded=True), True, ("R4", C.INVESTIGATE)),  # cooldown: wait for evidence
+        (dict(prevalence_shift=True, perf_degraded=False), False, ("R3", C.ALERT_PREVALENCE)),
+        (dict(input_drift=True, perf_degraded=False), False, ("R4", C.INVESTIGATE)),
+        (dict(uncertainty_high=True), False, ("R4", C.INVESTIGATE)),
+        (dict(), False, ("R5", C.CONTINUE)),
+    ],
+)
+def test_decision_table(signals, cooldown, expected):
+    assert C.decide(C.Signals(**signals), cooldown) == expected
+
+
+def test_drift_alone_never_retrains():
+    # the core hypothesis: input drift without verified degradation must not trigger retraining
+    for unc in (False, True):
+        _, action = C.decide(C.Signals(input_drift=True, uncertainty_high=unc, perf_degraded=False))
+        assert action != C.RETRAIN
+
+
+def test_wilson_bounds_contain_estimate():
+    lo, hi = C.wilson_bounds(3, 10, 0.8)
+    assert lo < 0.3 < hi
+    assert C.wilson_bounds(0, 0, 0.8) == (0.0, 1.0)
+
+
+def test_degradation_needs_more_than_noise():
+    y = np.array([1] * 6 + [0] * 30)
+    pred_ok = np.array([1] * 5 + [0] + [0] * 27 + [1] * 3)  # BA ~0.87
+    pred_bad = np.array([1] * 1 + [0] * 5 + [0] * 15 + [1] * 15)  # BA ~0.33
+    assert C.verified_degradation(y, pred_ok, 0.85, 0.08, 0.8)[1] is False
+    assert C.verified_degradation(y, pred_bad, 0.85, 0.08, 0.8)[1] is True
+
+
+def test_feedback_noise_detects_flipped_labels():
+    from conftest import synth
+
+    Xb, yb = synth(400, seed=5)
+    Xf, yf = synth(150, seed=6, shift=0.5)
+    flipped = np.where(np.random.default_rng(0).random(len(yf)) < 0.35, 1 - yf, yf)
+    fit = lambda X, y: fit_head(X, y, 16, 1.0, 0)  # noqa: E731
+    clean = C.feedback_noise(Xb, yb, Xf, yf, fit)
+    dirty = C.feedback_noise(Xb, yb, Xf, flipped, fit)
+    assert clean < 0.25 < dirty
+
+
+def test_gate_blocks_regression_and_noisy_feedback(trained):
+    model, _, (Xv, yv) = trained
+    cfg = {"golden_tolerance": 0.03, "min_gain": 0.02, "max_feedback_noise": 0.25, "min_holdout_defects": 4}
+    same = C.gate(model, model, (Xv, yv), (Xv, yv), 0.05, cfg)
+    assert same["checks"]["golden_ok"] and not same["checks"]["gain_ok"]  # no gain -> no promotion
+    noisy = C.gate(model, model, (Xv, yv), (Xv, yv), 0.4, cfg)
+    assert not noisy["checks"]["feedback_ok"] and not noisy["passed"]
