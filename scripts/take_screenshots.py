@@ -52,28 +52,26 @@ def fastapi_docs(page: Page) -> None:
 def close_assistant(page: Page) -> None:
     """Close MLflow's optional chat side panel so the page itself is visible.
 
-    The panel header holds three icon buttons (refresh, settings, close); the close button is
-    the right-most button on the header's row.
+    The panel sits on the right of the window; its header row holds three icon buttons
+    (refresh, settings, close) and the close button is the right-most one near the top.
     """
     try:
-        header = page.get_by_text("MLflow Assistant", exact=True).first
-        header.wait_for(timeout=5000)
-        hb = header.bounding_box()
+        page.wait_for_timeout(1500)
+        width = page.viewport_size["width"]
         best = None
         for b in page.locator("button").all():
-            bb = b.bounding_box()
-            if not bb or not b.is_visible():
+            if not b.is_visible():
                 continue
-            same_row = abs((bb["y"] + bb["height"] / 2) - (hb["y"] + hb["height"] / 2)) < 20
-            if same_row and bb["x"] > hb["x"] and (best is None or bb["x"] > best[0]):
+            bb = b.bounding_box()
+            if bb and bb["y"] < 80 and bb["x"] > 0.8 * width and (best is None or bb["x"] > best[0]):
                 best = (bb["x"], b)
         if best is None:
-            raise RuntimeError("no close button on the header row")
+            print("assistant panel: no header button found (panel probably not open)")
+            return
         best[1].click()
         page.wait_for_timeout(1000)
-        if header.is_visible():
-            raise RuntimeError("panel still visible after clicking close")
-        print("assistant panel closed")
+        still = page.get_by_placeholder("Ask a question").first
+        print("assistant panel closed" if not still.is_visible() else "assistant panel still visible")
     except Exception as e:  # noqa: BLE001
         print("assistant panel not closed:", e)
 
