@@ -1,0 +1,49 @@
+{
+  "run_id": "49355967518",
+  "commit": "3e95784b73c826a5f3db37bda10e44c27bf63e65",
+  "backbones": [
+    {
+      "backbone": "dinov2_vits14",
+      "torch": "2.15.0+cpu",
+      "variants": [
+        "blur",
+        "camera_shift",
+        "clean",
+        "heavy_blur",
+        "jpeg",
+        "lens_dirt",
+        "lighting",
+        "lighting_blur",
+        "noise"
+      ],
+      "weights": {
+        "dinov2_vits14_pretrain.pth": "b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9"
+      },
+      "dinov2_ref": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+      "consistency_with_previous_release": {
+        "images": 64,
+        "max_abs_diff": 0.0,
+        "min_cosine": 0.9999999403953552,
+        "consistent": true
+      }
+    },
+    {
+      "backbone": "resnet18",
+      "torch": "2.15.0+cpu",
+      "variants": [
+        "blur",
+        "camera_shift",
+        "clean",
+        "heavy_blur",
+        "jpeg",
+        "lens_dirt",
+        "lighting",
+        "lighting_blur",
+        "noise"
+      ],
+      "weights": {
+        "resnet18-f37072fd.pth": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+      }
+    }
+  ]
+}
