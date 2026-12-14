@@ -1,0 +1,58 @@
+name: extract-features
+
+# Extracts frozen DINOv2-S/14 and ResNet18 features for the VisA subset on a CPU runner
+# (no GPU needed for 2,804 images) and publishes them on the `features` branch, so the
+# rest of the pipeline can run anywhere with `dvc repro`. Equivalent to the Colab notebook.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/features.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (CPU torch)
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install numpy "pandas<3" pillow scikit-image scipy joblib pyyaml
+      - name: Download VisA subset, build manifest and splits
+        run: python -m shiftguard.data
+        env:
+          PYTHONPATH: src
+      - name: DINOv2-S/14 features
+        run: python -m shiftguard.features --backbone dinov2_vits14
+        env:
+          PYTHONPATH: src
+      - name: ResNet18 features
+        run: python -m shiftguard.features --backbone resnet18
+        env:
+          PYTHONPATH: src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features
+          path: |
+            data/features/dinov2_vits14.npz
+            data/features/resnet18.npz
+            data/processed/manifest.csv
+      - name: Publish to the features branch
+        run: |
+          mkdir /tmp/pub && cp data/features/dinov2_vits14.npz data/features/resnet18.npz data/processed/manifest.csv /tmp/pub/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan features
+          git rm -rf --quiet . || true
+          cp /tmp/pub/* .
+          git add dinov2_vits14.npz resnet18.npz manifest.csv
+          git commit -m "Frozen DINOv2-S/14 and ResNet18 features for VisA pcb1, cashew, candle (run ${{ github.run_id }})"
+          git push -f origin features
