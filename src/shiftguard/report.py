@@ -150,7 +150,9 @@ def main():
     out += [
         "## Data and leakage audit",
         "",
-        f"- Images: {audit['n_images']} (VisA " + ", ".join(p["data"]["categories"]) + "); split per seed: "
+        f"- Images: {audit['n_images']} (VisA "
+        + ", ".join(p["data"]["categories"])
+        + "); split per seed: "
         + ", ".join(f"{k} {v}" for k, v in s0["split_sizes"].items()),
         "- Defects per split: " + ", ".join(f"{k} {v}" for k, v in s0["defects_per_split"].items()),
         f"- Near-duplicate rule: {audit['near_duplicate_rule']}; cross-split exact duplicates: "
@@ -159,7 +161,7 @@ def main():
         + ", ".join(str(audit["seeds"][s]["cross_split_near_duplicates"]) for s in audit["seeds"])
         + " (one value per seed: "
         + ", ".join(k.replace("seed_", "") for k in audit["seeds"])
-        + "; test and tuning seeds)",
+        + "; test, tuning and check seeds)",
         "",
     ]
 
@@ -298,11 +300,12 @@ def main():
         "",
         f"Agreement between Evidently and the controller's drift test: {mon['evidently_vs_controller_agreement']:.2f}",
         "",
-        "Why a condition can drift on the whole stream but not in one window: the KS test's power depends on "
-        "sample size. The whole-stream test uses every stream image; a window has far fewer, so the same small "
-        "shift crosses p < 0.05 on fewer columns and stays under the 50% rule. This is a deliberate trade: a "
-        "100-image window reacts within 4 batches but misses weak shifts. Weak shifts that do hurt accuracy are "
-        "still caught by the controller's label-based performance check.",
+        "How to read this table: the KS test's power depends on sample size. The whole-stream column uses "
+        "every stream image, so it shows the most a shift can move; a 100-image window has far fewer images, "
+        "so the same shift crosses p < 0.05 on fewer columns. A shift that stays under the 50% rule even on "
+        "the whole stream (as dimmer lighting does here) is too weak for this drift rule at any window size. "
+        "This is a deliberate trade: a short window reacts within 4 batches but misses weak shifts. Weak "
+        "shifts that do hurt accuracy are still caught by the controller's label-based performance check.",
         "",
     ]
 

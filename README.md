@@ -12,7 +12,9 @@ Retraining on every drift alarm wastes effort when the change is harmless (a dim
 make things worse when the new labels are bad or the new model ships broken. ShiftGuard-FM uses a
 fixed, readable decision table, a promotion gate and automatic rollback, and is evaluated against
 "retrain whenever drift is detected" and against never updating, on six replayed production
-scenarios. Its thresholds are tuned on separate tuning scenarios and seeds, then frozen.
+scenarios. Its thresholds are tuned on separate tuning scenarios and seeds, then frozen. Two
+further experiments were fixed in a commit before they were run: a held-out heavy-blur scenario
+where retraining should help, and a fresh test of the label-quality rule on new seeds.
 
 ## Contents
 
@@ -31,7 +33,7 @@ scenarios. Its thresholds are tuned on separate tuning scenarios and seeds, then
 
 ```mermaid
 flowchart LR
-  A[VisA images<br/>pcb1, cashew, candle] -->|DVC: prepare| B[Manifest, group-aware splits,<br/>leakage audit]
+  A[VisA images<br/>6 categories] -->|DVC: prepare| B[Manifest, group-aware splits,<br/>leakage audit]
   B -->|DVC: features| C[Frozen backbone<br/>DINOv2-S / ResNet18 / handcrafted]
   C -->|DVC: train| D[sklearn head<br/>scaler, PCA, logistic regression<br/>+ Platt calibration + review band]
   D -->|MLflow registry<br/>alias: champion| E[FastAPI service]
@@ -54,7 +56,7 @@ flowchart LR
 | Python + scikit-learn | Classifier head (StandardScaler, PCA, LogisticRegression), Platt calibration, metrics |
 | PyTorch + DINOv2 | Frozen foundation-model feature extractor (DINOv2-S/14, CLS + mean patch token, 768-d) |
 | Google Colab | GPU path for the DINOv2 / ResNet18 feature extraction (`notebooks/colab_extract_features.ipynb`, runs the same commands as the GitHub workflow). The published features came from the GitHub Actions workflow, not from Colab (see limitations) |
-| DVC | Reproducible pipeline `prepare → features → train → tune → stream → registry → monitor → report` (`dvc.yaml`, `params.yaml`) |
+| DVC | Reproducible pipeline `prepare → features → train → tune → check → stream → registry → monitor → report` (`dvc.yaml`, `params.yaml`) |
 | MLflow | Experiment tracking for every offline run and every stream replay; Model Registry with `champion` and `previous` aliases, promotion and rollback |
 | Evidently AI | Data-drift and classification-performance reports; independent cross-check of the controller's drift test |
 | FastAPI | `/predict` (image), `/predict/features`, `/monitor/drift`, `/controller/decide`, `/model`, `/health` |
@@ -65,15 +67,17 @@ flowchart LR
 ## Data and splits
 
 - **Dataset:** [VisA](https://github.com/amazon-science/spot-diff) (Visual Anomaly), categories
-  `pcb1`, `cashew`, `candle`: 2,804 images, 300 of them defective. Downloaded from the public AWS
+  `pcb1`, `cashew`, `candle`, `chewinggum`, `fryum`, `capsules`: 4,709 images, 600 of them
+  defective. (`pipe_fryum` was planned but failed the leakage audit before any model was run: 384 of
+  its 600 images chain into one near-duplicate group, so it was replaced by `capsules`.) Downloaded from the public AWS
   bucket by `python -m shiftguard.data`.
-- **Splits per seed:** five test seeds (0–4) and three separate tuning seeds (100–102). Train 40%, validation 15%, test 15%, stream 30%, stratified by
+- **Splits per seed:** five test seeds (0–4), three separate tuning seeds (100–102) and five check seeds (200–204) for the fresh label-rule test. Train 40%, validation 15%, test 15%, stream 30%, stratified by
   category × label. Near-identical images (32×32 grey mean absolute difference < 2) are grouped and
   always land in the same split.
 - **Leakage audit** (`results/leakage_audit.json`): zero exact and zero near-duplicate pairs cross
-  splits for all eight seeds.
+  splits for all 13 seeds.
 - **Shifts are applied after splitting** and are deterministic per image and seed:
-  `lighting` (dimmer lamp, harmless), `blur` (camera defocus, harmful), `noise`, `lighting_blur`.
+  `lighting` (dimmer lamp, harmless), `blur` (camera defocus, sigma 1), `heavy_blur` (sigma 2.5), `noise`, `lighting_blur`.
 - **Verified labels.** Production feedback is simulated by replaying VisA ground truth for a share of
   each batch, with a two-batch delay. The `contaminated` scenario flips 35% of those labels to mimic a
   faulty QA feed. This is a stand-in for a real downstream inspection station, and is said plainly
@@ -104,7 +108,7 @@ the `tune` stage on tuning seeds 100–102 with a differently configured stream 
 instead of 8, 25% instead of 35% flipped labels, defect rate rising to 25% instead of 35%), using
 a cost fixed in `params.yaml` before tuning: decision errors + 25 × harmful updates + 10 × unneeded
 retrains. 12 settings were tried; the cheapest (`perf_drop` 0.12, `min_gain` 0.02,
-`max_feedback_noise` 0.15) is written to `results/tuning/selected.json` and frozen. Only then are
+`max_feedback_noise` 0.15, tuning cost 317.0) is written to `results/tuning/selected.json` and frozen. Only then are
 all policies run on the five test seeds. The remaining settings (drift test, window sizes, Wilson
 confidence, cooldown, watch window) are fixed defaults, two of them Evidently's own.
 
@@ -123,81 +127,85 @@ Balanced accuracy is used instead of F1 because it does not move when the defect
 | E6 | ShiftGuard controller | `stream` stage |
 | E7 | Ablations: no gate, no rollback, no investigate step, no abstention, naive F1 trigger, no label-quality rule | `stream` stage |
 | Tuning | Controller thresholds chosen on separate tuning seeds and scenarios, then frozen | `tune` stage |
+| E9 | Pre-registered held-out scenario `heavy_blur` (defocus sigma 2.5), where retraining is expected to help | `stream` stage |
+| E10 | Pre-registered fresh test of the label-quality rule: new seeds 200–204, 15% and 50% flipped labels | `check` stage |
 | E8 | Failure injection: the first promoted model is deployed with a feature-order packaging bug | `stream` + `registry` stages |
 
 Scenarios (24 batches × 25 parts, change at batch 8): `stable`, `lighting`, `prevalence`
 (defects 10% → 35%), `blur`, `contaminated` (blur + 35% flipped feedback), `failed_update`
-(blur + faulty deployment). Every policy sees exactly the same stream. All test results use
+(blur + faulty deployment), plus the held-out `heavy_blur`. Every policy sees exactly the same stream. All test results use
 5 seeds and report mean ± 95% confidence interval.
 
 ## Headline results
 
 All numbers are copied from [`docs/RESULTS.md`](docs/RESULTS.md), which the `report` stage generates
-from the files in `results/`. Mean ± 95% CI over the 5 test seeds; controller thresholds were frozen
-on separate tuning seeds before these runs. The production replay uses the **DINOv2-S/14**
-backbone (the strongest available, picked automatically).
+from the files in `results/`. Mean ± 95% CI over the 5 test seeds, 6 VisA categories; controller
+thresholds were frozen on separate tuning seeds before these runs. The production replay uses the
+**DINOv2-S/14** backbone (the strongest available, picked automatically).
 
-**In one sentence:** with DINOv2, never updating the model makes the fewest wrong decisions; when
-updates are attempted, ShiftGuard makes far fewer harmful updates and unneeded retrains than
-retraining on every drift alarm, at a decision-error count close to the static model.
+**In one sentence:** with DINOv2, never updating the model makes the fewest wrong decisions on the
+six main scenarios; when updates are attempted, ShiftGuard makes far fewer harmful updates and
+unneeded retrains than retraining on every drift alarm. On the held-out heavy-blur scenario, where
+retraining does help, ShiftGuard beats never updating but is too cautious to match plain retraining.
 
 **Offline (test split, balanced accuracy unless noted)**
 
-| Backbone | Clean (AUROC) | Clean | Dimmer lighting | Defocus blur | Sensor noise |
-|---|---|---|---|---|---|
-| Handcrafted (E1) | 0.928 ± 0.021 | 0.847 ± 0.023 | 0.849 ± 0.029 | 0.602 ± 0.128 | 0.578 ± 0.129 |
-| ResNet18, ImageNet (E2) | 0.953 ± 0.020 | 0.886 ± 0.023 | 0.732 ± 0.019 | 0.559 ± 0.079 | 0.676 ± 0.074 |
-| **DINOv2-S/14 (E3)** | **0.966 ± 0.014** | **0.891 ± 0.017** | **0.897 ± 0.023** | **0.815 ± 0.060** | **0.757 ± 0.116** |
+| Backbone | Clean (AUROC) | Clean | Dimmer lighting | Defocus blur | Heavy blur | Sensor noise |
+|---|---|---|---|---|---|---|
+| Handcrafted (E1) | 0.818 ± 0.021 | 0.736 ± 0.025 | 0.734 ± 0.022 | 0.553 ± 0.035 | 0.511 ± 0.023 | 0.626 ± 0.048 |
+| ResNet18, ImageNet (E2) | 0.896 ± 0.037 | 0.823 ± 0.031 | 0.770 ± 0.038 | 0.623 ± 0.043 | 0.583 ± 0.035 | 0.671 ± 0.021 |
+| **DINOv2-S/14 (E3)** | **0.962 ± 0.006** | **0.883 ± 0.013** | **0.885 ± 0.023** | **0.828 ± 0.033** | **0.705 ± 0.063** | **0.743 ± 0.033** |
 
-Platt calibration (E4) halves DINOv2's calibration error on clean images (ECE 0.045 → 0.022).
+Platt calibration (E4) cuts DINOv2's calibration error on clean images from 0.062 to 0.023 (ECE).
 
-**Production replay with DINOv2 (all six scenarios summed)**
+**Production replay with DINOv2 (six main scenarios summed)**
 
 | Policy | Harmful updates | Unneeded retrains | Decision errors |
 |---|---|---|---|
-| **Static model (never update)** | **0** | **0** | **266.0** |
-| Retrain on every drift alarm | 3.40 | 4.20 | 326.8 |
-| **ShiftGuard** | **0.80** | **0.60** | 278.8 |
-| ShiftGuard without the gate | 1.20 | 1.00 | 284.0 |
-| ShiftGuard without rollback | 0.80 | 0.60 | 284.0 |
-| ShiftGuard without the label-quality rule | 0.80 | 1.40 | 278.8 |
+| **Static model (never update)** | **0** | **0** | **353.4** |
+| Retrain on every drift alarm | 4.40 | 4.60 | 471.8 |
+| **ShiftGuard** | **0.40** | **1.40** | 380.2 |
+| ShiftGuard without the gate | 0.80 | 1.40 | 401.6 |
+| ShiftGuard without rollback | 0.40 | 1.40 | 384.4 |
+| ShiftGuard without the investigate step | 0.20 | 0.80 | 364.4 |
+| ShiftGuard without the label-quality rule | 0.40 | 2.20 | 380.2 |
 
-- **Against drift-triggered retraining:** 76% fewer harmful updates (3.40 → 0.80), 86% fewer
-  unneeded retrains (4.20 → 0.60) and 48 fewer wrong decisions.
-- **Against the static model:** ShiftGuard is not better on errors. It makes 12.8 more wrong
-  decisions over the six scenarios (278.8 vs 266.0) and 0.80 harmful updates that the static model
-  avoids by never changing. The static DINOv2 model has the fewest errors.
-- **Contaminated feedback (35% wrong labels):** ShiftGuard now matches the static model exactly
-  (50.6 errors, 0 harmful updates). Rule R2 sees that the recent labels are unreliable and raises a
-  label alert (3.8 per run) instead of retraining. Drift-triggered retraining: 85.8 errors, 1.60
-  harmful updates.
-- **Faulty deployment:** the faulty model was promoted in 3 of 5 seeds (0.60 per run). Rollback took
-  it out of service after 3.0 batches against 4.0 without rollback, and cut errors from 70.0 to 64.8.
-  Registry replay, seed 0: promoted at batch 20 with a feature-order bug, `champion` alias rolled
-  back to v1 at batch 23.
+- **Against drift-triggered retraining:** 91% fewer harmful updates (4.40 → 0.40), 70% fewer
+  unneeded retrains (4.60 → 1.40) and 91.6 fewer wrong decisions.
+- **Against the static model:** ShiftGuard makes 26.8 more wrong decisions (380.2 vs 353.4) and
+  0.40 harmful updates that the static model avoids by never changing.
+- **Held-out heavy blur (pre-registered, sigma 2.5):** DINOv2 drops to 0.705 balanced accuracy, so
+  retraining should help, and it does. Decision errors: static 101.4, ShiftGuard 86.4, retrain on
+  every alarm 67.4. Per seed, ShiftGuard beat static by 15.0 ± 25.0 errors (better in 3 of 5
+  seeds, tied in 2) and drift-only beat static in 5 of 5. ShiftGuard was worse than drift-only in all 5 seeds
+  (+19.0 ± 23.7), because its gate blocked 7 of 11 candidates for not showing a 0.02 gain on the
+  small recent holdout. Drift-only paid for its lead with 1.0 harmful update per run; ShiftGuard
+  had none.
+- **Fresh test of the label-quality rule (pre-registered, new seeds 200–204):** with 15% and with
+  50% flipped labels, ShiftGuard matched the static model exactly (51.4 errors) with no harmful
+  update. Drift-only retraining: 71.8 and 134.6 errors, 1.2 and 2.8 harmful updates. Without the
+  rule, errors were the same but there were 1.6 unneeded retrains per run in both settings.
+- **Contaminated feedback on the test seeds (35% flipped):** ShiftGuard 71.2 errors vs 54.6 static
+  and 114.8 drift-only. It matched static in 4 of 5 seeds; in seed 2 the label-noise estimate came
+  in under the limit, a candidate passed the gate, and it was harmful (125 vs 42 errors).
+- **Faulty deployment:** the faulty artifact was promoted in 1 of 5 seeds. There, rollback removed it
+  after 3 batches (4 without rollback) and saved 21 errors (117 vs 138).
 - **Evidently vs the controller's drift test:** agreed on 100% of evaluation windows.
-- **Leakage audit:** 0 exact and 0 near duplicates across splits, all eight seeds.
+- **Leakage audit:** 0 exact and 0 near duplicates across splits, all 13 seeds.
 
-**Three results that need explaining**
+**Results that need explaining**
 
-1. *Lighting drifts on the whole stream but no 100-image window is flagged.* Evidently measures
-   drift share 0.55 over all 841 stream images, but only 0.17 on average in one 100-image window,
-   below the 50% rule, so 0 of 20 windows are flagged (and the controller agrees). The K-S test needs
-   more samples to detect a small shift: with 400-image windows, 30% are flagged. The 100-image
-   window trades sensitivity for reacting within 4 batches. That is acceptable here because the
-   dimmer lighting does not hurt DINOv2 (0.897 balanced accuracy vs 0.891 clean).
-2. *Rollback looked useless in the previous version* (334 errors without it vs 339 with it, 3 seeds,
-   thresholds tuned on the test scenarios). With frozen thresholds and 5 seeds, rollback now has a
-   measured benefit in the one scenario where it can act: 3.0 vs 4.0 batches on the faulty model and
-   64.8 vs 70.0 errors. In the other five scenarios rollback never fires and the two policies are
-   identical. The intervals overlap, so the error difference is not statistically clear.
-3. *ShiftGuard made more errors than drift-only retraining on contaminated feedback in the previous
-   version.* The cause was a bug: the gate's label-noise check pooled the last 400 verified labels,
-   most of them clean labels from before the change, so the flipped labels were diluted and bad
-   candidates passed. The check now uses only the recent window, and rule R2 stops retraining when
-   that window is noisy. On the tuning scenarios the bug fix alone removes the harm (the gate
-   blocks 4.0 candidates per run); R2 then avoids training those candidates at all. On the test
-   seeds, removing R2 leaves errors unchanged but adds 0.80 unneeded retrains in this scenario.
+1. *The investigate step did not help in this run.* Without it, ShiftGuard makes fewer errors
+   (364.4 vs 380.2) and fewer harmful updates (0.20 vs 0.40). The extra verified labels it requests
+   make the degradation check fire more often, which here led to more retrains, not better ones.
+   It is kept as designed because removing it after seeing test results would be tuning on the test.
+2. *Lighting drift is not flagged.* Over all 1,413 stream images Evidently finds drift on 40% of
+   the PCA columns, under the 50% rule, and a 100-image window averages 8%, so no window is flagged
+   (even with 400-image windows). This does no harm: DINOv2 keeps 0.885 balanced accuracy under
+   that lighting.
+3. *Why ShiftGuard is slow on heavy blur.* The tuned settings favour caution (`perf_drop` 0.12,
+   `min_gain` 0.02), because the tuning cost weighs a harmful update like 25 wrong decisions and no
+   tuning scenario contains a shift this strong. That is the price of the safety measured above.
 
 Full tables, ablations, tuning grid and latency are in [`docs/RESULTS.md`](docs/RESULTS.md); the
 write-up is [`docs/REPORT.md`](docs/REPORT.md).
@@ -247,9 +255,9 @@ curl -F "file=@part.png" localhost:8000/predict
 
 ## Honest limitations
 
-- **The static model has the fewest decision errors.** With a robust backbone, never updating wins
-  on raw errors in these scenarios (266.0 vs 278.8 for ShiftGuard). ShiftGuard's value is in making
-  updates safe when they are attempted, not in beating a model that never changes.
+- **The static model has the fewest decision errors on the six main scenarios** (353.4 vs 380.2
+  for ShiftGuard). ShiftGuard's value there is in making updates safe when they are attempted. On
+  heavy blur, where updating is needed, ShiftGuard beats static but plain retraining beats both.
 - **Features came from GitHub Actions, not Colab.** The build machine could not reach the weight
   hosts, so DINOv2 and ResNet18 embeddings were extracted by the `extract-features` workflow on a
   CPU runner (its manifest matched the local one byte for byte). The Colab notebook runs the same
@@ -261,19 +269,21 @@ curl -F "file=@part.png" localhost:8000/predict
   `results/latency.json` used random weights because the weights could not be downloaded there
   (compute does not depend on the weight values).
 - **What was seen during development.** Test seeds 0–2 and the six test scenarios were used while
-  building the system (the review found that the first thresholds were tuned on them). The three
-  tuned thresholds are now chosen only on the tuning seeds and scenarios, and test seeds 3–4 are
-  new. The label-quality rule R2 and the gate fix were designed after seeing the contaminated test
-  scenario, then checked on the tuning scenarios. The other settings are fixed defaults.
+  building the system. The three tuned thresholds are chosen only on the tuning seeds and
+  scenarios. The label-quality rule R2 and the gate fix were designed after seeing the contaminated
+  test scenario; they were then tested on new seeds and new contamination rates fixed in advance
+  (`check` stage). The heavy-blur scenario and the 6-category data set were also fixed in a commit
+  before any result existed. One change was made after that commit and before any model was run:
+  `pipe_fryum` failed the leakage audit and was replaced by `capsules`.
 - **Verified labels are replayed ground truth**, not a live QA station; contamination is simulated.
 - **The faulty deployment is injected** (feature-order bug), not observed in the wild.
 - **Stream sampling.** Each scenario draws its batches from the stream split with replacement, so
   the same image can appear more than once in a 600-part stream.
-- **Three categories, five seeds.** Confidence intervals are still wide (for example 41.0 ± 26.5
-  errors on the stable scenario); differences that overlap should be read as "no clear difference".
-- **ShiftGuard still makes some mistakes.** It made 0.20 harmful updates per run on the harmless
-  lighting change and 0.60 on the faulty deployment (the faulty model passes the gate because the
-  gate tests the candidate, not the packaged artifact; rollback then removes it).
+- **Six categories, five seeds.** Confidence intervals are still wide; differences that overlap
+  should be read as "no clear difference". Paired per-seed differences are given for heavy blur.
+- **ShiftGuard still makes mistakes.** One harmful promotion under contaminated feedback (seed 2),
+  one faulty deployment that the gate cannot see (it tests the candidate, not the packaged
+  artifact; rollback then removes it), and blocked useful candidates under heavy blur.
 
 ## Repository layout
 
@@ -281,13 +291,14 @@ curl -F "file=@part.png" localhost:8000/predict
 params.yaml, dvc.yaml          pipeline definition and every setting
 src/shiftguard/
   data.py                      download, manifest, group-aware splits, leakage audit
-  shifts.py                    deterministic lighting / blur / noise shifts
+  shifts.py                    deterministic lighting / blur / heavy blur / noise shifts
   features.py                  handcrafted, ResNet18, DINOv2 feature extraction
   model.py                     sklearn head, calibration, threshold, review band, metrics
   train.py                     E1–E4 offline experiments (MLflow)
   drift.py                     K-S drift monitor on embedding PCA components
   controller.py                decision table, Wilson bounds, promotion gate, label-noise check
   tune.py                      controller threshold tuning on the tuning seeds / scenarios
+  check.py                     pre-registered fresh test of the label-quality rule (seeds 200–204)
   simulate.py                  E5–E8 production replay
   registry.py                  MLflow Model Registry: champion / previous aliases, rollback
   monitoring.py                Evidently reports and cross-check

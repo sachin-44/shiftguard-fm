@@ -12,53 +12,44 @@
     },
     {
       "t": 20,
-      "event": "promote",
+      "event": "block",
       "model": "v2",
-      "registry_version": 2,
-      "deployed_artifact": "v2-faulty",
       "gate": {
-        "passed": true,
+        "passed": false,
         "checks": {
           "golden_ok": true,
-          "gain_ok": true,
+          "gain_ok": false,
           "feedback_ok": true
         },
         "values": {
-          "golden_champion": 0.9017777777777778,
-          "golden_candidate": 0.8791111111111112,
-          "holdout_champion": 0.7228260869565217,
-          "holdout_candidate": 1.0,
-          "feedback_noise": 0.02666666666666667,
+          "golden_champion": 0.9192099567099568,
+          "golden_candidate": 0.90748556998557,
+          "holdout_champion": 0.7793478260869565,
+          "holdout_candidate": 0.7673913043478261,
+          "feedback_noise": 0.12,
           "holdout_defects": 10
         }
       }
-    },
-    {
-      "t": 23,
-      "event": "rollback",
-      "from": "v2-faulty",
-      "to": "v1",
-      "registry_version": 1
     }
   ],
   "summary": {
     "seed": 0,
     "scenario": "failed_update",
     "policy": "shiftguard",
-    "decision_errors": 74,
-    "system_recall": 0.75,
-    "false_reject_rate": 0.10820895522388059,
-    "review_coverage": 0.06333333333333334,
-    "post_change_oracle_ba": 0.7194961583924351,
-    "recovery_batches": 3,
+    "decision_errors": 72,
+    "system_recall": 0.8125,
+    "false_reject_rate": 0.11194029850746269,
+    "review_coverage": 0.105,
+    "post_change_oracle_ba": 0.8304473304473304,
+    "recovery_batches": null,
     "retrains": 1,
-    "promotions": 1,
-    "blocked": 0,
-    "rollbacks": 1,
-    "unnecessary_retrains": 0,
-    "harmful_updates": 1,
+    "promotions": 0,
+    "blocked": 1,
+    "rollbacks": 0,
+    "unnecessary_retrains": 1,
+    "harmful_updates": 0,
     "prevalence_alerts": 0,
     "label_alerts": 0,
-    "investigations": 12
+    "investigations": 13
   }
 }
