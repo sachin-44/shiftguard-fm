@@ -243,7 +243,35 @@ write-up is [`docs/REPORT.md`](docs/REPORT.md).
 
 ## Demo
 
-DEMO_PLACEHOLDER
+Screenshots of the real services, taken by the `screenshots` workflow on GitHub Actions against
+the confirmatory run's MLflow database and results (nothing mocked; inputs on the `demo` branch).
+
+![FastAPI docs](docs/images/api_docs.png)
+FastAPI's interactive docs: every endpoint of the service.
+
+![Prediction through Swagger UI](docs/images/api_predict.png)
+A real `POST /predict` with a VisA pcb1 defect image: the champion embeds it with DINOv2 and returns `defect`.
+
+![Streamlit inspect tab](docs/images/console_inspect.png)
+The console's Inspect tab on the same image, served by the champion loaded from the MLflow registry.
+
+![Scenario replay](docs/images/console_replay.png)
+Scenario replay: accuracy of the deployed model per batch for static, drift-only and ShiftGuard on heavy blur, seed 300.
+
+![Console registry tab](docs/images/console_registry.png)
+Registry history from the `registry` stage (failed_update, seed 300): ShiftGuard made no promotion in this seed, so v1 stays champion.
+
+![Evidently report in the console](docs/images/console_monitoring.png)
+An Evidently drift report for blur: all 20 PCA columns drift.
+
+![MLflow runs](docs/images/mlflow_runs.png)
+MLflow runs of the offline experiments for the confirmatory seeds (60 runs).
+
+![MLflow Model Registry](docs/images/mlflow_registry.png)
+The MLflow Model Registry: `shiftguard-head` v1 with the `champion` alias. No `previous` alias exists
+here, because the registry replay uses the pre-declared seed 300, where no candidate was promoted.
+Promotion, `previous` and rollback are exercised by `tests/test_registry.py` on a temporary MLflow
+store, and the registry state is exported to `results/registry_snapshot.json`.
 
 ## Reproduce
 
