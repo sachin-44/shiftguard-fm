@@ -1,0 +1,187 @@
+"""Stage `prepare`: download VisA, keep the configured categories, build the manifest,
+seeded stratified splits and a leakage audit.
+
+Outputs (all DVC-tracked):
+  data/processed/images.npy      uint8 [N, S, S, 3] resized images
+  data/processed/manifest.csv    one row per image (id, category, label, file, sha1)
+  data/processed/splits.csv      split assignment per seed (columns seed_0, seed_1, ...)
+  results/leakage_audit.json     duplicate / near-duplicate checks across splits
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import tarfile
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from PIL import Image
+
+from .config import load_params, path
+
+SPLITS = ("train", "val", "test", "stream")
+
+
+def download(url: str, raw_dir: Path) -> Path:
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    tar_path = raw_dir / Path(url).name
+    if not tar_path.exists():
+        print(f"downloading {url} -> {tar_path}")
+        urllib.request.urlretrieve(url, tar_path)  # noqa: S310 (official AWS open-data URL from params)
+    return tar_path
+
+
+def extract(tar_path: Path, raw_dir: Path, categories: list[str]) -> None:
+    todo = [c for c in categories if not (raw_dir / c / "image_anno.csv").exists()]
+    if not todo:
+        return
+    with tarfile.open(tar_path) as tf:
+        members = [m for m in tf.getmembers() if m.name.split("/")[0] in todo and m.isfile()]
+        tf.extractall(raw_dir, members=members, filter="data")
+
+
+def build_manifest(raw_dir: Path, categories: list[str], size: int) -> tuple[pd.DataFrame, np.ndarray]:
+    rows, images = [], []
+    for cat in categories:
+        for label_name, label in (("Normal", 0), ("Anomaly", 1)):
+            files = sorted((raw_dir / cat / "Data" / "Images" / label_name).glob("*.JPG"))
+            for f in files:
+                data = f.read_bytes()
+                img = Image.open(f).convert("RGB").resize((size, size), Image.BICUBIC)
+                rows.append(
+                    {
+                        "id": f"{cat}/{label_name}/{f.stem}",
+                        "category": cat,
+                        "label": label,
+                        "file": str(f.relative_to(raw_dir)),
+                        "sha1": hashlib.sha1(data).hexdigest(),  # noqa: S324 (fingerprint only)
+                    }
+                )
+                images.append(np.asarray(img, dtype=np.uint8))
+    return pd.DataFrame(rows), np.stack(images)
+
+
+def duplicate_groups(n: int, pairs: list[tuple[int, int]]) -> np.ndarray:
+    """Union-find: images linked by a near-duplicate pair share one group id."""
+    parent = list(range(n))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for a, b in pairs:
+        parent[find(a)] = find(b)
+    return np.array([find(i) for i in range(n)])
+
+
+def make_splits(
+    manifest: pd.DataFrame, fractions: dict[str, float], seeds: list[int], groups: np.ndarray | None = None
+) -> pd.DataFrame:
+    """Stratified by (category, label); near-duplicate groups always land in one split."""
+    groups = np.arange(len(manifest)) if groups is None else groups
+    out = pd.DataFrame({"id": manifest["id"]})
+    for seed in seeds:
+        rng = np.random.default_rng(seed)
+        assign = np.empty(len(manifest), dtype=object)
+        for _, idx in manifest.groupby(["category", "label"]).groups.items():
+            idx = np.asarray(list(idx))
+            g = np.unique(groups[idx])
+            g = rng.permutation(g)
+            n = len(idx)
+            targets = np.cumsum([fractions[s] * n for s in SPLITS])
+            filled, k = 0, 0
+            for gid in g:
+                members = idx[groups[idx] == gid]
+                while k < len(SPLITS) - 1 and filled >= round(targets[k]):
+                    k += 1
+                assign[members] = SPLITS[k]
+                filled += len(members)
+        out[f"seed_{seed}"] = assign
+    return out
+
+
+def thumbnails(images: np.ndarray, size: int = 32) -> np.ndarray:
+    g = np.stack([np.asarray(Image.fromarray(im).convert("L").resize((size, size), Image.BILINEAR)) for im in images])
+    return g.reshape(len(images), -1).astype(np.float32)
+
+
+def near_duplicates(images: np.ndarray, max_mae: float) -> tuple[list, np.ndarray]:
+    """Pairs whose 32x32 grey thumbnails differ by less than `max_mae` grey levels on average.
+
+    Industrial images of one product are aligned and look alike, so a coarse perceptual hash
+    flags almost everything; a near-pixel-identical test finds re-captured frames instead.
+    Also returns each image's nearest-neighbour MAE for the audit report.
+    """
+    t = thumbnails(images)
+    n = len(t)
+    nn = np.full(n, np.inf, dtype=np.float32)
+    pairs = []
+    for i in range(0, n, 256):
+        d = np.abs(t[i : i + 256, None, :] - t[None, :, :]).mean(-1)
+        for r in range(d.shape[0]):
+            d[r, i + r] = np.inf
+        nn[i : i + 256] = d.min(1)
+        rows, cols = np.nonzero(d < max_mae)
+        pairs += [(i + a, b) for a, b in zip(rows, cols, strict=True) if i + a < b]
+    return pairs, nn
+
+
+def leakage_audit(manifest: pd.DataFrame, splits: pd.DataFrame, images: np.ndarray, max_mae: float = 2.0) -> dict:
+    """Exact (sha1) and near-identical duplicates that land in different splits of the same seed."""
+    report: dict = {"n_images": int(len(manifest)), "near_duplicate_rule": f"32x32 grey MAE < {max_mae}", "seeds": {}}
+    sha_groups = manifest.groupby("sha1").indices
+    exact_pairs = [tuple(v) for v in sha_groups.values() if len(v) > 1]
+    near_pairs, nn = near_duplicates(images, max_mae)
+    report["nearest_neighbour_mae_percentiles"] = {q: float(np.percentile(nn, q)) for q in (0, 1, 5, 50)}
+    report["exact_duplicate_groups"] = len(exact_pairs)
+    report["near_duplicate_pairs"] = len(near_pairs)
+    for col in [c for c in splits.columns if c.startswith("seed_")]:
+        a = splits[col].to_numpy()
+        cross_exact = sum(len({a[k] for k in grp}) > 1 for grp in exact_pairs)
+        cross_near = [(manifest["id"][i], manifest["id"][j], a[i], a[j]) for i, j in near_pairs if a[i] != a[j]]
+        report["seeds"][col] = {
+            "split_sizes": {s: int((a == s).sum()) for s in SPLITS},
+            "defects_per_split": {s: int(manifest["label"][a == s].sum()) for s in SPLITS},
+            "cross_split_exact_duplicates": int(cross_exact),
+            "cross_split_near_duplicates": len(cross_near),
+            "near_duplicate_examples": cross_near[:10],
+        }
+    report["passed"] = all(
+        v["cross_split_exact_duplicates"] == 0 and v["cross_split_near_duplicates"] == 0
+        for v in report["seeds"].values()
+    )
+    return report
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--skip-download", action="store_true")
+    args = ap.parse_args()
+    p = load_params()
+    d = p["data"]
+    raw_dir = path(d["raw_dir"], "x").parent
+    if not args.skip_download:
+        tar_path = download(d["url"], raw_dir)
+        extract(tar_path, raw_dir, d["categories"])
+    manifest, images = build_manifest(raw_dir, d["categories"], d["image_size"])
+    pairs, _ = near_duplicates(images, max_mae=2.0)
+    splits = make_splits(
+        manifest, d["fractions"], p["seeds"] + p["tuning"]["seeds"], duplicate_groups(len(manifest), pairs)
+    )
+    proc = path(d["processed_dir"], "x").parent
+    np.save(proc / "images.npy", images)
+    manifest.to_csv(proc / "manifest.csv", index=False)
+    splits.to_csv(proc / "splits.csv", index=False)
+    audit = leakage_audit(manifest, splits, images)
+    path("results", "leakage_audit.json").write_text(json.dumps(audit, indent=2, default=str))
+    print(f"{len(manifest)} images, defects={int(manifest.label.sum())}, audit passed={audit['passed']}")
+
+
+if __name__ == "__main__":
+    main()

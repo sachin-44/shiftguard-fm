@@ -1,0 +1,23 @@
+artifact_path: /home/user/shiftguard-fm/mlruns/3/models/m-279902c1d76d4caf93aabd83747ccbb5/artifacts
+flavors:
+  python_function:
+    artifacts:
+      deployed_model:
+        path: artifacts/deployed_model.joblib
+        uri: /tmp/tmpnp9loqoj/deployed_model.joblib
+    cloudpickle_version: 3.1.3
+    code: code
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.pyfunc.model
+    python_model: python_model.pkl
+    python_version: 3.13.18
+    streamable: false
+mlflow_version: 3.18.1
+model_id: m-279902c1d76d4caf93aabd83747ccbb5
+model_size_bytes: 421573
+model_uuid: m-279902c1d76d4caf93aabd83747ccbb5
+prompts: null
+run_id: f4fadd54821c4ba1a730fc57d243898b
+utc_time_created: '2026-12-14 17:20:33.435481'
