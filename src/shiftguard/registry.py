@@ -21,7 +21,7 @@ import numpy as np
 from mlflow import MlflowClient
 
 from .config import load_params, path
-from .simulate import _json, available_backbone, build_world, make_stream, run_policy
+from .simulate import _json, available_backbone, build_world, frozen_params, make_stream, run_policy
 
 
 class ShiftGuardPyfunc(mlflow.pyfunc.PythonModel):
@@ -58,7 +58,7 @@ def register(model, name: str, tags: dict, client: MlflowClient) -> str:
 
 
 def main() -> None:
-    p = load_params()
+    p = frozen_params(load_params())
     name = p["mlflow"]["model_name"]
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
     mlflow.set_experiment("registry")

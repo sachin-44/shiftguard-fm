@@ -1,9 +1,10 @@
 {
-  "cpu": "x86_64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cpu_count": 4,
-  "handcrafted_features_ms": 46.968691833338504,
-  "head_and_decision_ms": 0.34472943333033373,
+  "champion_backbone": "dinov2_vits14",
+  "handcrafted_features_ms": 38.085730033337015,
   "dinov2_weights": "random (latency only; pretrained weights were not reachable)",
-  "dinov2_vits14_ms": 46.99487635000423,
-  "dinov2_params_millions": 22.056576
+  "dinov2_vits14_ms": 53.51711244999251,
+  "dinov2_params_millions": 22.056576,
+  "head_and_decision_ms": 0.3016339333347181
 }

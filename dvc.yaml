@@ -6,6 +6,7 @@ stages:
     params:
       - data
       - seeds
+      - tuning.seeds
     outs:
       - data/raw:
           persist: true
@@ -15,8 +16,8 @@ stages:
           cache: false
 
   features:
-    # handcrafted runs here; resnet18 / dinov2_vits14 .npz files come from
-    # notebooks/colab_extract_features.ipynb and are added with `dvc add`.
+    # handcrafted runs here; resnet18 / dinov2_vits14 .npz files come from the
+    # extract-features GitHub Actions workflow (or the Colab notebook) into data/features/.
     cmd: python -m shiftguard.features --backbone handcrafted
     deps:
       - data/processed
@@ -46,9 +47,33 @@ stages:
       - results/offline_summary.csv:
           cache: false
 
+  tune:
+    cmd: python -m shiftguard.tune
+    deps:
+      - data/features
+      - data/processed
+      - src/shiftguard/tune.py
+      - src/shiftguard/simulate.py
+      - src/shiftguard/controller.py
+      - src/shiftguard/drift.py
+      - src/shiftguard/model.py
+    params:
+      - tuning
+      - stream
+      - controller
+      - model
+    outs:
+      - results/tuning/grid.csv:
+          cache: false
+      - results/tuning/selected.json:
+          cache: false
+      - results/tuning/policy_check.csv:
+          cache: false
+
   stream:
     cmd: python -m shiftguard.simulate
     deps:
+      - results/tuning/selected.json
       - data/features
       - data/processed
       - src/shiftguard/simulate.py
@@ -71,6 +96,7 @@ stages:
   registry:
     cmd: python -m shiftguard.registry
     deps:
+      - results/tuning/selected.json
       - data/features
       - src/shiftguard/registry.py
       - src/shiftguard/simulate.py
@@ -112,6 +138,9 @@ stages:
       - results/stream/stream_summary.csv
       - results/registry_log.json
       - results/monitoring_summary.json
+      - results/tuning/grid.csv
+      - results/tuning/selected.json
+      - results/tuning/policy_check.csv
     outs:
       - docs/RESULTS.md:
           cache: false

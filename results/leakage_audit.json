@@ -52,6 +52,91 @@
       "cross_split_exact_duplicates": 0,
       "cross_split_near_duplicates": 0,
       "near_duplicate_examples": []
+    },
+    "seed_3": {
+      "split_sizes": {
+        "train": 1122,
+        "val": 420,
+        "test": 421,
+        "stream": 841
+      },
+      "defects_per_split": {
+        "train": 120,
+        "val": 45,
+        "test": 45,
+        "stream": 90
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_4": {
+      "split_sizes": {
+        "train": 1122,
+        "val": 420,
+        "test": 421,
+        "stream": 841
+      },
+      "defects_per_split": {
+        "train": 120,
+        "val": 45,
+        "test": 45,
+        "stream": 90
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_100": {
+      "split_sizes": {
+        "train": 1122,
+        "val": 420,
+        "test": 421,
+        "stream": 841
+      },
+      "defects_per_split": {
+        "train": 120,
+        "val": 45,
+        "test": 45,
+        "stream": 90
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_101": {
+      "split_sizes": {
+        "train": 1122,
+        "val": 420,
+        "test": 421,
+        "stream": 841
+      },
+      "defects_per_split": {
+        "train": 120,
+        "val": 45,
+        "test": 45,
+        "stream": 90
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_102": {
+      "split_sizes": {
+        "train": 1122,
+        "val": 420,
+        "test": 421,
+        "stream": 841
+      },
+      "defects_per_split": {
+        "train": 120,
+        "val": 45,
+        "test": 45,
+        "stream": 90
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
     }
   },
   "nearest_neighbour_mae_percentiles": {

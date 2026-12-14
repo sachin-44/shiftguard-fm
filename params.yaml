@@ -1,5 +1,21 @@
 # Single source of truth for every stage (read by dvc.yaml and the code).
-seeds: [0, 1, 2]
+seeds: [0, 1, 2, 3, 4]     # TEST seeds: every reported result (each seed re-splits the data and redraws the streams)
+
+tuning:                     # controller thresholds are chosen ONLY on these, then frozen
+  seeds: [100, 101, 102]    # separate splits and streams, never used for reported results
+  stream:                   # tuning scenarios differ from the test scenarios in strength and timing
+    change_at: 6
+    contamination: 0.25
+    high_defect_rate: 0.25
+  policy: shiftguard
+  grid:                     # candidate values (keys are paths under `controller`)
+    perf_drop: [0.05, 0.08, 0.12]
+    gate.max_feedback_noise: [0.15, 0.25]
+    gate.min_gain: [0.0, 0.02]
+  cost:                     # per-run cost summed over the six scenarios, declared before tuning
+    decision_error: 1
+    harmful_update: 25      # one harmful promotion is treated as costly as 25 wrong decisions
+    unnecessary_retrain: 10
 
 data:
   url: https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar
@@ -42,6 +58,9 @@ controller:
   drift_window: 4          # batches pooled for the drift test (100 images)
   drift_alpha: 0.05        # KS p-value threshold per component (Evidently default)
   drift_share: 0.5         # share of drifted components that flags dataset drift (Evidently default)
+  # perf_drop, gate.min_gain and gate.max_feedback_noise below are DEFAULTS: the `tune` stage picks
+  # them on the tuning seeds/scenarios (tuning: block) and the stream and registry stages use
+  # the frozen values from results/tuning/selected.json.
   perf_window: 6           # batches of verified labels used for performance checks
   perf_drop: 0.08          # balanced-accuracy drop vs champion baseline that counts as degradation
   min_labels: 30

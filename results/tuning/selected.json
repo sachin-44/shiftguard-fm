@@ -1,0 +1,15 @@
+{
+  "backbone": "dinov2_vits14",
+  "controller": {
+    "perf_drop": 0.12,
+    "gate.max_feedback_noise": 0.15,
+    "gate.min_gain": 0.02
+  },
+  "tuning_cost": 373.3333333333333,
+  "n_configs": 12,
+  "tuning_seeds": [
+    100,
+    101,
+    102
+  ]
+}

@@ -51,14 +51,20 @@ def main() -> None:
     rng = np.random.default_rng(0)
     stream = world.idx["stream"]
     window = c["drift_window"] * p["stream"]["batch_size"]
-    summary = {"backbone": backbone, "reference": "train split, clean", "window_size": window, "variants": {}}
+    summary = {
+        "backbone": backbone,
+        "reference": "train split, clean",
+        "window_size": window,
+        "rule": f"KS p < {c['drift_alpha']} on at least {c['drift_share']:.0%} of the 20 PCA columns",
+        "variants": {},
+    }
     agree, total = 0, 0
     for variant in ("clean", "lighting", "blur"):
         snap, share = evidently_drift(
             world.monitor, X_ref, world.F[variant][stream], c["drift_share"], c["drift_alpha"]
         )
         snap.save_html(str(out_dir / f"drift_{variant}.html"))
-        flags = []
+        flags, shares, ours_flags = [], [], []
         for _ in range(20):
             win = world.F[variant][rng.choice(stream, window, replace=False)]
             _, ev_share = evidently_drift(world.monitor, X_ref, win, c["drift_share"], c["drift_alpha"])
@@ -67,9 +73,22 @@ def main() -> None:
             agree += int(ev_flag == ours["drift"])
             total += 1
             flags.append(ev_flag)
+            shares.append(ev_share)
+            ours_flags.append(bool(ours["drift"]))
+        # sensitivity: the same rule on windows four times larger (KS power grows with sample size)
+        big = min(4 * window, len(stream))
+        big_flags = []
+        for _ in range(10):
+            win = world.F[variant][rng.choice(stream, big, replace=False)]
+            _, ev_share = evidently_drift(world.monitor, X_ref, win, c["drift_share"], c["drift_alpha"])
+            big_flags.append(ev_share >= c["drift_share"])
         summary["variants"][variant] = {
+            "n_stream_images": int(len(stream)),
             "evidently_drift_share_full_stream": share,
+            "mean_window_drift_share": float(np.mean(shares)),
             "windows_flagged_by_evidently": float(np.mean(flags)),
+            "windows_flagged_by_controller": float(np.mean(ours_flags)),
+            f"windows_flagged_by_evidently_{big}_images": float(np.mean(big_flags)),
         }
     summary["evidently_vs_controller_agreement"] = agree / total
 

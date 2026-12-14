@@ -7,7 +7,7 @@
 Calibrated variants are reported for every backbone (suffix "+cal").
 
 Each run: fit on the train split (clean images), pick the threshold and abstention band on
-validation, score the untouched test split under every image variant. 3 seeds, mean and
+validation, score the untouched test split under every image variant. 5 seeds, mean and
 95% t-interval. Every run is logged to MLflow; the best calibrated model (seed 0) is saved
 as the initial champion for the registry stage.
 """

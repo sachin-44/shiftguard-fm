@@ -8,6 +8,8 @@ Signals (computed every batch, see simulate.py):
   prevalence_shift   verified defect rate moved by >= 2x from the training defect rate
   watch_regression   during the watch window after a promotion, the new champion scores worse
                      than the previous champion on the same verified images
+  label_noise_high   when accuracy looks degraded, the cross-validated label-noise estimate of
+                     the RECENT verified labels exceeds `max_label_noise` (bad QA feed, not a bad model)
 
 Verified labels are VisA ground truth replayed with a delay (they stand in for a downstream
 QA station); they are never visible to the controller before `label_delay` batches.
@@ -25,15 +27,22 @@ from sklearn.metrics import balanced_accuracy_score
 CONTINUE = "continue"
 INVESTIGATE = "investigate"  # keep champion, raise the verified-label rate
 ALERT_PREVALENCE = "alert_prevalence"  # tell production; do not retrain the model
+ALERT_LABELS = "alert_labels"  # verified labels look unreliable: alert QA, keep the champion, do not retrain
 RETRAIN = "retrain_candidate"  # train a candidate and send it through the gate
 ROLLBACK = "rollback"  # restore the previous approved champion
 
 DECISION_TABLE = [
     ("R1", "watch_regression", "New champion worse than previous one on verified images", ROLLBACK),
-    ("R2", "perf_degraded", "Verified balanced accuracy dropped (enough labels, no cooldown)", RETRAIN),
-    ("R3", "prevalence_shift", "Defect rate changed but verified accuracy is stable", ALERT_PREVALENCE),
-    ("R4", "input_drift or uncertainty_high", "Inputs changed, no verified degradation (yet)", INVESTIGATE),
-    ("R5", "otherwise", "Nothing changed", CONTINUE),
+    (
+        "R2",
+        "perf_degraded and label_noise_high",
+        "Accuracy looks lower, but the recent verified labels themselves look unreliable",
+        ALERT_LABELS,
+    ),
+    ("R3", "perf_degraded", "Verified balanced accuracy dropped (enough labels, no cooldown)", RETRAIN),
+    ("R4", "prevalence_shift", "Defect rate changed but verified accuracy is stable", ALERT_PREVALENCE),
+    ("R5", "input_drift or uncertainty_high", "Inputs changed, no verified degradation (yet)", INVESTIGATE),
+    ("R6", "otherwise", "Nothing changed", CONTINUE),
 ]
 
 
@@ -47,6 +56,8 @@ class Signals:
     prevalence_shift: bool = False
     verified_defect_rate: float | None = None
     watch_regression: bool = False
+    label_noise: float | None = None
+    label_noise_high: bool = False
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -57,12 +68,12 @@ def decide(s: Signals, in_cooldown: bool = False) -> tuple[str, str]:
     if s.watch_regression:
         return "R1", ROLLBACK
     if s.perf_degraded and not in_cooldown:
-        return "R2", RETRAIN
+        return ("R2", ALERT_LABELS) if s.label_noise_high else ("R3", RETRAIN)
     if s.prevalence_shift and not s.perf_degraded:
-        return "R3", ALERT_PREVALENCE
+        return "R4", ALERT_PREVALENCE
     if s.input_drift or s.uncertainty_high or s.perf_degraded:
-        return "R4", INVESTIGATE
-    return "R5", CONTINUE
+        return "R5", INVESTIGATE
+    return "R6", CONTINUE
 
 
 def wilson_bounds(k: int, n: int, conf: float) -> tuple[float, float]:

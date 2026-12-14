@@ -5,6 +5,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from shiftguard import controller as C
 from shiftguard.drift import DriftMonitor
 
 
@@ -31,7 +32,7 @@ def test_endpoints(tmp_path, monkeypatch, trained):
         assert len(r["p_defect"]) == 5 and set(r["decision"]) <= {"normal", "defect", "review"}
         assert c.post("/predict/features", json={"features": [[1.0, 2.0]]}).status_code == 422
         assert "drift" in c.post("/monitor/drift", json={"features": Xv[:50].tolist()}).json()
-        assert len(c.get("/controller/table").json()) == 5
+        assert len(c.get("/controller/table").json()) == len(C.DECISION_TABLE)
         assert c.post("/controller/decide", json={"input_drift": True}).json()["action"] == "investigate"
 
 

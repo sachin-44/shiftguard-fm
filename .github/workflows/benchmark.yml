@@ -1,0 +1,41 @@
+name: benchmark
+
+# CPU latency per image with the PRETRAINED DINOv2-S/14 weights (the build machine could not
+# download them). Publishes latency_runner.json on the `bench` branch.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/benchmark.yml, src/shiftguard/benchmark.py]
+
+permissions:
+  contents: write
+
+jobs:
+  latency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          pip install -r requirements-serve.txt
+      - name: Benchmark
+        run: python -m shiftguard.benchmark
+        env:
+          PYTHONPATH: src
+          LATENCY_OUT: /tmp/latency_runner.json
+      - name: Publish to the bench branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan bench
+          git rm -rf --quiet . || true
+          cp /tmp/latency_runner.json .
+          git add latency_runner.json
+          git commit -m "Latency on the GitHub runner with pretrained DINOv2 (run ${{ github.run_id }})"
+          git push -f origin bench

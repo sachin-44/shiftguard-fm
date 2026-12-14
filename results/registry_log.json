@@ -11,27 +11,6 @@
       "alias": "champion"
     },
     {
-      "t": 16,
-      "event": "block",
-      "model": "v2",
-      "gate": {
-        "passed": false,
-        "checks": {
-          "golden_ok": true,
-          "gain_ok": false,
-          "feedback_ok": true
-        },
-        "values": {
-          "golden_champion": 0.9017777777777778,
-          "golden_candidate": 0.8951111111111111,
-          "holdout_champion": 0.8534883720930233,
-          "holdout_candidate": 0.8593023255813954,
-          "feedback_noise": 0.06164383561643835,
-          "holdout_defects": 5
-        }
-      }
-    },
-    {
       "t": 20,
       "event": "promote",
       "model": "v2",
@@ -49,7 +28,7 @@
           "golden_candidate": 0.8791111111111112,
           "holdout_champion": 0.7228260869565217,
           "holdout_candidate": 1.0,
-          "feedback_noise": 0.05106382978723404,
+          "feedback_noise": 0.02666666666666667,
           "holdout_defects": 10
         }
       }
@@ -72,13 +51,14 @@
     "review_coverage": 0.06333333333333334,
     "post_change_oracle_ba": 0.7194961583924351,
     "recovery_batches": 3,
-    "retrains": 2,
+    "retrains": 1,
     "promotions": 1,
-    "blocked": 1,
+    "blocked": 0,
     "rollbacks": 1,
     "unnecessary_retrains": 0,
     "harmful_updates": 1,
     "prevalence_alerts": 0,
-    "investigations": 11
+    "label_alerts": 0,
+    "investigations": 12
   }
 }

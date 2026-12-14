@@ -171,7 +171,9 @@ def main() -> None:
         extract(tar_path, raw_dir, d["categories"])
     manifest, images = build_manifest(raw_dir, d["categories"], d["image_size"])
     pairs, _ = near_duplicates(images, max_mae=2.0)
-    splits = make_splits(manifest, d["fractions"], p["seeds"], duplicate_groups(len(manifest), pairs))
+    splits = make_splits(
+        manifest, d["fractions"], p["seeds"] + p["tuning"]["seeds"], duplicate_groups(len(manifest), pairs)
+    )
     proc = path(d["processed_dir"], "x").parent
     np.save(proc / "images.npy", images)
     manifest.to_csv(proc / "manifest.csv", index=False)

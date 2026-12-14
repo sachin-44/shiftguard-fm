@@ -9,12 +9,13 @@ from shiftguard.model import fit_head
     "signals,cooldown,expected",
     [
         (dict(watch_regression=True, perf_degraded=True), False, ("R1", C.ROLLBACK)),
-        (dict(perf_degraded=True, input_drift=True), False, ("R2", C.RETRAIN)),
-        (dict(perf_degraded=True), True, ("R4", C.INVESTIGATE)),  # cooldown: wait for evidence
-        (dict(prevalence_shift=True, perf_degraded=False), False, ("R3", C.ALERT_PREVALENCE)),
-        (dict(input_drift=True, perf_degraded=False), False, ("R4", C.INVESTIGATE)),
-        (dict(uncertainty_high=True), False, ("R4", C.INVESTIGATE)),
-        (dict(), False, ("R5", C.CONTINUE)),
+        (dict(perf_degraded=True, label_noise_high=True), False, ("R2", C.ALERT_LABELS)),
+        (dict(perf_degraded=True, input_drift=True), False, ("R3", C.RETRAIN)),
+        (dict(perf_degraded=True), True, ("R5", C.INVESTIGATE)),  # cooldown: wait for evidence
+        (dict(prevalence_shift=True, perf_degraded=False), False, ("R4", C.ALERT_PREVALENCE)),
+        (dict(input_drift=True, perf_degraded=False), False, ("R5", C.INVESTIGATE)),
+        (dict(uncertainty_high=True), False, ("R5", C.INVESTIGATE)),
+        (dict(), False, ("R6", C.CONTINUE)),
     ],
 )
 def test_decision_table(signals, cooldown, expected):

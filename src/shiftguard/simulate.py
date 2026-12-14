@@ -19,7 +19,7 @@ Policies
   drift_only    conventional: retrain on drift, promote without checks
   shiftguard    the decision table + promotion gate + rollback (controller.py)
   ablations     shiftguard without one component (E7):
-                sg_no_gate, sg_no_rollback, sg_no_investigate, sg_no_abstain, and
+                sg_no_gate, sg_no_rollback, sg_no_investigate, sg_no_abstain, sg_no_label_check, and
                 sg_naive_trigger (F1 point estimate instead of balanced accuracy + Wilson bound)
 """
 
@@ -48,6 +48,7 @@ POLICIES = [
     "sg_naive_trigger",
     "sg_no_investigate",
     "sg_no_abstain",
+    "sg_no_label_check",
 ]
 # whether the scenario's change actually lowers accuracy is measured, not assumed:
 # a retrain is "unnecessary" when the oracle accuracy of the deployed model had not dropped.
@@ -156,6 +157,7 @@ def run_policy(
                 "unnecessary_retrains",
                 "harmful_updates",
                 "prevalence_alerts",
+                "label_alerts",
                 "investigations",
             ],
             0,
@@ -166,6 +168,12 @@ def run_policy(
     base_rate = float(world.y[world.idx["train"]].mean())
     golden = (world.F["clean"][world.idx["val"]], world.y[world.idx["val"]])
     clean_oracle = oracle_ba(champ, world, "clean")
+    n_train = len(world.idx["train"])
+
+    def noise_fit(X, y):  # trusted training images weight 1, verified feedback weight 3 (as in retraining)
+        w = np.r_[np.ones(n_train), np.full(len(y) - n_train, 3.0)]
+        return fit_head(X, y, p["model"]["pca_components"], p["model"]["C"], seed, sample_weight=w)
+
     post_change_oracle = []
 
     for t, b in enumerate(stream):
@@ -220,6 +228,13 @@ def run_policy(
             s.prevalence_shift = len(yw) >= ccfg["min_labels"] and (
                 lo >= ccfg["prevalence_ratio"] * base_rate or hi <= base_rate / ccfg["prevalence_ratio"]
             )
+        in_cooldown = t - last_retrain < ccfg["cooldown"]
+        if s.perf_degraded and not in_cooldown and policy not in ("static", "drift_only", "sg_no_label_check"):
+            # Are the labels that triggered the alarm themselves trustworthy? (recent window only)
+            s.label_noise = C.feedback_noise(
+                world.F["clean"][world.idx["train"]], world.y[world.idx["train"]], Xw, yw, noise_fit, seed=seed
+            )
+            s.label_noise_high = s.label_noise > ccfg["gate"]["max_feedback_noise"]
         if promoted_at is not None and previous is not None and policy not in ("sg_no_rollback", "drift_only"):
             since = [(bt, i, lab) for bt, i, lab in arrived if bt >= promoted_at]
             if t - promoted_at <= ccfg["watch_batches"] + cfg["label_delay"] and len(since) >= ccfg["min_labels"] // 2:
@@ -231,7 +246,6 @@ def run_policy(
                     s.watch_regression = bool(ba_new < ba_old - 0.05)
 
         # ---------------------------------------------------------- decide
-        in_cooldown = t - last_retrain < ccfg["cooldown"]
         if policy == "static":
             rule, action = "-", C.CONTINUE
         elif policy == "drift_only":
@@ -245,6 +259,9 @@ def run_policy(
             label_boost_until = t + 2
         elif action == C.ALERT_PREVALENCE:
             counts["prevalence_alerts"] += 1
+        elif action == C.ALERT_LABELS:
+            counts["label_alerts"] += 1
+            last_retrain = t  # hold off re-testing the same suspect labels for a cooldown period
         elif action == C.ROLLBACK:
             counts["rollbacks"] += 1
             emit("rollback", t, previous, {"from": champ.version, "to": previous.version})
@@ -284,21 +301,12 @@ def run_policy(
             cand.baseline["f1"] = float(f1_score(golden[1], gp >= cand.threshold))
             use_gate = policy not in ("drift_only", "sg_no_gate")
             if use_gate:
-                noise = C.feedback_noise(
-                    world.F["clean"][tr],
-                    world.y[tr],
-                    Xf[~hold],
-                    yf[~hold],
-                    lambda X, y, n_tr=len(tr): fit_head(
-                        X,
-                        y,
-                        p["model"]["pca_components"],
-                        p["model"]["C"],
-                        seed,
-                        sample_weight=np.r_[np.ones(n_tr), np.full(len(y) - n_tr, 3.0)],
-                    ),
-                    seed=seed,
-                )
+                if s.label_noise is None:  # label check ablated: the gate estimates it on the recent window
+                    rw = [(bt, i, lab) for bt, i, lab in arrived if bt > t - cfg["label_delay"] - ccfg["perf_window"]]
+                    Xn = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in rw])
+                    yn = np.array([lab for *_, lab in rw])
+                    s.label_noise = C.feedback_noise(world.F["clean"][tr], world.y[tr], Xn, yn, noise_fit, seed=seed)
+                noise = s.label_noise
                 gate_info = C.gate(champ, cand, golden, (Xf[hold], yf[hold]), noise, ccfg["gate"])
             if not use_gate or gate_info["passed"]:
                 deployed = cand
@@ -386,6 +394,7 @@ def summarise(df: pd.DataFrame) -> pd.DataFrame:
         "post_change_oracle_ba",
         "retrains",
         "unnecessary_retrains",
+        "label_alerts",
         "promotions",
         "harmful_updates",
         "blocked",
@@ -414,13 +423,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backbone", default=None)
     args = ap.parse_args()
-    p = load_params()
+    p = frozen_params(load_params())
     backbone = args.backbone or available_backbone(p)
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
     mlflow.set_experiment(f"stream-controller-{backbone}")
     from joblib import Parallel, delayed
 
-    results = Parallel(n_jobs=min(len(p["seeds"]), 4))(delayed(run_seed)(p, backbone, s) for s in p["seeds"])
+    results = Parallel(n_jobs=min(len(p["seeds"]), 5))(delayed(run_seed)(p, backbone, s) for s in p["seeds"])
     rows, traces = [], {}
     for seed_rows, seed_traces in results:
         rows += seed_rows
@@ -447,6 +456,21 @@ def _json(o):
     if isinstance(o, (np.bool_,)):
         return bool(o)
     raise TypeError(type(o))
+
+
+def frozen_params(p: dict) -> dict:
+    """params.yaml with the controller thresholds selected by the `tune` stage (if it has run)."""
+    sel = path("results", "tuning", "selected.json")
+    if not sel.exists():
+        return p
+    q = copy.deepcopy(p)
+    for key, value in json.loads(sel.read_text())["controller"].items():
+        node = q["controller"]
+        *parents, leaf = key.split(".")
+        for k in parents:
+            node = node[k]
+        node[leaf] = value
+    return q
 
 
 def available_backbone(p: dict) -> str:

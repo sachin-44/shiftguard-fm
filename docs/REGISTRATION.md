@@ -21,12 +21,14 @@ retraining, and rolling back. Candidates must pass a promotion gate (golden-set 
 gain on recent verified data, and a feedback label-noise check), and promotions and rollbacks are
 recorded in the MLflow Model Registry. We compare the controller with a static model and with
 conventional drift-triggered retraining on six replayed scenarios (stable, benign lighting change,
-defect-rate shift, camera defocus, contaminated feedback, and a faulty deployment), across three
-seeds with confidence intervals, and report harmful updates, unnecessary retraining, decision
+defect-rate shift, camera defocus, contaminated feedback, and a faulty deployment). Controller
+thresholds are chosen on separate tuning seeds and differently configured tuning scenarios, then
+frozen; results are reported on five untouched test seeds with confidence intervals. We report harmful updates, unnecessary retraining, decision
 errors, recall, false reject rate, review coverage, latency and recovery time. The pipeline is
 reproducible with DVC, served with FastAPI, monitored with Evidently, explored in a Streamlit
 console, containerised with Docker, and checked in GitHub Actions with tests and a model release
-gate.
+gate. DINOv2 and ResNet18 features are extracted by a GitHub Actions workflow on CPU, with an
+equivalent Google Colab notebook for GPU extraction.
 
 **Tools:** Python, scikit-learn, PyTorch (DINOv2), Google Colab, GitHub, MLflow, DVC, FastAPI,
 Streamlit, Docker, GitHub Actions, Evidently AI.

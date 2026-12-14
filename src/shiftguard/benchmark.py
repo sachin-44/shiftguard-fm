@@ -2,7 +2,8 @@
 
 DINOv2 compute does not depend on the weight values, so when the pretrained weights cannot
 be downloaded the benchmark uses the same architecture with random weights and says so.
-Writes results/latency.json.
+Writes results/latency.json (or $LATENCY_OUT). Without a trained champion (CI runner) the
+head is skipped and only the feature extractors are timed.
 """
 
 from __future__ import annotations
@@ -28,17 +29,28 @@ def timeit(fn, n=30, warm=3) -> float:
     return (time.perf_counter() - t) / n * 1000
 
 
+def cpu_name() -> str:
+    try:
+        for line in open("/proc/cpuinfo"):
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or platform.machine()
+
+
 def main() -> None:
     rng = np.random.default_rng(0)
     img = (rng.random((224, 224, 3)) * 255).astype(np.uint8)
-    model = joblib.load(path("models", "champion.joblib"))
-    x = handcrafted_one(img)[None]
+    champ = path("models", "champion.joblib")
+    model = joblib.load(champ) if champ.exists() else None  # CI runners have no trained model
     out = {
-        "cpu": platform.processor() or platform.machine(),
+        "cpu": cpu_name(),
         "cpu_count": os.cpu_count(),
+        "champion_backbone": model.backbone if model is not None else None,
         "handcrafted_features_ms": timeit(lambda: handcrafted_one(img)),
-        "head_and_decision_ms": timeit(lambda: model.decide(model.proba(x))),
     }
+    net = None
     try:
         import torch
 
@@ -55,7 +67,15 @@ def main() -> None:
         out["dinov2_params_millions"] = sum(p.numel() for p in net.parameters()) / 1e6
     except ImportError:
         out["dinov2_vits14_ms"] = None
-    path("results", "latency.json").write_text(json.dumps(out, indent=2))
+    if model is not None:
+        if model.backbone == "dinov2_vits14" and net is not None:
+            x = embed(net, "dinov2_vits14", img[None], batch_size=1)
+        else:
+            x = handcrafted_one(img)[None]
+        out["head_and_decision_ms"] = timeit(lambda: model.decide(model.proba(x)))
+    target = os.environ.get("LATENCY_OUT", str(path("results", "latency.json")))
+    with open(target, "w") as fh:
+        json.dump(out, fh, indent=2)
     print(json.dumps(out, indent=2))
 
 
