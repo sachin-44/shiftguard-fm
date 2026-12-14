@@ -1,0 +1,10 @@
+{
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpu_count": 2,
+  "champion_backbone": "dinov2_vits14",
+  "handcrafted_features_ms": 33.916664000000196,
+  "dinov2_weights": "pretrained",
+  "dinov2_vits14_ms": 102.40657239999962,
+  "dinov2_params_millions": 22.056576,
+  "head_and_decision_ms": 0.22815640000004578
+}
