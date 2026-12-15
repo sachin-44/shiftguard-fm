@@ -1,36 +1,40 @@
 name: mvtec2-inspect
 
-# Lists the folder layout and image counts of MVTec AD 2 categories (no features, no results).
+# Counts MVTec AD 2 images per split, label and lighting condition (no features, no results).
 # Used once to write the external-evaluation plan before any feature or result exists.
+# MVTec AD 2: CC BY-NC-SA 4.0 (non-commercial; this is a course project). The server refuses
+# curl's default user agent, so requests say who is downloading.
 
 on:
   workflow_dispatch:
-    inputs:
-      categories:
-        description: "space-separated MVTec AD 2 categories"
-        required: true
-        default: "fruit_jelly"
 
 jobs:
   inspect:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        category: [can, fabric, fruit_jelly, rice, sheet_metal, vial, wallplugs, walnuts]
     steps:
-      - name: Why does the download fail? (headers only)
+      - name: Download and count
         run: |
-          curl -sS -o /tmp/body -D - -A "shiftguard-fm-research/1.0 (course project; github.com/sachin-44/shiftguard-fm)" \
-            "https://mvtec-datasets.com/datasets/mvtec_ad2/fruit_jelly.tar.gz" | head -30 || true
-          head -c 600 /tmp/body; echo
-          curl -sS -o /dev/null -D - "https://www.mvtec.com/company/research/datasets/mvtec-ad-2/downloads" | head -5 || true
-      - name: Download and list
-        run: |
-          for c in ${{ inputs.categories }}; do
-            echo "=== $c"
-            curl -sSfL -A "shiftguard-fm-research/1.0 (course project; github.com/sachin-44/shiftguard-fm)" \
-              -o /tmp/$c.tar.gz "https://mvtec-datasets.com/datasets/mvtec_ad2/$c.tar.gz" || { echo "download failed for $c"; continue; }
-            ls -l /tmp/$c.tar.gz
-            tar -tzf /tmp/$c.tar.gz > /tmp/$c.list
-            grep -v '/$' /tmp/$c.list | sed -E 's#/[^/]+$##' | sort | uniq -c
-            echo "--- sample names"
-            grep -v '/$' /tmp/$c.list | grep -E 'test_public|validation' | awk 'NR%15==1' | head -40
-            rm -f /tmp/$c.tar.gz
-          done
+          c=${{ matrix.category }}
+          curl -sSfL -A "shiftguard-fm-research/1.0 (course project; github.com/sachin-44/shiftguard-fm)" \
+            -o /tmp/$c.tar.gz "https://mvtec-datasets.com/datasets/mvtec_ad2/$c.tar.gz"
+          ls -l /tmp/$c.tar.gz
+          tar -tzf /tmp/$c.tar.gz > /tmp/$c.list
+          echo "--- folders"
+          grep -v '/$' /tmp/$c.list | sed -E 's#/[^/]+$##' | sort | uniq -c
+          echo "--- split/label/condition counts"
+          grep -v '/$' /tmp/$c.list | grep -E '/(train|validation|test_public)/(good|bad)/' \
+            | sed -E 's#^[^/]+/([^/]+)/([^/]+)/[0-9]+_(.*)\.png$#\1 \2 \3#' | sort | uniq -c
+          tar -xzf /tmp/$c.tar.gz -O --wildcards '*license.txt' | head -20
+          tar -xzf /tmp/$c.tar.gz -O --wildcards '*readme.txt' | head -60
+          python3 - <<PY
+          import tarfile, io
+          from PIL import Image
+          t = tarfile.open("/tmp/$c.tar.gz")
+          for m in t:
+              if m.name.endswith(".png") and "/test_public/bad/" in m.name:
+                  im = Image.open(io.BytesIO(t.extractfile(m).read())); print("image size", im.size, im.mode); break
+          PY
