@@ -252,6 +252,7 @@ stages:
       - src/shiftguard/report.py
       - results/amendment1/analysis.json
       - results/v1
+      - results/check/check_summary.csv
       - results/leakage_audit.json
       - results/offline_summary.csv
       - results/stream/stream_summary.csv

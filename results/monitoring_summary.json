@@ -7,35 +7,46 @@
     "clean": {
       "n_stream_images": 1413,
       "evidently_drift_share_full_stream": 0.0,
-      "mean_window_drift_share": 0.037500000000000006,
+      "mean_window_drift_share": 0.057500000000000016,
       "windows_flagged_by_evidently": 0.0,
       "windows_flagged_by_controller": 0.0,
-      "windows_flagged_by_evidently_400_images": 0.0
+      "windows_flagged_by_evidently_400_images": 0.0,
+      "mean_domain_auc": 0.48900000000000016,
+      "windows_flagged_by_domain_classifier": 0.0
     },
     "lighting": {
       "n_stream_images": 1413,
       "evidently_drift_share_full_stream": 0.35,
-      "mean_window_drift_share": 0.08250000000000002,
+      "mean_window_drift_share": 0.09000000000000001,
       "windows_flagged_by_evidently": 0.0,
       "windows_flagged_by_controller": 0.0,
-      "windows_flagged_by_evidently_400_images": 0.0
+      "windows_flagged_by_evidently_400_images": 0.0,
+      "mean_domain_auc": 0.684225,
+      "windows_flagged_by_domain_classifier": 0.75
     },
     "blur": {
       "n_stream_images": 1413,
       "evidently_drift_share_full_stream": 1.0,
-      "mean_window_drift_share": 0.7549999999999999,
+      "mean_window_drift_share": 0.665,
       "windows_flagged_by_evidently": 1.0,
       "windows_flagged_by_controller": 1.0,
-      "windows_flagged_by_evidently_400_images": 1.0
+      "windows_flagged_by_evidently_400_images": 1.0,
+      "mean_domain_auc": 0.9902249999999999,
+      "windows_flagged_by_domain_classifier": 1.0
     },
     "heavy_blur": {
       "n_stream_images": 1413,
       "evidently_drift_share_full_stream": 1.0,
-      "mean_window_drift_share": 0.9974999999999999,
+      "mean_window_drift_share": 0.975,
       "windows_flagged_by_evidently": 1.0,
       "windows_flagged_by_controller": 1.0,
-      "windows_flagged_by_evidently_400_images": 1.0
+      "windows_flagged_by_evidently_400_images": 1.0,
+      "mean_domain_auc": 1.0,
+      "windows_flagged_by_domain_classifier": 1.0
     }
   },
-  "evidently_vs_controller_agreement": 1.0
+  "evidently_vs_controller_agreement": 1.0,
+  "evidently_vs_controller_note": "consistency check: same KS test, same share rule, same columns",
+  "domain_classifier_vs_controller_agreement": 0.8125,
+  "domain_classifier_rule": "5-fold CV AUC >= 0.65 on the full 768-d embedding"
 }

@@ -278,14 +278,15 @@ def heavy_blur_section(st: pd.DataFrame, p: dict) -> list[str]:
     return out
 
 
-def check_section(ck: pd.DataFrame, p: dict, seeds: list[int]) -> list[str]:
+def check_section(ck: pd.DataFrame, p: dict, seeds: list[int], amended: bool = False) -> list[str]:
     c = p["check"]
+    which = "Amendment 1" if amended else "v1"
     out = [
-        "## v1 label-quality rule on the v1 confirmatory seeds (exploratory)",
+        f"## {which} label-quality rule at two contamination rates (exploratory)",
         "",
         f"Seeds {', '.join(str(s) for s in seeds)} and contamination "
-        f"{' and '.join(f'{k:.0%}' for k in sorted(ck.contamination.unique()))}, fixed before the run; scenario "
-        f"`{c['scenario']}`; v1 thresholds frozen from v1 tuning. Neither the rule nor any threshold was changed "
+        f"{' and '.join(f'{k:.0%}' for k in sorted(ck.contamination.unique()))}; scenario "
+        f"`{c['scenario']}`; {which} thresholds frozen from tuning before this run. Neither the rule nor any threshold was changed "
         "after seeing these results.",
         "",
         "| Flipped labels | Policy | Decision errors | Harmful updates | Unneeded retrains | Blocked | Label alerts |",
@@ -522,7 +523,14 @@ def amendment_sections(an: dict, p: dict) -> list[str]:
             "",
             "For each of the six categories the controller and K were re-tuned on the other five (tuning seeds "
             "only), then run on the held-out category alone. The unit is the category (n = 6), so the smallest "
-            "possible exact p is 2/64 = 0.031; Holm family of three.",
+            "possible exact p is 2/64 = 0.031; Holm family of three. **A design error in the amendment, found "
+            "when reading these results:** Holm multiplies the smallest p by three, so the smallest corrected p "
+            f"this design can produce is {lo.get('smallest_attainable_holm_p', 0.09375):.3f}. No LOCO comparison "
+            "could ever be confirmed, even with all six categories agreeing; the amendment wrongly said six of "
+            "six would be enough. The LOCO results are therefore descriptive. Distinct images per stream "
+            "(single-category worlds reuse images): "
+            + ", ".join(f"{k} {v:.0%}" for k, v in sorted(lo.get("distinct_image_share", {}).items()))
+            + ".",
             "",
             "| Comparison | Mean difference | 95% interval | Units | p | Holm p | Verdict |",
             "|---|---|---|---|---|---|---|",
@@ -605,6 +613,15 @@ def tuning_section(p: dict, d: tuple[str, ...], title: str, v1: bool) -> list[st
             + ", ".join(f"{k} {'yes' if v else 'no'}" for k, v in sel["optimum_interior"].items())
             + f". Periodic K chosen from {sorted(int(k) for k in sel['periodic_costs'])}: K = {sel['periodic_every']}."
         )
+    if not v1:
+        tied = grid[(grid["cost"] - grid["cost"].min()).abs() < 1e-9]
+        if len(tied) > 1:
+            spread = "; ".join(f"{k} {', '.join(f'{x:g}' for x in sorted(tied[k].unique()))}" for k in keys)
+            out[-1] += (
+                f" {len(tied)} settings tie at the lowest cost ({spread}); the first in grid order was taken. "
+                "A parameter that takes every value inside the tie has no effect on the tuning cost near the "
+                "optimum, so its 'interior' choice is only a tie-break."
+            )
     out += ["", "| Rank | " + " | ".join(keys) + " | Mean tuning cost |", "|---" * (len(keys) + 2) + "|"]
     for i, (_, r) in enumerate(grid.head(5).iterrows(), 1):
         out.append(f"| {i} | " + " | ".join(f"{r[k]:g}" for k in keys) + f" | {r['cost']:.1f} |")
@@ -671,6 +688,11 @@ def main():
         for sc in ["failed_update", "contaminated"]:
             out += [f"#### {sc}", "", stream_table(st, sc, abl), ""]
 
+    ck_path = path("results", "check", "check_runs.csv")
+    if ck_path.exists():
+        ck_seeds = sorted(int(s) for s in pd.read_csv(ck_path).seed.unique())
+        if set(ck_seeds) <= set(p["seeds"]):
+            out += check_section(pd.read_csv(path("results", "check", "check_summary.csv")), p, ck_seeds, True)
     out += tuning_section(p, ("results", "tuning"), "Amendment 1 controller tuning", v1=False)
 
     # ---- v1, kept as reported

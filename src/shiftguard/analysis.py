@@ -103,6 +103,7 @@ def main() -> None:
     if stream.exists():
         runs = pd.read_csv(stream)
         runs = runs[runs.seed.isin(p["seeds"])]
+    if stream.exists() and len(runs) and "operational_cost" in runs:
         tot = totals(runs, SCENARIOS)
         res["confirmatory"] = {
             "seeds": p["seeds"],
@@ -127,6 +128,10 @@ def main() -> None:
             "categories": sorted(per_cat.held_out.unique().tolist()),
             "family": family(per_cat, SMALL_FAMILY, unit="held_out"),
             "per_category": per_cat.to_dict(orient="records"),
+            "distinct_image_share": lr.groupby("held_out").distinct_image_share.mean().round(3).to_dict(),
+            # with n = 6 units the smallest exact two-sided p is 2/64; Holm over three multiplies the
+            # smallest p by three, so no LOCO comparison can reach a corrected p below 0.05
+            "smallest_attainable_holm_p": 3 * 2 / 2**6,
             "selected": {
                 k: {"controller": v["controller"], "periodic_every": v["periodic_every"]} for k, v in sel.items()
             },

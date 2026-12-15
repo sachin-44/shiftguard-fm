@@ -1,0 +1,418 @@
+{
+  "declared_in": "docs/AMENDMENT_1.md",
+  "loco": {
+    "categories": [
+      "candle",
+      "capsules",
+      "cashew",
+      "chewinggum",
+      "fryum",
+      "pcb1"
+    ],
+    "family": [
+      {
+        "metric": "harmful_updates",
+        "a": "shiftguard",
+        "b": "drift_only",
+        "mean_diff": -8.183333333333332,
+        "ci95_low": -9.283333333333331,
+        "ci95_high": -7.150000000000001,
+        "p_value": 0.03125,
+        "n_seeds": 6,
+        "seeds_first_lower": 6,
+        "seeds_tied": 0,
+        "p_holm": 0.09375,
+        "verdict": "inconclusive"
+      },
+      {
+        "metric": "operational_cost",
+        "a": "shiftguard",
+        "b": "static",
+        "mean_diff": 123.13833333333332,
+        "ci95_low": 36.879999999999995,
+        "ci95_high": 203.22333333333333,
+        "p_value": 0.09375,
+        "n_seeds": 6,
+        "seeds_first_lower": 1,
+        "seeds_tied": 0,
+        "p_holm": 0.1875,
+        "verdict": "inconclusive"
+      },
+      {
+        "metric": "operational_cost",
+        "a": "sg_budget",
+        "b": "static",
+        "mean_diff": 3.3133333333333326,
+        "ci95_low": -67.60666666666663,
+        "ci95_high": 54.61999999999995,
+        "p_value": 0.9375,
+        "n_seeds": 6,
+        "seeds_first_lower": 2,
+        "seeds_tied": 0,
+        "p_holm": 0.9375,
+        "verdict": "inconclusive"
+      }
+    ],
+    "per_category": [
+      {
+        "held_out": "candle",
+        "policy": "drift_gate",
+        "operational_cost": 680.13,
+        "decision_errors": 217.2,
+        "harmful_updates": 1.2,
+        "unnecessary_retrains": 7.4,
+        "verified_labels": 2986.5,
+        "reviewed_items": 602.8
+      },
+      {
+        "held_out": "candle",
+        "policy": "drift_only",
+        "operational_cost": 963.53,
+        "decision_errors": 309.1,
+        "harmful_updates": 7.7,
+        "unnecessary_retrains": 9.7,
+        "verified_labels": 2986.5,
+        "reviewed_items": 662.8
+      },
+      {
+        "held_out": "candle",
+        "policy": "sg_budget",
+        "operational_cost": 680.22,
+        "decision_errors": 203.7,
+        "harmful_updates": 0.6,
+        "unnecessary_retrains": 7.0,
+        "verified_labels": 3303.1,
+        "reviewed_items": 612.1
+      },
+      {
+        "held_out": "candle",
+        "policy": "shiftguard",
+        "operational_cost": 845.54,
+        "decision_errors": 208.2,
+        "harmful_updates": 0.9,
+        "unnecessary_retrains": 7.6,
+        "verified_labels": 4741.0,
+        "reviewed_items": 647.4
+      },
+      {
+        "held_out": "candle",
+        "policy": "static",
+        "operational_cost": 605.36,
+        "decision_errors": 248.7,
+        "harmful_updates": 0.0,
+        "unnecessary_retrains": 0.0,
+        "verified_labels": 2986.5,
+        "reviewed_items": 580.1
+      },
+      {
+        "held_out": "capsules",
+        "policy": "drift_gate",
+        "operational_cost": 1591.8899999999999,
+        "decision_errors": 1110.5,
+        "harmful_updates": 0.8,
+        "unnecessary_retrains": 9.8,
+        "verified_labels": 2989.4,
+        "reviewed_items": 644.5
+      },
+      {
+        "held_out": "capsules",
+        "policy": "drift_only",
+        "operational_cost": 1663.03,
+        "decision_errors": 933.6,
+        "harmful_updates": 10.6,
+        "unnecessary_retrains": 10.3,
+        "verified_labels": 2989.4,
+        "reviewed_items": 624.9
+      },
+      {
+        "held_out": "capsules",
+        "policy": "sg_budget",
+        "operational_cost": 1654.25,
+        "decision_errors": 1165.3,
+        "harmful_updates": 0.2,
+        "unnecessary_retrains": 1.6,
+        "verified_labels": 4023.6,
+        "reviewed_items": 655.9
+      },
+      {
+        "held_out": "capsules",
+        "policy": "shiftguard",
+        "operational_cost": 1784.25,
+        "decision_errors": 1207.7,
+        "harmful_updates": 0.3,
+        "unnecessary_retrains": 1.5,
+        "verified_labels": 4886.2,
+        "reviewed_items": 654.3
+      },
+      {
+        "held_out": "capsules",
+        "policy": "static",
+        "operational_cost": 1619.8700000000001,
+        "decision_errors": 1255.1,
+        "harmful_updates": 0.0,
+        "unnecessary_retrains": 0.0,
+        "verified_labels": 2989.4,
+        "reviewed_items": 658.3
+      },
+      {
+        "held_out": "cashew",
+        "policy": "drift_gate",
+        "operational_cost": 645.34,
+        "decision_errors": 91.5,
+        "harmful_updates": 2.0,
+        "unnecessary_retrains": 14.3,
+        "verified_labels": 3005.6,
+        "reviewed_items": 602.8
+      },
+      {
+        "held_out": "cashew",
+        "policy": "drift_only",
+        "operational_cost": 987.53,
+        "decision_errors": 273.5,
+        "harmful_updates": 9.2,
+        "unnecessary_retrains": 12.3,
+        "verified_labels": 3005.6,
+        "reviewed_items": 604.7
+      },
+      {
+        "held_out": "cashew",
+        "policy": "sg_budget",
+        "operational_cost": 465.56000000000006,
+        "decision_errors": 78.0,
+        "harmful_updates": 0.3,
+        "unnecessary_retrains": 1.6,
+        "verified_labels": 3046.1,
+        "reviewed_items": 594.5
+      },
+      {
+        "held_out": "cashew",
+        "policy": "shiftguard",
+        "operational_cost": 594.2900000000001,
+        "decision_errors": 79.2,
+        "harmful_updates": 0.1,
+        "unnecessary_retrains": 1.6,
+        "verified_labels": 4346.4,
+        "reviewed_items": 619.5
+      },
+      {
+        "held_out": "cashew",
+        "policy": "static",
+        "operational_cost": 445.87,
+        "decision_errors": 86.3,
+        "harmful_updates": 0.0,
+        "unnecessary_retrains": 0.0,
+        "verified_labels": 3005.6,
+        "reviewed_items": 590.1
+      },
+      {
+        "held_out": "chewinggum",
+        "policy": "drift_gate",
+        "operational_cost": 1075.59,
+        "decision_errors": 537.6,
+        "harmful_updates": 1.2,
+        "unnecessary_retrains": 13.8,
+        "verified_labels": 3000.5,
+        "reviewed_items": 699.4
+      },
+      {
+        "held_out": "chewinggum",
+        "policy": "drift_only",
+        "operational_cost": 1246.71,
+        "decision_errors": 577.1,
+        "harmful_updates": 7.2,
+        "unnecessary_retrains": 12.2,
+        "verified_labels": 3000.5,
+        "reviewed_items": 675.6
+      },
+      {
+        "held_out": "chewinggum",
+        "policy": "sg_budget",
+        "operational_cost": 1029.28,
+        "decision_errors": 542.4,
+        "harmful_updates": 0.7,
+        "unnecessary_retrains": 4.1,
+        "verified_labels": 3561.5,
+        "reviewed_items": 722.3
+      },
+      {
+        "held_out": "chewinggum",
+        "policy": "shiftguard",
+        "operational_cost": 1136.6,
+        "decision_errors": 578.1,
+        "harmful_updates": 0.6,
+        "unnecessary_retrains": 3.8,
+        "verified_labels": 4343.7,
+        "reviewed_items": 711.3
+      },
+      {
+        "held_out": "chewinggum",
+        "policy": "static",
+        "operational_cost": 1192.34,
+        "decision_errors": 820.0,
+        "harmful_updates": 0.0,
+        "unnecessary_retrains": 0.0,
+        "verified_labels": 3000.5,
+        "reviewed_items": 722.9
+      },
+      {
+        "held_out": "fryum",
+        "policy": "drift_gate",
+        "operational_cost": 570.8399999999999,
+        "decision_errors": 84.9,
+        "harmful_updates": 2.3,
+        "unnecessary_retrains": 5.6,
+        "verified_labels": 3005.6,
+        "reviewed_items": 718.8
+      },
+      {
+        "held_out": "fryum",
+        "policy": "drift_only",
+        "operational_cost": 877.82,
+        "decision_errors": 221.2,
+        "harmful_updates": 8.3,
+        "unnecessary_retrains": 7.6,
+        "verified_labels": 3005.6,
+        "reviewed_items": 725.6
+      },
+      {
+        "held_out": "fryum",
+        "policy": "sg_budget",
+        "operational_cost": 553.37,
+        "decision_errors": 79.5,
+        "harmful_updates": 1.1,
+        "unnecessary_retrains": 5.1,
+        "verified_labels": 3200.2,
+        "reviewed_items": 753.5
+      },
+      {
+        "held_out": "fryum",
+        "policy": "shiftguard",
+        "operational_cost": 710.47,
+        "decision_errors": 54.1,
+        "harmful_updates": 1.0,
+        "unnecessary_retrains": 6.2,
+        "verified_labels": 4947.7,
+        "reviewed_items": 746.0
+      },
+      {
+        "held_out": "fryum",
+        "policy": "static",
+        "operational_cost": 488.35,
+        "decision_errors": 107.4,
+        "harmful_updates": 0.0,
+        "unnecessary_retrains": 0.0,
+        "verified_labels": 3005.6,
+        "reviewed_items": 803.9
+      },
+      {
+        "held_out": "pcb1",
+        "policy": "drift_gate",
+        "operational_cost": 1201.23,
+        "decision_errors": 604.7,
+        "harmful_updates": 2.3,
+        "unnecessary_retrains": 16.7,
+        "verified_labels": 2993.8,
+        "reviewed_items": 726.5
+      },
+      {
+        "held_out": "pcb1",
+        "policy": "drift_only",
+        "operational_cost": 1351.58,
+        "decision_errors": 592.9,
+        "harmful_updates": 9.2,
+        "unnecessary_retrains": 16.3,
+        "verified_labels": 2993.8,
+        "reviewed_items": 663.0
+      },
+      {
+        "held_out": "pcb1",
+        "policy": "sg_budget",
+        "operational_cost": 1175.8,
+        "decision_errors": 677.5,
+        "harmful_updates": 0.5,
+        "unnecessary_retrains": 1.4,
+        "verified_labels": 3937.7,
+        "reviewed_items": 780.3
+      },
+      {
+        "held_out": "pcb1",
+        "policy": "shiftguard",
+        "operational_cost": 1206.28,
+        "decision_errors": 654.6,
+        "harmful_updates": 0.2,
+        "unnecessary_retrains": 1.2,
+        "verified_labels": 4563.3,
+        "reviewed_items": 783.5
+      },
+      {
+        "held_out": "pcb1",
+        "policy": "static",
+        "operational_cost": 1186.81,
+        "decision_errors": 809.1,
+        "harmful_updates": 0.0,
+        "unnecessary_retrains": 0.0,
+        "verified_labels": 2993.8,
+        "reviewed_items": 783.3
+      }
+    ],
+    "distinct_image_share": {
+      "candle": 0.55,
+      "capsules": 0.352,
+      "cashew": 0.3,
+      "chewinggum": 0.302,
+      "fryum": 0.3,
+      "pcb1": 0.552
+    },
+    "smallest_attainable_holm_p": 0.09375,
+    "selected": {
+      "candle": {
+        "controller": {
+          "perf_drop": 0.04,
+          "gate.max_feedback_noise": 0.1,
+          "gate.min_gain": -0.02
+        },
+        "periodic_every": 12
+      },
+      "capsules": {
+        "controller": {
+          "perf_drop": 0.2,
+          "gate.max_feedback_noise": 0.15,
+          "gate.min_gain": 0.02
+        },
+        "periodic_every": 12
+      },
+      "cashew": {
+        "controller": {
+          "perf_drop": 0.16,
+          "gate.max_feedback_noise": 0.1,
+          "gate.min_gain": -0.02
+        },
+        "periodic_every": 12
+      },
+      "chewinggum": {
+        "controller": {
+          "perf_drop": 0.16,
+          "gate.max_feedback_noise": 0.2,
+          "gate.min_gain": -0.02
+        },
+        "periodic_every": 12
+      },
+      "fryum": {
+        "controller": {
+          "perf_drop": 0.08,
+          "gate.max_feedback_noise": 0.1,
+          "gate.min_gain": -0.04
+        },
+        "periodic_every": 12
+      },
+      "pcb1": {
+        "controller": {
+          "perf_drop": 0.2,
+          "gate.max_feedback_noise": 0.15,
+          "gate.min_gain": -0.02
+        },
+        "periodic_every": 12
+      }
+    }
+  }
+}

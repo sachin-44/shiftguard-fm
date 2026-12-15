@@ -1,0 +1,69 @@
+{
+  "backbone": "dinov2_vits14",
+  "controller": {
+    "perf_drop": 0.16,
+    "gate.max_feedback_noise": 0.2,
+    "gate.min_gain": -0.02
+  },
+  "tuning_cost": 740.2666666666665,
+  "n_configs": 125,
+  "grid": {
+    "perf_drop": [
+      0.04,
+      0.08,
+      0.12,
+      0.16,
+      0.2
+    ],
+    "gate.max_feedback_noise": [
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3
+    ],
+    "gate.min_gain": [
+      -0.04,
+      -0.02,
+      0.0,
+      0.02,
+      0.04
+    ]
+  },
+  "extended_once": {
+    "gate.min_gain": -0.04
+  },
+  "optimum_interior": {
+    "perf_drop": true,
+    "gate.max_feedback_noise": true,
+    "gate.min_gain": true
+  },
+  "periodic_every": 12,
+  "periodic_costs": {
+    "12": 709.2333333333332,
+    "8": 730.6666666666666,
+    "6": 809.2666666666668,
+    "4": 811.0666666666667
+  },
+  "tuning_seeds": [
+    100,
+    101,
+    102
+  ],
+  "tuning_scenarios": [
+    "stable",
+    "lighting",
+    "prevalence",
+    "blur",
+    "contaminated",
+    "failed_update",
+    "noise"
+  ],
+  "categories": [
+    "pcb1",
+    "cashew",
+    "candle",
+    "fryum",
+    "capsules"
+  ]
+}
