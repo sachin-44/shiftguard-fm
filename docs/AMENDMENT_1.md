@@ -1,9 +1,11 @@
 # Amendment 1 to the pre-registration (dated 15 December 2026)
 
 This amendment was written and committed **before** any run on the seeds, categories and data it
-names. The commit that adds it is tagged `amendment-1` in the public repository; the tag, its
-commit hash and the date are the record. The original pre-registration
-([`PREREGISTRATION.md`](PREREGISTRATION.md), tag `prereg-v1`) and its results on seeds 300–309
+names. It was committed as `f8373aa0ce0f4a46f13aa8aeb143e16c70992154` on 2026-12-15 and pushed to
+the public repository before any experiment job was started; that commit hash and date are the
+record. (Git tags could not be created from the environment used for this work; commit hashes are
+immutable pins, and the plan text below is unchanged since that commit.) The original pre-registration
+([`PREREGISTRATION.md`](PREREGISTRATION.md), commit `5348459`) and its results on seeds 300–309
 stay reported unchanged, side by side with the new results, in `docs/RESULTS.md` and the
 technical report. Nothing below is tuned on, or changed after seeing, any confirmatory, LOCO or
 external result.
@@ -56,8 +58,8 @@ confirmatory, LOCO or external seed has been run.
 
 - **Seeds 400–409**, never used before. Splits for these seeds were generated after this
   amendment's code; the v1 seed columns are unchanged.
-- Thresholds and K frozen by the `tune` stage (tuning seeds only), committed and tagged
-  `thresholds-a1` before the confirmatory run.
+- Thresholds and K frozen by the `tune` stage (tuning seeds only), committed (hash recorded in
+  `docs/RESULTS.md`) before the confirmatory run.
 - Suite: the same ten scenarios as v1 (stable, lighting, prevalence, blur, contaminated,
   failed_update, heavy_blur, camera_shift, jpeg, lens_dirt). Per seed each metric is summed over
   the suite; policies are compared per seed on identical streams.
@@ -154,10 +156,11 @@ There is no real chronological production stream: verified labels are replayed g
 contaminated feed and the faulty deployment are injected, and VisA shifts are synthetic. MVTec AD 2
 supplies real lighting changes of real photographs, but not a time-ordered stream.
 
-## 9. Provenance
+## 9. Provenance (commit hashes are the pins)
 
-- v1 pre-registration: commit `5348459` (14 December 2026), tag `prereg-v1`.
-- v1 thresholds frozen: commit `8a1e8d6`; v1 confirmatory results: commit `72f3ea7`, tag
-  `confirmatory-v1`.
-- This amendment: tag `amendment-1` (its commit hash is shown by `git rev-list -n 1 amendment-1`).
-- Amended thresholds: tag `thresholds-a1`; amended results: tag `results-a1`.
+- v1 pre-registration: commit `5348459` (2026-12-14 18:05 UTC).
+- v1 thresholds frozen: commit `8a1e8d6` (18:29 UTC); v1 confirmatory results: commit `72f3ea7`
+  (20:04 UTC).
+- This amendment: commit `f8373aa` (2026-12-15).
+- Amended thresholds and amended results: the commits that add them are recorded in
+  `docs/RESULTS.md`, each with the GitHub Actions run that produced it.
