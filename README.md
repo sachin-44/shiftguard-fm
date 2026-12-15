@@ -289,7 +289,6 @@ CPU PyTorch.
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps
 
-export GITHUB_TOKEN=...   # read access to this private repository (for the feature release)
 dvc repro            # download VisA (1.9 GB) → splits + leakage audit → fetch DINOv2/ResNet18 features
                      # (checksummed) + handcrafted features → offline experiments → tuning (tuning seeds)
                      # → label-rule check → confirmatory replay (seeds 300-309) → registry → monitoring → tables
@@ -303,8 +302,9 @@ make mlflow          # browse runs and the model registry at http://localhost:50
 CPU, so the `extract-features` GitHub Actions workflow does it once (CPU runners, DINOv2 pinned to
 one commit of `facebookresearch/dinov2`) and publishes the files twice: as the immutable release
 `features-v2` (with `SHA256SUMS` and `provenance.json`: DINOv2 commit, weight checksums, PyTorch
-version) and on the `features` branch. The `fetch_features` stage downloads them (release when
-`GITHUB_TOKEN` is set, otherwise the branch through git), checks each file against the SHA-256
+version) and on the `features` branch. The repository and release are public, so no token is
+needed: the `fetch_features` stage downloads the release (or, if GitHub's API cannot be reached,
+joins the parts on the `features` branch through git), checks each file against the SHA-256
 pinned in `params.yaml`, and checks that they were made from the same image manifest. If anything
 is missing or different, the pipeline stops with an error; nothing falls back to another backbone.
 `notebooks/colab_reproduction.ipynb` re-extracts a sample on a Colab GPU and compares; the executed

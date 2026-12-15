@@ -217,8 +217,9 @@ was checked by checksum only.
 
 ## 9. Reproduction checklist
 
-Python 3.13 on Linux. About 2 GB of disk for VisA. A token with read access to the private
-repository is needed to download the feature release.
+Python 3.13 on Linux. About 2 GB of disk for VisA. The repository and the feature release are
+public, so no token is needed. The project zip has no `.git` folder; clone the public repository
+for the history, the pre-registration commits and the `features` branch.
 
 | Step | Command | Expected output |
 |---|---|---|
@@ -228,11 +229,11 @@ repository is needed to download the feature release.
 | 4 | `make lint` | `All checks passed!` and no file to reformat |
 | 5 | `pytest -q` | `40 passed` |
 | 6 | `make gate` | JSON with `"passed": true`, AUROC 0.946, balanced accuracy 0.884 |
-| 7 | `export GITHUB_TOKEN=...` then `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
+| 7 | `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
 | 8 | `git status --short results docs/RESULTS.md` | Nothing changed: the run gives the committed numbers |
 | 9 | `python -c "import json; print(json.load(open('results/confirmatory.json'))['primary'])"` | `mean_diff` -5.2, `ci95_low` -6.2, `ci95_high` -4.2, `p_value` 0.00195 |
 | 10 | `docker build -t shiftguard-fm .`, `docker run -d -p 8000:8000 shiftguard-fm`, then `python scripts/smoke_predict.py http://localhost:8000` (as in `ci.yml`) | `/predict on a real image: defect p=0.9185; published features give p=0.9185` |
-| 11 | Open `notebooks/colab_reproduction.ipynb` in Colab with a GPU, add the token as a Colab secret, run all | `REPRODUCED`, and six lines of "here X, committed X" with equal values |
+| 11 | Open `notebooks/colab_reproduction.ipynb` in Colab with a GPU and run all (no secret needed) | `REPRODUCED`, and six lines of "here X, committed X" with equal values |
 | 12 | `make mlflow`, `make serve`, `make console` | MLflow UI, API on port 8000, console on port 8501 |
 
 CI does steps 4, 5, 6, the DVC graph check and step 10 on every push; the latest run on the

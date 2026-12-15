@@ -9,8 +9,9 @@ were extracted from exactly the same images as data/processed/manifest.csv. Anyt
 or different stops the pipeline; nothing falls back silently.
 
 Sources, tried in this order:
-  1. the release, when GITHUB_TOKEN or GH_TOKEN is set (the repository is private)
-  2. the `features` branch through git (works in any clone of the repository)
+  1. the release (public; no token needed. GITHUB_TOKEN or GH_TOKEN is used if set, which
+     only raises GitHub's API rate limit)
+  2. the `features` branch through git, if the release cannot be reached
 
   python -m shiftguard.fetch_features
   python -m shiftguard.fetch_features --source branch
@@ -32,10 +33,12 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def from_release(repo: str, tag: str, token: str) -> dict[str, bytes]:
+def from_release(repo: str, tag: str, token: str | None = None) -> dict[str, bytes]:
     import requests
 
-    h = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    h = {"Accept": "application/vnd.github+json"}
+    if token:
+        h["Authorization"] = f"Bearer {token}"
     r = requests.get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", headers=h, timeout=60)
     r.raise_for_status()
     assets = {a["name"]: a["url"] for a in r.json()["assets"]}
@@ -55,7 +58,7 @@ def _git_show(ref: str, name: str) -> bytes:
     if r.returncode != 0:
         raise SystemExit(
             f"Could not read {name} from {ref}: {r.stderr.decode().strip()}\n"
-            "Set GITHUB_TOKEN to download the release instead, or run the extract-features workflow."
+            "Download the release instead (`--source release`), or run the extract-features workflow."
         )
     return r.stdout
 
@@ -99,12 +102,16 @@ def main() -> None:
     p = load_params()
     f = p["features"]
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if a.source == "release" or (a.source == "auto" and token):
-        if not token:
-            raise SystemExit("set GITHUB_TOKEN (read access to the repository) to download the release")
-        files = from_release(f["release_repo"], f["release_tag"], token)
-        print(f"downloaded release {f['release_tag']} of {f['release_repo']}")
-    else:
+    files = None
+    if a.source in ("auto", "release"):
+        try:
+            files = from_release(f["release_repo"], f["release_tag"], token)
+            print(f"downloaded release {f['release_tag']} of {f['release_repo']}")
+        except Exception as e:  # network or rate limit: the branch holds the same files
+            if a.source == "release":
+                raise
+            print(f"release not reachable ({e}); reading the features branch instead")
+    if files is None:
         files = from_branch(a.ref)
         print(f"read {a.ref}")
     verify_and_write(files, p)

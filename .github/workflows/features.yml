@@ -35,7 +35,7 @@ jobs:
       - name: Install (pinned, CPU torch)
         run: |
           pip install -r requirements-torch.txt
-          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4
+          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests
       - name: Pin the DINOv2 revision
         run: |
           REF=$(grep -E '^\s+dinov2_ref:' params.yaml | awk '{print $2}')
@@ -47,13 +47,15 @@ jobs:
         env:
           PYTHONPATH: src
       - name: Start from the published features
+        # fetch_features reads the release (or joins the 90 MB parts on the features branch),
+        # checks each file against the SHA-256 pinned in params.yaml and checks the manifest
         run: |
-          git fetch origin features
           mkdir -p data/features
-          git show origin/features:manifest.csv > /tmp/published_manifest.csv
-          cmp /tmp/published_manifest.csv data/processed/manifest.csv
-          git show origin/features:${{ matrix.backbone }}.npz > data/features/${{ matrix.backbone }}.npz
-      - name: Re-check published DINOv2 features at the pinned revision
+          python -m shiftguard.fetch_features
+        env:
+          PYTHONPATH: src
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Re-check published DINOv2 features at the pinned revision features at the pinned revision
         if: matrix.backbone == 'dinov2_vits14'
         run: python scripts/check_dinov2_consistency.py 64 data/features/consistency_dinov2_vits14.json
         env:
