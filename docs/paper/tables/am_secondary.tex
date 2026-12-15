@@ -1,0 +1,15 @@
+\begin{tabular}{lrrrrrl}
+\toprule
+Comparison & Mean diff. & 95\% CI & Lower & $p$ & Holm $p$ & Verdict \\
+\midrule
+Op.\ cost: \texttt{shiftguard} $-$ \texttt{static} & +150.0 & [+132.2, +167.2] & 0/10 & 0.002 & 0.018 & \texttt{shiftguard} worse \\
+Op.\ cost: \texttt{shiftguard} $-$ \texttt{drift\_gate\_m} & -90.0 & [-171.3, -10.6] & 8/10 & 0.068 & 0.205 & inconclusive \\
+Op.\ cost: \texttt{shiftguard} $-$ \texttt{periodic\_m} & -109.2 & [-150.3, -71.6] & 10/10 & 0.002 & 0.018 & \texttt{shiftguard} better \\
+Op.\ cost: \texttt{shiftguard} $-$ \texttt{shadow\_m} & -39.9 & [-84.9, +3.0] & 6/10 & 0.123 & 0.246 & inconclusive \\
+Op.\ cost: \texttt{shiftguard} $-$ \texttt{unc\_review} & +172.1 & [+152.9, +192.3] & 0/10 & 0.002 & 0.018 & \texttt{shiftguard} worse \\
+Op.\ cost: \texttt{sg\_budget} $-$ \texttt{shiftguard} & -111.3 & [-134.4, -88.6] & 10/10 & 0.002 & 0.018 & \texttt{sg\_budget} better \\
+Op.\ cost: \texttt{sg\_budget} $-$ \texttt{static} & +38.7 & [+28.9, +47.7] & 0/10 & 0.002 & 0.018 & \texttt{sg\_budget} worse \\
+Errors: \texttt{shiftguard} $-$ \texttt{static} & -4.9 & [-15.2, +3.1] & 2/10 & 0.500 & 0.500 & inconclusive \\
+Harmful upd.: \texttt{shiftguard} $-$ \texttt{drift\_gate\_m} & -1.0 & [-1.5, -0.5] & 7/10 & 0.016 & 0.062 & inconclusive \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,27 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Policy & Op.\ cost & Errors & Harmful upd. & Unneeded retr. & Verified labels \\
+\midrule
+\texttt{static} & 995.0 & 850.9 & 0.0 & 0.0 & 1213 \\
+\texttt{drift\_only} & 1191.6 & 862.6 & 4.4 & 7.3 & 1213 \\
+\texttt{drift\_only\_m} & 1167.2 & 829.0 & 3.6 & 6.5 & 1591 \\
+\texttt{drift\_gate} & 1092.8 & 846.6 & 0.6 & 8.7 & 1213 \\
+\texttt{drift\_gate\_m} & 1119.8 & 849.5 & 0.1 & 8.6 & 1591 \\
+\texttt{periodic} & 1091.0 & 865.3 & 0.3 & 7.4 & 1213 \\
+\texttt{periodic\_m} & 1127.3 & 859.8 & 0.5 & 7.3 & 1591 \\
+\texttt{shadow} & 1068.0 & 850.9 & 0.0 & 7.3 & 1213 \\
+\texttt{shadow\_m} & 1100.9 & 846.1 & 0.0 & 7.3 & 1591 \\
+\texttt{unc\_review} & 962.5 & 808.1 & 0.0 & 0.0 & 1213 \\
+\midrule
+\textbf{\texttt{shiftguard}} & 1038.5 & 850.9 & 0.1 & 0.4 & 1582 \\
+\textbf{\texttt{sg\_budget}} & 1016.6 & 843.0 & 0.0 & 0.5 & 1457 \\
+\midrule
+\texttt{sg\_no\_gate} & 1028.7 & 840.1 & 0.2 & 0.2 & 1582 \\
+\texttt{sg\_no\_rollback} & 1038.5 & 850.9 & 0.1 & 0.4 & 1582 \\
+\texttt{sg\_naive\_trigger} & 1027.2 & 850.9 & 0.0 & 0.0 & 1535 \\
+\texttt{sg\_no\_investigate} & 998.0 & 850.9 & 0.0 & 0.3 & 1213 \\
+\texttt{sg\_no\_abstain} & 1108.1 & 955.9 & 0.0 & 0.5 & 1472 \\
+\texttt{sg\_no\_label\_check} & 1061.5 & 850.9 & 0.1 & 2.7 & 1582 \\
+\texttt{sg\_no\_artifact\_check} & 1041.0 & 850.9 & 0.2 & 0.4 & 1582 \\
+\bottomrule
+\end{tabular}

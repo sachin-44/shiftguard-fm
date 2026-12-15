@@ -167,3 +167,110 @@ prim = dict(v1["primary"])
 prim["verdict"] = "first better" if prim["p_value"] < 0.05 and prim["mean_diff"] < 0 else "inconclusive"
 comparison_table([prim, *v1["secondary"]], "v1_confirmatory")
 print("tables written:", sorted(p.name for p in OUT.glob("*.tex")))
+
+# ---- numbers quoted in the text, as LaTeX macros (never typed by hand)
+mac: dict[str, str] = {}
+
+
+def put(name: str, value) -> None:
+    mac[name] = str(value)
+
+
+p1 = v1["primary"]
+put("vOnePrimMean", f"{p1['mean_diff']:.1f}")
+put("vOnePrimLo", f"{p1['ci95_low']:.1f}")
+put("vOnePrimHi", f"{p1['ci95_high']:.1f}")
+put("vOnePrimP", f"{p1['p_value']:.3f}")
+put("vOnePrimSeeds", p1["seeds_first_lower"])
+sec = {(r["metric"], r["b"]): r for r in v1["secondary"]}
+put("vOneErrStatic", f"{sec[('decision_errors', 'static')]['mean_diff']:.1f}")
+put("vOneErrStaticHolm", f"{sec[('decision_errors', 'static')]['p_holm']:.2f}")
+put("vOneCostStatic", f"{sec[('cost', 'static')]['mean_diff']:.1f}")
+put("vOneCostStaticP", f"{sec[('cost', 'static')]['p_value']:.2f}")
+v1runs = pd.read_csv(R / "v1" / "stream" / "stream_runs.csv")
+lab = v1runs[v1runs.scenario.isin(v1["suite"])].groupby(["seed", "policy"]).verified_labels.sum()
+lab = lab.groupby("policy").mean()
+put("vOneLabelsSG", f"{lab['shiftguard']:,.0f}")
+put("vOneLabelsStatic", f"{lab['static']:,.0f}")
+put("vOneLabelsExtraPct", f"{100 * (lab['shiftguard'] / lab['static'] - 1):.0f}")
+
+tsel = json.loads((R / "tuning" / "selected.json").read_text())
+pcheck = pd.read_csv(R / "tuning" / "policy_check.csv").set_index("policy")
+for pol, nm in (("static", "Static"), ("shiftguard", "SG"), ("sg_budget", "Budget"), ("unc_review", "Unc")):
+    put(f"tune{nm}", f"{pcheck.loc[pol, 'operational_cost']:.0f}")
+put("tuneSGLabels", f"{pcheck.loc['shiftguard', 'verified_labels']:,.0f}")
+put("tuneStaticLabels", f"{pcheck.loc['static', 'verified_labels']:,.0f}")
+put("tunePerfDrop", f"{tsel['controller']['perf_drop']:g}")
+put("tuneK", tsel["periodic_every"])
+
+mon = json.loads((R / "monitoring_summary.json").read_text())
+lt = mon["variants"]["lighting"]
+put("lightKS", f"{100 * lt['windows_flagged_by_controller']:.0f}")
+put("lightDC", f"{100 * lt['windows_flagged_by_domain_classifier']:.0f}")
+put("lightAUC", f"{lt['mean_domain_auc']:.2f}")
+put("cleanAUC", f"{mon['variants']['clean']['mean_domain_auc']:.2f}")
+
+if "loco" in an:
+    fam = {(r["metric"], r["a"], r["b"]): r for r in an["loco"]["family"]}
+    h = fam[("harmful_updates", "shiftguard", "drift_only")]
+    c = fam[("operational_cost", "shiftguard", "static")]
+    b = fam[("operational_cost", "sg_budget", "static")]
+    put("locoHarmMean", f"{h['mean_diff']:.1f}")
+    put("locoHarmCats", h["seeds_first_lower"])
+    put("locoCostMean", f"{c['mean_diff']:+.0f}")
+    put("locoCostWorse", c["n_seeds"] - c["seeds_first_lower"] - c["seeds_tied"])
+    put("locoBudgetMean", f"{b['mean_diff']:+.0f}")
+    put("locoMinHolm", f"{an['loco']['smallest_attainable_holm_p']:.3f}")
+
+ck = R / "check" / "check_summary.csv"
+if ck.exists():
+    cs = pd.read_csv(ck).set_index(["contamination", "policy"])
+    put("chkSGHalf", f"{cs.loc[(0.5, 'shiftguard'), 'decision_errors']:.1f}")
+    put("chkDriftHalf", f"{cs.loc[(0.5, 'drift_only'), 'decision_errors']:.1f}")
+    put("chkStaticHalf", f"{cs.loc[(0.5, 'static'), 'decision_errors']:.1f}")
+
+if "confirmatory" in an:
+    cf = an["confirmatory"]
+    pr = cf["primary"]
+    put("amPrimMean", f"{pr['mean_diff']:.1f}")
+    put("amPrimLo", f"{pr['ci95_low']:.1f}")
+    put("amPrimHi", f"{pr['ci95_high']:.1f}")
+    put("amPrimP", f"{pr['p_value']:.3f}")
+    put("amPrimSeeds", pr["seeds_first_lower"])
+    put("amPrimVerdict", "yes" if pr["verdict"] == "first better" else "no")
+    tm = cf["totals_mean"]
+    for pol, nm in (("static", "Static"), ("shiftguard", "SG"), ("sg_budget", "Budget"), ("unc_review", "Unc")):
+        put(f"amCost{nm}", f"{tm['operational_cost'][pol]:.0f}")
+        put(f"amErr{nm}", f"{tm['decision_errors'][pol]:.0f}")
+        put(f"amHarm{nm}", f"{tm['harmful_updates'][pol]:.1f}")
+        put(f"amLab{nm}", f"{tm['verified_labels'][pol]:,.0f}")
+    put("amRevUnc", f"{tm['reviewed_items']['unc_review']:.0f}")
+    put("amRevStatic", f"{tm['reviewed_items']['static']:.0f}")
+    put("amLabStaticX", f"{tm['verified_labels']['static']:,.0f}")
+    sens0 = [r for r in an.get("sensitivity", []) if r["price"] == 0 and r["a"] == "shiftguard" and r["b"] == "static"]
+    if sens0:
+        put("amSensZero", f"{sens0[0]['mean_diff']:+.1f}")
+        put("amSensZeroP", f"{sens0[0]['p_value']:.2f}")
+    put("amHarmDriftOnly", f"{tm['harmful_updates']['drift_only']:.1f}")
+    put("amCostDriftOnly", f"{tm['operational_cost']['drift_only']:.0f}")
+    front = [r["policy"] for r in an.get("pareto", []) if not r["dominated_by"]]
+    put("amFront", ", ".join("\\texttt{" + q.replace("_", "\\_") + "}" for q in front))
+    n_conf = sum(r["verdict"] != "inconclusive" for r in cf["secondary"])
+    put("amSecConfirmed", n_conf)
+if "external" in an:
+    ex = an["external"]
+    fam = {(r["metric"], r["a"], r["b"]): r for r in ex["family"]}
+    for key, nm in (
+        (("harmful_updates", "shiftguard", "drift_only"), "Harm"),
+        (("operational_cost", "shiftguard", "static"), "Cost"),
+        (("operational_cost", "sg_budget", "static"), "Budget"),
+    ):
+        r = fam[key]
+        put(f"ext{nm}Mean", f"{r['mean_diff']:+.1f}")
+        put(f"ext{nm}Holm", f"{r['p_holm']:.3f}")
+        v = r["verdict"]
+        put(f"ext{nm}Verdict", "inconclusive" if v == "inconclusive" else f"{tt(r['a'])} {v.replace('first ', '')}")
+    put("extDistinct", f"{100 * ex['distinct_image_share']:.0f}")
+
+(OUT / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in mac.items()))
+print("macros:", len(mac))

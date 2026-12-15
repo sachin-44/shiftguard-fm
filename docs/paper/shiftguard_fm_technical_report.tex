@@ -1,10 +1,11 @@
-\documentclass[10pt,twocolumn,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=1.8cm,columnsep=0.7cm]{geometry}
+\usepackage[margin=2.2cm]{geometry}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{xcolor}
@@ -12,355 +13,459 @@
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[numbers,sort]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[most]{tcolorbox}
 \captionsetup{font=small,labelfont=bf}
-\setlist{nosep,leftmargin=*}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=*}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
 \newcommand{\SG}{ShiftGuard}
+\newtcolorbox{plainbox}[1]{colback=blue!3,colframe=blue!40!black,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=#1,breakable}
+\input{tables/numbers.tex}
 
-\title{{\Large\textbf{ShiftGuard-FM: Safe Model Updating for\\Foundation-Model Visual Inspection under Distribution Shift}}\\[6pt]
-\large Technical report, interim version}
-\author{Sachin\\[2pt]\small Foundation Models course project (MLOps)\\
-\small Code, data pipeline and results: \url{https://github.com/sachin-44/shiftguard-fm}}
+\title{{\LARGE\textbf{Retrain or Refrain?}}\\[4pt]
+{\large Safe Model Updates for Foundation-Model Visual Inspection under Drift}\\[8pt]
+\normalsize Technical report, Foundation Models course project (MLOps)}
+\author{}
 \date{15 December 2026}
 
 \begin{document}
 \maketitle
+\vspace{-2.5em}
 
-\begin{abstract}
-A visual inspection model built on frozen foundation-model embeddings is cheap to retrain, but in
-production the camera, the lighting, the defect rate and the label feed all change. A drift alarm
-says that something changed; it does not say whether retraining will help, and retraining on every
-alarm can ship a worse model when feedback labels are wrong or a deployment is faulty. We present
-ShiftGuard-FM, an MLOps system around a DINOv2-S/14 embedding and a calibrated scikit-learn head
-with a reject option. A fixed decision table chooses between continuing, investigating with extra
-verified labels, retraining a candidate, alerting, and rolling back, and every candidate must pass
-a promotion gate (golden-set non-regression, a gain check on held-out recent verified images and a
-label-noise check). On the VisA dataset, replayed as 24-batch production streams under ten shift
-scenarios, a pre-registered evaluation on ten fresh seeds finds that \SG{} makes 5.2 fewer harmful
-updates per seed than retraining on every drift alarm (95\% CI $[-6.2,-4.2]$, exact sign-flip
-$p=0.002$, all ten seeds), with fewer errors, unneeded retrains and lower total cost than
-drift-triggered retraining. It does \emph{not} beat a never-updated static model: the error
-difference ($-26.6$, Holm $p=0.10$) and the cost difference ($-3.1$, $p=0.90$) are inconclusive,
-and \SG{} uses 42\% more verified labels. The contribution is safe updating, not higher accuracy
-than never updating. This interim report covers the committed state of the project; open review
-points and the fixes in progress are listed in Section~\ref{sec:limits}.
-\end{abstract}
+\begin{plainbox}{The project in five sentences}
+A factory camera checks every part and a model decides ``good'' or ``defective''. Over time the
+conditions change (lighting, focus, dirt on the lens, how many parts are defective), and the model
+may get worse. The obvious fix, retraining whenever something changes, can also make things worse:
+the new labels may be wrong, or the new model may be broken. We built \SG{}, a system that decides
+\emph{when} to retrain and checks every new model before it goes live, and we tested it against
+simpler options with the tests written down in advance. Main finding: \SG{} reliably avoids the
+harmful updates that ``retrain on every alarm'' causes, but once human labelling time is counted as
+a cost, it is not cheaper than simply never retraining on these data.
+\end{plainbox}
 
-\section{Introduction}
-Foundation-model features such as DINOv2~\cite{oquab2024dinov2} make it practical to build an
-inspection classifier from a few thousand images: the backbone stays frozen and only a light head
-is trained. In a plant, however, inputs drift (lighting, focus, compression, dirt on the lens), the
-defect rate changes, and the verified labels that come back from quality control can be wrong or
-late. Classical drift monitoring~\cite{gama2014survey,rabanser2019failing} detects such changes but
-leaves the operational question open: \emph{should the model be updated now, and is the new model
-safe to ship?} Hidden costs of production ML~\cite{sculley2015hidden,breck2017mltest,paleyes2022challenges}
-come largely from exactly these decisions.
+\tableofcontents
 
-ShiftGuard-FM treats model updating as a controlled action with a cost. Its contributions are:
-\begin{itemize}
-  \item a complete, reproducible MLOps pipeline (DVC, MLflow tracking and registry, Evidently, FastAPI,
-        Streamlit, Docker, GitHub Actions) around a frozen DINOv2 backbone and a calibrated head with
-        a reject option;
-  \item a fixed six-rule controller and a three-part promotion gate whose three thresholds are tuned on
-        separate seeds and frozen;
-  \item a pre-registered evaluation on fresh seeds with an exact paired test, Holm correction for the
-        secondaries, ablations of every component, and an independent GPU reproduction on Colab.
-\end{itemize}
+%======================================================================
+\section{The problem, in plain words}
 
-\section{System}
-\paragraph{Model.} Each image is embedded by DINOv2-S/14~\cite{oquab2024dinov2} (CLS token
-concatenated with the mean patch token, 768 dimensions). The head is StandardScaler, PCA to 128
-components and class-balanced logistic regression, followed by Platt calibration~\cite{platt1999}.
-The decision threshold is chosen on validation (Youden), and a review band holds the 10\% least
-certain validation parts, giving three outcomes: accept, reject, or send to human review (a reject
-option in the sense of selective classification~\cite{chow1970,geifman2017selective}). Every
-candidate in the replay goes through the same recipe.
+A visual inspection model looks at a photo of a part and answers ``good'', ``defective'', or ``not
+sure, send to a person''. We build it on top of a \emph{foundation model} (DINOv2), a large network
+already trained on millions of images. We keep that network frozen and only train a small
+classifier on top, so retraining takes seconds.
 
-\paragraph{Signals.} A Kolmogorov--Smirnov drift test on 20 embedding PCA components with
-Evidently's share rule (drift when $p<0.05$ on at least half of the columns), the rise in the review
-rate, balanced accuracy on delayed verified labels with a Wilson lower bound, the verified defect
-rate, and a post-promotion watch that compares the new and previous champion on the same verified
-images.
+In a real plant the inputs change. A lamp is replaced and photos get darker. The camera loses
+focus. Images are compressed differently. The share of defective parts goes up. A monitoring tool
+can detect that \emph{something} changed (``drift''), but it cannot say what to do about it. Three
+things can go wrong if we simply retrain every time drift is detected:
 
-\paragraph{Controller.} A fixed decision table: R1 roll back a promoted model that does worse than
-its predecessor; R2 alert when the recent labels look unreliable (cross-validated label-noise
-estimate); R3 train a candidate when accuracy on verified labels drops by more than
-\texttt{perf\_drop}; R4 alert on a defect-rate change; R5 investigate (request extra verified
-labels for two batches) when drift is seen but accuracy has not yet dropped; R6 continue. A
-candidate is promoted only if it passes the gate: no regression beyond 0.03 on a golden set, a
-gain of at least \texttt{min\_gain} on a 40\% holdout of recent verified images (grouped by image),
-and recent feedback noise at most \texttt{max\_feedback\_noise}. A cooldown follows each update.
+\begin{enumerate}
+  \item \textbf{The change did not hurt the model}, so retraining was wasted work and risk.
+  \item \textbf{The new labels are wrong}: if the quality-control feedback is noisy, the retrained
+        model learns the mistakes.
+  \item \textbf{The new model is broken}: a packaging or deployment bug ships a model that performs
+        badly.
+\end{enumerate}
 
-\paragraph{MLOps.} Figure~\ref{fig:arch} shows the pipeline. The DVC stages are
-\texttt{prepare}, \texttt{fetch\_features}, \texttt{features}, \texttt{train}, \texttt{tune},
-\texttt{check}, \texttt{stream}, \texttt{registry}, \texttt{monitor} and \texttt{report}. MLflow~\cite{zaharia2018mlflow}
-logs every run and holds a Model Registry with \texttt{champion} and \texttt{previous} aliases.
-GitHub Actions runs lint, format checks, the unit tests, a release gate, an MLflow registry
-integration test and a Docker smoke test that posts a real image to \texttt{/predict}. DINOv2 and
-ResNet18~\cite{he2016resnet} features are extracted by a CPU workflow with the DINOv2 code pinned to
-one commit and the weights checked by SHA-256, and published as a release with checksums.
+Our question is therefore not ``how accurate can the model be?'' but \textbf{``when is it worth
+updating the model, and how do we make sure an update is safe?''}
 
-\begin{figure}[t]
+\begin{plainbox}{Glossary}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\textbf{Foundation model} & A large pretrained network (here DINOv2) used as a fixed feature
+extractor. Each image becomes a list of 768 numbers (an \emph{embedding}).\\
+\textbf{Head} & The small classifier trained on the embeddings (logistic regression).\\
+\textbf{Drift} & The incoming images look statistically different from the training images.\\
+\textbf{Verified label} & The true answer for a part, provided later by a person in quality
+control. Labels cost human time.\\
+\textbf{Human review} & Parts the model is unsure about are sent to a person instead of being
+decided automatically.\\
+\textbf{Champion / candidate} & The model currently in use / a newly trained model that may
+replace it.\\
+\textbf{Promotion / rollback} & Making a candidate the new champion / going back to the previous
+champion.\\
+\textbf{Harmful update} & A promotion that made the model clearly worse (balanced accuracy down by
+more than 0.02).\\
+\textbf{Unneeded retrain} & Retraining when the champion had not actually got worse.\\
+\textbf{Decision error} & A wrong automatic accept/reject decision.\\
+\textbf{Balanced accuracy} & The average of the accuracy on good parts and on defective parts, so
+the rare defects count as much as the common good parts.\\
+\textbf{AUROC} & How well scores separate two groups (1 = perfect, 0.5 = coin toss).\\
+\textbf{Seed} & One repetition of the whole experiment with a different random split of the data
+and a different simulated production stream.\\
+\textbf{$p$-value, Holm} & The chance of seeing a difference this large if there were really no
+difference; Holm is a correction for testing several things at once. Below 0.05 counts as a
+confirmed difference.\\
+\textbf{Pre-registration} & Writing down the tests and the success criteria \emph{before} running
+them, so results cannot be cherry-picked.
+\end{tabularx}
+\end{plainbox}
+
+%======================================================================
+\section{How the system works}
+
+\begin{figure}[ht]
 \centering
-\begin{tikzpicture}[font=\scriptsize, node distance=3.5mm and 3mm,
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=6mm, fill=blue!4},
-  op/.style={draw, rounded corners=2pt, align=center, minimum height=6mm, fill=orange!8},
-  ar/.style={-{Stealth[length=1.6mm]}, thick}]
-\node[box] (img) {Image\\stream};
-\node[box, right=of img] (fm) {Frozen\\DINOv2-S/14};
-\node[box, right=of fm] (head) {Calibrated head\\+ reject option};
-\node[box, right=of head] (dec) {Accept /\\reject / review};
-\node[op, below=7mm of fm] (sig) {Signals: drift, review rate,\\verified accuracy, defect rate};
-\node[op, right=of sig] (ctl) {Controller\\R1--R6};
-\node[op, below=of ctl] (gate) {Gate: golden set,\\gain, label noise};
-\node[op, left=of gate] (reg) {MLflow registry\\champion / previous};
+\begin{tikzpicture}[font=\small, node distance=5mm and 5mm,
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=11mm, minimum width=25mm, fill=blue!5},
+  op/.style={draw, rounded corners=3pt, align=center, minimum height=11mm, minimum width=25mm, fill=orange!10},
+  ok/.style={draw, rounded corners=3pt, align=center, minimum height=11mm, minimum width=25mm, fill=green!8},
+  ar/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (img) {1. Photo of\\a part};
+\node[box, right=of img] (fm) {2. Frozen\\foundation model};
+\node[box, right=of fm] (head) {3. Small classifier\\(the champion)};
+\node[box, right=of head] (dec) {4. Good / defective\\/ ask a person};
+\node[op, below=16mm of dec] (sig) {5. Monitoring:\\drift, uncertainty,\\accuracy on labels};
+\node[op, left=of sig] (ctl) {6. Controller:\\continue, get labels,\\retrain, alert,\\roll back};
+\node[op, left=of ctl] (gate) {7. Safety gate\\(four checks)};
+\node[ok, left=of gate] (reg) {8. Registry:\\new champion or\\keep the old one};
 \draw[ar] (img) -- (fm); \draw[ar] (fm) -- (head); \draw[ar] (head) -- (dec);
-\draw[ar] (fm) -- (sig); \draw[ar] (dec.south) |- (sig.east);
+\draw[ar] (dec) -- node[right,font=\scriptsize,align=left]{embeddings,\\decisions,\\late labels} (sig);
 \draw[ar] (sig) -- (ctl); \draw[ar] (ctl) -- (gate); \draw[ar] (gate) -- (reg);
-\draw[ar] (reg.west) -| ([xshift=-3mm]sig.west) |- (head.north west);
+\draw[ar, dashed] (reg.north) -- ++(0,5mm) -| node[pos=0.75,right,font=\scriptsize]{update} (head.south);
 \end{tikzpicture}
-\caption{ShiftGuard-FM. The controller reads monitoring signals and verified labels and decides
-whether to continue, investigate, retrain, alert or roll back; a candidate reaches the registry only
-through the gate.}
-\label{fig:arch}
+\caption{The big picture. Steps 1--4 run for every part. Steps 5--8 decide, batch by batch,
+whether the model should change. Only a candidate that passes the safety gate can become the new
+champion.}
+\label{fig:overview}
 \end{figure}
 
-\begin{table*}[t]
+\subsection{The model}
+Each photo is turned into a 768-number embedding by DINOv2-S/14~\cite{oquab2024dinov2}. A small
+pipeline (scaling, PCA to 128 numbers, logistic regression) turns that into a defect probability,
+which is calibrated so that ``0.8'' really means about 80\%~\cite{platt1999}. Parts whose
+probability is close to the threshold go to a person (a \emph{reject option}~\cite{chow1970,geifman2017selective}).
+
+\subsection{What is monitored}
+\begin{itemize}
+  \item \textbf{Drift}: are the embeddings of the last 100 images different from the training
+        images? (A statistical test on 20 summary directions of the embedding~\cite{rabanser2019failing}.)
+  \item \textbf{Uncertainty}: is the model sending more parts to human review than usual?
+  \item \textbf{Accuracy on verified labels}: when true labels come back, how often was the model
+        right?
+  \item \textbf{Defect rate}: has the share of defective parts changed?
+  \item \textbf{Label quality}: do the returned labels contradict each other (a sign of noisy
+        feedback)?
+\end{itemize}
+
+\subsection{The controller: six fixed rules}
+The controller is a short rule list, checked in order every batch (Table~\ref{tab:rules}). It is
+deliberately simple so a person can read and audit it. Three numbers in it (how big an accuracy
+drop triggers retraining, how much label noise is tolerated, and how much better a candidate must
+be) were tuned on separate practice data and then frozen.
+
+\begin{table}[ht]
 \centering\small
-\caption{Pre-registered comparisons on seeds 300--309 (whole ten-scenario suite, per seed). Negative
-differences favour \SG{}.}
-\label{tab:conf}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llrcccl}
+\caption{The controller's rules, checked in this order every batch.}
+\label{tab:rules}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
 \toprule
-& Comparison & Mean diff. & 95\% interval & Seeds lower / tied & $p$ (Holm $p$) & Verdict \\
+Rule & If\ldots & Then\ldots\\
 \midrule
-Primary & Harmful updates, \SG{} $-$ drift-only & $-5.20$ & $[-6.20,\,-4.20]$ & 10 / 0 & 0.002 & \SG{} better \\
-\midrule
-Secondary & Decision errors, \SG{} $-$ static & $-26.6$ & $[-45.5,\,-3.5]$ & 8 / 0 & 0.051 (0.102) & inconclusive \\
-& Decision errors, \SG{} $-$ drift-only & $-61.0$ & $[-91.3,\,-29.7]$ & 8 / 0 & 0.008 (0.031) & \SG{} better \\
-& Unneeded retrains, \SG{} $-$ drift-only & $-5.6$ & $[-7.4,\,-3.6]$ & 8 / 2 & 0.008 (0.031) & \SG{} better \\
-& Total cost, \SG{} $-$ static & $-3.1$ & $[-36.0,\,+38.8]$ & 6 / 1 & 0.902 (0.902) & inconclusive \\
-& Total cost, \SG{} $-$ drift-only & $-247.0$ & $[-268.3,\,-221.9]$ & 10 / 0 & 0.002 (0.010) & \SG{} better \\
+R1 & a recently promoted model is doing worse than the one before it & roll back\\
+R2 & the returned labels look unreliable & raise an alert, do not retrain\\
+R3 & accuracy on verified labels has dropped by more than a set amount & train a candidate and send it to the gate\\
+R4 & the defect rate changed & raise an alert\\
+R5 & drift is seen but accuracy has not dropped yet & collect extra verified labels for two batches (``investigate'')\\
+R6 & none of the above & continue\\
 \bottomrule
-\end{tabular}}
-\end{table*}
+\end{tabularx}
+\end{table}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.8\linewidth]{figures/suite_totals.pdf}\\[2pt]
-\includegraphics[width=\linewidth]{figures/confirmatory.pdf}
-\caption{Top: per-seed totals over the suite (bars: mean; dots: seeds). Bottom: paired
-differences, \SG{} minus the named policy, with 95\% bootstrap intervals; blue marks a comparison
-that holds after correction, grey an inconclusive one.}
-\label{fig:conf}
-\end{figure*}
+\subsection{The safety gate}
+A candidate becomes the champion only if it passes all four checks:
+\begin{enumerate}
+  \item \textbf{No regression} on a fixed ``golden'' set of images that no model was ever trained or
+        calibrated on.
+  \item \textbf{Real gain} on held-out recent verified images (the candidate must actually be
+        better under the new conditions).
+  \item \textbf{Label quality}: the recent labels used for training must not be too noisy. If there
+        are too few labels to tell, the check fails (``fail closed'').
+  \item \textbf{Artifact check}: the packaged model file that will really be deployed must make the
+        same decisions as the model that was tested, on at least 99\% of golden images. This catches
+        a broken deployment.
+\end{enumerate}
 
-\section{Data and protocol}
-\paragraph{Data.} Six VisA~\cite{zou2022visa} categories (pcb1, cashew, candle, chewinggum, fryum,
-capsules): 4{,}709 images, 600 defective. \texttt{pipe\_fryum} was planned but failed the leakage
-audit (384 of its 600 images chain into one near-duplicate group) and was replaced before any model
-was trained. For each seed the images are split 40/15/15/30 into train, validation, test and
-stream, stratified by category and label, with every near-duplicate group (32$\times$32 grey MAE
-$<2$) kept in one split. The audit found no exact or near duplicates across splits for any seed.
+\subsection{A cheaper variant: \texttt{sg\_budget}}
+Rule R5 buys extra labels whenever drift appears, and labels cost human time. The variant
+\texttt{sg\_budget} only buys them when the model's own uncertainty suggests that the extra errors
+it expects are worth more than the labels would cost.
 
-\paragraph{Shifts and streams.} Shifts are applied after splitting, deterministically per image:
-dimmer lighting, defocus blur ($\sigma=1$), heavy blur ($\sigma=2.5$), and three families fixed in
-the pre-registration and never seen before the confirmatory run: camera shift (rotation up to
-$10^\circ$, offset up to 12\,px), JPEG quality 10, and lens dirt (eight fixed dark spots).
-Production is a replay of 24 batches of 25 stream images with the change at batch 8. Half of each
-batch receives a verified label two batches later (ground truth replayed in place of a QA station);
-INVESTIGATE requests extra labels, and every label is counted. Scoring uses the separate test split
-under each batch's conditions and is never visible to any policy. The ten scenarios are stable,
-lighting, prevalence (defect rate rises to 35\%), blur, contaminated (35\% of verified labels
-flipped), failed\_update (the first promoted artifact is faulty), heavy blur and the three new
-families. All policies see the same streams.
+\subsection{The MLOps tooling}
+DVC rebuilds the whole pipeline from the public datasets in a fixed order. MLflow tracks every run
+and keeps a model registry with \texttt{champion} and \texttt{previous} versions~\cite{zaharia2018mlflow}.
+Evidently produces drift reports. A FastAPI service serves predictions and a Streamlit page shows
+them. Docker packages the service. GitHub Actions runs the tests, a release gate, and the long
+experiment jobs on cloud machines.
 
-\paragraph{Tuning.} Three thresholds were chosen on tuning seeds 100--102 with a deliberately
-different stream (change at batch 6, 25\% flipped labels, defect rate rising to 25\%), minimising
-\emph{cost} $=$ errors $+\,25\times$ harmful updates $+\,10\times$ unneeded retrains over the six
-main scenarios. Twelve settings were tried; the cheapest ($\texttt{perf\_drop}=0.12$,
-$\texttt{max\_feedback\_noise}=0.15$, $\texttt{min\_gain}=0$) was frozen and committed before the
-confirmatory run.
+%======================================================================
+\section{How we tested it}
 
-\paragraph{Pre-registration.} Before the run (commit \texttt{5348459}, 14 December 2026) we fixed
-ten new seeds (300--309), the ten-scenario suite, one primary comparison (harmful updates,
-\SG{} minus drift-only retraining) and five secondaries corrected by Holm~\cite{holm1979}.
-Per seed, each metric is summed over the suite and compared between policies on the same streams.
-Test: exact two-sided sign-flip permutation over the ten seeds; interval: 95\% percentile
-bootstrap of the mean paired difference. A corrected $p\geq0.05$ is reported as inconclusive.
-Everything else is exploratory. The confirmatory results were committed in \texttt{72f3ea7}.
+\subsection{Data}
+\textbf{VisA}~\cite{zou2022visa}: 4,709 photos of six kinds of objects (circuit boards, cashews,
+candles, chewing gum, fryums, capsules), 600 of them defective. Each seed splits the images into
+training (40\%), validation (15\%), test (15\%) and a pool for the simulated production stream
+(30\%). Near-identical photos are always kept in the same split, so the model never sees a near
+copy of a test image.
 
-\paragraph{Honest history.} Earlier development used seeds 0--4 and 200--204 and the six main
-scenarios; the label-quality rule and a gate fix were designed after seeing the contaminated
-scenario. Those seeds are not used for any reported number.
+\textbf{MVTec AD 2}~\cite{heckler2026mvtecad2}: a second dataset in which the \emph{same physical
+objects were photographed under different real lighting}. It tests the system on a real change,
+not a simulated one.
 
+\subsection{The simulated production line}
+Each run replays 24 batches of 25 parts. After batch 8 a change happens. Verified labels arrive two
+batches late, for half of the parts. Ten scenarios were tested:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Scenario & What changes after batch 8\\
+\midrule
+stable & nothing (any retraining here is unneeded)\\
+lighting, blur, heavy\_blur & photos get darker, slightly blurred, strongly blurred\\
+camera\_shift, jpeg, lens\_dirt & camera moves, heavy compression, smudges on the lens\\
+prevalence & many more defective parts\\
+contaminated & 15\% of returned labels are wrong\\
+failed\_update & the first model that gets deployed is broken\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What \SG{} is compared with}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Policy & What it does\\
+\midrule
+\texttt{static} & never retrains\\
+\texttt{drift\_only} & retrains on every drift alarm and deploys the result without checks\\
+\texttt{drift\_gate} & retrains on every drift alarm, but through the same safety gate as \SG{}\\
+\texttt{periodic} & retrains every $K$ batches ($K$ tuned), through the gate\\
+\texttt{shadow} & on drift, runs the candidate silently next to the champion first and deploys it only if it wins\\
+\texttt{unc\_review} & never retrains; sends more parts to people when uncertainty rises\\
+\texttt{\ldots\_m} & the same baseline given as many verified labels as \SG{} used, so \SG{} cannot win just by buying more labels\\
+\texttt{sg\_no\_\ldots} & \SG{} with one part removed, to see what each part contributes\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Keeping the test fair}
+\begin{itemize}
+  \item \textbf{Tuned on practice data only.} The three controller thresholds were chosen on separate
+        practice seeds (100--102) with different stream settings, then frozen and saved before any
+        test run.
+  \item \textbf{Fresh test seeds.} Every reported test uses seeds that were never looked at before.
+  \item \textbf{Written down first.} The tests and the success criteria were saved before running:
+        the original plan (``v1'', seeds 300--309) and an amendment after two external reviews
+        (``Amendment 1'', seeds 400--409, plus the new-category and second-dataset tests). Both sets
+        of results are reported; nothing was dropped or re-run.
+  \item \textbf{Human time has a price.} Amendment 1 counts an operational cost per run:
+        1 per wrong automatic decision, 25 per harmful update, 10 per unneeded retrain, and 0.1 per
+        verified label or human review. A label is treated as one tenth of a mistake.
+  \item \textbf{Paired comparisons.} Within a seed every policy sees exactly the same parts, so we
+        compare policies seed by seed, with an exact test over the ten seeds.
+\end{itemize}
+
+%======================================================================
 \section{Results}
-\paragraph{Offline backbones.} Figure~\ref{fig:offline} and Table~\ref{tab:offline} compare
-handcrafted features, ImageNet ResNet18 and DINOv2-S/14 with the same head on the test split.
-DINOv2 has the best clean AUROC ($0.957\pm0.007$ against $0.905$ and $0.845$) and the best balanced
-accuracy under every shift. Heavy blur, JPEG and lens dirt hurt it most. Platt calibration lowers
-its clean ECE from 0.067 to 0.018.
 
-\begin{figure}[t]
-\centering\includegraphics[width=\linewidth]{figures/offline.pdf}
-\caption{Balanced accuracy on the test split under each condition (mean and 95\% interval over
-ten seeds).}
+\subsection{Does the foundation model help at all?}
+Yes. On the test split, DINOv2 features separate good from defective parts better than ImageNet
+ResNet18 features~\cite{he2016resnet} or simple hand-made features under every image condition,
+often by a wide margin (Figure~\ref{fig:offline}). The foundation model is what makes a small,
+quickly retrained classifier work.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.62\linewidth]{figures/offline.pdf}
+\caption{Balanced accuracy on the test split under each image condition (mean and 95\% interval
+over seeds) for three ways of turning a photo into features.}
 \label{fig:offline}
 \end{figure}
 
-\begin{table}[t]
-\centering\small
-\caption{Balanced accuracy on the test split, mean over ten seeds.}
-\label{tab:offline}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccc}
-\toprule
-Condition & Handcrafted & ResNet18 & DINOv2-S/14 \\
-\midrule
-Clean & 0.760 & 0.832 & \textbf{0.884} \\
-Lighting & 0.760 & 0.793 & \textbf{0.882} \\
-Blur & 0.599 & 0.635 & \textbf{0.836} \\
-Noise & 0.660 & 0.680 & \textbf{0.723} \\
-Heavy blur & 0.527 & 0.565 & \textbf{0.723} \\
-Camera shift & 0.655 & 0.750 & \textbf{0.817} \\
-JPEG q10 & 0.539 & 0.519 & \textbf{0.639} \\
-Lens dirt & 0.735 & 0.717 & \textbf{0.752} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Confirmatory result.} Table~\ref{tab:conf} and Figure~\ref{fig:conf} give the
-pre-registered comparisons. The primary claim holds in all ten seeds. Against drift-only
-retraining, \SG{} also has fewer errors, fewer unneeded retrains and a lower total cost, all
-surviving Holm correction. Against the static model, both the error and the cost differences are
-inconclusive.
-
-
-
-\begin{table}[t]
-\centering\small
-\caption{Per-seed totals over the suite (mean $\pm$ 95\% $t$-interval), including ablations.}
-\label{tab:totals}
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lrrrr}
-\toprule
-Policy & Errors & Harmful & Unneeded & Labels \\
-\midrule
-Static & $688.9\pm96.9$ & 0.00 & 0.00 & 2990 \\
-Drift-only & $723.3\pm79.5$ & 5.70 & 6.70 & 2990 \\
-\textbf{\SG{}} & $662.3\pm83.2$ & 0.50 & 1.10 & 4254 \\
-\midrule
-no gate & $648.2\pm84.1$ & 1.30 & 1.10 & 4246 \\
-no rollback & $667.3\pm79.5$ & 0.50 & 1.00 & 4263 \\
-no investigate & $678.9\pm81.0$ & 0.60 & 1.50 & 2990 \\
-no abstention & $881.5\pm80.8$ & 0.60 & 1.30 & 4145 \\
-naive trigger & $653.7\pm76.3$ & 1.00 & 6.80 & 4280 \\
-no label check & $662.3\pm83.2$ & 0.50 & 2.70 & 4254 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Exploratory findings (uncorrected, no claims).}
+\subsection{Original plan (v1, seeds 300--309)}
 \begin{itemize}
-\item \emph{Six main scenarios:} static makes the fewest errors (323.8 vs 339.1 for \SG{} and 445.3
-      for drift-only).
-\item \emph{Heavy blur:} static 100.4 errors, drift-only 77.1 (0.70 harmful updates per run),
-      \SG{} 88.3 (none). The gate blocked 10 of 20 candidates.
-\item \emph{New shift families:} \SG{} $-29.8$ errors vs static ($p=0.027$) and $+34.0$ vs
-      drift-only ($p=0.018$) with 1.4 fewer harmful updates; most of the gain is lens dirt. On JPEG
-      no policy helps.
-\item \emph{Contaminated feedback (35\% flipped):} \SG{} 68.4 errors, static 61.4, drift-only
-      147.2 (1.90 harmful updates).
-\item \emph{Faulty deployment:} \SG{} promoted the faulty artifact in 3 of 10 seeds (drift-only in
-      10 of 10); rollback removed it in two.
-\item \emph{Ablations} (Table~\ref{tab:totals}): removing the gate gives 14.1 fewer errors but 0.8
-      more harmful updates ($p=0.016$); removing abstention adds 219.2 errors ($p=0.002$); removing
-      the investigate step saves 1{,}264 labels per seed at 16.6 more errors ($p=0.12$).
+  \item \textbf{Safer than retraining on every alarm.} \SG{} made \vOnePrimMean{} harmful updates
+        per seed compared with \texttt{drift\_only} (95\% interval \vOnePrimLo{} to \vOnePrimHi{};
+        better on \vOnePrimSeeds{} of 10 seeds; $p=\vOnePrimP$). This was the main test, and it was
+        confirmed.
+  \item \textbf{Not better than never retraining.} Against \texttt{static}, the differences in
+        errors (\vOneErrStatic{}, corrected $p=\vOneErrStaticHolm$) and in cost (\vOneCostStatic{},
+        $p=\vOneCostStaticP$) were too small to call.
+  \item \textbf{It used more labels.} \SG{} used \vOneLabelsSG{} verified labels per seed against
+        \vOneLabelsStatic{} for the others (\vOneLabelsExtraPct\% more). The v1 cost did not charge
+        for this, which a reviewer rightly criticised.
 \end{itemize}
 
-\paragraph{Monitoring.} The Evidently check agrees with the controller's drift test on every
-window, but by construction (same test, same rule, same columns), so it checks the implementation,
-not the rule. Dimmer lighting is never flagged in a 100-image window; DINOv2 keeps 0.882 balanced
-accuracy under it, and weak shifts that do hurt accuracy are caught by the label-based check.
+\begin{table}[ht]
+\centering\scriptsize
+\caption{v1 pre-registered comparisons (seeds 300--309, ten-scenario suite, v1 cost without a price
+on labels). Negative differences favour the first policy. ``Lower'' = seeds where the first policy
+had the lower value.}
+\input{tables/v1_confirmatory.tex}
+\end{table}
 
-\paragraph{Latency.} On the 2-core GitHub Actions runner with pretrained weights, DINOv2-S/14 takes
-107\,ms per image at batch size 1 and the head and decision 0.23\,ms.
+\subsection{After the reviews (Amendment 1)}
+Two external reviews asked for a price on labels, stronger baselines with the same label budget, a
+gate that is not tested on data the model was calibrated on, a check of the deployed file, a test
+on categories the thresholds were not tuned on, and a real (not simulated) shift. All of these were
+added and written down before the new runs.
 
-\section{Reproducibility}
-The whole pipeline runs with \texttt{dvc repro}. The repository and the feature release are public
-and need no token. An executed Colab notebook (\texttt{notebooks/colab\_reproduction\_executed.ipynb},
-repository commit \texttt{3be5bcf}, Tesla T4) independently:
+\paragraph{Tuning already pointed at the answer.} On the practice seeds, with labels priced, never
+retraining cost \tuneStatic{} per seed, \SG{} \tuneSG{}, \texttt{sg\_budget} \tuneBudget{}, and
+widening human review without retraining \tuneUnc{}. \SG{} buys about \tuneSGLabels{} labels against
+\tuneStaticLabels{}. Tuning also picked the most cautious retraining trigger (an accuracy drop of
+\tunePerfDrop) and the longest periodic interval ($K=\tuneK$). Under this cost, retraining rarely
+pays on these data.
+
+\IfFileExists{tables/am_primary.tex}{%
+\paragraph{Fresh test (VisA, seeds 400--409).} Main test (harmful updates, \SG{} minus
+\texttt{drift\_only}): \amPrimMean{} per seed (95\% interval \amPrimLo{} to \amPrimHi{}; lower on
+\amPrimSeeds{} of 10 seeds; $p=\amPrimP$). Mean per seed over the suite: \texttt{static} cost
+\amCostStatic{} with \amErrStatic{} errors; \SG{} cost \amCostSG{} with \amErrSG{} errors and
+\amLabSG{} labels; \texttt{sg\_budget} \amCostBudget{}; \texttt{unc\_review} \amCostUnc{};
+\texttt{drift\_only} \amCostDriftOnly{} with \amHarmDriftOnly{} harmful updates.
+\amSecConfirmed{} of the nine pre-registered secondary comparisons reached a corrected $p$ below
+0.05 (Table~\ref{tab:am}). Policies that no other policy beats on errors, harmful updates and
+labels at once: \amFront{} (it never retrains, but sends more parts to people: \amRevUnc{} reviews
+per seed against \amRevStatic{} for \texttt{static}, which this view does not count).
+
+In plain words: on fresh data \SG{} again clearly avoided the harmful updates of \texttt{drift\_only},
+and it was cheaper than periodic retraining given the same labels. But never retraining was
+cheaper than \SG{}, and never retraining while widening human review was cheaper still. The gap
+comes from the labels \SG{} buys: if labels were free, \SG{} and \texttt{static} would cost about
+the same (difference \amSensZero{}, $p=\amSensZeroP$). \texttt{sg\_budget} cut \SG{}'s cost clearly
+but still did not reach \texttt{static}.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Amendment 1, fresh seeds 400--409. Top: main test. Bottom: the nine pre-registered
+secondary comparisons, Holm-corrected.}
+\label{tab:am}
+\input{tables/am_primary.tex}\\[6pt]
+\input{tables/am_secondary.tex}
+\end{table}
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Amendment 1, per-seed totals over the ten scenarios (mean $\pm$ standard deviation over
+seeds 400--409).}
+\input{tables/am_totals.tex}
+\end{table}
+
+\IfFileExists{figures/am_cost.pdf}{%
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/am_cost.pdf}
+\caption{Operational cost per seed (bars: mean; dots: seeds), seeds 400--409.}
+\end{figure}}{}
+\IfFileExists{figures/pareto.pdf}{%
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/pareto.pdf}
+\caption{Trade-offs without choosing a cost: labels used against errors (left) and against
+harmful updates (right). Circles: no other policy is better on all three at once.}
+\end{figure}}{}
+}{%
+\paragraph{Fresh test (VisA, seeds 400--409).} These runs were still finishing when this version
+of the report was built. Their results go into the final version, whatever they show.}
+
+\paragraph{New categories (leave one category out).} For each of the six object types we re-tuned
+the thresholds without it, then tested on it alone. \SG{} made fewer harmful updates than
+\texttt{drift\_only} in \locoHarmCats{} of 6 categories (mean \locoHarmMean{} per category), but it
+cost more than \texttt{static} in \locoCostWorse{} of 6 (mean \locoCostMean{}). \texttt{sg\_budget}
+was about level with \texttt{static} (mean \locoBudgetMean{}). The chosen thresholds changed a lot
+from one category to the next, so they are not very stable. One honest correction: with only six
+categories and a correction for three tests, the smallest possible corrected $p$ is \locoMinHolm{},
+so this design could never confirm anything. The written plan wrongly said six out of six would be
+enough. These results are descriptive.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Leave-one-category-out: operational cost per held-out category (harmful updates in
+brackets). Mean over seeds 400--409.}
+\input{tables/loco_per_category.tex}
+\end{table}
+
+\IfFileExists{tables/ext_family.tex}{%
+\paragraph{Real lighting changes (MVTec AD 2, seeds 500--509).} With the frozen VisA thresholds and
+no tuning on this data: harmful updates, \SG{} minus \texttt{drift\_only}, \extHarmMean{} (corrected
+$p=\extHarmHolm$, \extHarmVerdict); cost, \SG{} minus \texttt{static}, \extCostMean{} (corrected
+$p=\extCostHolm$, \extCostVerdict); cost, \texttt{sg\_budget} minus \texttt{static}, \extBudgetMean{}
+(corrected $p=\extBudgetHolm$, \extBudgetVerdict). The starting model is weak here and only about
+\extDistinct\% of stream items are distinct photos, so this is a stress test more than a benchmark.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{MVTec AD 2, real lighting changes, seeds 500--509 (Holm family of three).}
+\input{tables/ext_family.tex}
+\end{table}
+}{%
+\paragraph{Real lighting changes (MVTec AD 2, seeds 500--509).} These runs were still finishing
+when this version of the report was built. Their results go into the final version.}
+
+\paragraph{Wrong labels.} When half of the returned labels were flipped, \SG{} stayed at
+\chkSGHalf{} errors per run (never retraining: \chkStaticHalf{}), while retraining on every alarm
+rose to \chkDriftHalf{}. The label-quality check does its job.
+
+\paragraph{Drift detection.} The original drift rule never flagged the dim-lighting change in a
+100-image window (\lightKS\% of windows). A second, independent check (a classifier that tries to
+tell recent images from training images) flagged it in \lightDC\% of windows (average AUROC
+\lightAUC; on unchanged images \cleanAUC, so no false alarms). The original rule is too insensitive
+to weak shifts; the system still notices them later, through falling accuracy on verified labels.
+
+%======================================================================
+\section{What this means}
 \begin{itemize}
-\item passed the leakage audit (4{,}709 images, 600 defects);
-\item matched both released feature files to their SHA-256 pins;
-\item re-extracted DINOv2 features on the GPU for 200 images under each of the nine variants and
-      matched the CPU release (minimum cosine 1.0, maximum absolute difference below $10^{-4}$);
-\item ran \texttt{dvc repro} end to end and reproduced all six pre-registered differences exactly.
+  \item \textbf{``Retrain on every alarm'' is a bad policy.} It causes harmful updates, wasted
+        retraining, and many more errors when labels are noisy. \SG{} avoided harmful updates better
+        than it in every comparison we ran.
+  \item \textbf{Retraining is not free.} Once human labelling time has a price, never retraining
+        (possibly with more human review) is as good as or better than \SG{} on these data. The
+        honest answer to ``retrain or refrain?'' here is: \emph{refrain by default, and when you do
+        retrain, put the new model through a gate}.
+  \item \textbf{The label-budget rule helps.} \texttt{sg\_budget} keeps \SG{}'s safety while buying
+        far fewer labels, which brings its cost close to never retraining.
+  \item \textbf{A simple drift test is not enough.} An independent check caught a lighting change
+        the first rule missed.
 \end{itemize}
-A source zip carries no \texttt{.git} history; evaluators should use the public repository and its
-release for provenance.
 
-\section{Discussion}
-The pre-registered evidence supports one clear claim: gating updates makes them far safer than
-retraining on every drift alarm. It does not show that updating beats never updating. Where
-retraining is needed (heavy blur, lens dirt), \SG{} lands between static and drift-only: the gate
-trades accuracy for safety. Safety also costs labels: the investigate step asks for 42\% more
-verified labels, and the current cost metric does not charge for them.
+%======================================================================
+\section{Limitations}
+\begin{itemize}
+  \item \textbf{No real production line.} The stream is replayed from datasets. Labels are the
+        datasets' true labels, the wrong labels and the broken deployment are injected on purpose,
+        and the VisA changes are synthetic image edits. MVTec AD 2 adds real lighting changes, but
+        its photos are not a time-ordered stream.
+  \item \textbf{Seeds are not fully independent.} Each seed re-splits the same 4,709 images. The
+        category-by-category test and the second dataset are the checks that do not share this.
+  \item \textbf{Weak model on MVTec AD 2.} Labelled defects exist only in its public test set, so
+        the starting model is weak (balanced accuracy about 0.58) and photos repeat in the stream.
+  \item \textbf{The cost is a choice.} The weights (25 for a harmful update, 0.1 for a label) are
+        declared, not measured in a real plant. The full results include a check with other label
+        prices.
+  \item \textbf{Thresholds are not stable.} They changed across categories, and on the practice
+        data several settings tied for best.
+  \item \textbf{One design error} (the category-by-category test could not reach significance) was
+        found only when reading the results. It is reported, not fixed after the fact.
+\end{itemize}
 
-\section{Limitations and open review points}
-\label{sec:limits}
-Two independent reviews of this version (7.5/10 and 8.7/10) raised the points below. All are
-accepted; the fixes are being implemented and will be declared in a dated, commit-pinned amendment
-before any new run, with the results above kept reported alongside the new ones.
-\begin{enumerate}
-\item \textbf{Unpriced labels and unmatched budgets.} \SG{} uses 4{,}254 verified labels per seed
-      against 2{,}990. \emph{In progress:} costs for verified labels and reviews in the cost metric,
-      and baselines given the same label budget.
-\item \textbf{In-sample gate.} Candidates are calibrated and gated on related validation data.
-      \emph{In progress:} validation split into a calibration half and a separate golden-gate half.
-\item \textbf{Missing baselines and a narrow tuning grid.} \emph{In progress:} drift-only with the
-      gate, periodic retraining, shadow deployment and uncertainty-triggered review, all at matched
-      label budgets; a strong tuning-only shift; a wider grid with a declared edge-extension rule.
-\item \textbf{Fail-safe checks.} \emph{Done in code, not yet run:} the label-noise check now fails
-      closed when it cannot be estimated; stream sampling is without replacement where possible.
-      Results depend on the random re-split per seed, so seeds are not fully independent; a
-      leave-one-category-out analysis with category as the unit is planned.
-\item \textbf{Registry demo and drift cross-check.} The registry replay seed (300) has no promotion
-      or rollback, and the Evidently cross-check is a consistency check, not independent evidence.
-      \emph{In progress:} a declared rule picking a seed where both happen, and an independent
-      drift metric (domain-classifier AUC on the full embedding).
-\item \textbf{Novelty.} \emph{In progress:} a label-budget-aware rule that investigates only when
-      the expected error saving outweighs the label cost.
-\item \textbf{Synthetic shifts and one dataset.} \emph{In progress:} an external evaluation on
-      MVTec AD 2~\cite{heckler2025mvtecad2}, whose test images show the same objects under real
-      over- and under-exposure and other lighting changes; its licence (CC BY-NC-SA 4.0) permits
-      this non-commercial use, and download and feature extraction run on GitHub Actions. The frozen
-      controller will be run on it as a declared external test.
-\item \textbf{No real production stream.} A real chronological camera stream is not available.
-      Verified labels are replayed ground truth, and the contaminated feed and faulty deployment are
-      injected. This remains a limitation after the fixes.
-\item \textbf{Release gate.} It checks the champion on the validation data its threshold was fit
-      on; it guards against a broken release and is not an estimate of performance.
-\end{enumerate}
-Fixed already: the repository is public and needs no token, and the features workflow now reads
-the split feature parts correctly.
+%======================================================================
+\section{Reproducing the results}
+Every number in this report is generated from the saved result files by a script; none is typed
+by hand. The whole pipeline rebuilds from the public datasets with one command (\texttt{dvc
+repro}), and the published embedding files are checked by SHA-256. An independent run on a Google
+Colab GPU reproduced all six v1 headline differences exactly. The long experiments ran as cloud
+jobs whose outputs record the exact code version.
 
-{\small
+\small
 \begin{thebibliography}{99}
-\bibitem[Oquab et~al.(2024)]{oquab2024dinov2} M.~Oquab, T.~Darcet, T.~Moutakanni, et~al. DINOv2: Learning robust visual features without supervision. \emph{Transactions on Machine Learning Research}, 2024.
-\bibitem[Zou et~al.(2022)]{zou2022visa} Y.~Zou, J.~Jeong, L.~Pemula, D.~Zhang, O.~Dabeer. SPot-the-difference self-supervised pre-training for anomaly detection and segmentation. In \emph{ECCV}, 2022.
-\bibitem[Heckler-Kram et~al.(2025)]{heckler2025mvtecad2} L.~Heckler-Kram, J.-H.~Neudeck, U.~Scheler, R.~K\"onig, C.~Steger. The MVTec AD 2 dataset: Advanced scenarios for unsupervised anomaly detection. arXiv:2503.21622, 2025.
-\bibitem[He et~al.(2016)]{he2016resnet} K.~He, X.~Zhang, S.~Ren, J.~Sun. Deep residual learning for image recognition. In \emph{CVPR}, 2016.
-\bibitem[Gama et~al.(2014)]{gama2014survey} J.~Gama, I.~\v{Z}liobait\.{e}, A.~Bifet, M.~Pechenizkiy, A.~Bouchachia. A survey on concept drift adaptation. \emph{ACM Computing Surveys}, 46(4), 2014.
-\bibitem[Rabanser et~al.(2019)]{rabanser2019failing} S.~Rabanser, S.~G\"unnemann, Z.~Lipton. Failing loudly: An empirical study of methods for detecting dataset shift. In \emph{NeurIPS}, 2019.
-\bibitem[Sculley et~al.(2015)]{sculley2015hidden} D.~Sculley, G.~Holt, D.~Golovin, et~al. Hidden technical debt in machine learning systems. In \emph{NeurIPS}, 2015.
-\bibitem[Breck et~al.(2017)]{breck2017mltest} E.~Breck, S.~Cai, E.~Nielsen, M.~Salib, D.~Sculley. The ML test score: A rubric for ML production readiness and technical debt reduction. In \emph{IEEE Big Data}, 2017.
-\bibitem[Paleyes et~al.(2022)]{paleyes2022challenges} A.~Paleyes, R.-G.~Urma, N.~D.~Lawrence. Challenges in deploying machine learning: A survey of case studies. \emph{ACM Computing Surveys}, 55(6), 2022.
-\bibitem[Platt(1999)]{platt1999} J.~Platt. Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In \emph{Advances in Large Margin Classifiers}, 1999.
-\bibitem[Chow(1970)]{chow1970} C.~K.~Chow. On optimum recognition error and reject tradeoff. \emph{IEEE Transactions on Information Theory}, 16(1), 1970.
-\bibitem[Geifman and El-Yaniv(2017)]{geifman2017selective} Y.~Geifman, R.~El-Yaniv. Selective classification for deep neural networks. In \emph{NeurIPS}, 2017.
-\bibitem[Holm(1979)]{holm1979} S.~Holm. A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 6(2), 1979.
-\bibitem[Zaharia et~al.(2018)]{zaharia2018mlflow} M.~Zaharia, A.~Chen, A.~Davidson, et~al. Accelerating the machine learning lifecycle with MLflow. \emph{IEEE Data Engineering Bulletin}, 41(4), 2018.
+\bibitem{oquab2024dinov2} M.~Oquab et al. DINOv2: Learning robust visual features without supervision. \emph{TMLR}, 2024.
+\bibitem{zou2022visa} Y.~Zou, J.~Jeong, L.~Pemula, D.~Zhang, O.~Dabeer. SPot-the-Difference self-supervised pre-training for anomaly detection and segmentation. \emph{ECCV}, 2022.
+\bibitem{heckler2026mvtecad2} L.~Heckler-Kram et al. The MVTec AD 2 dataset: advanced scenarios for unsupervised anomaly detection. \emph{IJCV}, 2026.
+\bibitem{he2016resnet} K.~He, X.~Zhang, S.~Ren, J.~Sun. Deep residual learning for image recognition. \emph{CVPR}, 2016.
+\bibitem{platt1999} J.~Platt. Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. \emph{Advances in Large Margin Classifiers}, 1999.
+\bibitem{chow1970} C.~Chow. On optimum recognition error and reject tradeoff. \emph{IEEE Trans.\ Information Theory}, 1970.
+\bibitem{geifman2017selective} Y.~Geifman, R.~El-Yaniv. Selective classification for deep neural networks. \emph{NeurIPS}, 2017.
+\bibitem{rabanser2019failing} S.~Rabanser, S.~G\"unnemann, Z.~Lipton. Failing loudly: an empirical study of methods for detecting dataset shift. \emph{NeurIPS}, 2019.
+\bibitem{zaharia2018mlflow} M.~Zaharia et al. Accelerating the machine learning lifecycle with MLflow. \emph{IEEE Data Eng.\ Bull.}, 2018.
 \end{thebibliography}
-}
 \end{document}

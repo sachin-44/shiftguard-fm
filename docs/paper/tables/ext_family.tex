@@ -1,0 +1,9 @@
+\begin{tabular}{lrrrrrl}
+\toprule
+Comparison & Mean diff. & 95\% CI & Lower & $p$ & Holm $p$ & Verdict \\
+\midrule
+Harmful upd.: \texttt{shiftguard} $-$ \texttt{drift\_only} & -4.3 & [-5.4, -3.3] & 10/10 & 0.002 & 0.006 & \texttt{shiftguard} better \\
+Op.\ cost: \texttt{shiftguard} $-$ \texttt{static} & +43.5 & [+28.6, +65.2] & 0/10 & 0.002 & 0.006 & \texttt{shiftguard} worse \\
+Op.\ cost: \texttt{sg\_budget} $-$ \texttt{static} & +21.6 & [+10.4, +33.1] & 1/10 & 0.016 & 0.016 & \texttt{sg\_budget} worse \\
+\bottomrule
+\end{tabular}

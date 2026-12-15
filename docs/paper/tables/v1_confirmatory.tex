@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrl}
+\toprule
+Comparison & Mean diff. & 95\% CI & Lower & $p$ & Holm $p$ & Verdict \\
+\midrule
+Harmful upd.: \texttt{shiftguard} $-$ \texttt{drift\_only} & -5.2 & [-6.2, -4.2] & 10/10 & 0.002 & -- & \texttt{shiftguard} better \\
+Errors: \texttt{shiftguard} $-$ \texttt{static} & -26.6 & [-45.5, -3.5] & 8/10 & 0.051 & 0.102 & inconclusive \\
+Errors: \texttt{shiftguard} $-$ \texttt{drift\_only} & -61.0 & [-91.3, -29.7] & 8/10 & 0.008 & 0.031 & \texttt{shiftguard} better \\
+Unneeded retr.: \texttt{shiftguard} $-$ \texttt{drift\_only} & -5.6 & [-7.4, -3.6] & 8/10 & 0.008 & 0.031 & \texttt{shiftguard} better \\
+Cost (v1): \texttt{shiftguard} $-$ \texttt{static} & -3.1 & [-36.0, +38.8] & 6/10 & 0.902 & 0.902 & inconclusive \\
+Cost (v1): \texttt{shiftguard} $-$ \texttt{drift\_only} & -247.0 & [-268.3, -221.9] & 10/10 & 0.002 & 0.010 & \texttt{shiftguard} better \\
+\bottomrule
+\end{tabular}
