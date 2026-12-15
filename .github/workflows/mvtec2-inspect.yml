@@ -9,23 +9,28 @@ on:
       categories:
         description: "space-separated MVTec AD 2 categories"
         required: true
-        default: "fruit_jelly vial sheet_metal can wallplugs"
+        default: "fruit_jelly"
 
 jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
+      - name: Why does the download fail? (headers only)
+        run: |
+          curl -sS -o /tmp/body -D - -A "shiftguard-fm-research/1.0 (course project; github.com/sachin-44/shiftguard-fm)" \
+            "https://mvtec-datasets.com/datasets/mvtec_ad2/fruit_jelly.tar.gz" | head -30 || true
+          head -c 600 /tmp/body; echo
+          curl -sS -o /dev/null -D - "https://www.mvtec.com/company/research/datasets/mvtec-ad-2/downloads" | head -5 || true
       - name: Download and list
         run: |
           for c in ${{ inputs.categories }}; do
             echo "=== $c"
-            curl -sSfL -o /tmp/$c.tar.gz "https://mvtec-datasets.com/datasets/mvtec_ad2/$c.tar.gz" || { echo "download failed for $c"; continue; }
+            curl -sSfL -A "shiftguard-fm-research/1.0 (course project; github.com/sachin-44/shiftguard-fm)" \
+              -o /tmp/$c.tar.gz "https://mvtec-datasets.com/datasets/mvtec_ad2/$c.tar.gz" || { echo "download failed for $c"; continue; }
             ls -l /tmp/$c.tar.gz
             tar -tzf /tmp/$c.tar.gz > /tmp/$c.list
             grep -v '/$' /tmp/$c.list | sed -E 's#/[^/]+$##' | sort | uniq -c
             echo "--- sample names"
             grep -v '/$' /tmp/$c.list | grep -E 'test_public|validation' | awk 'NR%15==1' | head -40
-            grep -v '/$' /tmp/$c.list | grep -v -E '\.(png|jpg|tiff?)$' | head
             rm -f /tmp/$c.tar.gz
           done
-          df -h /
