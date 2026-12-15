@@ -1,0 +1,286 @@
+# ShiftGuard-FM: report for an independent evaluator
+
+ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen DINOv2
+backbone. Its pre-registered primary claim holds: it makes far fewer harmful model updates than
+retraining on every drift alarm (0.5 vs 5.7 per seed, lower on all 10 seeds, p = 0.002). It does
+**not** beat simply never updating the model, and where retraining is needed (heavy blur, lens
+dirt) retraining on every alarm makes fewer decision errors than ShiftGuard. An independent run on
+a Colab T4 GPU reproduced the released DINOv2 features and all six confirmatory differences
+exactly.
+
+Every number below is copied from a file in the repository (`sachin-44/shiftguard-fm`, private).
+The section "Where each claim lives" maps each claim to its file. The evaluator does not need to
+trust this report: the checklist at the end regenerates every number.
+
+## 1. Problem and fit to the course brief
+
+**Problem.** A frozen foundation model makes it cheap to build an inspection classifier, but in
+production the inputs change (lighting, focus, camera mount, compression, dirt on the lens).
+Drift monitors raise alarms, yet many alarms are harmless, and retraining on every alarm can ship
+a worse model when the feedback labels are bad or the new model is deployed with a fault. The
+project asks: when inputs change, should the system retrain, alert, look closer, roll back or do
+nothing?
+
+**Course brief.** A Foundation Models MLOps project, team of 1 to 3, using scikit-learn, Colab,
+GitHub, MLflow, DVC, FastAPI, Streamlit, Docker, GitHub Actions and Evidently. Each tool has a
+real job here:
+
+| Tool | What it does in this project | Where to look |
+|---|---|---|
+| PyTorch + DINOv2-S/14 | Frozen foundation-model feature extractor (768-d embedding) | `src/shiftguard/features.py` |
+| scikit-learn | Head: scaler, PCA 128, logistic regression, Platt calibration, review band | `src/shiftguard/model.py` |
+| DVC | 10-stage pipeline from download to report, all settings in `params.yaml` | `dvc.yaml`, `dvc.lock` |
+| MLflow | Tracking of every offline run and replay; Model Registry with `champion` and `previous` aliases | `src/shiftguard/registry.py`, `results/registry_snapshot.json` |
+| Evidently | Drift and performance reports; cross-check of the controller's drift test | `src/shiftguard/monitoring.py`, `results/monitoring_summary.json` |
+| FastAPI | `/predict` service | `src/shiftguard/api.py`, `tests/test_api.py` |
+| Streamlit | Console: inspect, replay, registry, monitoring | `app/streamlit_app.py`, `docs/images/` |
+| Docker | Container with the DINOv2 weights baked in; smoke-tested in CI | `Dockerfile`, `scripts/smoke_predict.py` |
+| GitHub Actions | Lint, 40 tests, release gate, DVC graph check, Docker smoke test; feature extraction; latency; screenshots | `.github/workflows/` |
+| Google Colab | Independent reproduction on a GPU (executed copy committed) | `notebooks/colab_reproduction_executed.ipynb` |
+
+## 2. Design
+
+A frozen DINOv2 backbone turns each image into an embedding. A calibrated scikit-learn head
+accepts, rejects or sends the part to human review (10% of validation images fall in the review
+band). A controller looks at signals a real line can see: its own predictions, embedding drift,
+review rate, and verified labels that arrive two batches late.
+
+| Rule | Condition (first match wins) | Action |
+|---|---|---|
+| R1 | During the watch window after a promotion, the new champion is worse than the previous one | Roll back |
+| R2 | Accuracy looks degraded and the recent labels look unreliable | Alert on labels, do not retrain |
+| R3 | Verified balanced accuracy dropped by more than `perf_drop` and the 80% Wilson bound is below baseline | Retrain a candidate |
+| R4 | Defect rate moved 2x or more, accuracy stable | Alert production |
+| R5 | Input drift, review rate doubled, or degradation during cooldown | Investigate: verify more labels |
+| R6 | Otherwise | Continue |
+
+A candidate is promoted only if it passes a gate: no loss of more than 0.03 balanced accuracy on
+the golden set, at least `min_gain` over the champion on held-out recent labels, and a
+cross-validated label-noise estimate no higher than `max_feedback_noise`. Promotions and
+rollbacks are mirrored in the MLflow registry.
+
+Three policies are compared on identical streams: **static** (the calibrated DINOv2 champion,
+never updated), **drift_only** (retrain on every drift alarm, no gate) and **shiftguard**. Six
+ablations remove one part each.
+
+## 3. Data and leakage audit
+
+- **Data:** VisA, six categories (pcb1, cashew, candle, chewinggum, fryum, capsules), 4,709
+  images, 600 defective. Downloaded from the public AWS bucket by the pipeline.
+- **Splits per seed:** train 1,885, validation 705, test 706, stream 1,413, stratified by
+  category and label. Defects: 241, 89, 90, 180.
+- **Leakage audit:** near-identical images (32x32 grey mean absolute difference below 2.0) are
+  grouped and kept in one split. The dataset has 12 near-duplicate pairs and 0 exact duplicate
+  groups; across splits there are 0 exact and 0 near duplicates for all 13 seeds used (10
+  confirmatory, 3 tuning). The Colab run repeated the audit: "4709 images, defects=600, audit
+  passed=True".
+- **Shifts** are applied after splitting and are deterministic per image and seed: lighting,
+  blur (sigma 1.0), noise, lighting + blur, heavy blur (sigma 2.5), and three new families fixed
+  before any model saw them: camera shift (rotation up to 10 degrees, offset up to 12 px), JPEG
+  quality 10, lens dirt (8 fixed spots, 70% darkening).
+- **Category change:** pipe_fryum was in an earlier plan but failed the leakage audit before any
+  model was run (384 of its 600 images chain into one near-duplicate group), so it was replaced by
+  capsules (commit 1d52c20, before the confirmatory pre-registration).
+
+## 4. What was tuned, what was frozen, what was pre-registered
+
+| When (UTC, 14 Dec 2026) | Commit | What happened |
+|---|---|---|
+| 12:57 to 17:56 | 685010a to 2cf10c8 | Development on seeds 0 to 4 and 200 to 204 and the six main scenarios; two external reviews; bug fixes |
+| 18:05 | 5348459 | `docs/PREREGISTRATION.md`: 10 new seeds, 3 new shift families, one primary and five secondary comparisons, analysis method |
+| 18:29 | 8a1e8d6 | Thresholds tuned on seeds 100 to 102 and frozen in `results/tuning/selected.json`; the paired test code (`stats.py`) that implements the declared analysis |
+| 18:50 to 18:52 | 3e95784, d5a5a29 | Feature release `features-v2` published and its SHA-256 pinned |
+| 20:04 | 72f3ea7 | Confirmatory run on seeds 300 to 309, results committed |
+
+**Tuned (on tuning seeds 100, 101, 102 only, with a differently configured stream):**
+`perf_drop`, `gate.min_gain`, `gate.max_feedback_noise`, 12 settings, by a cost declared
+beforehand (decision errors + 25 x harmful updates + 10 x unneeded retrains). Chosen: `perf_drop`
+0.12, `max_feedback_noise` 0.15, `min_gain` 0.0, tuning cost 322.0. This tied with `min_gain`
+0.02 and was taken first in grid order.
+
+**Fixed defaults, not tuned:** drift test (KS on 20 PCA components, p < 0.05 on 50% of them,
+Evidently's defaults), 4-batch drift window, 6-batch performance window, Wilson confidence 0.80,
+cooldown 4 batches, watch window 4 batches.
+
+**Not changed after pre-registration:** controller, gate, simulation and model code. Between the
+pre-registration commit and the confirmatory results, `git diff 5348459 72f3ea7 -- src` shows
+changes only to feature fetching, checksum pins, the registry stage, the new `stats.py`, the
+report generator, and one error message in `simulate.py`. No result file has changed since the
+confirmatory commit (`git diff 72f3ea7 HEAD -- results` is empty).
+
+## 5. Confirmatory results (pre-registered)
+
+Ten seeds (300 to 309), ten scenarios each, metric summed over the suite per seed, compared per
+seed. Exact two-sided sign-flip permutation test over all 1,024 sign patterns; 95% percentile
+bootstrap interval (10,000 resamples). Negative favours ShiftGuard.
+
+| Comparison | Mean difference | 95% interval | Seeds lower | p | Holm p | Verdict |
+|---|---|---|---|---|---|---|
+| **Primary:** harmful updates, ShiftGuard minus drift_only | -5.20 | [-6.20, -4.20] | 10 of 10 | 0.002 | (single test) | ShiftGuard better |
+| Decision errors, ShiftGuard minus static | -26.60 | [-45.50, -3.50] | 8 of 10 | 0.051 | 0.102 | Inconclusive |
+| Decision errors, ShiftGuard minus drift_only | -61.00 | [-91.30, -29.70] | 8 of 10 | 0.008 | 0.031 | ShiftGuard better |
+| Unneeded retrains, ShiftGuard minus drift_only | -5.60 | [-7.40, -3.60] | 8 of 10 (2 tied) | 0.008 | 0.031 | ShiftGuard better |
+| Total cost, ShiftGuard minus static | -3.10 | [-36.00, +38.80] | 6 of 10 (1 tied) | 0.902 | 0.902 | Inconclusive |
+| Total cost, ShiftGuard minus drift_only | -247.00 | [-268.30, -221.90] | 10 of 10 | 0.002 | 0.010 | ShiftGuard better |
+
+Per-seed totals over the suite (mean ± 95% t-interval half-width):
+
+| Policy | Decision errors | Harmful updates | Unneeded retrains | Total cost | Verified labels used |
+|---|---|---|---|---|---|
+| static | 688.9 ± 96.9 | 0.00 | 0.00 | 688.9 ± 96.9 | 2990 ± 21 |
+| drift_only | 723.3 ± 79.5 | 5.70 ± 0.83 | 6.70 ± 2.96 | 932.8 ± 89.1 | 2990 ± 21 |
+| shiftguard | 662.3 ± 83.2 | 0.50 ± 0.51 | 1.10 ± 1.04 | 685.8 ± 83.0 | 4254 ± 88 |
+
+Decision errors per scenario (mean over 10 seeds; harmful updates in brackets where not zero).
+These are exploratory, not claims:
+
+| Scenario | static | drift_only | shiftguard |
+|---|---|---|---|
+| stable | 47.4 | 47.4 | 47.4 |
+| lighting | 47.8 | 47.8 | 47.8 |
+| prevalence | 44.3 | 44.3 | 44.3 |
+| blur | 61.6 | 46.8 (0.6) | 59.4 |
+| contaminated | 61.4 | 147.2 (1.9) | 68.4 (0.2) |
+| failed_update | 61.3 | 111.8 (1.1) | 71.8 (0.3) |
+| heavy_blur | 100.4 | 77.1 (0.7) | 88.3 |
+| camera_shift | 64.3 | 52.2 (0.7) | 62.7 |
+| jpeg | 61.6 | 62.4 (0.5) | 64.8 |
+| lens_dirt | 138.8 | 86.3 (0.2) | 107.4 |
+
+How to read this: ShiftGuard's advantage comes from refusing bad updates (contaminated labels,
+faulty deployment). Where an update genuinely helps (blur, heavy blur, camera shift, lens dirt),
+retraining on every alarm makes fewer errors than ShiftGuard, at the price of harmful updates.
+
+## 6. Independent reproduction on Colab
+
+The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
+scikit-learn 1.10.0, numpy 2.4.6, repository commit 3be5bcf) and returned the executed notebook,
+committed unchanged as `notebooks/colab_reproduction_executed.ipynb` (checked for tokens and
+personal details first; none found). The report stage reads its outputs into `docs/RESULTS.md`.
+
+- Leakage audit repeated on Colab: passed.
+- Both released feature files matched their SHA-256 pins.
+- DINOv2 re-extracted on the GPU at the pinned commit (7764ea0) for 200 images under each of the
+  9 variants: minimum cosine similarity 1.0 for every variant, largest absolute difference
+  0.000095. Verdict printed by the notebook: REPRODUCED.
+- Full `dvc repro` on Colab: all 6 pre-registered differences equal the committed values
+  (-5.20, -26.60, -61.00, -5.60, -3.10, -247.00).
+
+Scope of that check: 1,800 of the 42,381 DINOv2 embeddings were re-extracted on a GPU; ResNet18
+was checked by checksum only.
+
+## 7. Supporting evidence (exploratory)
+
+- **Offline, clean test split (E1 to E4, calibrated):** AUROC 0.845 handcrafted, 0.905 ResNet18,
+  0.957 DINOv2; ECE after calibration 0.026, 0.024, 0.018. Under heavy blur DINOv2 keeps AUROC
+  0.810 against 0.605 for ResNet18. Under JPEG quality 10 every backbone is weak (DINOv2 AUROC
+  0.741).
+- **Label-quality rule on the new seeds:** with 50% flipped labels, drift_only makes 179.1
+  errors and 2.80 harmful updates, ShiftGuard 74.9 and 0.20, static 61.4 and 0.
+- **Ablations over the suite:** removing abstention costs +219.2 errors (p 0.002); removing the
+  gate adds +0.8 harmful updates (p 0.016); removing rollback, the investigate step or the label
+  check shows no clear difference on these seeds.
+- **Evidently cross-check:** Evidently and the controller agree on every window (1.00), which is
+  by construction (same KS rule), so it checks the implementation, not the rule. Dimmer lighting
+  is never flagged; blur and heavy blur always are.
+- **Release gate (CI):** champion v1 on the golden set: AUROC 0.946, balanced accuracy 0.884,
+  recall 0.910, ECE 0.019, all above the thresholds (0.85, 0.75, 0.80, 0.15).
+- **Latency (GitHub Actions, 2 cores, batch 1, pretrained weights):** DINOv2-S/14 107.0 ms per
+  image, head and decision 0.23 ms.
+
+## 8. Limitations, stated plainly
+
+- **Small or no gain over never updating.** Error difference against static is inconclusive
+  (Holm p 0.102) and total cost is essentially equal (-3.1, interval -36.0 to +38.8). On the six
+  main scenarios static makes fewer errors (exploratory, +15.3 for ShiftGuard). The demonstrated
+  value is safe updating, not better accuracy.
+- **Heavy blur and the new families favour drift_only on errors.** Heavy blur: 88.3 for
+  ShiftGuard vs 77.1 for drift_only (+11.2, interval -1.3 to +25.1, not significant). Over the
+  three new families ShiftGuard makes +34.0 more errors than drift_only (p 0.018, exploratory),
+  while making 1.4 fewer harmful updates.
+- **Safety costs labels:** 4,254 verified labels per seed vs 2,990 (+42%).
+- **Simulated labels and faults.** Verified labels are replayed VisA ground truth with a two-batch
+  delay; contamination and the faulty deployment are injected. Rollback removed the faulty model
+  in 2 of the 3 seeds where it was promoted (seeds 303 and 308; not 306).
+- **Synthetic shifts** on one dataset, ten seeds; intervals are wide. Streams sample with
+  replacement.
+- **CPU latency only for pretrained weights:** 107 ms per image on a 2-core runner; no GPU serving
+  benchmark.
+- **The release gate is a regression guard**, measured on the validation split the threshold was
+  fitted on, not an estimate of accuracy.
+- **Development history:** seeds 0 to 4 and 200 to 204 and the six main scenarios were seen while
+  building the system, and the label rule and gate fix were designed after seeing the contaminated
+  scenario. That is why only the pre-registered run on new seeds and new shift families counts as
+  evidence.
+- **The registry demo for seed 300 shows one version only,** because ShiftGuard did not promote on
+  that seed; promotion and rollback in the registry are covered by `tests/test_registry.py`.
+
+## 9. Reproduction checklist
+
+Python 3.13 on Linux. About 2 GB of disk for VisA. A token with read access to the private
+repository is needed to download the feature release.
+
+| Step | Command | Expected output |
+|---|---|---|
+| 1 | `git clone` the repository and `cd shiftguard-fm` | Working tree at the latest commit |
+| 2 | `python3.13 -m venv .venv && source .venv/bin/activate` | A fresh environment |
+| 3 | `pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps` | Pinned packages installed |
+| 4 | `make lint` | `All checks passed!` and no file to reformat |
+| 5 | `pytest -q` | `40 passed` |
+| 6 | `make gate` | JSON with `"passed": true`, AUROC 0.946, balanced accuracy 0.884 |
+| 7 | `export GITHUB_TOKEN=...` then `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
+| 8 | `git status --short results docs/RESULTS.md` | Nothing changed: the run gives the committed numbers |
+| 9 | `python -c "import json; print(json.load(open('results/confirmatory.json'))['primary'])"` | `mean_diff` -5.2, `ci95_low` -6.2, `ci95_high` -4.2, `p_value` 0.00195 |
+| 10 | `docker build -t shiftguard-fm .`, `docker run -d -p 8000:8000 shiftguard-fm`, then `python scripts/smoke_predict.py http://localhost:8000` (as in `ci.yml`) | `/predict on a real image: defect p=0.9185; published features give p=0.9185` |
+| 11 | Open `notebooks/colab_reproduction.ipynb` in Colab with a GPU, add the token as a Colab secret, run all | `REPRODUCED`, and six lines of "here X, committed X" with equal values |
+| 12 | `make mlflow`, `make serve`, `make console` | MLflow UI, API on port 8000, console on port 8501 |
+
+CI does steps 4, 5, 6, the DVC graph check and step 10 on every push; the latest run on the
+default branch is green.
+
+## 10. Where each claim lives
+
+| Claim | File |
+|---|---|
+| Pre-registered protocol and its timestamp | `docs/PREREGISTRATION.md`, commit 5348459 |
+| Confirmatory numbers | `results/confirmatory.json`, `docs/RESULTS.md` (generated by `src/shiftguard/report.py`) |
+| Per-scenario and ablation tables | `results/stream/stream_summary.csv`, per seed in `results/stream/stream_runs.csv` |
+| Paired test and Holm correction | `src/shiftguard/stats.py`, `tests/test_stats.py` |
+| Frozen thresholds and tuning grid | `results/tuning/selected.json`, `results/tuning/grid.csv` |
+| Leakage audit | `results/leakage_audit.json`, `src/shiftguard/data.py` |
+| Offline backbone results | `results/offline_summary.csv` |
+| Label-rule check | `results/check/check_summary.csv` |
+| Registry replay and snapshot | `results/registry_log.json`, `results/registry_snapshot.json` |
+| Evidently cross-check | `results/monitoring_summary.json` |
+| Latency | `results/latency_runner.json` |
+| Feature provenance and pins | `params.yaml` (`features:`), release `features-v2` with `SHA256SUMS` and `provenance.json` |
+| Colab reproduction | `notebooks/colab_reproduction_executed.ipynb` |
+| Controller rules and gate | `src/shiftguard/controller.py`, `tests/test_controller.py` |
+| Stream simulation and scenarios | `src/shiftguard/simulate.py`, `tests/test_simulate.py` |
+| Screenshots of the running services | `docs/images/`, README "Demo" |
+
+## 11. AI assistance and who did what
+
+This project was built with substantial AI help, and an evaluator should weigh it that way.
+
+- **Topic and specification:** the student chose the topic. The ShiftGuard-FM proposal came from
+  a ChatGPT conversation the student pasted in; the AI assistant suggested changes (a fixed
+  decision table, labels from held-out VisA replay, fewer categories).
+- **Code, tests, workflows, documentation and analysis:** written by an AI assistant (Claude) in
+  the student's workspace, at the student's request and direction. Commits carry a
+  `Co-Authored-By` line naming the assistant.
+- **Reviews:** the student obtained two strict AI reviews (Gemini, scored 6.5 of 10; ChatGPT,
+  scored 7.9 of 10). Every finding was addressed; the pre-registration, new seeds, paired
+  statistics and static baseline came from those reviews.
+- **Independent reproduction:** the student ran the Colab notebook on a T4 GPU and returned the
+  executed copy.
+- **Not done by any AI:** submitting the course registration and any declaration of authorship
+  are the student's.
+
+## 12. Rules followed throughout
+
+- No number in the README, report or this document was typed by hand from memory; the tables in
+  `docs/RESULTS.md` are generated from the result files.
+- Unfavourable results are reported next to favourable ones, and exploratory results are labelled
+  as such.
+- After the confirmatory run, no seed, scenario, metric or threshold was changed.

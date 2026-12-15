@@ -20,6 +20,11 @@ comparison and five Holm-corrected secondaries with paired permutation tests.
 alarm (0.5 vs 5.7 per seed, all 10 seeds, p = 0.002), but it does **not** beat simply never
 updating the model, which stays the baseline to beat.
 
+**For an independent evaluator:** [`docs/EVALUATOR_REPORT.md`](docs/EVALUATOR_REPORT.md) covers the
+design, what was tuned and pre-registered, the confirmatory results, the Colab reproduction, the
+limitations, a reproduction checklist with expected outputs, where each claim lives, and which
+parts were AI-assisted.
+
 ## Contents
 
 - [Architecture](#architecture)
