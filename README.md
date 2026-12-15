@@ -38,6 +38,7 @@ parts were AI-assisted.
 - [Serving and console](#serving-and-console)
 - [Honest limitations](#honest-limitations)
 - [Repository layout](#repository-layout)
+- [Credits and licences](#credits-and-licences-of-what-this-project-uses)
 
 ## Architecture
 
@@ -399,3 +400,12 @@ docs/REPORT.md                 short project report
 docs/images/                   demo screenshots
 docs/REGISTRATION.md           title and abstract for registration
 ```
+
+## Credits and licences of what this project uses
+
+- **VisA dataset** (Amazon Science, `amazon-science/spot-diff`), released under CC BY 4.0. The feature
+  release `features-v2` contains embeddings computed from VisA images and is shared under the same
+  licence. Please cite: Y. Zou, J. Jeong, L. Pemula, D. Zhang, O. Dabeer, *SPot-the-Difference
+  Self-Supervised Pre-training for Anomaly Detection and Segmentation*, arXiv:2207.14315, 2022.
+- **DINOv2** (Meta AI, `facebookresearch/dinov2`, pinned commit in `params.yaml`), Apache License 2.0.
+- **ResNet18** ImageNet weights from torchvision (BSD 3-Clause).
