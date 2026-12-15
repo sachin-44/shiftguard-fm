@@ -167,9 +167,10 @@ Per-seed totals over the suite:
 - The release gate checks the champion on the clean validation split of seed 300, the data its
   threshold and calibration were fit on: it guards against a broken release, it is not an estimate.
 - DINOv2 latency on the 2-core GitHub Actions runner is 107 ms per image plus 0.23 ms for the head.
-- The Colab notebook re-extracts a sample of DINOv2 features on a GPU and compares them with the
-  published release; until an executed copy is committed, the published features come from the CPU
-  workflow only.
+- The published features come from the CPU workflow. The executed Colab notebook (T4 GPU)
+  re-extracted 200 images under each of the 9 variants and matched the release (minimum cosine 1.0),
+  and its full `dvc repro` gave all six confirmatory differences exactly; the other embeddings were
+  not re-extracted on a GPU.
 - Next: a gain check that uses more verified labels under strong shifts, tuning scenarios that
   include a shift where retraining is needed, a check of the packaged artifact before promotion,
   and a cheaper investigate step.

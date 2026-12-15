@@ -395,6 +395,10 @@ stages:
   report:
     cmd: python -m shiftguard.report
     deps:
+    - path: notebooks/colab_reproduction_executed.ipynb
+      hash: md5
+      md5: 0c085ccee9e0a7d61129abfee7fe4d31
+      size: 30791
     - path: results/check/check_summary.csv
       hash: md5
       md5: 2a833197f625ba7f1c1475056bccde9b
@@ -433,13 +437,13 @@ stages:
       size: 235
     - path: src/shiftguard/report.py
       hash: md5
-      md5: dd260c95c02802038939cf853ee1fc75
-      size: 24159
+      md5: 602b1d9fe7129c19cf159616c77b85f4
+      size: 27005
     outs:
     - path: docs/RESULTS.md
       hash: md5
-      md5: 5c37f479c9cdd0e3d562f3b744f48e1f
-      size: 42347
+      md5: c2b7c7ca6194567c7490e3aec11a2f8c
+      size: 43754
   tune:
     cmd: python -m shiftguard.tune
     deps:

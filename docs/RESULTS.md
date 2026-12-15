@@ -40,6 +40,37 @@ Per-seed totals over the suite (mean ± 95% t-interval half-width over seeds). V
 | sg_naive_trigger | 653.7 ± 76.3 | 1.00 ± 0.34 | 6.80 ± 2.59 | 746.7 ± 83.5 | 4280 ± 106 |
 | sg_no_label_check | 662.3 ± 83.2 | 0.50 ± 0.51 | 2.70 ± 2.16 | 701.8 ± 90.2 | 4254 ± 88 |
 
+## Independent reproduction on Colab
+
+Read from the executed notebook `notebooks/colab_reproduction_executed.ipynb` (repository commit 3be5bcf, Tesla T4; torch 2.14.1+cu130 | sklearn 1.10.0 | numpy 2.4.6).
+
+- Leakage audit on Colab: 4709 images, defects=600, audit passed=True
+- Released features matching their SHA-256 pins: 2 of 2 (dinov2_vits14.npz, resnet18.npz)
+- DINOv2 re-extracted on the GPU at the pinned commit and compared with the release: REPRODUCED
+
+| Variant | Images | Min cosine | Max abs. difference |
+|---|---|---|---|
+| clean | 200 | 1.0 | 0.000046 |
+| lighting | 200 | 1.0 | 0.000046 |
+| blur | 200 | 1.0 | 0.000068 |
+| noise | 200 | 1.0 | 0.000062 |
+| lighting_blur | 200 | 1.0 | 0.000095 |
+| heavy_blur | 200 | 1.0 | 0.000094 |
+| camera_shift | 200 | 1.0 | 0.000057 |
+| jpeg | 200 | 1.0 | 0.000059 |
+| lens_dirt | 200 | 1.0 | 0.000061 |
+
+`dvc repro` of the whole pipeline on Colab: 6 of 6 pre-registered differences equal the committed values.
+
+| Metric | Comparison | Colab | Committed |
+|---|---|---|---|
+| Harmful updates | shiftguard − drift_only | -5.20 | -5.20 |
+| Decision errors | shiftguard − static | -26.60 | -26.60 |
+| Decision errors | shiftguard − drift_only | -61.00 | -61.00 |
+| Unneeded retrains | shiftguard − drift_only | -5.60 | -5.60 |
+| Total cost | shiftguard − static | -3.10 | -3.10 |
+| Total cost | shiftguard − drift_only | -247.00 | -247.00 |
+
 ## Exploratory comparisons (no claims)
 
 Same paired test and interval, uncorrected p-values. These were not declared as hypotheses; read them as descriptions, not findings.

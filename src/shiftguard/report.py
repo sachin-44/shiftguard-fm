@@ -303,6 +303,70 @@ def check_section(ck: pd.DataFrame, p: dict) -> list[str]:
     return out
 
 
+COLAB_NOTEBOOK = "notebooks/colab_reproduction_executed.ipynb"
+
+
+def colab_section() -> list[str]:
+    """Summarise the executed Colab notebook, if one is committed: every value is read from its outputs."""
+    import re
+
+    nb_path = path(*COLAB_NOTEBOOK.split("/"))
+    if not nb_path.exists():
+        return []
+    nb = json.loads(nb_path.read_text())
+    text = ""
+    for cell in nb["cells"]:
+        for o in cell.get("outputs", []):
+            if "text" in o:
+                text += "".join(o["text"])
+            elif "data" in o and "text/plain" in o["data"]:
+                text += "".join(o["data"]["text/plain"]) + "\n"
+    text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", text)
+    lines = [ln.rstrip() for ln in text.splitlines()]
+    commit = next((ln.split()[0][:7] for ln in lines if re.match(r"^[0-9a-f]{40} ", ln)), "?")
+    device = next((ln.split(":", 1)[1].strip() for ln in lines if ln.startswith("device:")), "?")
+    versions = next((ln for ln in lines if ln.startswith("torch ")), "")
+    audit = next((ln for ln in lines if "audit passed=" in ln), "")
+    shas = {ln.split(":")[0].strip() for ln in lines if "matches the pin" in ln}
+    rows = []
+    for ln in lines:
+        m = re.match(r"^\s*(\w+)\s+(\d+)\s+([0-9.]+)\s+([0-9.]+)$", ln)
+        if m:
+            rows.append(m.groups())
+    verdict = "REPRODUCED" if any(ln.strip() == "REPRODUCED" for ln in lines) else "not reproduced"
+    cmp_rows = []
+    for ln in lines:
+        m = re.match(r"^\s*(\w+) (\w+) - (\w+): here (-?[0-9.]+), committed (-?[0-9.]+)$", ln)
+        if m:
+            cmp_rows.append(m.groups())
+    out = [
+        "## Independent reproduction on Colab",
+        "",
+        f"Read from the executed notebook `{COLAB_NOTEBOOK}` (repository commit {commit}, {device}; {versions}).",
+        "",
+        f"- Leakage audit on Colab: {audit.strip() or 'not found in the outputs'}",
+        f"- Released features matching their SHA-256 pins: {len(shas)} of 2 ({', '.join(sorted(shas))})",
+        f"- DINOv2 re-extracted on the GPU at the pinned commit and compared with the release: {verdict}",
+        "",
+    ]
+    if rows:
+        out += ["| Variant | Images | Min cosine | Max abs. difference |", "|---|---|---|---|"]
+        out += [f"| {v} | {n} | {c} | {d} |" for v, n, c, d in rows]
+        out.append("")
+    if cmp_rows:
+        same = sum(a == b for *_, a, b in cmp_rows)
+        out += [
+            f"`dvc repro` of the whole pipeline on Colab: {same} of {len(cmp_rows)} pre-registered differences "
+            "equal the committed values.",
+            "",
+            "| Metric | Comparison | Colab | Committed |",
+            "|---|---|---|---|",
+        ]
+        out += [f"| {NAMES.get(m, m)} | {a} − {b} | {x} | {y} |" for m, a, b, x, y in cmp_rows]
+        out.append("")
+    return out
+
+
 def main():
     p = load_params()
     seeds = p["seeds"]
@@ -318,6 +382,7 @@ def main():
     out.append("")
     runs_all = pd.read_csv(path("results", "stream", "stream_runs.csv"))
     out += confirmatory_section(runs_all, p)
+    out += colab_section()
     out += exploratory_section(runs_all, p)
 
     audit = json.loads(path("results", "leakage_audit.json").read_text())

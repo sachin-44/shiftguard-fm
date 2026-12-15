@@ -60,7 +60,7 @@ flowchart LR
 |---|---|
 | Python + scikit-learn | Classifier head (StandardScaler, PCA, LogisticRegression), Platt calibration, metrics |
 | PyTorch + DINOv2 | Frozen foundation-model feature extractor (DINOv2-S/14, CLS + mean patch token, 768-d) |
-| Google Colab | Independent reproduction (`notebooks/colab_reproduction.ipynb`): fetches the released features, checks their checksums, re-extracts DINOv2 on a GPU for a sample of images under every shift and compares, then can rerun the whole pipeline. The published features came from the GitHub Actions workflow (see limitations) |
+| Google Colab | Independent reproduction (`notebooks/colab_reproduction.ipynb`): fetches the released features, checks their checksums, re-extracts DINOv2 on a GPU for a sample of images under every shift and compares, then reruns the whole pipeline. An executed copy from a T4 GPU is committed (`notebooks/colab_reproduction_executed.ipynb`): features reproduced and all six confirmatory differences matched |
 | DVC | Reproducible pipeline `prepare → fetch_features + features → train → tune → check → stream → registry → monitor → report` (`dvc.yaml`, `params.yaml`); `fetch_features` downloads the DINOv2 / ResNet18 files and checks them against SHA-256 pins |
 | MLflow | Experiment tracking for every offline run and every stream replay; Model Registry with `champion` and `previous` aliases, promotion and rollback |
 | Evidently AI | Data-drift and classification-performance reports; independent cross-check of the controller's drift test |
@@ -301,7 +301,11 @@ version) and on the `features` branch. The `fetch_features` stage downloads them
 `GITHUB_TOKEN` is set, otherwise the branch through git), checks each file against the SHA-256
 pinned in `params.yaml`, and checks that they were made from the same image manifest. If anything
 is missing or different, the pipeline stops with an error; nothing falls back to another backbone.
-`notebooks/colab_reproduction.ipynb` re-extracts a sample on a Colab GPU and compares.
+`notebooks/colab_reproduction.ipynb` re-extracts a sample on a Colab GPU and compares; the executed
+copy (`notebooks/colab_reproduction_executed.ipynb`, T4 GPU) reproduced the release for all 9
+variants (200 images each, minimum cosine 1.0, largest absolute difference 0.0001), and its full
+`dvc repro` gave all six confirmatory differences exactly. See "Independent reproduction on Colab"
+in docs/RESULTS.md.
 
 All settings live in `params.yaml`; changing one makes `dvc repro` rerun only the affected stages.
 
@@ -332,12 +336,13 @@ curl -F "file=@part.png" localhost:8000/predict
   contaminated scenario. That is why the confirmatory run uses new seeds and three new shift
   families, all fixed in a pushed commit before the run, and why only the pre-registered
   comparisons are treated as findings.
-- **Features came from GitHub Actions, not Colab.** DINOv2 and ResNet18 embeddings were extracted
-  by the `extract-features` workflow on CPU runners, with DINOv2 pinned to one commit and its
-  weights checked by SHA-256; re-running the pinned commit reproduced the earlier published clean
-  features exactly (max difference 0.0 on 64 images). The Colab notebook re-extracts a sample on a
-  GPU and compares with the release; until an executed copy is committed, that check has not been
-  run on Colab.
+- **The published features were made on CPU runners; Colab checked a sample.** DINOv2 and ResNet18
+  embeddings were extracted by the `extract-features` workflow on GitHub Actions, with DINOv2 pinned
+  to one commit and its weights checked by SHA-256. On Colab (T4 GPU) the notebook re-extracted 200
+  images under each of the 9 variants and matched the release (minimum cosine 1.0, largest absolute
+  difference 0.0001), and a full `dvc repro` there gave all six confirmatory differences exactly.
+  That is 1,800 of the 42,381 DINOv2 embeddings; the rest were not re-extracted on a GPU, and ResNet18 was
+  only checked by checksum.
 - **The release gate is a regression guard, not an estimate.** CI checks the champion on the clean
   validation split of seed 300, the data its threshold and calibration were fitted on. The test
   split is never exported.
@@ -379,6 +384,7 @@ src/shiftguard/
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)
+                               and the executed copy from a T4 run
 scripts/                       Docker smoke test, DINOv2 consistency check, demo screenshots
 .github/workflows/             ci.yml, features.yml + publish-features.yml (embeddings release),
                                benchmark.yml (latency), screenshots.yml (demo images)

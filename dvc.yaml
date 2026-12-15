@@ -186,6 +186,7 @@ stages:
       - results/tuning/selected.json
       - results/tuning/policy_check.csv
       - results/check/check_summary.csv
+      - notebooks/colab_reproduction_executed.ipynb
     outs:
       - docs/RESULTS.md:
           cache: false
