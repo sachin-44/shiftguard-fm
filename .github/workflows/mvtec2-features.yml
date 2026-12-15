@@ -1,0 +1,68 @@
+name: mvtec2-features
+
+# External dataset for Amendment 1: MVTec AD 2 (real lighting changes). Downloads the eight
+# categories, keeps the labelled photographs (train/good, validation/good, test_public), and
+# extracts frozen DINOv2-S/14 features at the pinned revision on CPU, exactly as for VisA.
+# Publishes an immutable release with SHA256SUMS and provenance. No model or result is made here.
+# MVTec AD 2 is CC BY-NC-SA 4.0; the derived features are released under the same licence.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install (pinned, CPU torch)
+        run: |
+          pip install -r requirements-torch.txt
+          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4
+      - name: Download MVTec AD 2 and build the manifest
+        run: python -m shiftguard.mvtec2 prepare
+        env:
+          PYTHONPATH: src
+      - name: DINOv2-S/14 features (pinned revision, weights checked against params.yaml)
+        run: python -m shiftguard.mvtec2 features
+        env:
+          PYTHONPATH: src
+      - name: Checksums and provenance
+        run: |
+          mkdir -p /tmp/rel
+          cp data/external/mvtec2/dinov2_vits14.npz /tmp/rel/mvtec2_dinov2_vits14.npz
+          cp data/external/mvtec2/manifest.csv /tmp/rel/mvtec2_manifest.csv
+          python - <<'PY'
+          import hashlib, json, pathlib, torch, numpy as np, yaml
+          p = yaml.safe_load(open("params.yaml"))
+          ckpt = pathlib.Path(torch.hub.get_dir()) / "checkpoints"
+          rep = {
+              "dataset": "MVTec AD 2 (Heckler-Kram et al., IJCV 2026), CC BY-NC-SA 4.0",
+              "categories": p["external"]["mvtec2"]["categories"],
+              "dinov2_ref": p["features"]["dinov2_ref"],
+              "torch": torch.__version__,
+              "weights": {w.name: hashlib.sha256(w.read_bytes()).hexdigest() for w in sorted(ckpt.glob("*.pth"))},
+              "shape": list(np.load("/tmp/rel/mvtec2_dinov2_vits14.npz")["features"].shape),
+              "commit": "${{ github.sha }}",
+              "run_id": "${{ github.run_id }}",
+          }
+          json.dump(rep, open("/tmp/rel/mvtec2_provenance.json", "w"), indent=2)
+          print(json.dumps(rep, indent=2))
+          PY
+          cd /tmp/rel && sha256sum mvtec2_dinov2_vits14.npz mvtec2_manifest.csv mvtec2_provenance.json > SHA256SUMS && cat SHA256SUMS
+      - name: Immutable release
+        run: |
+          cd /tmp/rel
+          gh release create "$(python3 -c "import yaml; print(yaml.safe_load(open('$GITHUB_WORKSPACE/params.yaml'))['external']['mvtec2']['release_tag'])")" \
+            mvtec2_dinov2_vits14.npz mvtec2_manifest.csv mvtec2_provenance.json SHA256SUMS \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "MVTec AD 2 frozen DINOv2 features (external evaluation)" \
+            --notes "Frozen DINOv2-S/14 features of the labelled MVTec AD 2 photographs (train/good, validation/good, test_public), 224x224, pinned DINOv2 revision. Derived from MVTec AD 2 (Heckler-Kram, Neudeck, Scheler, König, Steger, IJCV 2026), licensed CC BY-NC-SA 4.0; these features are shared under the same licence, for non-commercial use. Made by mvtec2-features run ${{ github.run_id }}."
+        env:
+          GH_TOKEN: ${{ github.token }}

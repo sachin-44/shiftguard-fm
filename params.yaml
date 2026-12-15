@@ -119,3 +119,13 @@ release_gate:              # CI blocks a champion below these on the golden (cle
   min_balanced_acc: 0.75
   min_recall: 0.80
   max_ece: 0.15
+
+external:
+  # Amendment 1 (docs/AMENDMENT_1.md): external evaluation on REAL lighting changes.
+  mvtec2:
+    # MVTec AD 2, Heckler-Kram et al., IJCV 2026. CC BY-NC-SA 4.0 (non-commercial use; this is
+    # a course project). Features derived from it are released under the same licence.
+    url: https://mvtec-datasets.com/datasets/mvtec_ad2/{category}.tar.gz
+    categories: [can, fabric, fruit_jelly, rice, sheet_metal, vial, wallplugs, walnuts]
+    dir: data/external/mvtec2
+    release_tag: mvtec2-features-v1
