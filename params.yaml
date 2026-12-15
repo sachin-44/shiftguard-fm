@@ -1,8 +1,11 @@
 # Single source of truth for every stage (read by dvc.yaml and the code).
-# CONFIRMATORY seeds (docs/PREREGISTRATION.md): never used before; every reported result.
-# Each seed re-splits the data and redraws the streams. Seeds 0-4 and 200-204 were seen
-# during development and are no longer used for any reported number.
-seeds: [300, 301, 302, 303, 304, 305, 306, 307, 308, 309]
+# CONFIRMATORY seeds of AMENDMENT 1 (docs/AMENDMENT_1.md): never used before; declared before
+# any run of the amended controller. Each seed re-splits the data and redraws the streams.
+seeds: [400, 401, 402, 403, 404, 405, 406, 407, 408, 409]
+# Seeds of the ORIGINAL pre-registered run (docs/PREREGISTRATION.md). Their results are kept
+# unchanged in results/v1/ and reported next to the amended run; they reproduce at tag
+# confirmatory-v1. Seeds 0-4 and 200-204 were seen during development and are not reported.
+v1_seeds: [300, 301, 302, 303, 304, 305, 306, 307, 308, 309]
 
 tuning:                     # controller thresholds are chosen ONLY on these, then frozen
   seeds: [100, 101, 102]    # separate splits and streams, never used for reported results
@@ -10,22 +13,50 @@ tuning:                     # controller thresholds are chosen ONLY on these, th
     change_at: 6
     contamination: 0.25
     high_defect_rate: 0.25
+  # Amendment 1: + `noise` (sensor noise sigma 12), a strong shift used ONLY for tuning (no test
+  # scenario uses it), so the thresholds also see a shift where retraining matters
+  scenarios: [stable, lighting, prevalence, blur, contaminated, failed_update, noise]
   policy: shiftguard
-  grid:                     # candidate values (keys are paths under `controller`)
-    perf_drop: [0.05, 0.08, 0.12]
-    gate.max_feedback_noise: [0.15, 0.25]
-    gate.min_gain: [0.0, 0.02]
-  cost:                     # per-run cost summed over the six scenarios, declared before tuning
-    decision_error: 1
-    harmful_update: 25      # one harmful promotion is treated as costly as 25 wrong decisions
-    unnecessary_retrain: 10
+  grid:                     # Amendment 1: widened so that the optimum can be interior
+    perf_drop: [0.04, 0.08, 0.12, 0.16, 0.20]
+    gate.max_feedback_noise: [0.10, 0.15, 0.20, 0.25, 0.30]
+    gate.min_gain: [-0.02, 0.0, 0.02, 0.04]
+  # declared rule: if the optimum sits on an edge of the grid, that parameter's range is
+  # extended by one more step in that direction ONCE, and this is reported
+  extend_edges_once: true
+  # the periodic-retraining baseline gets its interval tuned the same way (same seeds, cost)
+  periodic_every: [4, 6, 8, 12]
+
+costs:
+  # Amendment 1: declared operational cost, used for tuning AND for reporting. Per run:
+  #   cost = decision_error x auto-decision errors + harmful_update x harmful promotions
+  #        + unnecessary_retrain x unneeded retrains + verified_label x verified labels bought
+  #        + reviewed_item x images sent to human review
+  # A human check (a verified label or a review) costs a tenth of a wrong automatic decision.
+  decision_error: 1
+  harmful_update: 25        # one harmful promotion is treated as costly as 25 wrong decisions
+  unnecessary_retrain: 10
+  verified_label: 0.1
+  reviewed_item: 0.1
+  # exploratory sensitivity analysis: the label and review prices are re-set to each value
+  sensitivity: [0.0, 0.05, 0.2]
+
+budget_rule:
+  # Amendment 1, policy sg_budget: INVESTIGATE (buy labels for 3 batches) only when the
+  # label-free expected-error increase, valued over the payback horizon, exceeds the label cost
+  horizon_items: 200        # 8 batches
+  investigate_batches: 3
+
+baselines:
+  shadow_batches: 4         # shadow deployment: batches a candidate runs beside the champion
+  review_widen: 2.0         # uncertainty-triggered review: target review rate while drift is flagged
 
 check:
   # PRE-REGISTERED before any run (commit "Pre-register..."): a fresh test of the label-quality
   # rule R2 on settings it was never designed or tuned on. New seeds (new splits and streams)
   # and two new contamination rates. The rule and all thresholds stay frozen; whatever comes
   # out is reported.
-  seeds: [300, 301, 302, 303, 304, 305, 306, 307, 308, 309]   # exploratory in the confirmatory run
+  seeds: [400, 401, 402, 403, 404, 405, 406, 407, 408, 409]   # exploratory, amended run
   contamination: [0.15, 0.50]
   scenario: contaminated
   policies: [static, drift_only, shiftguard, sg_no_label_check]
@@ -109,6 +140,9 @@ controller:
     min_gain: 0.02           # candidate must beat champion on held-out verified feedback
     max_feedback_noise: 0.25 # max cross-validated label disagreement in the verified feedback
     min_holdout_defects: 4   # gate needs at least this many verified defects after the change
+    # Amendment 1: the packaged artifact must make the same decisions as the tested candidate
+    # on the golden-gate images before it is promoted (packaging / serving check)
+    artifact_min_agreement: 0.99
 
 mlflow:
   tracking_uri: sqlite:///mlruns.db
@@ -120,6 +154,12 @@ release_gate:              # CI blocks a champion below these on the golden (cle
   min_recall: 0.80
   max_ece: 0.15
 
+loco:
+  # Amendment 1: leave-one-category-out. Thresholds re-tuned without the held-out category
+  # (tuning seeds, same grid and cost), then evaluated on the held-out category alone on these
+  # seeds. Unit of analysis = category (n = 6).
+  seeds: [400, 401, 402, 403, 404, 405, 406, 407, 408, 409]
+
 external:
   # Amendment 1 (docs/AMENDMENT_1.md): external evaluation on REAL lighting changes.
   mvtec2:
@@ -129,3 +169,9 @@ external:
     categories: [can, fabric, fruit_jelly, rice, sheet_metal, vial, wallplugs, walnuts]
     dir: data/external/mvtec2
     release_tag: mvtec2-features-v1
+    repo: sachin-44/shiftguard-fm
+    sha256:                 # published by the mvtec2-features workflow (run 49560810109, commit bc8e386)
+      mvtec2_dinov2_vits14.npz: 454232dd3aa76b21512ce9145362d0f68ced1719f53cb74f361c3ea7ebf0283f
+      mvtec2_manifest.csv: bac92bcd31239cd5ccc60369d727d4a24d7ea56f5e3ccec0c6839852b6aff17c
+  # external evaluation seeds, declared in docs/AMENDMENT_1.md before any external run
+  seeds: [500, 501, 502, 503, 504, 505, 506, 507, 508, 509]

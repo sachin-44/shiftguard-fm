@@ -5,6 +5,7 @@ Outputs (all DVC-tracked):
   data/processed/images.npy      uint8 [N, S, S, 3] resized images
   data/processed/manifest.csv    one row per image (id, category, label, file, sha1)
   data/processed/splits.csv      split assignment per seed (columns seed_0, seed_1, ...)
+  data/processed/groups.csv      near-duplicate group of each image
   results/leakage_audit.json     duplicate / near-duplicate checks across splits
 """
 
@@ -81,7 +82,11 @@ def duplicate_groups(n: int, pairs: list[tuple[int, int]]) -> np.ndarray:
 
 
 def make_splits(
-    manifest: pd.DataFrame, fractions: dict[str, float], seeds: list[int], groups: np.ndarray | None = None
+    manifest: pd.DataFrame,
+    fractions: dict[str, float],
+    seeds: list[int],
+    groups: np.ndarray | None = None,
+    names: tuple[str, ...] = SPLITS,
 ) -> pd.DataFrame:
     """Stratified by (category, label); near-duplicate groups always land in one split.
 
@@ -100,13 +105,13 @@ def make_splits(
             g = np.unique(groups[idx])
             g = rng.permutation(g)
             n = len(idx)
-            targets = np.cumsum([fractions[s] * n for s in SPLITS])
+            targets = np.cumsum([fractions[s] * n for s in names])
             filled, k = 0, 0
             for gid in g:
                 members = idx[groups[idx] == gid]
-                while k < len(SPLITS) - 1 and filled >= round(targets[k]):
+                while k < len(names) - 1 and filled >= round(targets[k]):
                     k += 1
-                assign[members] = SPLITS[k]
+                assign[members] = names[k]
                 filled += len(members)
         out[f"seed_{seed}"] = assign
     return out
@@ -178,16 +183,15 @@ def main() -> None:
         extract(tar_path, raw_dir, d["categories"])
     manifest, images = build_manifest(raw_dir, d["categories"], d["image_size"])
     pairs, _ = near_duplicates(images, max_mae=2.0)
-    splits = make_splits(
-        manifest,
-        d["fractions"],
-        p["seeds"] + p["tuning"]["seeds"] + p["check"]["seeds"],
-        duplicate_groups(len(manifest), pairs),
-    )
+    groups = duplicate_groups(len(manifest), pairs)
+    all_seeds = list(dict.fromkeys(p["v1_seeds"] + p["seeds"] + p["tuning"]["seeds"] + p["check"]["seeds"]))
+    splits = make_splits(manifest, d["fractions"], all_seeds, groups)
     proc = path(d["processed_dir"], "x").parent
     np.save(proc / "images.npy", images)
     manifest.to_csv(proc / "manifest.csv", index=False)
     splits.to_csv(proc / "splits.csv", index=False)
+    # near-duplicate group per image: the calibration / golden-gate halves of validation keep groups whole
+    pd.DataFrame({"id": manifest["id"], "group": groups}).to_csv(proc / "groups.csv", index=False)
     audit = leakage_audit(manifest, splits, images)
     path("results", "leakage_audit.json").write_text(json.dumps(audit, indent=2, default=str))
     print(f"{len(manifest)} images, defects={int(manifest.label.sum())}, audit passed={audit['passed']}")

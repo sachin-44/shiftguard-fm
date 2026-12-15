@@ -122,13 +122,33 @@ def features(p: dict, device: str = "cpu") -> None:
     print(f"dinov2_vits14: {X.shape}, {ms:.1f} ms/image")
 
 
+def fetch(p: dict) -> None:
+    """Download the published MVTec AD 2 features (public release, no token) and check them
+    against the SHA-256 pins in params.yaml (external.mvtec2.sha256)."""
+    import hashlib
+
+    import requests
+
+    cfg = p["external"]["mvtec2"]
+    d = out_dir(p)
+    base = f"https://github.com/{cfg['repo']}/releases/download/{cfg['release_tag']}"
+    for asset, local in (("mvtec2_manifest.csv", "manifest.csv"), ("mvtec2_dinov2_vits14.npz", "dinov2_vits14.npz")):
+        r = requests.get(f"{base}/{asset}", timeout=300)
+        r.raise_for_status()
+        got = hashlib.sha256(r.content).hexdigest()
+        if got != cfg["sha256"][asset]:
+            raise SystemExit(f"{asset}: SHA-256 {got} does not match the pin {cfg['sha256'][asset]}")
+        (d / local).write_bytes(r.content)
+        print(f"{asset}: OK ({len(r.content) / 1e6:.1f} MB)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["prepare", "features"])
+    ap.add_argument("step", choices=["prepare", "features", "fetch"])
     ap.add_argument("--device", default="cpu")
     a = ap.parse_args()
     p = load_params()
-    prepare(p) if a.step == "prepare" else features(p, a.device)
+    {"prepare": lambda: prepare(p), "features": lambda: features(p, a.device), "fetch": lambda: fetch(p)}[a.step]()
 
 
 if __name__ == "__main__":

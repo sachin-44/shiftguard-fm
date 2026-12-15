@@ -1,0 +1,110 @@
+{
+  "seeds": [
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309
+  ],
+  "suite": [
+    "stable",
+    "lighting",
+    "prevalence",
+    "blur",
+    "contaminated",
+    "failed_update",
+    "heavy_blur",
+    "camera_shift",
+    "jpeg",
+    "lens_dirt"
+  ],
+  "primary": {
+    "metric": "harmful_updates",
+    "a": "shiftguard",
+    "b": "drift_only",
+    "mean_diff": -5.2,
+    "ci95_low": -6.2,
+    "ci95_high": -4.2,
+    "p_value": 0.001953125,
+    "n_seeds": 10,
+    "seeds_first_lower": 10,
+    "seeds_tied": 0
+  },
+  "secondary": [
+    {
+      "metric": "decision_errors",
+      "a": "shiftguard",
+      "b": "static",
+      "mean_diff": -26.6,
+      "ci95_low": -45.502499999999976,
+      "ci95_high": -3.4975000000000365,
+      "p_value": 0.05078125,
+      "n_seeds": 10,
+      "seeds_first_lower": 8,
+      "seeds_tied": 0,
+      "p_holm": 0.1015625,
+      "verdict": "inconclusive"
+    },
+    {
+      "metric": "decision_errors",
+      "a": "shiftguard",
+      "b": "drift_only",
+      "mean_diff": -61.0,
+      "ci95_low": -91.3,
+      "ci95_high": -29.7,
+      "p_value": 0.0078125,
+      "n_seeds": 10,
+      "seeds_first_lower": 8,
+      "seeds_tied": 0,
+      "p_holm": 0.03125,
+      "verdict": "ShiftGuard better"
+    },
+    {
+      "metric": "unnecessary_retrains",
+      "a": "shiftguard",
+      "b": "drift_only",
+      "mean_diff": -5.6,
+      "ci95_low": -7.4,
+      "ci95_high": -3.6,
+      "p_value": 0.0078125,
+      "n_seeds": 10,
+      "seeds_first_lower": 8,
+      "seeds_tied": 2,
+      "p_holm": 0.03125,
+      "verdict": "ShiftGuard better"
+    },
+    {
+      "metric": "cost",
+      "a": "shiftguard",
+      "b": "static",
+      "mean_diff": -3.1,
+      "ci95_low": -36.002499999999976,
+      "ci95_high": 38.8,
+      "p_value": 0.90234375,
+      "n_seeds": 10,
+      "seeds_first_lower": 6,
+      "seeds_tied": 1,
+      "p_holm": 0.90234375,
+      "verdict": "inconclusive"
+    },
+    {
+      "metric": "cost",
+      "a": "shiftguard",
+      "b": "drift_only",
+      "mean_diff": -247.0,
+      "ci95_low": -268.3,
+      "ci95_high": -221.9,
+      "p_value": 0.001953125,
+      "n_seeds": 10,
+      "seeds_first_lower": 10,
+      "seeds_tied": 0,
+      "p_holm": 0.009765625,
+      "verdict": "ShiftGuard better"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "backbone": "dinov2_vits14",
+  "reference": "train split, clean",
+  "window_size": 100,
+  "rule": "KS p < 0.05 on at least 50% of the 20 PCA columns",
+  "variants": {
+    "clean": {
+      "n_stream_images": 1413,
+      "evidently_drift_share_full_stream": 0.0,
+      "mean_window_drift_share": 0.037500000000000006,
+      "windows_flagged_by_evidently": 0.0,
+      "windows_flagged_by_controller": 0.0,
+      "windows_flagged_by_evidently_400_images": 0.0
+    },
+    "lighting": {
+      "n_stream_images": 1413,
+      "evidently_drift_share_full_stream": 0.35,
+      "mean_window_drift_share": 0.08250000000000002,
+      "windows_flagged_by_evidently": 0.0,
+      "windows_flagged_by_controller": 0.0,
+      "windows_flagged_by_evidently_400_images": 0.0
+    },
+    "blur": {
+      "n_stream_images": 1413,
+      "evidently_drift_share_full_stream": 1.0,
+      "mean_window_drift_share": 0.7549999999999999,
+      "windows_flagged_by_evidently": 1.0,
+      "windows_flagged_by_controller": 1.0,
+      "windows_flagged_by_evidently_400_images": 1.0
+    },
+    "heavy_blur": {
+      "n_stream_images": 1413,
+      "evidently_drift_share_full_stream": 1.0,
+      "mean_window_drift_share": 0.9974999999999999,
+      "windows_flagged_by_evidently": 1.0,
+      "windows_flagged_by_controller": 1.0,
+      "windows_flagged_by_evidently_400_images": 1.0
+    }
+  },
+  "evidently_vs_controller_agreement": 1.0
+}

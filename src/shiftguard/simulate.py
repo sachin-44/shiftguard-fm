@@ -1,10 +1,9 @@
 """Stage `stream`: replay production scenarios and compare intervention policies (E5-E8).
 
-For every seed x scenario x policy the same stream of VisA stream-split images is replayed
-in batches. Each policy sees only what a real system would see: its own predictions, the
-input features, and verified labels that arrive `label_delay` batches late. Ground truth on
-the independent test split is used ONLY to score the outcome (oracle metrics), never by a
-policy.
+For every seed x scenario x policy the same stream of stream-split images is replayed in
+batches. Each policy sees only what a real system would see: its own predictions, the input
+features, and verified labels that arrive `label_delay` batches late. Ground truth on the
+independent test split is used ONLY to score the outcome (oracle metrics), never by a policy.
 
 Scenarios (change starts at batch `change_at`)
   stable          nothing changes
@@ -13,21 +12,34 @@ Scenarios (change starts at batch `change_at`)
   blur            camera defocus: inputs drift and accuracy drops (harmful drift)
   contaminated    defocus + 35% of verified feedback labels flipped (faulty QA feed)
   failed_update   defocus; the first promoted model is deployed with a packaging fault
+  heavy_blur, camera_shift, jpeg, lens_dirt   pre-registered held-out shifts (never tuned on)
+  noise           sensor noise: Amendment 1 TUNING-ONLY scenario (never in a test suite)
+  ext_*, real_*   MVTec AD 2 external evaluation (real lighting changes, Amendment 1)
 
-Policies
-  static        never updates the model
-  drift_only    conventional: retrain on drift, promote without checks
-  shiftguard    the decision table + promotion gate + rollback (controller.py)
-  ablations     shiftguard without one component (E7):
-                sg_no_gate, sg_no_rollback, sg_no_investigate, sg_no_abstain, sg_no_label_check, and
-                sg_naive_trigger (F1 point estimate instead of balanced accuracy + Wilson bound)
+Policies (Amendment 1 adds the baselines marked *, and sg_budget)
+  static          never updates the model
+  drift_only      retrain on drift, promote without checks
+  drift_gate*     retrain on drift, through the same promotion gate (no decision table, no rollback)
+  periodic*       retrain every K batches (K tuned like the controller), through the gate
+  shadow*         on drift, run the candidate artifact in shadow for `shadow_batches`; promote only if
+                  it beats the champion on the verified labels of that period (and the golden check)
+  unc_review*     never retrains; while drift or uncertainty is flagged, widen the human-review band
+  *_m             the same baseline with its verified-label rate raised to match the labels that
+                  ShiftGuard bought on that seed and scenario (label-budget-matched)
+  shiftguard      the decision table + promotion gate + rollback (controller.py)
+  sg_budget       ShiftGuard whose INVESTIGATE step is taken only when the label-free expected
+                  error increase, valued over a payback horizon, exceeds the cost of the labels
+  ablations       shiftguard without one component (E7): sg_no_gate, sg_no_rollback,
+                  sg_no_investigate, sg_no_abstain, sg_no_label_check, and sg_naive_trigger (F1 point
+                  estimate instead of balanced accuracy + Wilson bound), sg_no_artifact_check
+                  (Amendment 1: no packaged-artifact parity check before promotion)
 """
 
 from __future__ import annotations
 
 import copy
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -36,29 +48,66 @@ from sklearn.metrics import balanced_accuracy_score, f1_score
 from . import controller as C
 from .config import load_params, path
 from .drift import DriftMonitor
-from .model import calibrated_deployable, fit_head
+from .model import calibrated_deployable, expected_error, fit_head
 
-# the six scenarios used for tuning and for the main comparison
+# the six scenarios of the main comparison (the original tuning set)
 TUNING_SCENARIOS = ["stable", "lighting", "prevalence", "blur", "contaminated", "failed_update"]
-# heavy_blur is PRE-REGISTERED and held out: never used for tuning or design. It is the case
-# where retraining is expected to help (a defocus strong enough to hurt frozen DINOv2).
+# heavy_blur is PRE-REGISTERED and held out: never used for tuning or design.
 # Three NEW shift families, PRE-REGISTERED for the confirmatory run (docs/PREREGISTRATION.md):
 # chosen and committed before any model or policy was run on them; never used for tuning.
 NEW_FAMILY_SCENARIOS = ["camera_shift", "jpeg", "lens_dirt"]
-SCENARIOS = TUNING_SCENARIOS + ["heavy_blur"] + NEW_FAMILY_SCENARIOS
-POLICIES = [
+SCENARIOS = TUNING_SCENARIOS + ["heavy_blur"] + NEW_FAMILY_SCENARIOS  # the confirmatory suite
+TUNE_ONLY_SCENARIOS = ["noise"]  # Amendment 1: strong shift used only for tuning
+EXTERNAL_SCENARIOS = ["ext_stable", "real_lighting", "real_lighting_contaminated", "real_lighting_failed_update"]
+_ALL = SCENARIOS + TUNE_ONLY_SCENARIOS + EXTERNAL_SCENARIOS
+SCENARIO_INDEX = {name: i for i, name in enumerate(_ALL)}  # seeds the stream draw (unchanged for the first ten)
+
+BASELINES = [
     "static",
     "drift_only",
-    "shiftguard",
+    "drift_only_m",
+    "drift_gate",
+    "drift_gate_m",
+    "periodic",
+    "periodic_m",
+    "shadow",
+    "shadow_m",
+    "unc_review",
+]
+ABLATIONS = [
     "sg_no_gate",
     "sg_no_rollback",
     "sg_naive_trigger",
     "sg_no_investigate",
     "sg_no_abstain",
     "sg_no_label_check",
+    "sg_no_artifact_check",  # Amendment 1: without the packaged-artifact parity check
+]
+POLICIES = BASELINES + ["shiftguard", "sg_budget"] + ABLATIONS
+TABLE_POLICIES = {"shiftguard", "sg_budget", *ABLATIONS}  # decide with the decision table
+MATCHED = {"drift_only_m", "drift_gate_m", "periodic_m", "shadow_m"}  # label rate matched to shiftguard
+COUNT_KEYS = [
+    "retrains",
+    "promotions",
+    "blocked",
+    "rollbacks",
+    "unnecessary_retrains",
+    "harmful_updates",
+    "prevalence_alerts",
+    "label_alerts",
+    "investigations",
+    "verified_labels",
+    "voi_skips",
+    "review_widenings",
+    "shadow_trials",
+    "artifact_blocks",
 ]
 # whether the scenario's change actually lowers accuracy is measured, not assumed:
 # a retrain is "unnecessary" when the oracle accuracy of the deployed model had not dropped.
+
+
+def base_policy(policy: str) -> str:
+    return policy[:-2] if policy in MATCHED else policy
 
 
 @dataclass
@@ -67,37 +116,83 @@ class World:
 
     F: dict  # variant -> [N, d]
     y: np.ndarray
-    idx: dict  # split -> indices
+    idx: dict  # split -> indices (train, val_cal, val_gate, test, stream)
     champion: object
     monitor: DriftMonitor
     p: dict
+    pools: dict = field(default_factory=dict)  # stream pool name -> indices
+    oracle_rows: dict = field(default_factory=dict)  # oracle key -> (feature key, test indices)
+    external: bool = False
+
+    @property
+    def golden(self) -> tuple:
+        """Golden-gate images: clean, labelled, never used to fit, calibrate or threshold."""
+        return self.F["clean"][self.idx["val_gate"]], self.y[self.idx["val_gate"]]
+
+    @property
+    def calibration(self) -> tuple:
+        return self.F["clean"][self.idx["val_cal"]], self.y[self.idx["val_cal"]]
+
+    def oracle(self, key: str) -> tuple:
+        fk, rows = self.oracle_rows.get(key, (key, self.idx["test"]))
+        return self.F[fk][rows], self.y[rows]
 
 
 def scenario_plan(name: str, t: int, cfg: dict) -> dict:
     after = t >= cfg["change_at"]
-    variant = "clean"
+    variant, pool, oracle = "clean", "stream", None
     if after and name == "lighting":
         variant = "lighting"
     if after and name in ("blur", "contaminated", "failed_update"):
         variant = "blur"
-    if after and name in ("heavy_blur", *NEW_FAMILY_SCENARIOS):
+    if after and name in ("heavy_blur", "noise", *NEW_FAMILY_SCENARIOS):
         variant = name
+    if name in EXTERNAL_SCENARIOS:  # real photographs: the pool changes, not a transform
+        pool = "shifted" if (after and name != "ext_stable") else "regular"
+        oracle = pool
     rate = cfg["high_defect_rate"] if (after and name == "prevalence") else cfg["base_defect_rate"]
-    return {"variant": variant, "rate": rate, "contaminate": after and name == "contaminated"}
+    return {
+        "variant": variant,
+        "oracle": oracle or variant,
+        "pool": pool,
+        "rate": rate,
+        "contaminate": after and name in ("contaminated", "real_lighting_contaminated"),
+    }
+
+
+class _Cycler:
+    """Draws WITHOUT replacement from a pool; only when the pool is used up does it start a new
+    random pass (Amendment 1, fix 4). Reuse is reported as `distinct_image_share`."""
+
+    def __init__(self, items: np.ndarray, rng):
+        self.items, self.rng, self.queue = np.asarray(items), rng, []
+
+    def take(self, n: int) -> list:
+        out = []
+        while len(out) < n:
+            if not self.queue:
+                if len(self.items) == 0:
+                    raise ValueError("empty stream pool")
+                self.queue = list(self.rng.permutation(self.items))
+            out.append(self.queue.pop())
+        return out
 
 
 def make_stream(world: World, scenario: str, seed: int) -> list[dict]:
     """Pre-draw the batches so every policy sees exactly the same images and label coins."""
     cfg = world.p["stream"]
-    rng = np.random.default_rng(10_000 * seed + SCENARIOS.index(scenario))
-    pool = world.idx["stream"]
-    defects, normals = pool[world.y[pool] == 1], pool[world.y[pool] == 0]
+    rng = np.random.default_rng(10_000 * seed + SCENARIO_INDEX[scenario])
+    pools = world.pools or {"stream": world.idx["stream"]}
+    draw = {}
+    for name, pool in pools.items():
+        draw[(name, 1)] = _Cycler(pool[world.y[pool] == 1], rng)
+        draw[(name, 0)] = _Cycler(pool[world.y[pool] == 0], rng)
     batches = []
     for t in range(cfg["n_batches"]):
         plan = scenario_plan(scenario, t, cfg)
         n_def = int(rng.binomial(cfg["batch_size"], plan["rate"]))
-        items = np.concatenate(
-            [rng.choice(defects, n_def, replace=True), rng.choice(normals, cfg["batch_size"] - n_def, replace=True)]
+        items = np.array(
+            draw[(plan["pool"], 1)].take(n_def) + draw[(plan["pool"], 0)].take(cfg["batch_size"] - n_def), dtype=int
         )
         items = rng.permutation(items)
         flip = (rng.random(len(items)) < cfg["contamination"]) & plan["contaminate"]
@@ -113,10 +208,10 @@ def make_stream(world: World, scenario: str, seed: int) -> list[dict]:
     return batches
 
 
-def oracle_ba(model, world: World, variant: str) -> float:
+def oracle_ba(model, world: World, key: str) -> float:
     """Balanced accuracy on the held-out TEST split under the batch's conditions (scoring only)."""
-    te = world.idx["test"]
-    return float(balanced_accuracy_score(world.y[te], model.proba(world.F[variant][te]) >= model.threshold))
+    X, y = world.oracle(key)
+    return float(balanced_accuracy_score(y, model.proba(X) >= model.threshold))
 
 
 class Faulty:
@@ -140,49 +235,102 @@ class Faulty:
 
 
 def run_policy(
-    world: World, stream: list[dict], scenario: str, policy: str, seed: int, on_event=None
+    world: World,
+    stream: list[dict],
+    scenario: str,
+    policy: str,
+    seed: int,
+    on_event=None,
+    label_rate: float | None = None,
+    periodic_every: int | None = None,
 ) -> tuple[dict, list]:
     """Replay one stream under one policy. `on_event(kind, t, model, info)` lets the registry
-    stage mirror promotions, blocks and rollbacks into the MLflow Model Registry."""
+    stage mirror promotions, blocks and rollbacks into the MLflow Model Registry.
+
+    label_rate: share of each batch that gets a verified label (default stream.label_rate; the
+    label-budget-matched baselines pass a higher rate). periodic_every: K for `periodic`."""
     emit = on_event or (lambda *a: None)
     p = world.p
     cfg, ccfg = p["stream"], p["controller"]
+    costs, bcfg = p["costs"], p["budget_rule"]
+    kind = base_policy(policy)
+    base_label_rate = cfg["label_rate"] if label_rate is None else label_rate
+    K = periodic_every or p.get("baselines", {}).get("periodic_every", 6)
+    shadow_batches = p["baselines"]["shadow_batches"]
     champ = copy.copy(world.champion)
     if policy == "sg_no_abstain":
         champ.margin = 0.0
+    margin0 = champ.margin
     previous = None  # last approved champion, for rollback
     promoted_at, last_retrain, version = None, -(10**9), 1
     label_boost_until = -1
+    shadow = None  # active shadow trial: {"cand", "deployed", "start", "noise", "t0"}
     fault_injected, fault_start, recovery = False, None, None
+    is_failed_update = scenario in ("failed_update", "real_lighting_failed_update")
     labelled: list[tuple[int, int, int]] = []  # (batch, item, feedback label)
-    log, counts = (
-        [],
-        dict.fromkeys(
-            [
-                "retrains",
-                "promotions",
-                "blocked",
-                "rollbacks",
-                "unnecessary_retrains",
-                "harmful_updates",
-                "prevalence_alerts",
-                "label_alerts",
-                "investigations",
-                "verified_labels",
-            ],
-            0,
-        ),
-    )
+    log, counts = [], dict.fromkeys(COUNT_KEYS, 0)
     auto_err = rev = n = tp_auto = defects = defects_rev = fp_auto = normals = 0
     base_rev = max(champ.baseline.get("review_rate", 0.1), 0.02)
-    base_rate = float(world.y[world.idx["train"]].mean())
-    golden = (world.F["clean"][world.idx["val"]], world.y[world.idx["val"]])
-    clean_oracle = oracle_ba(champ, world, "clean")
-    n_train = len(world.idx["train"])
+    tr = world.idx["train"]
+    base_rate = float(world.y[tr].mean())
+    golden = world.golden
+    clean_key = "regular" if world.external else "clean"
+    clean_oracle = oracle_ba(champ, world, clean_key)
+    n_train = len(tr)
+    gated = kind not in ("drift_only", "sg_no_gate")
+    has_rollback = policy in TABLE_POLICIES and policy != "sg_no_rollback"
+    checks_labels = policy in TABLE_POLICIES and policy != "sg_no_label_check"
+    distinct = len({int(i) for b in stream for i in b["items"]}) / sum(len(b["items"]) for b in stream)
 
     def noise_fit(X, y):  # trusted training images weight 1, verified feedback weight 3 (as in retraining)
         w = np.r_[np.ones(n_train), np.full(len(y) - n_train, 3.0)]
         return fit_head(X, y, p["model"]["pca_components"], p["model"]["C"], seed, sample_weight=w)
+
+    def recent_noise(arrived, t):
+        rw = [(bt, i, lab) for bt, i, lab in arrived if bt > t - cfg["label_delay"] - ccfg["perf_window"]]
+        if not rw:
+            return float("nan")
+        Xn = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in rw])
+        yn = np.array([lab for *_, lab in rw])
+        gn = np.array([i for _, i, _ in rw])
+        return C.feedback_noise(world.F["clean"][tr], world.y[tr], Xn, yn, noise_fit, seed=seed, groups=gn)
+
+    def train_candidate(arrived, t, with_holdout: bool):
+        """Amendment 1 recipe: 20% of the recent verified IMAGES calibrate the candidate together
+        with the clean calibration half of validation; gated policies hold out another 40% of
+        recent images for the gate; the rest (plus the clean training split) fit the head. The
+        golden-gate half of validation is never used to fit, calibrate or threshold."""
+        rng = np.random.default_rng(seed * 997 + t)
+        fb = arrived[-400:]
+        Xf = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in fb])
+        yf = np.array([lab for *_, lab in fb])
+        items_f = np.array([i for _, i, _ in fb])
+        recent_fb = np.array([bt > t - cfg["label_delay"] - 2 * ccfg["perf_window"] for bt, *_ in fb])
+        recent_items = np.unique(items_f[recent_fb])
+        u = rng.random(len(recent_items))
+        in_cal = np.isin(items_f, recent_items[u < 0.2])
+        in_hold = np.isin(items_f, recent_items[(u >= 0.2) & (u < 0.6)]) if with_holdout else np.zeros(len(fb), bool)
+        cal_rows, hold = recent_fb & in_cal, recent_fb & in_hold
+        train_rows = ~in_cal & ~in_hold
+        Xtr = np.concatenate([world.F["clean"][tr], Xf[train_rows]])
+        ytr = np.concatenate([world.y[tr], yf[train_rows]])
+        w = np.concatenate([np.ones(len(tr)), np.full(train_rows.sum(), 3.0)])
+        Xc, yc = world.calibration
+        cand = calibrated_deployable(
+            Xtr,
+            ytr,
+            np.concatenate([Xc, Xf[cal_rows]]),
+            np.concatenate([yc, yf[cal_rows]]),
+            champ.backbone,
+            p["model"],
+            seed,
+            f"v{version + 1}",
+            review_rate=0.0 if policy == "sg_no_abstain" else None,
+            sample_weight=w,
+            X_base=golden[0],
+            y_base=golden[1],
+        )
+        return cand, (Xf[hold], yf[hold])
 
     post_change_oracle = []
 
@@ -201,12 +349,13 @@ def run_policy(
         defects_rev += int((~auto & (y == 1)).sum())
         fp_auto += int((auto & pred & (y == 0)).sum())
         normals += int((y == 0).sum())
-        cur_oracle = oracle_ba(champ, world, b["variant"])
+        cur_oracle = oracle_ba(champ, world, b["oracle"])
         if t >= cfg["change_at"]:
             post_change_oracle.append(cur_oracle)
 
         # verified labels: a share of each batch, arriving label_delay batches later
-        rate = 1.0 if (t <= label_boost_until and policy != "sg_no_investigate") else cfg["label_rate"]
+        boosted = t <= label_boost_until and policy != "sg_no_investigate"
+        rate = 1.0 if boosted else base_label_rate
         for j in np.nonzero(b["label_coin"] < rate)[0]:
             labelled.append((t, int(b["items"][j]), int(b["y_feedback"][j])))
             counts["verified_labels"] += 1  # human QA cost: INVESTIGATE buys extra labels
@@ -218,8 +367,10 @@ def run_policy(
         Xr = np.concatenate([world.F[b2["variant"]][b2["items"]] for b2 in recent])
         dr = world.monitor.check(Xr)
         s.input_drift, s.drift_share = dr["drift"], dr["drift_share"]
+        # uncertainty is measured with the ORIGINAL review band (unc_review widens the live one)
         s.uncertainty_high = bool(
-            (dec == "review").mean() >= ccfg["uncertainty_ratio"] * base_rev and policy != "sg_no_abstain"
+            (np.abs(prob - champ.threshold) < margin0).mean() >= ccfg["uncertainty_ratio"] * base_rev
+            and policy != "sg_no_abstain"
         )
         window = [(bt, i, lab) for bt, i, lab in arrived if bt > t - cfg["label_delay"] - ccfg["perf_window"]]
         if window:
@@ -241,19 +392,11 @@ def run_policy(
                 lo >= ccfg["prevalence_ratio"] * base_rate or hi <= base_rate / ccfg["prevalence_ratio"]
             )
         in_cooldown = t - last_retrain < ccfg["cooldown"]
-        if s.perf_degraded and not in_cooldown and policy not in ("static", "drift_only", "sg_no_label_check"):
+        if s.perf_degraded and not in_cooldown and checks_labels:
             # Are the labels that triggered the alarm themselves trustworthy? (recent window only)
-            s.label_noise = C.feedback_noise(
-                world.F["clean"][world.idx["train"]],
-                world.y[world.idx["train"]],
-                Xw,
-                yw,
-                noise_fit,
-                seed=seed,
-                groups=gw,
-            )
-            s.label_noise_high = s.label_noise > ccfg["gate"]["max_feedback_noise"]
-        if promoted_at is not None and previous is not None and policy not in ("sg_no_rollback", "drift_only"):
+            s.label_noise = C.feedback_noise(world.F["clean"][tr], world.y[tr], Xw, yw, noise_fit, seed=seed, groups=gw)
+            s.label_noise_high = C.noise_too_high(s.label_noise, ccfg["gate"]["max_feedback_noise"])
+        if promoted_at is not None and previous is not None and has_rollback:
             since = [(bt, i, lab) for bt, i, lab in arrived if bt >= promoted_at]
             if t - promoted_at <= ccfg["watch_batches"] + cfg["label_delay"] and len(since) >= ccfg["min_labels"] // 2:
                 Xs = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in since])
@@ -264,17 +407,50 @@ def run_policy(
                     s.watch_regression = bool(ba_new < ba_old - 0.05)
 
         # ---------------------------------------------------------- decide
-        if policy == "static":
+        voi = None
+        if kind in ("static", "unc_review"):
             rule, action = "-", C.CONTINUE
-        elif policy == "drift_only":
+        elif kind in ("drift_only", "drift_gate"):
             rule, action = ("D1", C.RETRAIN) if (s.input_drift and not in_cooldown) else ("D2", C.CONTINUE)
+        elif kind == "periodic":
+            rule, action = ("P1", C.RETRAIN) if (t + 1) % K == 0 else ("P2", C.CONTINUE)
+        elif kind == "shadow":
+            start = shadow is None and s.input_drift and not in_cooldown
+            rule, action = ("S1", "shadow_start") if start else ("S2", C.CONTINUE)
         else:
             rule, action = C.decide(s, in_cooldown)
+            if policy == "sg_budget" and action == C.INVESTIGATE:
+                # value of information: is the expected error increase worth the extra labels?
+                delta = expected_error(champ, champ.proba(Xr)) - champ.baseline["expected_error"]
+                extra = (1.0 - base_label_rate) * cfg["batch_size"] * bcfg["investigate_batches"]
+                voi = {"expected_error_increase": float(delta), "extra_labels": float(extra)}
+                if delta * bcfg["horizon_items"] * costs["decision_error"] < costs["verified_label"] * extra:
+                    rule, action = "R5b", C.CONTINUE
+                    counts["voi_skips"] += 1
+
+        # uncertainty-triggered review: widen the review band while drift / uncertainty is flagged
+        if kind == "unc_review":
+            if s.input_drift or s.uncertainty_high:
+                target = min(1.0, p["baselines"]["review_widen"] * base_rev)
+                pr = champ.proba(Xr)
+                champ.margin = max(margin0, float(np.quantile(np.abs(pr - champ.threshold), target)))
+                counts["review_widenings"] += 1
+            else:
+                champ.margin = margin0
+
+        def promote(cand, deployed, gate_info, t=t, b=b, cur_oracle=cur_oracle):
+            nonlocal previous, champ, promoted_at, version
+            if oracle_ba(deployed, world, b["oracle"]) < cur_oracle - 0.02:
+                counts["harmful_updates"] += 1
+            previous, champ, promoted_at = champ, deployed, t + 1
+            version += 1
+            counts["promotions"] += 1
+            emit("promote", t, cand, {"gate": gate_info, "deployed": deployed.version})
 
         gate_info = None
         if action == C.INVESTIGATE:
             counts["investigations"] += 1
-            label_boost_until = t + 2
+            label_boost_until = t + bcfg["investigate_batches"]
         elif action == C.ALERT_PREVALENCE:
             counts["prevalence_alerts"] += 1
         elif action == C.ALERT_LABELS:
@@ -286,71 +462,64 @@ def run_policy(
             champ, previous, promoted_at = previous, None, None
             if fault_injected and recovery is None:
                 recovery = t - fault_start
+        elif action == "shadow_start" and len(arrived) >= ccfg["min_labels"]:
+            counts["retrains"] += 1
+            counts["shadow_trials"] += 1
+            last_retrain = t
+            if cur_oracle >= clean_oracle - 0.05:
+                counts["unnecessary_retrains"] += 1
+            cand, _ = train_candidate(arrived, t, with_holdout=False)
+            deployed = cand
+            if is_failed_update and not fault_injected:  # shadow runs the real serving artifact
+                deployed, fault_injected, fault_start = Faulty(cand), True, t
+            shadow = {"cand": cand, "deployed": deployed, "start": t + 1, "noise": recent_noise(arrived, t)}
         elif action == C.RETRAIN and len(arrived) >= ccfg["min_labels"]:
             counts["retrains"] += 1
             last_retrain = t
             if cur_oracle >= clean_oracle - 0.05:
                 counts["unnecessary_retrains"] += 1
-            rng = np.random.default_rng(seed * 997 + t)
-            fb = arrived[-400:]
-            Xf = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in fb])
-            yf = np.array([lab for *_, lab in fb])
-            items_f = np.array([i for _, i, _ in fb])
-            use_gate = policy not in ("drift_only", "sg_no_gate")
-            hold = np.zeros(len(fb), dtype=bool)
-            train_rows = np.ones(len(fb), dtype=bool)
-            if use_gate:
-                # hold out 40% of the IMAGES seen recently (current conditions) for the gate; an image
-                # that recurs in the stream is either all in the holdout or all in training
-                recent_fb = np.array([bt > t - cfg["label_delay"] - 2 * ccfg["perf_window"] for bt, *_ in fb])
-                recent_items = np.unique(items_f[recent_fb])
-                hold_items = recent_items[rng.random(len(recent_items)) < 0.4]
-                in_hold = np.isin(items_f, hold_items)
-                hold = recent_fb & in_hold
-                train_rows = ~in_hold
-            # policies without a gate train on all of their verified feedback
-            tr = world.idx["train"]
-            Xtr = np.concatenate([world.F["clean"][tr], Xf[train_rows]])
-            ytr = np.concatenate([world.y[tr], yf[train_rows]])
-            w = np.concatenate([np.ones(len(tr)), np.full(train_rows.sum(), 3.0)])
-            # same recipe as the initial champion: Platt calibration, threshold and review band on the
-            # clean golden images only (never on the rows the head was fitted on)
-            cand = calibrated_deployable(
-                Xtr,
-                ytr,
-                golden[0],
-                golden[1],
-                champ.backbone,
-                p["model"],
-                seed,
-                f"v{version + 1}",
-                review_rate=0.0 if policy == "sg_no_abstain" else None,
-                sample_weight=w,
-            )
-            if use_gate:
-                if s.label_noise is None:  # label check ablated: the gate estimates it on the recent window
-                    rw = [(bt, i, lab) for bt, i, lab in arrived if bt > t - cfg["label_delay"] - ccfg["perf_window"]]
-                    Xn = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in rw])
-                    yn = np.array([lab for *_, lab in rw])
-                    gn = np.array([i for _, i, _ in rw])
-                    s.label_noise = C.feedback_noise(
-                        world.F["clean"][tr], world.y[tr], Xn, yn, noise_fit, seed=seed, groups=gn
-                    )
-                noise = s.label_noise
-                gate_info = C.gate(champ, cand, golden, (Xf[hold], yf[hold]), noise, ccfg["gate"])
-            if not use_gate or gate_info["passed"]:
+            cand, holdout = train_candidate(arrived, t, with_holdout=gated)
+            if gated:
+                if s.label_noise is None:  # label check not run by the table: the gate estimates it
+                    s.label_noise = recent_noise(arrived, t)
+                gate_info = C.gate(champ, cand, golden, holdout, s.label_noise, ccfg["gate"])
+            if not gated or gate_info["passed"]:
                 deployed = cand
-                if scenario == "failed_update" and not fault_injected:
+                if is_failed_update and not fault_injected:
                     deployed, fault_injected, fault_start = Faulty(cand), True, t
-                if oracle_ba(deployed, world, b["variant"]) < cur_oracle - 0.02:
-                    counts["harmful_updates"] += 1
-                previous, champ, promoted_at = champ, deployed, t + 1
-                version += 1
-                counts["promotions"] += 1
-                emit("promote", t, cand, {"gate": gate_info, "deployed": deployed.version})
+                parity = None
+                if gated and policy != "sg_no_artifact_check":
+                    parity = C.artifact_parity(cand, deployed, golden[0], ccfg["gate"]["artifact_min_agreement"])
+                if parity is not None and not parity["passed"]:
+                    counts["blocked"] += 1
+                    counts["artifact_blocks"] += 1
+                    if isinstance(deployed, Faulty) and recovery is None:
+                        recovery = 0  # caught before it served a single batch
+                    emit("block", t, cand, {"gate": gate_info, "artifact": parity})
+                else:
+                    promote(cand, deployed, gate_info)
             else:
                 counts["blocked"] += 1
                 emit("block", t, cand, {"gate": gate_info})
+
+        # shadow deployment: judge the candidate on the verified labels of its shadow period
+        if shadow is not None and t >= shadow["start"]:
+            since = [(bt, i, lab) for bt, i, lab in arrived if bt >= shadow["start"]]
+            elapsed = t - shadow["start"] + 1
+            ys = np.array([lab for *_, lab in since]) if since else np.array([])
+            ready = elapsed >= shadow_batches and len(since) >= ccfg["min_labels"] // 2 and 0 < ys.sum() < len(ys)
+            if ready:
+                Xs = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in since])
+                gate_info = C.gate(champ, shadow["deployed"], golden, (Xs, ys), shadow["noise"], ccfg["gate"])
+                if gate_info["passed"]:
+                    promote(shadow["cand"], shadow["deployed"], gate_info)
+                else:
+                    counts["blocked"] += 1
+                    emit("block", t, shadow["cand"], {"gate": gate_info})
+                shadow = None
+            elif elapsed >= shadow_batches + cfg["label_delay"] + 4:  # never got enough labels
+                counts["blocked"] += 1
+                shadow = None
         if fault_injected and recovery is None and not isinstance(champ, Faulty):
             recovery = t - fault_start
 
@@ -358,6 +527,7 @@ def run_policy(
             {
                 "t": t,
                 "variant": b["variant"],
+                "oracle_key": b["oracle"],
                 "defect_rate": float(b["y_true"].mean()),
                 "rule": rule,
                 "action": action,
@@ -365,6 +535,7 @@ def run_policy(
                 "oracle_ba": cur_oracle,
                 "batch_review_rate": float((dec == "review").mean()),
                 "gate": gate_info,
+                "voi": voi,
                 **{k: v for k, v in s.as_dict().items()},
             }
         )
@@ -376,74 +547,184 @@ def run_policy(
         "scenario": scenario,
         "policy": policy,
         "decision_errors": auto_err,
+        "reviewed_items": rev,
         "system_recall": (tp_auto + defects_rev) / max(defects, 1),
         "false_reject_rate": fp_auto / max(normals, 1),
         "review_coverage": rev / n,
-        "post_change_oracle_ba": float(np.mean(post_change_oracle)),
-        "recovery_batches": recovery if scenario == "failed_update" else np.nan,
+        "post_change_oracle_ba": float(np.mean(post_change_oracle)) if post_change_oracle else np.nan,
+        "recovery_batches": recovery if is_failed_update else np.nan,
+        "label_rate": base_label_rate,
+        "distinct_image_share": distinct,
         **counts,
     }
+    out["operational_cost"] = operational_cost(out, costs)
     return out, log
 
 
-def build_world(p: dict, backbone: str, seed: int) -> World:
-    proc = path(p["data"]["processed_dir"], "x").parent
-    y = pd.read_csv(proc / "manifest.csv")["label"].to_numpy()
-    split = pd.read_csv(proc / "splits.csv")[f"seed_{seed}"].to_numpy()
-    idx = {s: np.nonzero(split == s)[0] for s in ("train", "val", "test", "stream")}
-    F = dict(np.load(path(p["features"]["dir"], f"{backbone}.npz")))
-    # the same calibrated recipe as E4 (train.py) and as every retrained candidate
+def operational_cost(row, costs: dict, label_price: float | None = None, review_price: float | None = None) -> float:
+    """The declared cost of Amendment 1 (params.yaml: costs)."""
+    lp = costs["verified_label"] if label_price is None else label_price
+    rp = costs["reviewed_item"] if review_price is None else review_price
+    return float(
+        costs["decision_error"] * row["decision_errors"]
+        + costs["harmful_update"] * row["harmful_updates"]
+        + costs["unnecessary_retrain"] * row["unnecessary_retrains"]
+        + lp * row["verified_labels"]
+        + rp * row["reviewed_items"]
+    )
+
+
+def _split_val(manifest: pd.DataFrame, val: np.ndarray, groups: np.ndarray, seed: int) -> tuple:
+    """Amendment 1, fix 2: halve validation into a CALIBRATION half (Platt scaling, threshold,
+    review band) and a GOLDEN-GATE half (baselines, golden check, release gate), stratified by
+    category and label, near-duplicate groups kept whole."""
+    from .data import make_splits
+
+    sub = manifest.iloc[val].reset_index(drop=True)
+    _, g = np.unique(groups[val], return_inverse=True)
+    col = make_splits(sub, {"val_cal": 0.5, "val_gate": 0.5}, [seed], g, names=("val_cal", "val_gate"))
+    a = col[f"seed_{seed}"].to_numpy()
+    return val[a == "val_cal"], val[a == "val_gate"]
+
+
+def _finish_world(F, y, idx, p, backbone, seed, **kw) -> World:
+    # the same calibrated recipe as every retrained candidate (fit on train, calibrate and
+    # threshold on val_cal, baselines on val_gate)
     champ = calibrated_deployable(
         F["clean"][idx["train"]],
         y[idx["train"]],
-        F["clean"][idx["val"]],
-        y[idx["val"]],
+        F["clean"][idx["val_cal"]],
+        y[idx["val_cal"]],
         backbone,
         p["model"],
         seed,
         "v1",
+        X_base=F["clean"][idx["val_gate"]],
+        y_base=y[idx["val_gate"]],
     )
     c = p["controller"]
     mon = DriftMonitor(c["drift_pcs"], c["drift_alpha"], c["drift_share"], seed).fit(F["clean"][idx["train"]])
-    return World(F, y, idx, champ, mon, p)
+    return World(F, y, idx, champ, mon, p, **kw)
 
 
-def run_seed(p: dict, backbone: str, seed: int) -> tuple[list, dict]:
-    world = build_world(p, backbone, seed)
+def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None = None) -> World:
+    """VisA world for one seed. `categories` restricts every split to those categories (used by
+    the leave-one-category-out analysis)."""
+    proc = path(p["data"]["processed_dir"], "x").parent
+    man = pd.read_csv(proc / "manifest.csv")
+    y = man["label"].to_numpy()
+    split = pd.read_csv(proc / "splits.csv")[f"seed_{seed}"].to_numpy()
+    gfile = proc / "groups.csv"
+    groups = pd.read_csv(gfile)["group"].to_numpy() if gfile.exists() else np.arange(len(man))
+    keep = man["category"].isin(categories).to_numpy() if categories else np.ones(len(man), bool)
+    idx = {s: np.nonzero((split == s) & keep)[0] for s in ("train", "val", "test", "stream")}
+    idx["val_cal"], idx["val_gate"] = _split_val(man, idx["val"], groups, seed)
+    F = dict(np.load(path(p["features"]["dir"], f"{backbone}.npz")))
+    return _finish_world(F, y, idx, p, backbone, seed)
+
+
+def build_external_world(p: dict, seed: int) -> World:
+    """MVTec AD 2 world (Amendment 1): real photographs under several lighting set-ups.
+
+    Scenes (one physical object, all its lighting conditions) are split 40/15/15/30 like VisA,
+    stratified by category and label. The champion, its calibration and golden-gate halves and
+    the drift reference use REGULAR lighting only (the world before the change). The stream
+    draws regular photographs before the change and other-lighting photographs after it; the
+    oracle scores on test-split photographs under the same lighting."""
+    from .data import make_splits
+
+    cfg = p["external"]["mvtec2"]
+    d = path(cfg["dir"], "x").parent
+    man = pd.read_csv(d / "manifest.csv")
+    X = np.load(d / "dinov2_vits14.npz")["features"]
+    y = man["label"].to_numpy()
+    _, groups = np.unique(man["scene"].to_numpy(), return_inverse=True)
+    split = make_splits(man, p["data"]["fractions"], [seed], groups)[f"seed_{seed}"].to_numpy()
+    regular = (man["condition"] == "regular").to_numpy()
+    idx = {s: np.nonzero((split == s) & regular)[0] for s in ("train", "val", "test")}
+    idx["val_cal"], idx["val_gate"] = _split_val(man, idx["val"], groups, seed)
+    idx["stream"] = np.nonzero(split == "stream")[0]
+    pools = {
+        "regular": np.nonzero((split == "stream") & regular)[0],
+        "shifted": np.nonzero((split == "stream") & ~regular)[0],
+    }
+    oracle_rows = {
+        "regular": ("clean", np.nonzero((split == "test") & regular)[0]),
+        "shifted": ("clean", np.nonzero((split == "test") & ~regular)[0]),
+    }
+    return _finish_world(
+        {"clean": X}, y, idx, p, "dinov2_vits14", seed, pools=pools, oracle_rows=oracle_rows, external=True
+    )
+
+
+def run_seed(
+    p: dict,
+    backbone: str,
+    seed: int,
+    scenarios: list[str] | None = None,
+    policies: list[str] | None = None,
+    categories: list[str] | None = None,
+    external: bool = False,
+) -> tuple[list, dict]:
+    world = build_external_world(p, seed) if external else build_world(p, backbone, seed, categories)
+    policies = policies or POLICIES
+    K = p.get("baselines", {}).get("periodic_every", 6)
+    n_items = p["stream"]["n_batches"] * p["stream"]["batch_size"]
     rows, traces = [], {}
-    for scenario in SCENARIOS:
+    for scenario in scenarios or (EXTERNAL_SCENARIOS if external else SCENARIOS):
         stream = make_stream(world, scenario, seed)
-        for policy in POLICIES:
-            out, log = run_policy(world, stream, scenario, policy, seed)
+        # shiftguard first: the label-budget-matched baselines get the label rate it ended up using
+        order = ["shiftguard"] + [q for q in policies if q != "shiftguard"]
+        matched_rate = None
+        for policy in order:
+            rate = None
+            if policy in MATCHED:
+                rate = min(1.0, matched_rate)
+            out, log = run_policy(world, stream, scenario, policy, seed, label_rate=rate, periodic_every=K)
+            if policy == "shiftguard":
+                matched_rate = out["verified_labels"] / n_items
+                if "shiftguard" not in policies:
+                    continue
+            if categories:
+                out["categories"] = "+".join(categories)
             rows.append(out)
             traces[f"{seed}|{scenario}|{policy}"] = log
     return rows, traces
 
 
+SUMMARY_COLS = [
+    "operational_cost",
+    "decision_errors",
+    "reviewed_items",
+    "system_recall",
+    "false_reject_rate",
+    "review_coverage",
+    "post_change_oracle_ba",
+    "retrains",
+    "unnecessary_retrains",
+    "label_alerts",
+    "promotions",
+    "harmful_updates",
+    "blocked",
+    "rollbacks",
+    "recovery_batches",
+    "verified_labels",
+    "investigations",
+    "voi_skips",
+    "label_rate",
+    "distinct_image_share",
+]
+
+
 def summarise(df: pd.DataFrame) -> pd.DataFrame:
     from scipy import stats
 
-    cols = [
-        "decision_errors",
-        "system_recall",
-        "false_reject_rate",
-        "review_coverage",
-        "post_change_oracle_ba",
-        "retrains",
-        "unnecessary_retrains",
-        "label_alerts",
-        "promotions",
-        "harmful_updates",
-        "blocked",
-        "rollbacks",
-        "recovery_batches",
-        "verified_labels",
-        "investigations",
-    ]
     rows = []
     for (sc, pol), g in df.groupby(["scenario", "policy"], sort=False):
         r = {"scenario": sc, "policy": pol, "n_seeds": len(g)}
-        for c in cols:
+        for c in SUMMARY_COLS:
+            if c not in g:
+                continue
             v = g[c].dropna().to_numpy(dtype=float)
             if len(v) == 0:
                 continue
@@ -454,6 +735,17 @@ def summarise(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def run_many(p: dict, backbone: str, seeds: list[int], n_jobs: int = 4, **kw) -> tuple[pd.DataFrame, dict]:
+    from joblib import Parallel, delayed
+
+    results = Parallel(n_jobs=min(len(seeds), n_jobs))(delayed(run_seed)(p, backbone, s, **kw) for s in seeds)
+    rows, traces = [], {}
+    for seed_rows, seed_traces in results:
+        rows += seed_rows
+        traces.update(seed_traces)
+    return pd.DataFrame(rows), traces
+
+
 def main() -> None:
     import argparse
 
@@ -461,28 +753,35 @@ def main() -> None:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--backbone", default=None)
+    ap.add_argument("--external", action="store_true", help="MVTec AD 2 external evaluation (Amendment 1)")
+    ap.add_argument("--seeds", type=int, nargs="*", default=None, help="run only these seeds (sharding)")
+    ap.add_argument("--name", default=None, help="results sub-directory (default: stream or external)")
     args = ap.parse_args()
     p = frozen_params(load_params())
-    backbone = args.backbone or available_backbone(p)
+    if args.external:
+        backbone, seeds, name = "dinov2_vits14", p["external"]["seeds"], "external"
+    else:
+        backbone, seeds, name = args.backbone or available_backbone(p), p["seeds"], "stream"
+    if args.seeds:
+        seeds = args.seeds
+    name = args.name or name
+    df, traces = run_many(p, backbone, seeds, external=args.external)
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
-    mlflow.set_experiment(f"stream-controller-{backbone}")
-    from joblib import Parallel, delayed
-
-    results = Parallel(n_jobs=min(len(p["seeds"]), 5))(delayed(run_seed)(p, backbone, s) for s in p["seeds"])
-    rows, traces = [], {}
-    for seed_rows, seed_traces in results:
-        rows += seed_rows
-        traces.update(seed_traces)
-    for out in rows:
-        with mlflow.start_run(run_name=f"{out['scenario']}-{out['policy']}-s{out['seed']}"):
-            mlflow.log_params({k: out[k] for k in ("seed", "scenario", "policy")} | {"backbone": backbone})
-            mlflow.log_metrics({k: float(v) for k, v in out.items() if isinstance(v, (int, float)) and np.isfinite(v)})
-    df = pd.DataFrame(rows)
-    out_dir = path("results", "stream", "x").parent
+    mlflow.set_experiment(f"{name}-controller-{backbone}")
+    with mlflow.start_run(run_name=f"{name}-seeds-{seeds[0]}-{seeds[-1]}"):
+        mlflow.log_params({"backbone": backbone, "seeds": ",".join(map(str, seeds)), "policies": len(POLICIES)})
+        for (sc, pol), g in df.groupby(["scenario", "policy"], sort=False):
+            mlflow.log_metrics(
+                {
+                    f"{sc}.{pol}.{k}": float(g[k].mean())
+                    for k in ("operational_cost", "decision_errors", "harmful_updates")
+                }
+            )
+    out_dir = path("results", name, "x").parent
     (out_dir / "backbone.txt").write_text(backbone + "\n")
-    df.to_csv(out_dir / "stream_runs.csv", index=False)
-    summarise(df).to_csv(out_dir / "stream_summary.csv", index=False)
-    (out_dir / "stream_traces.json").write_text(json.dumps(traces, default=_json))
+    df.to_csv(out_dir / f"{name}_runs.csv", index=False)
+    summarise(df).to_csv(out_dir / f"{name}_summary.csv", index=False)
+    (out_dir / f"{name}_traces.json").write_text(json.dumps(traces, default=_json))
 
 
 def _json(o):
@@ -497,13 +796,17 @@ def _json(o):
     raise TypeError(type(o))
 
 
-def frozen_params(p: dict) -> dict:
-    """params.yaml with the controller thresholds selected by the `tune` stage (if it has run)."""
+def frozen_params(p: dict, selected: dict | None = None) -> dict:
+    """params.yaml with the controller thresholds (and the periodic baseline's interval) selected
+    by the `tune` stage, if it has run (or the `selected` dict given, e.g. by a LOCO fold)."""
     sel = path("results", "tuning", "selected.json")
-    if not sel.exists():
+    if selected is None and not sel.exists():
         return p
     q = copy.deepcopy(p)
-    for key, value in json.loads(sel.read_text())["controller"].items():
+    chosen = selected if selected is not None else json.loads(sel.read_text())
+    if "periodic_every" in chosen:
+        q.setdefault("baselines", {})["periodic_every"] = int(chosen["periodic_every"])
+    for key, value in chosen["controller"].items():
         node = q["controller"]
         *parents, leaf = key.split(".")
         for k in parents:

@@ -118,6 +118,9 @@ def feedback_noise(X_base, y_base, X_fb, y_fb, fit, folds: int = 3, seed: int = 
     the current champion, this does not confuse "the champion is wrong under the new
     conditions" with "the labels are wrong".
 
+    Returns NaN when there are fewer than `folds` distinct images of either class (not enough to
+    estimate the noise); callers treat NaN as "too noisy" (fail closed).
+
     groups: image ids. The stream can show the same image twice, so folds are split by image
     (StratifiedGroupKFold); otherwise a copy of the predicted image would sit in the fitting fold.
 
@@ -131,7 +134,9 @@ def feedback_noise(X_base, y_base, X_fb, y_fb, fit, folds: int = 3, seed: int = 
     groups = np.arange(len(y_fb)) if groups is None else np.asarray(groups)
     n_groups_per_class = [len(np.unique(groups[y_fb == c])) for c in (0, 1)]
     if min(n_groups_per_class) < folds:
-        return 0.0
+        # Amendment 1: fail CLOSED. Too few distinct images to estimate the noise means the
+        # labels cannot be vouched for, so the gate blocks and rule R2 holds the retrain.
+        return float("nan")
     pred = np.zeros(len(y_fb), dtype=int)
     for a, b in StratifiedGroupKFold(folds, shuffle=True, random_state=seed).split(X_fb, y_fb, groups):
         y_fit = np.concatenate([y_base, y_fb[a]])
@@ -140,10 +145,16 @@ def feedback_noise(X_base, y_base, X_fb, y_fb, fit, folds: int = 3, seed: int = 
     return float((pred != y_fb).mean())
 
 
+def noise_too_high(noise: float | None, limit: float) -> bool:
+    """Fail closed: an estimate that could not be made counts as too high."""
+    return noise is not None and (not np.isfinite(noise) or noise > limit)
+
+
 def gate(champion, candidate, golden: tuple, holdout: tuple, noise: float, cfg: dict) -> dict:
     """Promotion gate. All three checks must pass.
 
-    golden    clean, trusted validation images (never used for training): no regression
+    golden    clean, trusted golden-gate images (Amendment 1: half of validation, never used to
+              fit, calibrate or threshold any model): no regression
     holdout   verified recent stream images held out from candidate training: must improve
     noise     cross-validated label-noise estimate of the feedback (feedback_noise): must be low
     """
@@ -165,6 +176,18 @@ def gate(champion, candidate, golden: tuple, holdout: tuple, noise: float, cfg: 
     checks = {
         "golden_ok": v["golden_candidate"] >= v["golden_champion"] - cfg["golden_tolerance"],
         "gain_ok": bool(enough and v["holdout_candidate"] - v["holdout_champion"] >= cfg["min_gain"]),
-        "feedback_ok": v["feedback_noise"] <= cfg["max_feedback_noise"],
+        # NaN (too few distinct images to estimate the noise) fails closed
+        "feedback_ok": bool(np.isfinite(v["feedback_noise"]) and v["feedback_noise"] <= cfg["max_feedback_noise"]),
     }
     return {"passed": all(checks.values()), "checks": checks, "values": v}
+
+
+def artifact_parity(candidate, artifact, X_golden, min_agreement: float) -> dict:
+    """Amendment 1: before promotion, score the PACKAGED artifact (what serving will run) on the
+    golden-gate images and require its accept/reject decisions to match the candidate the gate
+    tested. Catches packaging faults (wrong feature order, wrong threshold) that the gate, which
+    tests the in-memory candidate, cannot see."""
+    a = candidate.proba(X_golden) >= candidate.threshold
+    b = artifact.proba(X_golden) >= artifact.threshold
+    agreement = float(np.mean(a == b))
+    return {"passed": agreement >= min_agreement, "agreement": agreement}

@@ -1,0 +1,94 @@
+name: experiments
+
+# Amendment 1 runs (docs/AMENDMENT_1.md) on CPU runners, one matrix job per unit of work:
+#   tune      the main threshold tuning (tuning seeds only)           items: ["main"]
+#   loco      one leave-one-category-out fold per held-out category    items: ["pcb1", ...]
+#   confirm   the VisA confirmatory replay, one job per seed           items: ["400", ...]
+#   external  the MVTec AD 2 external replay, one job per seed         items: ["500", ...]
+# Every job rebuilds the data from the public sources, checks the split files against the
+# committed hashes, and pushes its outputs (plus provenance) to the `amendment1-results` branch.
+# Results are merged into main by hand afterwards; nothing here changes main.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [tune, loco, confirm, external]
+      items:
+        description: JSON list for the matrix
+        default: '["main"]'
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.lock
+      - name: Data (VisA download, manifest, splits, groups)
+        run: python -m shiftguard.data
+        env:
+          PYTHONPATH: src
+      - name: Check the split files match the committed hashes
+        run: sha256sum -c .github/data_hashes.sha256
+      - name: Features (public release, checked against the SHA-256 pins)
+        run: |
+          mkdir -p data/features
+          python -m shiftguard.fetch_features
+          python -m shiftguard.mvtec2 fetch
+        env:
+          PYTHONPATH: src
+      - name: Run
+        env:
+          PYTHONPATH: src
+          PYTHONWARNINGS: ignore
+          ITEM: ${{ matrix.item }}
+        run: |
+          case "${{ inputs.stage }}" in
+            tune)     python -m shiftguard.tune; OUT=results/tuning ;;
+            loco)     python -m shiftguard.loco --category "$ITEM"; OUT=results/loco/$ITEM ;;
+            confirm)  python -m shiftguard.simulate --seeds "$ITEM" --name "confirm_$ITEM"; OUT=results/confirm_$ITEM ;;
+            external) python -m shiftguard.simulate --external --seeds "$ITEM" --name "external_$ITEM"; OUT=results/external_$ITEM ;;
+          esac
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+      - name: Publish to the amendment1-results branch
+        env:
+          ITEM: ${{ matrix.item }}
+        run: |
+          DEST="${{ inputs.stage }}/$ITEM"
+          mkdir -p /tmp/out && cp -r "$OUT"/. /tmp/out/
+          printf '{"commit": "%s", "run_id": "%s", "stage": "%s", "item": "%s"}\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ inputs.stage }}" "$ITEM" > /tmp/out/provenance.json
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8; do
+            rm -rf /tmp/pub
+            if git fetch -q origin amendment1-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B amendment1-results
+            else
+              git worktree add -q --orphan -b amendment1-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp -r /tmp/out/. "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "Amendment 1 results: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin amendment1-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D amendment1-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

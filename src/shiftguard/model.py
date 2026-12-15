@@ -138,28 +138,65 @@ class DeployedModel:
         return d
 
 
+def expected_error(model, p: np.ndarray) -> float:
+    """Label-free estimate of the auto-decision error rate from calibrated probabilities: an
+    image decided "defect" is wrong with probability 1 - p, one decided "normal" with p.
+    Reviewed images are not auto-decided. Used by the budget-aware rule (Amendment 1)."""
+    d = model.decide(p)
+    auto = d != "review"
+    if not auto.any():
+        return 0.0
+    wrong = np.where(d == "defect", 1.0 - p, p)
+    return float(wrong[auto].mean())
+
+
 def calibrated_deployable(
-    X_tr, y_tr, X_val, y_val, backbone: str, mcfg: dict, seed: int, version: str, review_rate=None, sample_weight=None
+    X_tr,
+    y_tr,
+    X_val,
+    y_val,
+    backbone: str,
+    mcfg: dict,
+    seed: int,
+    version: str,
+    review_rate=None,
+    sample_weight=None,
+    X_base=None,
+    y_base=None,
 ):
     """The one recipe used everywhere a model is deployed (initial champion, retrained
     candidates, registry, API): fit the head on the training rows, Platt-calibrate it on the
-    clean validation (golden) images, then pick the threshold and review band on those same
-    images. The training rows never pick the threshold."""
+    calibration images (X_val), then pick the threshold and review band on those same images.
+    The training rows never pick the threshold.
+
+    Amendment 1: when X_base / y_base (the golden-gate images) are given, the baseline metrics
+    that the controller and the gate compare against are measured there, on images that neither
+    fitted, calibrated nor thresholded the model."""
     head = fit_head(X_tr, y_tr, mcfg["pca_components"], mcfg["C"], seed, sample_weight=sample_weight)
     cal = calibrate(head, X_val, y_val)
     rr = mcfg["review_rate"] if review_rate is None else review_rate
-    return build_deployable(cal, X_val, y_val, backbone, rr, version)
+    return build_deployable(cal, X_val, y_val, backbone, rr, version, X_base, y_base)
 
 
-def build_deployable(head, X_val, y_val, backbone: str, review_rate: float, version: str = "unregistered"):
+def build_deployable(
+    head, X_val, y_val, backbone: str, review_rate: float, version: str = "unregistered", X_base=None, y_base=None
+):
     p = head.predict_proba(X_val)[:, 1]
     thr = youden_threshold(y_val, p)
     margin = float(np.quantile(np.abs(p - thr), review_rate)) if review_rate > 0 else 0.0
     m = DeployedModel(head, thr, margin, backbone, version)
     base = metrics(y_val, p, thr)
     base["balanced_acc_insample"], base["f1_insample"] = base["balanced_acc"], base["f1"]
-    if np.bincount(np.asarray(y_val), minlength=2).min() >= 5:
-        base.update(oof_threshold_metrics(np.asarray(y_val), p))
-    base["review_rate"] = float((m.decide(p) == "review").mean())
+    if X_base is not None:
+        pb = head.predict_proba(X_base)[:, 1]
+        base.update({k: v for k, v in metrics(y_base, pb, thr).items()})
+        base["baseline_source"] = "golden_gate"
+        base["review_rate"] = float((m.decide(pb) == "review").mean())
+        base["expected_error"] = expected_error(m, pb)
+    else:
+        if np.bincount(np.asarray(y_val), minlength=2).min() >= 5:
+            base.update(oof_threshold_metrics(np.asarray(y_val), p))
+        base["review_rate"] = float((m.decide(p) == "review").mean())
+        base["expected_error"] = expected_error(m, p)
     m.baseline = base
     return m

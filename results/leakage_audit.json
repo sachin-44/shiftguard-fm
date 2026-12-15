@@ -172,6 +172,176 @@
       "cross_split_near_duplicates": 0,
       "near_duplicate_examples": []
     },
+    "seed_400": {
+      "split_sizes": {
+        "train": 1885,
+        "val": 705,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_401": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_402": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_403": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_404": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_405": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_406": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_407": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_408": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_409": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
     "seed_100": {
       "split_sizes": {
         "train": 1884,

@@ -1,5 +1,13 @@
 # Pre-registration of the confirmatory run
 
+> **Provenance.** This file was committed in `5348459` on 2026-12-14 18:05 UTC (tag `prereg-v1`).
+> The thresholds were frozen from the tuning seeds in `8a1e8d6` (18:29 UTC), and the results on
+> seeds 300-309 were committed in `72f3ea7` (20:04 UTC, tag `confirmatory-v1`); `git log` shows
+> the order. A source zip has no `.git` folder, so check this against the public repository
+> (https://github.com/sachin-44/shiftguard-fm). The plan below is unchanged. Changes made after
+> two reviews are declared separately, before any new run, in [`AMENDMENT_1.md`](AMENDMENT_1.md)
+> (tag `amendment-1`); the results of this plan stay reported next to the amended ones.
+
 Written and committed **before** the confirmatory run, and before any model, policy or
 feature extractor was run on the new seeds or the three new shift families below. The git
 history shows this file landing before any result file produced from seeds 300 to 309.

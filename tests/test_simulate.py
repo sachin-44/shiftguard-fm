@@ -2,10 +2,9 @@
 
 import numpy as np
 
+from shiftguard import controller as C
 from shiftguard.config import load_params
-from shiftguard.drift import DriftMonitor
-from shiftguard.model import calibrated_deployable
-from shiftguard.simulate import SCENARIOS, World, make_stream, run_policy
+from shiftguard.simulate import POLICIES, SCENARIOS, Faulty, _Cycler, _finish_world, make_stream, run_policy, run_seed
 
 
 def world():
@@ -21,12 +20,11 @@ def world():
     F["lens_dirt"] = base * 0.9 - 0.5
     split = rng.choice(["train", "val", "test", "stream"], n, p=[0.4, 0.15, 0.15, 0.3])
     idx = {s: np.nonzero(split == s)[0] for s in ("train", "val", "test", "stream")}
-    mcfg = {**p["model"], "pca_components": 16}
-    champ = calibrated_deployable(
-        F["clean"][idx["train"]], y[idx["train"]], F["clean"][idx["val"]], y[idx["val"]], "synthetic", mcfg, 0, "v1"
-    )
-    mon = DriftMonitor(10, 0.05, 0.5, 0).fit(F["clean"][idx["train"]])
-    return World(F, y, idx, champ, mon, p)
+    half = rng.random(len(idx["val"])) < 0.5
+    idx["val_cal"], idx["val_gate"] = idx["val"][half], idx["val"][~half]
+    p["model"] = {**p["model"], "pca_components": 16}
+    p["controller"] = {**p["controller"], "drift_pcs": 10}
+    return _finish_world(F, y, idx, p, "synthetic", 0)
 
 
 def test_every_scenario_and_policy_runs():
@@ -59,3 +57,47 @@ def test_every_deployed_model_is_calibrated_and_labels_are_counted():
     sg, _ = run_policy(w, stream, "blur", "shiftguard", 0)
     # INVESTIGATE buys extra verified labels; the cost is counted, never hidden
     assert sg["verified_labels"] >= st["verified_labels"]
+
+
+def test_new_policies_run_and_matched_baselines_get_shiftguards_label_rate(monkeypatch):
+    w = world()
+    import shiftguard.simulate as S
+
+    monkeypatch.setattr(S, "build_world", lambda *a, **k: w)
+    rows, _ = run_seed(w.p, "synthetic", 0, scenarios=["blur", "failed_update"], policies=POLICIES)
+    got = {(r["scenario"], r["policy"]) for r in rows}
+    assert got == {(sc, pol) for sc in ("blur", "failed_update") for pol in POLICIES}
+    for sc in ("blur", "failed_update"):
+        sg = next(r for r in rows if r["scenario"] == sc and r["policy"] == "shiftguard")
+        for r in rows:
+            assert 0 < r["distinct_image_share"] <= 1
+            assert np.isfinite(r["operational_cost"])
+            if r["scenario"] == sc and r["policy"].endswith("_m"):
+                assert abs(r["label_rate"] - min(1.0, sg["verified_labels"] / 600)) < 1e-9
+
+
+def test_stream_draws_without_replacement_until_the_pool_is_used_up():
+    c = _Cycler(np.arange(10), np.random.default_rng(0))
+    first = c.take(10)
+    assert sorted(first) == list(range(10))
+    assert len(c.take(5)) == 5
+
+
+def test_label_noise_check_fails_closed():
+    assert C.noise_too_high(float("nan"), 0.2)
+    assert not C.noise_too_high(0.1, 0.2)
+
+
+def test_artifact_parity_blocks_a_packaging_fault():
+    w = world()
+    X = w.golden[0]
+
+    class Broken:  # a serving artifact whose scores come out inverted
+        threshold = w.champion.threshold
+
+        def proba(self, X):
+            return 1 - w.champion.proba(X)
+
+    assert C.artifact_parity(w.champion, w.champion, X, 0.99)["passed"]
+    assert C.artifact_parity(w.champion, Faulty(w.champion), X, 0.0)["agreement"] <= 1.0
+    assert not C.artifact_parity(w.champion, Broken(), X, 0.99)["passed"]
