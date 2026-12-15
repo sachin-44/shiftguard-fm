@@ -3,7 +3,9 @@
 1. Registers the initial champion as version 1, alias `champion`. It is built by
    simulate.build_world with the same calibrated recipe as E4 (Platt scaling on the clean
    validation images), so the registered, replayed and served models are all calibrated.
-2. Replays the `failed_update` scenario (first evaluation seed) with the ShiftGuard controller. Every
+2. Replays the `failed_update` scenario with the ShiftGuard controller on the demo seed chosen by
+   the rule declared in docs/AMENDMENT_1.md (section 7): the first confirmatory seed, in order, on
+   which ShiftGuard both promotes and rolls back (else the first with a promotion). Every
    promotion registers a new version and moves `champion`; a blocked candidate is logged
    but never registered; a rollback moves `champion` back to the previous version.
 3. Writes results/registry_log.json and exports the final champion to
@@ -47,7 +49,9 @@ def register(model, name: str, tags: dict, client: MlflowClient) -> str:
         f = Path(d) / "deployed_model.joblib"
         joblib.dump(model, f)
         mlflow.log_params({"backbone": model.backbone, "threshold": model.threshold, "margin": model.margin})
-        mlflow.log_metrics({f"val_{k}": float(v) for k, v in model.baseline.items()})
+        mlflow.log_metrics(
+            {f"val_{k}": float(v) for k, v in model.baseline.items() if isinstance(v, (int, float, np.number))}
+        )
         mlflow.pyfunc.log_model(
             name="model",
             python_model=ShiftGuardPyfunc(),
@@ -116,6 +120,25 @@ def export_snapshot(client, name: str, out) -> dict:
     return snap
 
 
+def demo_seed(p: dict) -> tuple[int, str]:
+    """Amendment 1, section 7: the first confirmatory seed on which shiftguard in failed_update
+    both promotes and rolls back; else the first with a promotion; else the first seed."""
+    import pandas as pd
+
+    f = path("results", "stream", "stream_runs.csv")
+    if f.exists():
+        r = pd.read_csv(f)
+        r = r[(r.scenario == "failed_update") & (r.policy == "shiftguard") & r.seed.isin(p["seeds"])]
+        r = r.set_index("seed").reindex([s for s in p["seeds"] if s in set(r.seed)])
+        both = r[(r.promotions > 0) & (r.rollbacks > 0)]
+        if len(both):
+            return int(both.index[0]), "first seed with a promotion and a rollback"
+        some = r[r.promotions > 0]
+        if len(some):
+            return int(some.index[0]), "no seed had both; first seed with a promotion"
+    return int(p["seeds"][0]), "no promotion on any seed; first seed"
+
+
 def main() -> None:
     p = frozen_params(load_params())
     name = p["mlflow"]["model_name"]
@@ -123,7 +146,7 @@ def main() -> None:
     mlflow.set_experiment("registry")
     client = MlflowClient()
     backbone = available_backbone(p)
-    seed = p["seeds"][0]
+    seed, why = demo_seed(p)
     world = build_world(p, backbone, seed)
     log: list[dict] = []
     versions: dict[str, str] = {}
@@ -148,6 +171,8 @@ def main() -> None:
     out = {
         "model_name": name,
         "backbone": backbone,
+        "seed": seed,
+        "seed_rule": why,
         "final_champion_version": final.version,
         "events": log,
         "summary": summary,
@@ -156,18 +181,17 @@ def main() -> None:
     final_model = mlflow.pyfunc.load_model(f"models:/{name}@champion").unwrap_python_model().model
     joblib.dump(final_model, path("models", "champion.joblib"))
     joblib.dump(world.monitor, path("models", "drift_monitor.joblib"))
-    # Release fixture for the CI gate: the GOLDEN set, i.e. the clean VALIDATION images of the
-    # first confirmatory seed (the same set the promotion gate uses). The test split is never
-    # exported, so CI never looks at test data. Thresholds and calibration were set on these
-    # images, so the gate is a regression guard against a broken model, not an estimate.
-    va = world.idx["val"]
+    # Release fixture for the CI gate: the GOLDEN-GATE half of validation of the demo seed (the
+    # set the promotion gate uses). Amendment 1: no model was fit, calibrated or thresholded on
+    # these images, and the test split is never exported, so CI never looks at test data.
+    va = world.idx["val_gate"]
     np.savez_compressed(
         path("tests", "fixtures", "golden.npz"),
         X=world.F["clean"][va].astype(np.float32),
         y=world.y[va],
         backbone=backbone,
         seed=seed,
-        split="val",
+        split="val_gate",
     )
     # One real golden image (already 224x224, lossless PNG) and its published feature row, so the
     # Docker smoke test can check that /predict on the image matches /predict/features on the row.

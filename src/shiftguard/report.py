@@ -1,6 +1,13 @@
 """Stage `report`: turn the result files into the Markdown tables used by the README and report.
 
 Every number in docs/RESULTS.md is read from a file the pipeline wrote; nothing is typed by hand.
+
+Two runs are reported side by side and neither replaces the other:
+  - Amendment 1 (docs/AMENDMENT_1.md): seeds 400-409, the declared operational cost, the new
+    baselines, sg_budget, leave-one-category-out and MVTec AD 2. Read from
+    results/amendment1/analysis.json, results/stream/, results/loco/ and results/external/.
+  - v1 (docs/PREREGISTRATION.md): seeds 300-309, kept exactly as first reported. Read from the
+    archive in results/v1/ with the v1 cost (no price on labels or reviews).
 """
 
 from __future__ import annotations
@@ -43,9 +50,14 @@ NAMES = {
 }
 
 
-def per_seed_totals(runs: pd.DataFrame, scenarios: list[str], p: dict) -> pd.DataFrame:
-    """One row per (seed, policy): each metric summed over the given scenarios."""
-    w = p["tuning"]["cost"]
+# the v1 cost, as declared in docs/PREREGISTRATION.md (no price on labels or reviews)
+V1_COST = {"decision_error": 1, "harmful_update": 25, "unnecessary_retrain": 10}
+V1 = ("results", "v1")
+
+
+def per_seed_totals(runs: pd.DataFrame, scenarios: list[str], p: dict | None = None) -> pd.DataFrame:
+    """One row per (seed, policy): each metric summed over the given scenarios (v1 cost)."""
+    w = V1_COST
     r = runs[runs.scenario.isin(scenarios)].copy()
     r["cost"] = (
         r.decision_errors * w["decision_error"]
@@ -88,7 +100,7 @@ def confirmatory_section(runs: pd.DataFrame, p: dict) -> list[str]:
     sec = [compare(tot, *c) for c in SECONDARY]
     adj = holm([c["p_value"] for c in sec])
     out = [
-        "## Confirmatory result (pre-registered)",
+        "## v1 confirmatory result (seeds 300-309, kept as first reported)",
         "",
         f"Protocol fixed in docs/PREREGISTRATION.md before the run: {len(seeds)} new seeds "
         f"({', '.join(str(s) for s in seeds)}), the {len(suite)}-scenario suite ({', '.join(suite)}), each metric "
@@ -109,11 +121,12 @@ def confirmatory_section(runs: pd.DataFrame, p: dict) -> list[str]:
         "|---|---|---|---|---|---|---|",
     ]
     out += [_cmp_row(c, a) for c, a in zip(sec, adj, strict=True)]
-    w = p["tuning"]["cost"]
+    w = V1_COST
     out += [
         "",
         f"Total cost = decision errors + {w['harmful_update']} x harmful updates + "
-        f"{w['unnecessary_retrain']} x unneeded retrains (the cost declared for tuning).",
+        f"{w['unnecessary_retrain']} x unneeded retrains (the v1 cost; it put no price on labels or reviews, "
+        "which Amendment 1 corrects).",
         "",
         "Per-seed totals over the suite (mean ± 95% t-interval half-width over seeds). Verified labels "
         "counts every stream item whose ground-truth label the policy received, including the extra "
@@ -143,25 +156,12 @@ def confirmatory_section(runs: pd.DataFrame, p: dict) -> list[str]:
         name = f"**{pol}**" if pol == "shiftguard" else pol
         out.append(f"| {name} | " + " | ".join(cells) + " |")
     out.append("")
-    path("results", "confirmatory.json").write_text(
-        json.dumps(
-            {
-                "seeds": [int(s) for s in seeds],
-                "suite": suite,
-                "primary": prim,
-                "secondary": [
-                    {**c, "p_holm": a, "verdict": _verdict(a, c["mean_diff"])} for c, a in zip(sec, adj, strict=True)
-                ],
-            },
-            indent=2,
-        )
-    )
     return out
 
 
 def exploratory_section(runs: pd.DataFrame, p: dict) -> list[str]:
     out = [
-        "## Exploratory comparisons (no claims)",
+        "## v1 exploratory comparisons (no claims)",
         "",
         "Same paired test and interval, uncorrected p-values. These were not declared as hypotheses; read "
         "them as descriptions, not findings.",
@@ -256,7 +256,7 @@ def _paired(runs: pd.DataFrame, scenario: str, a: str, b: str, col: str) -> tupl
 
 
 def heavy_blur_section(st: pd.DataFrame, p: dict) -> list[str]:
-    runs = pd.read_csv(path("results", "stream", "stream_runs.csv"))
+    runs = pd.read_csv(path(*V1, "stream", "stream_runs.csv"))
     sigma = p["shifts"]["heavy_blur"]["sigma"]
     out = [
         "### heavy_blur (held out from tuning and design)",
@@ -278,14 +278,14 @@ def heavy_blur_section(st: pd.DataFrame, p: dict) -> list[str]:
     return out
 
 
-def check_section(ck: pd.DataFrame, p: dict) -> list[str]:
+def check_section(ck: pd.DataFrame, p: dict, seeds: list[int]) -> list[str]:
     c = p["check"]
     out = [
-        "## Label-quality rule on the new seeds (exploratory)",
+        "## v1 label-quality rule on the v1 confirmatory seeds (exploratory)",
         "",
-        f"Seeds {', '.join(str(s) for s in c['seeds'])} (the confirmatory seeds) and contamination "
-        f"{' and '.join(f'{k:.0%}' for k in c['contamination'])}, fixed before the run; scenario "
-        f"`{c['scenario']}`; thresholds frozen from tuning. Neither the rule nor any threshold was changed "
+        f"Seeds {', '.join(str(s) for s in seeds)} and contamination "
+        f"{' and '.join(f'{k:.0%}' for k in sorted(ck.contamination.unique()))}, fixed before the run; scenario "
+        f"`{c['scenario']}`; v1 thresholds frozen from v1 tuning. Neither the rule nor any threshold was changed "
         "after seeing these results.",
         "",
         "| Flipped labels | Policy | Decision errors | Harmful updates | Unneeded retrains | Blocked | Label alerts |",
@@ -367,193 +367,431 @@ def colab_section() -> list[str]:
     return out
 
 
+AM_NAMES = {**NAMES, "operational_cost": "Operational cost", "reviewed_items": "Reviewed items"}
+AM_ORDER = [
+    "static",
+    "drift_only",
+    "drift_only_m",
+    "drift_gate",
+    "drift_gate_m",
+    "periodic",
+    "periodic_m",
+    "shadow",
+    "shadow_m",
+    "unc_review",
+    "shiftguard",
+    "sg_budget",
+    "sg_no_gate",
+    "sg_no_rollback",
+    "sg_naive_trigger",
+    "sg_no_investigate",
+    "sg_no_abstain",
+    "sg_no_label_check",
+    "sg_no_artifact_check",
+]
+POLICY_NOTES = {
+    "static": "never retrains",
+    "drift_only": "retrains on every drift alarm, promotes without a gate",
+    "drift_gate": "retrains on drift, promotes through the same gate as ShiftGuard",
+    "periodic": "retrains every K batches (K tuned), gated",
+    "shadow": "retrains on drift, runs the candidate in shadow, promotes if it wins on labelled shadow traffic",
+    "unc_review": "never retrains; widens human review when uncertainty rises",
+    "shiftguard": "the decision table R1-R6 with gate, rollback, label check and artifact check",
+    "sg_budget": "ShiftGuard plus the label-budget (value-of-information) rule",
+}
+
+
+def _row(c: dict, unit_word: str = "seeds", verdict_key: str = "verdict") -> str:
+    lab = f"{AM_NAMES.get(c['metric'], c['metric'])}: {c['a']} minus {c['b']}"
+    holm_p = f" {c['p_holm']:.3f} |" if "p_holm" in c else ""
+    v = (c.get(verdict_key) or "").replace("first better", f"{c['a']} better").replace("first worse", f"{c['a']} worse")
+    return (
+        f"| {lab} | {c['mean_diff']:+.2f} | [{c['ci95_low']:+.2f}, {c['ci95_high']:+.2f}] | "
+        f"{c['seeds_first_lower']} lower, {c['seeds_tied']} tied of {c['n_seeds']} {unit_word} | "
+        f"{c['p_value']:.3f} |{holm_p} {v} |"
+    )
+
+
+def _totals_table(means: dict, stds: dict | None, metrics: list[str], order: list[str]) -> list[str]:
+    hdr = "| Policy | " + " | ".join(AM_NAMES.get(m, m) for m in metrics) + " |"
+    out = [hdr, "|---" * (len(metrics) + 1) + "|"]
+    pols = [q for q in order if q in means[metrics[0]]]
+    for pol in pols:
+        cells = []
+        for m in metrics:
+            v = means[m][pol]
+            d = 0 if m in ("verified_labels", "reviewed_items") else 1
+            cells.append(f"{v:.{d}f} ± {stds[m][pol]:.{d}f}" if stds else f"{v:.{d}f}")
+        name = f"**{pol}**" if pol in ("shiftguard", "sg_budget") else pol
+        out.append(f"| {name} | " + " | ".join(cells) + " |")
+    return out
+
+
+def amendment_sections(an: dict, p: dict) -> list[str]:
+    out = []
+    c = p["costs"]
+    cost_txt = (
+        f"Operational cost = {c['decision_error']} x decision errors + {c['harmful_update']} x harmful updates + "
+        f"{c['unnecessary_retrain']} x unneeded retrains + {c['verified_label']} x verified labels + "
+        f"{c['reviewed_item']} x images sent to human review (declared in Amendment 1)."
+    )
+    conf = an.get("confirmatory")
+    if conf:
+        pr = conf["primary"]
+        out += [
+            "## Amendment 1 confirmatory result (VisA, seeds 400-409)",
+            "",
+            f"Declared in docs/AMENDMENT_1.md and pinned before these seeds were run. {len(conf['seeds'])} seeds "
+            f"({', '.join(str(s) for s in conf['seeds'])}), the {len(conf['suite'])}-scenario suite, each metric "
+            "summed over the suite per seed and compared per seed (all policies see the same images). Exact "
+            "two-sided sign-flip test over seeds; 95% percentile bootstrap interval of the mean paired "
+            "difference. Negative differences favour the first policy. Thresholds and K were frozen by tuning "
+            "on separate seeds before this run.",
+            "",
+            cost_txt,
+            "",
+            "**Primary comparison** (one test, alpha 0.05):",
+            "",
+            "| Comparison | Mean difference | 95% interval | Units | p | Verdict |",
+            "|---|---|---|---|---|---|",
+            _row(pr),
+            "",
+            "**Key secondary comparisons** (Holm-corrected as one family of nine; a corrected p of 0.05 or "
+            "more is reported as inconclusive whatever the mean):",
+            "",
+            "| Comparison | Mean difference | 95% interval | Units | p | Holm p | Verdict |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        out += [_row(r) for r in conf["secondary"]]
+        out += [
+            "",
+            "Per-seed totals over the suite, mean ± standard deviation over seeds. `_m` marks a baseline "
+            "whose label rate is matched to ShiftGuard's, so the comparison is not won by buying more labels.",
+            "",
+        ]
+        out += _totals_table(
+            conf["totals_mean"],
+            conf["totals_std"],
+            ["operational_cost", "decision_errors", "harmful_updates", "unnecessary_retrains", "verified_labels"]
+            + ["reviewed_items"],
+            AM_ORDER,
+        )
+        out += ["", "What each baseline does:", ""]
+        out += [f"- `{k}`: {v}" for k, v in POLICY_NOTES.items()]
+        out.append("")
+    if an.get("pareto"):
+        front = [r for r in an["pareto"] if not r["dominated_by"]]
+        out += [
+            "## Trade-off view (Pareto front, exploratory)",
+            "",
+            "No single cost weighting is assumed here. A policy is on the front when no other policy has at "
+            "most its decision errors, harmful updates and verified labels, and strictly fewer of one. Means "
+            "per seed over the suite.",
+            "",
+            "| Policy | Decision errors | Harmful updates | Verified labels | On the front | Dominated by |",
+            "|---|---|---|---|---|---|",
+        ]
+        order = {q: i for i, q in enumerate(AM_ORDER)}
+        for r in sorted(an["pareto"], key=lambda r: order.get(r["policy"], 99)):
+            dom = ", ".join(r["dominated_by"][:4]) + (" ..." if len(r["dominated_by"]) > 4 else "")
+            out.append(
+                f"| {r['policy']} | {r['decision_errors']:.1f} | {r['harmful_updates']:.2f} | "
+                f"{r['verified_labels']:.0f} | {'yes' if not r['dominated_by'] else 'no'} | {dom or '-'} |"
+            )
+        out += ["", f"On the front: {', '.join(r['policy'] for r in front)}.", ""]
+    if an.get("sensitivity"):
+        out += [
+            "## Sensitivity to the price of a human check (exploratory)",
+            "",
+            "Operational cost recomputed with the price of a verified label and of a reviewed image both set "
+            "to each value; other weights unchanged. Uncorrected p-values.",
+            "",
+            "| Price | Comparison | Mean difference | 95% interval | p |",
+            "|---|---|---|---|---|",
+        ]
+        for r in an["sensitivity"]:
+            out.append(
+                f"| {r['price']} | {r['a']} minus {r['b']} | {r['mean_diff']:+.2f} | "
+                f"[{r['ci95_low']:+.2f}, {r['ci95_high']:+.2f}] | {r['p_value']:.3f} |"
+            )
+        out.append("")
+    lo = an.get("loco")
+    if lo:
+        out += [
+            "## Leave-one-category-out (VisA, seeds 400-409)",
+            "",
+            "For each of the six categories the controller and K were re-tuned on the other five (tuning seeds "
+            "only), then run on the held-out category alone. The unit is the category (n = 6), so the smallest "
+            "possible exact p is 2/64 = 0.031; Holm family of three.",
+            "",
+            "| Comparison | Mean difference | 95% interval | Units | p | Holm p | Verdict |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        out += [_row(r, "categories") for r in lo["family"]]
+        pc = pd.DataFrame(lo["per_category"])
+        piv = pc.pivot_table(index="held_out", columns="policy", values="operational_cost")
+        hu = pc.pivot_table(index="held_out", columns="policy", values="harmful_updates")
+        pols = [q for q in AM_ORDER if q in piv.columns]
+        out += [
+            "",
+            "Operational cost per held-out category (mean of per-seed suite totals), and harmful updates in brackets:",
+            "",
+            "| Held-out category | " + " | ".join(pols) + " |",
+            "|---" * (len(pols) + 1) + "|",
+        ]
+        for cat, r in piv.iterrows():
+            out.append(f"| {cat} | " + " | ".join(f"{r[q]:.0f} ({hu.loc[cat, q]:.1f})" for q in pols) + " |")
+        out += ["", "Thresholds chosen in each fold:", ""]
+        for cat, v in sorted(lo["selected"].items()):
+            ctl = ", ".join(f"{k} {val:g}" for k, val in v["controller"].items())
+            out.append(f"- without {cat}: {ctl}; periodic K {v['periodic_every']}")
+        out.append("")
+    ex = an.get("external")
+    if ex:
+        out += [
+            "## External test: MVTec AD 2, real lighting changes (seeds 500-509)",
+            "",
+            "A second dataset with real, photographed lighting changes (not synthetic). The DINOv2 features "
+            "were extracted once and pinned by SHA-256; the controller thresholds are the frozen VisA ones, "
+            "with no tuning on this data. The model on this data is weak (see the limitations), and the "
+            f"shifted pool is small, so images repeat within a stream: on average "
+            f"{ex['distinct_image_share']:.0%} of stream items are distinct images. Scenarios: "
+            f"{', '.join(ex['scenarios'])}. Holm family of three.",
+            "",
+            "| Comparison | Mean difference | 95% interval | Units | p | Holm p | Verdict |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        out += [_row(r) for r in ex["family"]]
+        out += ["", "Per-seed totals over the four scenarios (mean over seeds):", ""]
+        out += _totals_table(
+            ex["totals"],
+            None,
+            ["operational_cost", "decision_errors", "harmful_updates", "unnecessary_retrains", "verified_labels"],
+            AM_ORDER,
+        )
+        ext_sum = path("results", "external", "external_summary.csv")
+        if ext_sum.exists():
+            es = pd.read_csv(ext_sum)
+            pols = [q for q in ["static", "drift_only", "drift_gate", "shiftguard", "sg_budget"] if q in set(es.policy)]
+            for sc in ex["scenarios"]:
+                out += ["", f"### {sc}", "", stream_table(es, sc, pols)]
+        out.append("")
+    return out
+
+
+def tuning_section(p: dict, d: tuple[str, ...], title: str, v1: bool) -> list[str]:
+    sel_path = path(*d, "selected.json")
+    if not sel_path.exists():
+        return []
+    sel = json.loads(sel_path.read_text())
+    if not v1 and "tuning_scenarios" not in sel:
+        return []  # still the v1 tuning output: Amendment 1 tuning has not been committed yet
+    grid = pd.read_csv(path(*d, "grid.csv"))
+    tc = p["tuning"]
+    keys = list(sel["controller"])
+    out = [f"## {title}", ""]
+    if v1:
+        out.append(
+            f"{sel.get('n_configs', len(grid))} settings tried on the v1 tuning seeds with the v1 cost "
+            "(errors + 25 x harmful + 10 x unneeded). Top five:"
+        )
+    else:
+        out.append(
+            f"Tuning seeds {', '.join(str(x) for x in sel['tuning_seeds'])} (other splits and streams than any "
+            f"test seed), scenarios {', '.join(sel['tuning_scenarios'])} with the tuning stream (change at batch "
+            f"{tc['stream']['change_at']}, contamination {tc['stream']['contamination']}). The declared "
+            f"operational cost is minimised over {sel['n_configs']} settings. Edges extended once: "
+            f"{sel['extended_once'] or 'none needed'}. Optimum strictly inside the final grid: "
+            + ", ".join(f"{k} {'yes' if v else 'no'}" for k, v in sel["optimum_interior"].items())
+            + f". Periodic K chosen from {sorted(int(k) for k in sel['periodic_costs'])}: K = {sel['periodic_every']}."
+        )
+    out += ["", "| Rank | " + " | ".join(keys) + " | Mean tuning cost |", "|---" * (len(keys) + 2) + "|"]
+    for i, (_, r) in enumerate(grid.head(5).iterrows(), 1):
+        out.append(f"| {i} | " + " | ".join(f"{r[k]:g}" for k in keys) + f" | {r['cost']:.1f} |")
+    out += ["", "Selected: " + ", ".join(f"{k} = {v:g}" for k, v in sel["controller"].items()), ""]
+    chk = path(*d, "policy_check.csv")
+    if chk.exists() and not v1:
+        pc = pd.read_csv(chk)
+        cols = [c for c in ["cost", "decision_errors", "harmful_updates", "unnecessary_retrains"] if c in pc]
+        cols += [c for c in ["verified_labels", "reviewed_items"] if c in pc]
+        out += [
+            "Frozen settings on the tuning scenarios (mean per tuning seed, summed over tuning scenarios):",
+            "",
+            "| Policy | " + " | ".join(AM_NAMES.get(c, c) if c != "cost" else "Operational cost" for c in cols) + " |",
+            "|---" * (len(cols) + 1) + "|",
+        ]
+        for _, r in pc.iterrows():
+            out.append(f"| {r.policy} | " + " | ".join(f"{r[c]:.1f}" for c in cols) + " |")
+        out.append("")
+    return out
+
+
 def main():
     p = load_params()
-    seeds = p["seeds"]
-    seed_txt = ", ".join(str(s) for s in seeds)
     out = ["# Results", "", "Generated by `python -m shiftguard.report` from the files in `results/`.", ""]
+    an_path = path("results", "amendment1", "analysis.json")
+    an = json.loads(an_path.read_text()) if an_path.exists() else {}
+    v1_runs = pd.read_csv(path(*V1, "stream", "stream_runs.csv"))
+    v1_seeds = sorted(int(s) for s in v1_runs.seed.unique())
     out.append(
-        f"Values are mean ± 95% t-interval half-width over {len(seeds)} confirmatory seeds ({seed_txt}); "
-        "each seed re-splits the data. These seeds and the three new shift families were fixed in "
-        "docs/PREREGISTRATION.md before the run and never used before. Controller settings were chosen on "
-        f"separate tuning seeds ({', '.join(str(s) for s in p['tuning']['seeds'])}) with a different stream "
-        "(see Controller tuning)."
+        "Two runs are reported side by side. **Amendment 1** (docs/AMENDMENT_1.md) answers the external "
+        "reviews: it prices labels and reviews, adds stronger baselines, a label-budget rule, an artifact "
+        f"check, leave-one-category-out and a second dataset, on fresh seeds {p['seeds'][0]}-{p['seeds'][-1]}. "
+        f"**v1** (docs/PREREGISTRATION.md, seeds {v1_seeds[0]}-{v1_seeds[-1]}) is kept exactly as first "
+        "reported, read from the archive in results/v1/. Nothing in v1 was re-run or re-analysed with "
+        "hindsight."
     )
     out.append("")
-    runs_all = pd.read_csv(path("results", "stream", "stream_runs.csv"))
-    out += confirmatory_section(runs_all, p)
-    out += colab_section()
-    out += exploratory_section(runs_all, p)
+    if an:
+        out += amendment_sections(an, p)
+    else:
+        out += ["## Amendment 1", "", "Not run yet: results/amendment1/analysis.json is missing.", ""]
 
+    stream_dir = ("results", "stream")
+    st_path = path(*stream_dir, "stream_summary.csv")
+    am_runs = pd.read_csv(path(*stream_dir, "stream_runs.csv")) if st_path.exists() else None
+    if am_runs is not None and set(am_runs.seed.unique()) <= set(p["seeds"]):
+        st = pd.read_csv(st_path)
+        backbone = path(*stream_dir, "backbone.txt").read_text().strip()
+        out += [
+            f"## Amendment 1 production replay per scenario (backbone: {backbone})",
+            "",
+            "Mean ± 95% t-interval half-width over seeds 400-409. Decision errors = wrong automatic "
+            "accept/reject decisions over the 24-batch stream (600 parts). Bal. acc. after change = balanced "
+            "accuracy of the serving model on the held-out test split under the batch's conditions. Harmful "
+            "update = a promotion that lowered that accuracy by more than 0.02.",
+            "",
+        ]
+        main_pol = ["static", "drift_only", "drift_gate_m", "periodic_m", "shadow_m", "unc_review"]
+        main_pol += ["shiftguard", "sg_budget"]
+        for sc in [s for s in SUITE if s in set(st.scenario)]:
+            out += [f"### {sc}", "", stream_table(st, sc, main_pol), ""]
+        out += ["### Ablations on failed_update and contaminated", ""]
+        abl = ["shiftguard"] + [q for q in AM_ORDER if q.startswith("sg_no") or q == "sg_naive_trigger"]
+        for sc in ["failed_update", "contaminated"]:
+            out += [f"#### {sc}", "", stream_table(st, sc, abl), ""]
+
+    out += tuning_section(p, ("results", "tuning"), "Amendment 1 controller tuning", v1=False)
+
+    # ---- v1, kept as reported
+    out += [
+        "---",
+        "",
+        "# v1 results (seeds 300-309), kept as first reported",
+        "",
+        "Read from results/v1/. Cost here is the v1 cost (no price on labels or reviews). These numbers "
+        "were produced before Amendment 1 and are not updated by it.",
+        "",
+    ]
+    out += confirmatory_section(v1_runs, p)
+    out += colab_section()
+    out += exploratory_section(v1_runs, p)
+    out += tuning_section(p, (*V1, "tuning"), "v1 controller tuning", v1=True)
+    v1_st = pd.read_csv(path(*V1, "stream", "stream_summary.csv"))
+    out += ["## v1 production replay per scenario", ""]
+    for sc in SCENARIO_ORDER:
+        out += [f"### {sc}", "", stream_table(v1_st, sc, ["static", "drift_only", "shiftguard"]), ""]
+    if "heavy_blur" in set(v1_st.scenario):
+        out += heavy_blur_section(v1_st, p)
+    for sc in [s for s in NEW_FAMILIES if s in set(v1_st.scenario)]:
+        out += [f"### {sc} (new shift family, pre-registered)", "", stream_table(v1_st, sc, POLICY_ORDER), ""]
+    v1_chk = path(*V1, "check", "check_summary.csv")
+    if v1_chk.exists():
+        ck_seeds = sorted(int(s) for s in pd.read_csv(path(*V1, "check", "check_runs.csv")).seed.unique())
+        out += check_section(pd.read_csv(v1_chk), p, ck_seeds)
+
+    # ---- shared sections
+    out += ["---", "", "# Data, offline baselines, registry, monitoring, latency", ""]
     audit = json.loads(path("results", "leakage_audit.json").read_text())
-    s0 = audit["seeds"][f"seed_{seeds[0]}"]
+    s0 = audit["seeds"][f"seed_{p['seeds'][0]}"]
     out += [
         "## Data and leakage audit",
         "",
         f"- Images: {audit['n_images']} (VisA "
         + ", ".join(p["data"]["categories"])
-        + "); split per seed: "
+        + f"); split for seed {p['seeds'][0]}: "
         + ", ".join(f"{k} {v}" for k, v in s0["split_sizes"].items()),
         "- Defects per split: " + ", ".join(f"{k} {v}" for k, v in s0["defects_per_split"].items()),
-        f"- Near-duplicate rule: {audit['near_duplicate_rule']}; cross-split exact duplicates: "
-        + ", ".join(str(audit["seeds"][s]["cross_split_exact_duplicates"]) for s in audit["seeds"])
-        + "; cross-split near duplicates: "
-        + ", ".join(str(audit["seeds"][s]["cross_split_near_duplicates"]) for s in audit["seeds"])
-        + " (one value per seed: "
-        + ", ".join(k.replace("seed_", "") for k in audit["seeds"])
-        + "; confirmatory and tuning seeds)",
+        f"- Near-duplicate rule: {audit['near_duplicate_rule']}; cross-split exact duplicates, all seeds: "
+        f"{sum(int(v['cross_split_exact_duplicates']) for v in audit['seeds'].values())}; cross-split near "
+        f"duplicates, all seeds: {sum(int(v['cross_split_near_duplicates']) for v in audit['seeds'].values())} "
+        f"({len(audit['seeds'])} seeds checked)",
         "",
     ]
-
     off = pd.read_csv(path("results", "offline_summary.csv"))
     out += ["## Offline baselines (E1-E4): test split under each condition", "", offline_table(off), ""]
 
-    sel_path = path("results", "tuning", "selected.json")
-    if sel_path.exists():
-        sel = json.loads(sel_path.read_text())
-        grid = pd.read_csv(path("results", "tuning", "grid.csv"))
-        tc = p["tuning"]
+    reg_path = path("results", "registry_log.json")
+    if reg_path.exists():
+        reg = json.loads(reg_path.read_text())
         out += [
-            "## Controller tuning (separate seeds and stream settings)",
+            f"## Model registry replay (failed_update, seed {reg.get('seed', p['seeds'][0])})",
             "",
-            f"Settings were picked on tuning seeds {', '.join(str(x) for x in tc['seeds'])} "
-            f"(different data splits from the test seeds), with a different stream: change at batch "
-            f"{tc['stream']['change_at']} instead of {p['stream']['change_at']}, label contamination "
-            f"{tc['stream']['contamination']} instead of {p['stream']['contamination']}, defect rate after the "
-            f"prevalence change {tc['stream']['high_defect_rate']} instead of {p['stream']['high_defect_rate']}. "
-            f"Cost = decision errors + {tc['cost']['harmful_update']} x harmful updates + "
-            f"{tc['cost']['unnecessary_retrain']} x unneeded retrains, summed over the six scenarios. "
-            f"{sel['n_configs']} settings were tried; the cheapest was frozen and only then run on the "
-            "confirmatory seeds. Honest history: the six main scenarios and the earlier test seeds (0 to 4) were "
-            "seen while the controller rules were developed, so they are not clean test data. That is why the "
-            "confirmatory run uses new seeds and three shift families no model or decision had seen.",
+            f"Seed rule: {reg.get('seed_rule', 'first confirmatory seed')}.",
             "",
-            "| Rank | " + " | ".join(k for k in sel["controller"]) + " | Mean tuning cost |",
-            "|---" * (len(sel["controller"]) + 2) + "|",
         ]
-        for i, (_, r) in enumerate(grid.head(5).iterrows(), 1):
-            vals = " | ".join(str(r[k]) for k in sel["controller"])
-            out.append(f"| {i} | {vals} | {r['cost']:.1f} |")
-        out += ["", "Selected: " + ", ".join(f"{k} = {v}" for k, v in sel["controller"].items()), ""]
-        chk = path("results", "tuning", "policy_check.csv")
-        if chk.exists():
-            pc = pd.read_csv(chk)
-            out += [
-                "Check of the label-quality rule (R2) on the tuning scenarios, frozen thresholds, mean over "
-                "tuning seeds:",
-                "",
-                "| Policy | Decision errors (6 scenarios) | Harmful updates | Unneeded retrains | "
-                "Contaminated: errors | Contaminated: harmful | Contaminated: unneeded retrains | "
-                "Contaminated: blocked |",
-                "|---" * 8 + "|",
-            ]
-            for _, r in pc.iterrows():
-                name = f"**{r.policy}**" if r.policy == "shiftguard" else r.policy
-                out.append(
-                    f"| {name} | {r.decision_errors:.1f} | {r.harmful_updates:.2f} | {r.unnecessary_retrains:.2f} | "
-                    f"{r.contaminated_decision_errors:.1f} | {r.contaminated_harmful_updates:.2f} | "
-                    f"{r.contaminated_unnecessary_retrains:.2f} | {r.contaminated_blocked:.2f} |"
+        for e in reg["events"]:
+            when = "start" if e.get("t") is None else f"batch {e['t']}"
+            if e["event"] == "rollback":
+                line = (
+                    f"- {when}: rollback {e['from']} -> {e['to']} (champion alias back on registry version "
+                    f"{e['registry_version']})"
                 )
-            out.append("")
+            elif e["event"] == "block":
+                failed = [k for k, ok in e["gate"]["checks"].items() if not ok]
+                line = f"- {when}: gate blocked {e['model']} (failed: {', '.join(failed)})"
+            else:
+                art = e.get("deployed_artifact")
+                extra = f", deployed artifact {art}" if art and art != e["model"] else ""
+                line = f"- {when}: {e['event']} {e['model']} (registry version {e.get('registry_version')}{extra})"
+            out.append(line)
+        out += [f"- final champion: version {reg['final_champion_version']}", ""]
 
-    st = pd.read_csv(path("results", "stream", "stream_summary.csv"))
-    backbone = path("results", "stream", "backbone.txt").read_text().strip()
-    out += [f"## Production replay (E5-E8), backbone: {backbone}", ""]
-    out += [
-        "Decision errors = wrong automatic accept/reject decisions over the 24-batch stream (600 parts). "
-        "Bal. acc. after change = balanced accuracy of whichever model is serving, measured on the held-out "
-        "test split under the batch's conditions (scoring only). Harmful update = a promotion that lowered "
-        "that accuracy by more than 0.02.",
-        "",
-    ]
-    main_pol = ["static", "drift_only", "shiftguard"]
-    for sc in SCENARIO_ORDER:
-        out += [f"### {sc}", "", stream_table(st, sc, main_pol), ""]
-    if "heavy_blur" in set(st.scenario):
-        out += heavy_blur_section(st, p)
-    for sc in [s for s in NEW_FAMILIES if s in set(st.scenario)]:
-        out += [f"### {sc} (new shift family, pre-registered)", "", stream_table(st, sc, POLICY_ORDER), ""]
-    out += ["## Ablations (E7)", ""]
-    for sc in ["lighting", "blur", "contaminated", "failed_update", "heavy_blur"]:
-        out += [f"### {sc}", "", stream_table(st, sc, POLICY_ORDER), ""]
-
-    tot_pol = [q for q in POLICY_ORDER if q in set(st.policy)]
-    totals = (
-        st[st.policy.isin(tot_pol) & st.scenario.isin(SCENARIO_ORDER)]
-        .groupby("policy")[["harmful_updates", "unnecessary_retrains", "decision_errors"]]
-        .sum()
-        .reindex(tot_pol)
-    )
-    out += [
-        "## Totals across the six main scenarios (exploratory; sum of per-scenario means)",
-        "",
-        "| Policy | Harmful updates | Unneeded retrains | Decision errors |",
-        "|---|---|---|---|",
-    ]
-    for pol, r in totals.iterrows():
-        name = f"**{pol}**" if pol == "shiftguard" else pol
-        out.append(f"| {name} | {r.harmful_updates:.2f} | {r.unnecessary_retrains:.2f} | {r.decision_errors:.1f} |")
-    out.append("")
-
-    chk = path("results", "check", "check_summary.csv")
-    if chk.exists():
-        out += check_section(pd.read_csv(chk), p)
-
-    reg = json.loads(path("results", "registry_log.json").read_text())
-    out += [f"## Model registry replay (failed_update, seed {p['seeds'][0]})", ""]
-    for e in reg["events"]:
-        when = "start" if e.get("t") is None else f"batch {e['t']}"
-        if e["event"] == "rollback":
-            line = f"- {when}: rollback {e['from']} -> {e['to']} (champion alias back on registry version {e['registry_version']})"
-        elif e["event"] == "block":
-            failed = [k for k, ok in e["gate"]["checks"].items() if not ok]
-            line = f"- {when}: gate blocked {e['model']} (failed: {', '.join(failed)})"
-        else:
-            art = e.get("deployed_artifact")
-            extra = f", deployed artifact {art}" if art and art != e["model"] else ""
-            line = f"- {when}: {e['event']} {e['model']} (registry version {e.get('registry_version')}{extra})"
-        out.append(line)
-    out += [f"- final champion: version {reg['final_champion_version']}", ""]
-
-    mon = json.loads(path("results", "monitoring_summary.json").read_text())
-    big_key = next(
-        (k for k in next(iter(mon["variants"].values())) if k.startswith("windows_flagged_by_evidently_")), None
-    )
-    big_n = big_key.split("_")[-2] if big_key else None
-    hdr = "| Condition | Drift share, whole stream | Mean drift share, one window | Windows flagged (Evidently) | Windows flagged (controller) |"
-    if big_key:
-        hdr += f" Windows of {big_n} images flagged |"
-    out += [
-        "## Evidently cross-check",
-        "",
-        f"Rule (same in Evidently and the controller): {mon.get('rule', 'KS test per PCA column')}. "
-        f"A window is {mon['window_size']} images (4 batches); 20 random windows per condition.",
-        "",
-        hdr,
-        "|---" * (hdr.count("|") - 1) + "|",
-    ]
-    for v, d in mon["variants"].items():
-        row = (
-            f"| {v} | {d['evidently_drift_share_full_stream']:.2f} | {d.get('mean_window_drift_share', float('nan')):.2f} | "
-            f"{d['windows_flagged_by_evidently']:.2f} | {d.get('windows_flagged_by_controller', float('nan')):.2f} |"
-        )
+    mon_path = path("results", "monitoring_summary.json")
+    if mon_path.exists():
+        mon = json.loads(mon_path.read_text())
+        first = next(iter(mon["variants"].values()))
+        big_key = next((k for k in first if k.startswith("windows_flagged_by_evidently_")), None)
+        has_dc = "mean_domain_auc" in first
+        hdr = "| Condition | Drift share, whole stream | Windows flagged (Evidently) | Windows flagged (controller) |"
         if big_key:
-            row += f" {d[big_key]:.2f} |"
-        out.append(row)
-    out += [
-        "",
-        f"Agreement between Evidently and the controller's drift test: {mon['evidently_vs_controller_agreement']:.2f}. "
-        "This agreement is by construction: both apply the same per-column KS test and the same 50% share rule "
-        "to the same PCA columns, so it checks the implementation, not that the drift rule is right.",
-        "",
-        "How to read this table: the KS test's power depends on sample size. The whole-stream column uses "
-        "every stream image, so it shows the most a shift can move; a 100-image window has far fewer images, "
-        "so the same shift crosses p < 0.05 on fewer columns. A shift that stays under the 50% rule even on "
-        "the whole stream (as dimmer lighting does here) is too weak for this drift rule at any window size. "
-        "This is a deliberate trade: a short window reacts within 4 batches but misses weak shifts. Weak "
-        "shifts that do hurt accuracy are still caught by the controller's label-based performance check.",
-        "",
-    ]
+            hdr += f" {big_key.split('_')[-2]}-image windows flagged |"
+        if has_dc:
+            hdr += " Domain-classifier AUC | Windows flagged (domain classifier) |"
+        out += [
+            "## Drift monitoring: consistency check and independent check",
+            "",
+            f"KS share rule (controller and Evidently): {mon.get('rule', 'KS test per PCA column')}. A window is "
+            f"{mon['window_size']} images (4 batches); 20 random windows per condition.",
+            "",
+            hdr,
+            "|---" * (hdr.count("|") - 1) + "|",
+        ]
+        for v, d in mon["variants"].items():
+            row = (
+                f"| {v} | {d['evidently_drift_share_full_stream']:.2f} | {d['windows_flagged_by_evidently']:.2f} | "
+                f"{d.get('windows_flagged_by_controller', float('nan')):.2f} |"
+            )
+            if big_key:
+                row += f" {d[big_key]:.2f} |"
+            if has_dc:
+                row += f" {d['mean_domain_auc']:.2f} | {d['windows_flagged_by_domain_classifier']:.2f} |"
+            out.append(row)
+        out += [
+            "",
+            f"Evidently vs controller: {mon['evidently_vs_controller_agreement']:.2f} agreement. This is a "
+            "consistency check only: both apply the same KS test and the same 50% share rule to the same PCA "
+            "columns, so it checks the implementation, not the drift rule.",
+        ]
+        if has_dc:
+            out += [
+                "",
+                f"Independent check (Amendment 1): {mon['domain_classifier_rule']}, reference = a same-size "
+                "sample of training images. Agreement with the controller's drift flag: "
+                f"{mon['domain_classifier_vs_controller_agreement']:.2f}. This uses all 768 dimensions and a "
+                "different test, so agreement here is evidence about the drift rule, not just the code.",
+            ]
+        out.append("")
 
     for fname, title in (
         ("latency_runner.json", "Latency on the GitHub Actions runner (pretrained DINOv2 weights)"),
