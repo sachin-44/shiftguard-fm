@@ -1,0 +1,31 @@
+name: mvtec2-inspect
+
+# Lists the folder layout and image counts of MVTec AD 2 categories (no features, no results).
+# Used once to write the external-evaluation plan before any feature or result exists.
+
+on:
+  workflow_dispatch:
+    inputs:
+      categories:
+        description: "space-separated MVTec AD 2 categories"
+        required: true
+        default: "fruit_jelly vial sheet_metal can wallplugs"
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and list
+        run: |
+          for c in ${{ inputs.categories }}; do
+            echo "=== $c"
+            curl -sSfL -o /tmp/$c.tar.gz "https://mvtec-datasets.com/datasets/mvtec_ad2/$c.tar.gz" || { echo "download failed for $c"; continue; }
+            ls -l /tmp/$c.tar.gz
+            tar -tzf /tmp/$c.tar.gz > /tmp/$c.list
+            grep -v '/$' /tmp/$c.list | sed -E 's#/[^/]+$##' | sort | uniq -c
+            echo "--- sample names"
+            grep -v '/$' /tmp/$c.list | grep -E 'test_public|validation' | awk 'NR%15==1' | head -40
+            grep -v '/$' /tmp/$c.list | grep -v -E '\.(png|jpg|tiff?)$' | head
+            rm -f /tmp/$c.tar.gz
+          done
+          df -h /
