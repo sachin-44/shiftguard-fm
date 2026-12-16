@@ -1,0 +1,72 @@
+{
+ "confirm/siglip_vitb16-700": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-700",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-701": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-701",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-702": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-702",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-703": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-703",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-704": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-704",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-705": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-705",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-706": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-706",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-707": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-707",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-708": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-708",
+  "backbone": "siglip_vitb16"
+ },
+ "confirm/siglip_vitb16-709": {
+  "commit": "428fdab456d756acfe32a779ce1aa4bd90c865f4",
+  "run_id": "49910160974",
+  "stage": "confirm",
+  "item": "siglip_vitb16-709",
+  "backbone": "siglip_vitb16"
+ }
+}

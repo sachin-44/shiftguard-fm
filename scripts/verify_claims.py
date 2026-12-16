@@ -45,6 +45,8 @@ def normalise(text: str) -> str:
 
 
 def fmt(value, spec: str) -> str:
+    if spec.startswith("abs:"):  # magnitude only, for prose such as "17.8 less" or "6.6 fewer"
+        return fmt(abs(value), spec[4:])
     if spec == "p":  # p-values as written in the documents: three decimals, no leading zero
         return f"{value:.3f}"[1:] if value < 1 else "1.000"
     if spec == "p0":

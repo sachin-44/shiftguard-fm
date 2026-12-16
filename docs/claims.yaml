@@ -1,6 +1,7 @@
 # Every headline number in the paper and the reports, with the result file it comes from.
 # Checked by `python scripts/verify_claims.py` (also `make verify` and CI).
-# fmt: a Python format spec, or "p" (three decimals, no leading zero) / "p0" (three decimals).
+# fmt: a Python format spec, or "p" (three decimals, no leading zero) / "p0" (three decimals);
+# prefix "abs:" to compare the magnitude only (prose such as "17.8 less").
 - id: a1_primary_harmful
   file: results/amendment1/analysis.json
   path: confirmatory.primary.mean_diff
@@ -95,3 +96,473 @@
   fmt: "{:.2f}"
   text: "0.25"
   in: [docs/paper/conference/retrain_or_refrain.tex]
+# Amendments 3 and 4 (ICLR-format paper and reviewer-objection list)
+- id: a3_primary
+  file: results/amendment3/analysis.json
+  path: primary.mean_diff
+  text: '-17.8'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_primary_ci_low
+  file: results/amendment3/analysis.json
+  path: primary.ci95_low
+  text: '-25.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_primary_ci_high
+  file: results/amendment3/analysis.json
+  path: primary.ci95_high
+  text: '-9.5'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_primary_p
+  file: results/amendment3/analysis.json
+  path: primary.p_value
+  fmt: p0
+  text: '0.006'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_dino_vs_unc
+  file: results/amendment3/analysis.json
+  path: family[part=dinov2_vits14,metric=operational_cost,a=sg_review,b=unc_review].mean_diff
+  text: '3.9'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_dino_vs_unc_holm
+  file: results/amendment3/analysis.json
+  path: family[part=dinov2_vits14,metric=operational_cost,a=sg_review,b=unc_review].p_holm
+  fmt: '{:.3f}'
+  text: '0.625'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_safety
+  file: results/amendment3/analysis.json
+  path: family[part=dinov2_vits14,metric=harmful_updates,a=sg_review,b=shiftguard].mean_diff
+  text: '0.1'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_safety_ci_high
+  file: results/amendment3/analysis.json
+  path: family[part=dinov2_vits14,metric=harmful_updates,a=sg_review,b=shiftguard].ci95_high
+  text: '0.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_ddm
+  file: results/amendment3/analysis.json
+  path: family[part=dinov2_vits14,metric=operational_cost,a=sg_review,b=ddm].mean_diff
+  fmt: abs:{:.1f}
+  text: '243.8'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_clip
+  file: results/amendment3/analysis.json
+  path: family[part=clip_vitb16,metric=operational_cost,a=sg_review,b=static].mean_diff
+  fmt: abs:{:.1f}
+  text: '121.8'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_clip_holm
+  file: results/amendment3/analysis.json
+  path: family[part=clip_vitb16,metric=operational_cost,a=sg_review,b=static].p_holm
+  fmt: p0
+  text: '0.016'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_siglip
+  file: results/amendment3/analysis.json
+  path: family[part=siglip_vitb16,metric=operational_cost,a=sg_review,b=static].mean_diff
+  fmt: abs:{:.1f}
+  text: '107.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_siglip_ci_low
+  file: results/amendment3/analysis.json
+  path: family[part=siglip_vitb16,metric=operational_cost,a=sg_review,b=static].ci95_low
+  text: '-134.7'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_siglip_ci_high
+  file: results/amendment3/analysis.json
+  path: family[part=siglip_vitb16,metric=operational_cost,a=sg_review,b=static].ci95_high
+  text: '-80.6'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_siglip_holm
+  file: results/amendment3/analysis.json
+  path: family[part=siglip_vitb16,metric=operational_cost,a=sg_review,b=static].p_holm
+  fmt: p0
+  text: '0.016'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_siglip_harm
+  file: results/amendment3/analysis.json
+  path: family[part=siglip_vitb16,metric=harmful_updates,a=shiftguard,b=drift_only].mean_diff
+  fmt: abs:{:.1f}
+  text: '6.6'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_mvtec
+  file: results/amendment3/analysis.json
+  path: family[part=external,metric=operational_cost,a=sg_review,b=static].mean_diff
+  fmt: abs:{:.1f}
+  text: '21.9'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_mvtec_ci_low
+  file: results/amendment3/analysis.json
+  path: family[part=external,metric=operational_cost,a=sg_review,b=static].ci95_low
+  text: '-35.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_mvtec_ci_high
+  file: results/amendment3/analysis.json
+  path: family[part=external,metric=operational_cost,a=sg_review,b=static].ci95_high
+  text: '-9.9'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_mvtec_holm
+  file: results/amendment3/analysis.json
+  path: family[part=external,metric=operational_cost,a=sg_review,b=static].p_holm
+  fmt: p0
+  text: '0.016'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_mvtec_unc_cost
+  file: results/amendment3/analysis.json
+  path: external.totals_mean.operational_cost.unc_review
+  text: '905.4'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_mvtec_sgr_cost
+  file: results/amendment3/analysis.json
+  path: external.totals_mean.operational_cost.sg_review
+  text: '914.4'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_mvtec_err_equal
+  file: results/amendment3/analysis.json
+  path: external.exploratory[metric=decision_errors,a=sg_review,b=unc_review].mean_diff
+  text: '0.0'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_rep_dino_harm
+  file: results/amendment3/analysis.json
+  path: replication[part=dinov2_vits14,metric=harmful_updates,a=shiftguard,b=drift_only].mean_diff
+  fmt: abs:{:.1f}
+  text: '6.8'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_rep_dino_cost
+  file: results/amendment3/analysis.json
+  path: replication[part=dinov2_vits14,metric=operational_cost,a=shiftguard,b=static].mean_diff
+  fmt: '{:+.1f}'
+  text: '+138.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_rep_patience
+  file: results/amendment3/analysis.json
+  path: replication[part=dinov2_vits14,metric=operational_cost,a=sg_patience,b=shiftguard].mean_diff
+  text: '-65.4'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_rep_clip_harm
+  file: results/amendment3/analysis.json
+  path: replication[part=clip_vitb16,metric=harmful_updates,a=shiftguard,b=drift_only].mean_diff
+  fmt: abs:{:.1f}
+  text: '5.7'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_err_static_dinov2_vits14
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.exploratory[metric=decision_errors,a=sg_review,b=static].mean_diff
+  fmt: abs:{:.1f}
+  text: '49.7'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_err_static_clip_vitb16
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.exploratory[metric=decision_errors,a=sg_review,b=static].mean_diff
+  fmt: abs:{:.1f}
+  text: '160.2'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_err_static_siglip_vitb16
+  file: results/amendment3/analysis.json
+  path: siglip_vitb16.exploratory[metric=decision_errors,a=sg_review,b=static].mean_diff
+  fmt: abs:{:.1f}
+  text: '142.8'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_ddm_gate_dinov2_vits14
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.exploratory[metric=harmful_updates,a=ddm,b=ddm_gate].mean_diff
+  text: '2.4'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_ddm_gate_clip_vitb16
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.exploratory[metric=harmful_updates,a=ddm,b=ddm_gate].mean_diff
+  text: '1.6'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_clip_err_unc
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.exploratory[metric=decision_errors,a=sg_review,b=unc_review].mean_diff
+  fmt: abs:{:.1f}
+  text: '48.7'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_clip_err_unc_p
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.exploratory[metric=decision_errors,a=sg_review,b=unc_review].p_value
+  fmt: p0
+  text: '0.031'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_clip_posthoc
+  file: results/amendment3/posthoc.json
+  path: clip_vitb16.comparisons[metric=operational_cost].mean_diff
+  fmt: abs:{:.1f}
+  text: '48.0'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_siglip_posthoc
+  file: results/amendment3/posthoc.json
+  path: siglip_vitb16.comparisons[metric=operational_cost].mean_diff
+  fmt: abs:{:.1f}
+  text: '65.4'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a3_siglip_posthoc_ci_low
+  file: results/amendment3/posthoc.json
+  path: siglip_vitb16.comparisons[metric=operational_cost].ci95_low
+  text: '-91.5'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_siglip_posthoc_p
+  file: results/amendment3/posthoc.json
+  path: siglip_vitb16.comparisons[metric=operational_cost].p_value
+  fmt: p0
+  text: '0.004'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_siglip_err_unc
+  file: results/amendment3/analysis.json
+  path: siglip_vitb16.exploratory[metric=decision_errors,a=sg_review,b=unc_review].mean_diff
+  fmt: abs:{:.1f}
+  text: '73.9'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_sens_dino_0
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.sensitivity[price=0.0,a=sg_review,b=static].mean_diff
+  text: '-46.2'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_sens_dino_005
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.sensitivity[price=0.05,a=sg_review,b=static].mean_diff
+  text: '-32.0'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_sens_dino_02
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.sensitivity[price=0.2,a=sg_review,b=static].mean_diff
+  fmt: '{:+.1f}'
+  text: '+10.6'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_sens_dino_02_p
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.sensitivity[price=0.2,a=sg_review,b=static].p_value
+  fmt: p0
+  text: '0.062'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_sens_clip_02
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.sensitivity[price=0.2,a=sg_review,b=static].mean_diff
+  text: '-84.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_sens_siglip_02
+  file: results/amendment3/analysis.json
+  path: siglip_vitb16.sensitivity[price=0.2,a=sg_review,b=static].mean_diff
+  text: '-80.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_rev_sgr
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.totals_mean.reviewed_items.sg_review
+  fmt: '{:.0f}'
+  text: '851'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_rev_static
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.totals_mean.reviewed_items.static
+  fmt: '{:.0f}'
+  text: '567'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_siglip_sg_total
+  file: results/amendment3/analysis.json
+  path: siglip_vitb16.totals_mean.operational_cost.shiftguard
+  fmt: '{:.0f}'
+  text: '1594'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_siglip_static_total
+  file: results/amendment3/analysis.json
+  path: siglip_vitb16.totals_mean.operational_cost.static
+  fmt: '{:.0f}'
+  text: '1517'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_r5_dinov2_vits14
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.ablations_exploratory[a=sg_no_investigate,metric=operational_cost].mean_diff
+  fmt: abs:{:.1f}
+  text: '133.8'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_r5_clip_vitb16
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.ablations_exploratory[a=sg_no_investigate,metric=operational_cost].mean_diff
+  fmt: abs:{:.1f}
+  text: '107.5'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_r5_siglip_vitb16
+  file: results/amendment3/analysis.json
+  path: siglip_vitb16.ablations_exploratory[a=sg_no_investigate,metric=operational_cost].mean_diff
+  fmt: abs:{:.1f}
+  text: '145.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_r5_labels_dinov2_vits14
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.ablations_exploratory[a=sg_no_investigate,metric=verified_labels].mean_diff
+  fmt: abs:{:.1f}
+  text: '1399.1'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_r5_labels_clip_vitb16
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.ablations_exploratory[a=sg_no_investigate,metric=verified_labels].mean_diff
+  fmt: abs:{:.1f}
+  text: '1466.5'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_noreview_dinov2_vits14
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.ablations_exploratory[a=sg_no_abstain,metric=decision_errors].mean_diff
+  text: '210.3'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_noreview_clip_vitb16
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.ablations_exploratory[a=sg_no_abstain,metric=decision_errors].mean_diff
+  text: '239.7'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_clip_nogate
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.ablations_exploratory[a=sg_no_gate,metric=harmful_updates].mean_diff
+  text: '1.0'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_clip_nogate_lo
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.ablations_exploratory[a=sg_no_gate,metric=harmful_updates].ci95_low
+  text: '0.7'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_clip_noartifact
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.ablations_exploratory[a=sg_no_artifact_check,metric=harmful_updates].mean_diff
+  text: '0.8'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_naive_dinov2_vits14
+  file: results/amendment3/analysis.json
+  path: dinov2_vits14.ablations_exploratory[a=sg_naive_trigger,metric=decision_errors].mean_diff
+  text: '-23.0'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a3_naive_clip_vitb16
+  file: results/amendment3/analysis.json
+  path: clip_vitb16.ablations_exploratory[a=sg_naive_trigger,metric=decision_errors].mean_diff
+  text: '-58.7'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a4_harm
+  file: results/amendment4/analysis.json
+  path: family[metric=harmful_updates,a=shiftguard,b=drift_only].mean_diff
+  fmt: abs:{:.1f}
+  text: '6.7'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a4_harm_holm
+  file: results/amendment4/analysis.json
+  path: family[metric=harmful_updates,a=shiftguard,b=drift_only].p_holm
+  fmt: p0
+  text: '0.008'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a4_cost_static
+  file: results/amendment4/analysis.json
+  path: family[metric=operational_cost,a=sg_review,b=static].mean_diff
+  text: '-74.9'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a4_cost_unc
+  file: results/amendment4/analysis.json
+  path: family[metric=operational_cost,a=sg_review,b=unc_review].mean_diff
+  text: '-55.8'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a4_cost_holm
+  file: results/amendment4/analysis.json
+  path: family[metric=operational_cost,a=sg_review,b=static].p_holm
+  fmt: '{:.2f}'
+  text: '0.21'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a4_total_sg_review
+  file: results/amendment4/analysis.json
+  path: totals_mean.operational_cost.sg_review
+  fmt: '{:.0f}'
+  text: '798'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a4_total_static
+  file: results/amendment4/analysis.json
+  path: totals_mean.operational_cost.static
+  fmt: '{:.0f}'
+  text: '873'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a4_total_unc_review
+  file: results/amendment4/analysis.json
+  path: totals_mean.operational_cost.unc_review
+  fmt: '{:.0f}'
+  text: '854'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex

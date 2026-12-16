@@ -1,0 +1,87 @@
+{
+  "note": "post hoc, not pre-registered, unadjusted",
+  "dinov2_vits14": {
+    "comparisons": [
+      {
+        "metric": "operational_cost",
+        "a": "sg_review",
+        "b": "unc_review",
+        "mean_diff": 3.9000000000000226,
+        "ci95_low": -1.3600000000000023,
+        "ci95_high": 10.270000000000039,
+        "p_value": 0.3125,
+        "n_seeds": 10,
+        "seeds_first_lower": 2,
+        "seeds_tied": 5
+      },
+      {
+        "metric": "decision_errors",
+        "a": "sg_review",
+        "b": "unc_review",
+        "mean_diff": 0.5,
+        "ci95_low": -2.0,
+        "ci95_high": 3.5,
+        "p_value": 0.8125,
+        "n_seeds": 10,
+        "seeds_first_lower": 3,
+        "seeds_tied": 5
+      }
+    ]
+  },
+  "clip_vitb16": {
+    "comparisons": [
+      {
+        "metric": "operational_cost",
+        "a": "sg_review",
+        "b": "unc_review",
+        "mean_diff": -48.040000000000035,
+        "ci95_low": -76.16000000000008,
+        "ci95_high": -20.56000000000006,
+        "p_value": 0.03125,
+        "n_seeds": 10,
+        "seeds_first_lower": 6,
+        "seeds_tied": 4
+      },
+      {
+        "metric": "decision_errors",
+        "a": "sg_review",
+        "b": "unc_review",
+        "mean_diff": -48.7,
+        "ci95_low": -76.4,
+        "ci95_high": -21.1,
+        "p_value": 0.03125,
+        "n_seeds": 10,
+        "seeds_first_lower": 6,
+        "seeds_tied": 4
+      }
+    ]
+  },
+  "siglip_vitb16": {
+    "comparisons": [
+      {
+        "metric": "operational_cost",
+        "a": "sg_review",
+        "b": "unc_review",
+        "mean_diff": -65.41999999999997,
+        "ci95_low": -91.48074999999999,
+        "ci95_high": -40.57924999999996,
+        "p_value": 0.00390625,
+        "n_seeds": 10,
+        "seeds_first_lower": 9,
+        "seeds_tied": 1
+      },
+      {
+        "metric": "decision_errors",
+        "a": "sg_review",
+        "b": "unc_review",
+        "mean_diff": -73.9,
+        "ci95_low": -98.9,
+        "ci95_high": -49.1,
+        "p_value": 0.00390625,
+        "n_seeds": 10,
+        "seeds_first_lower": 9,
+        "seeds_tied": 1
+      }
+    ]
+  }
+}

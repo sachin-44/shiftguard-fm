@@ -1,0 +1,146 @@
+{
+ "clean": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "clean"
+  }
+ },
+ "lighting": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "lighting"
+  }
+ },
+ "blur": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "blur"
+  }
+ },
+ "noise": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "noise"
+  }
+ },
+ "lighting_blur": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "lighting_blur"
+  }
+ },
+ "heavy_blur": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "heavy_blur"
+  }
+ },
+ "camera_shift": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "camera_shift"
+  }
+ },
+ "jpeg": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "jpeg"
+  }
+ },
+ "lens_dirt": {
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  },
+  "job": {
+   "commit": "4e4c264a11985a00a57ddef2521e63fad45d3ba0",
+   "run_id": "49887257149",
+   "stage": "siglip_features",
+   "item": "lens_dirt"
+  }
+ }
+}
