@@ -1,0 +1,36 @@
+{
+  "model_name": "shiftguard-head",
+  "aliases": {
+    "champion": 1
+  },
+  "versions": [
+    {
+      "version": 1,
+      "aliases": [],
+      "tags": {
+        "stage": "initial",
+        "gate": "offline"
+      },
+      "run_id": "65139f4683b8481090fdb792b384f2d9",
+      "metrics": {
+        "val_auroc": 0.9462340491752257,
+        "val_ap": 0.797143572349501,
+        "val_balanced_acc": 0.8515406162464986,
+        "val_f1": 0.6956521739130435,
+        "val_recall": 0.7619047619047619,
+        "val_false_reject_rate": 0.058823529411764705,
+        "val_ece": 0.017654149570606688,
+        "val_brier": 0.04990851040256538,
+        "val_balanced_acc_insample": 0.895631067961165,
+        "val_f1_insample": 0.7920792079207921,
+        "val_review_rate": 0.08045977011494253,
+        "val_expected_error": 0.045210096016555054
+      },
+      "params": {
+        "backbone": "dinov2_vits14",
+        "threshold": "0.29229231813119977",
+        "margin": "0.14927661469946454"
+      }
+    }
+  ]
+}

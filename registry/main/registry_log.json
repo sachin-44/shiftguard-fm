@@ -1,0 +1,45 @@
+{
+  "model_name": "shiftguard-head",
+  "backbone": "dinov2_vits14",
+  "seed": 400,
+  "seed_rule": "no promotion on any seed; first seed",
+  "final_champion_version": 1,
+  "events": [
+    {
+      "t": null,
+      "event": "register",
+      "model": "v1",
+      "registry_version": 1,
+      "alias": "champion"
+    }
+  ],
+  "summary": {
+    "seed": 400,
+    "scenario": "failed_update",
+    "policy": "shiftguard",
+    "decision_errors": 50,
+    "reviewed_items": 58,
+    "system_recall": 0.8309859154929577,
+    "false_reject_rate": 0.07183364839319471,
+    "review_coverage": 0.09666666666666666,
+    "post_change_oracle_ba": 0.8187770562770562,
+    "recovery_batches": null,
+    "label_rate": 0.5,
+    "distinct_image_share": 1.0,
+    "retrains": 0,
+    "promotions": 0,
+    "blocked": 0,
+    "rollbacks": 0,
+    "unnecessary_retrains": 0,
+    "harmful_updates": 0,
+    "prevalence_alerts": 0,
+    "label_alerts": 0,
+    "investigations": 15,
+    "verified_labels": 492,
+    "voi_skips": 0,
+    "review_widenings": 0,
+    "shadow_trials": 0,
+    "artifact_blocks": 0,
+    "operational_cost": 105.0
+  }
+}

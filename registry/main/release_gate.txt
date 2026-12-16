@@ -1,0 +1,22 @@
+{
+  "model": "v1",
+  "passed": true,
+  "checks": {
+    "auroc": {
+      "value": 0.9748720335039553,
+      "ok": true
+    },
+    "balanced_acc": {
+      "value": 0.9008841321544905,
+      "ok": true
+    },
+    "recall": {
+      "value": 0.8571428571428571,
+      "ok": true
+    },
+    "ece": {
+      "value": 0.031014946910528047,
+      "ok": true
+    }
+  }
+}
