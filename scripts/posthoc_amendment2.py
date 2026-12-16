@@ -14,6 +14,9 @@ Questions asked, and why:
      (sg_no_investigate vs static.) Asked because the ablation table showed R5 carries the cost.
   3. Where does the waiting period save cost and where does it lose decisions?
      (sg_patience vs shiftguard, per scenario.)
+  4. Added after reading the CLIP results, where drift-triggered retraining through the gate had
+     the lowest mean cost: is drift_gate cheaper than static or unc_review, and how much accuracy
+     does retraining recover (drift_only vs static, errors)?
 Results go to results/amendment2/posthoc.json.
 """
 
@@ -34,6 +37,10 @@ QUESTIONS = [
     ("decision_errors", "sg_no_investigate", "static"),
     ("harmful_updates", "sg_no_investigate", "static"),
     ("decision_errors", "sg_patience", "shiftguard"),
+    # added after reading the CLIP results, where drift_gate had the lowest mean cost
+    ("operational_cost", "drift_gate", "static"),
+    ("operational_cost", "drift_gate", "unc_review"),
+    ("decision_errors", "drift_only", "static"),
 ]
 
 
