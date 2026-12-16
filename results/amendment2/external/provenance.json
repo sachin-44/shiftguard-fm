@@ -1,0 +1,72 @@
+{
+ "external/500": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "500",
+  "backbone": "dinov2_vits14"
+ },
+ "external/501": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "501",
+  "backbone": "dinov2_vits14"
+ },
+ "external/502": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "502",
+  "backbone": "dinov2_vits14"
+ },
+ "external/503": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "503",
+  "backbone": "dinov2_vits14"
+ },
+ "external/504": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "504",
+  "backbone": "dinov2_vits14"
+ },
+ "external/505": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "505",
+  "backbone": "dinov2_vits14"
+ },
+ "external/506": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "506",
+  "backbone": "dinov2_vits14"
+ },
+ "external/507": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "507",
+  "backbone": "dinov2_vits14"
+ },
+ "external/508": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "508",
+  "backbone": "dinov2_vits14"
+ },
+ "external/509": {
+  "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+  "run_id": "49826643954",
+  "stage": "external",
+  "item": "509",
+  "backbone": "dinov2_vits14"
+ }
+}

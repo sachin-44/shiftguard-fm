@@ -1,0 +1,146 @@
+{
+ "clean": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "clean"
+  }
+ },
+ "lighting": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "lighting"
+  }
+ },
+ "blur": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "blur"
+  }
+ },
+ "noise": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "noise"
+  }
+ },
+ "lighting_blur": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "lighting_blur"
+  }
+ },
+ "heavy_blur": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "heavy_blur"
+  }
+ },
+ "camera_shift": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "camera_shift"
+  }
+ },
+ "jpeg": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "jpeg"
+  }
+ },
+ "lens_dirt": {
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+   "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  },
+  "job": {
+   "commit": "5bba72d39c627acccf9fe9915de0832aabbba5ed",
+   "run_id": "49825851721",
+   "stage": "clip_features",
+   "item": "lens_dirt"
+  }
+ }
+}
