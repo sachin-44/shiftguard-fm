@@ -1,0 +1,72 @@
+{
+ "confirm/dinov2_vits14-700": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-700",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-701": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-701",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-702": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-702",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-703": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-703",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-704": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-704",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-705": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-705",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-706": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-706",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-707": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-707",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-708": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-708",
+  "backbone": "dinov2_vits14"
+ },
+ "confirm/dinov2_vits14-709": {
+  "commit": "0c6c1c78ac860a1547be93f6ad8a3bfa2d6d3a9c",
+  "run_id": "49893477163",
+  "stage": "confirm",
+  "item": "dinov2_vits14-709",
+  "backbone": "dinov2_vits14"
+ }
+}

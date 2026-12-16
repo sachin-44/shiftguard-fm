@@ -1,0 +1,50 @@
+# Build the ICLR-format paper with the official ICLR 2027 style files (downloaded on the runner)
+# and publish the PDF and its page count to the paper-build branch. Manual only; submits nothing.
+name: paper-iclr
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-pictures texlive-science poppler-utils
+      - name: Official ICLR 2027 style files
+        run: |
+          curl -sSfL -o /tmp/iclr.zip https://media.iclr.cc/Conferences/ICLR2027/iclr-2027-style-files.zip
+          sha256sum /tmp/iclr.zip | tee /tmp/style.sha256
+          mkdir -p /tmp/style && unzip -o -q /tmp/iclr.zip -d /tmp/style
+          find /tmp/style -type f | sort
+          find /tmp/style -type f \( -name 'iclr*_conference.sty' -o -name 'iclr*_conference.bst' -o -name 'math_commands.tex' \) \
+            -exec cp {} docs/paper/iclr/ \;
+          ls docs/paper/iclr
+      - name: Build
+        working-directory: docs/paper/iclr
+        run: |
+          pdflatex -interaction=nonstopmode shiftguard_fm_iclr.tex >/dev/null || true
+          bibtex shiftguard_fm_iclr
+          pdflatex -interaction=nonstopmode shiftguard_fm_iclr.tex >/dev/null || true
+          pdflatex -interaction=nonstopmode shiftguard_fm_iclr.tex | tail -5
+          grep -E "Overfull|Warning: Citation|undefined" shiftguard_fm_iclr.log || true
+          grep -q "Using the official ICLR style" shiftguard_fm_iclr.log
+          pdfinfo shiftguard_fm_iclr.pdf | grep Pages | tee /tmp/pages.txt
+      - name: Publish to the paper-build branch
+        run: |
+          mkdir -p /tmp/out && cp docs/paper/iclr/shiftguard_fm_iclr.pdf docs/paper/iclr/shiftguard_fm_iclr.log /tmp/style.sha256 /tmp/pages.txt /tmp/out/
+          printf '{"commit": "%s", "run_id": "%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > /tmp/out/provenance.json
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          if git fetch -q origin paper-build; then
+            git worktree add -q /tmp/pub FETCH_HEAD && git -C /tmp/pub checkout -q -B paper-build
+          else
+            git worktree add -q --orphan -b paper-build /tmp/pub
+          fi
+          mkdir -p /tmp/pub/iclr && cp -r /tmp/out/. /tmp/pub/iclr/
+          git -C /tmp/pub add -A && git -C /tmp/pub commit -q -m "ICLR-format build (run $GITHUB_RUN_ID)"
+          git -C /tmp/pub push -q origin paper-build

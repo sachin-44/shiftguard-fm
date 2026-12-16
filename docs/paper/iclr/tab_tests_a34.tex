@@ -1,0 +1,23 @@
+\begin{tabular}{llrrrrl}
+\toprule
+Data & Metric: comparison & Mean & 95\% CI & $p$ & Lower & Verdict \\
+\midrule
+DINOv2, VisA & Cost: \pol{sg\_review} $-$ \pol{static} (primary) & $-17.8$ & [$-25.3$, $-9.5$] & .006 & 9/10 & first better \\
+DINOv2, VisA & Cost: \pol{sg\_review} $-$ \pol{unc\_review} & $+3.9$ & [$-1.4$, $+10.3$] & .625 & 2/10 & inconclusive \\
+DINOv2, VisA & Harmful: \pol{sg\_review} $-$ \pol{drift\_only} & $-6.7$ & [$-7.4$, $-6.1$] & .012 & 10/10 & first better \\
+DINOv2, VisA & Harmful: \pol{sg\_review} $-$ SG & $+0.1$ & [$0.0$, $+0.3$] & 1.000 & 0/10 & safety kept \\
+DINOv2, VisA & Cost: \pol{sg\_review} $-$ \pol{ddm} & $-243.8$ & [$-354.1$, $-140.1$] & .012 & 10/10 & first better \\
+CLIP, VisA & Cost: \pol{sg\_review} $-$ \pol{static} & $-121.8$ & [$-155.2$, $-89.4$] & .012 & 10/10 & first better \\
+DINOv2, MVTec AD 2 & Cost: \pol{sg\_review} $-$ \pol{static} & $-19.7$ & [$-32.7$, $-7.6$] & .094 & 6/6 & inconclusive \\
+\cmidrule(l){2-7}
+DINOv2, VisA & Harmful: SG $-$ \pol{drift\_only} (repl.) & $-6.8$ & [$-7.5$, $-6.1$] & .002 & 10/10 & first better \\
+DINOv2, VisA & Cost: SG $-$ \pol{static} (repl.) & $+138.3$ & [$+122.0$, $+155.7$] & .002 & 0/10 & first worse \\
+DINOv2, VisA & Cost: \pol{sg\_patience} $-$ SG (repl.) & $-65.4$ & [$-68.8$, $-61.8$] & .002 & 10/10 & first better \\
+CLIP, VisA & Harmful: SG $-$ \pol{drift\_only} (repl.) & $-5.7$ & [$-6.5$, $-4.8$] & .002 & 10/10 & first better \\
+\midrule
+DINOv2, KSDD2 & Harmful: SG $-$ \pol{drift\_only} & $-6.7$ & [$-7.7$, $-5.7$] & .008 & 10/10 & first better \\
+DINOv2, KSDD2 & Cost: \pol{sg\_review} $-$ \pol{static} & $-74.9$ & [$-154.6$, $-11.6$] & .211 & 6/10 & inconclusive \\
+DINOv2, KSDD2 & Cost: \pol{sg\_review} $-$ \pol{unc\_review} & $-55.8$ & [$-114.2$, $-12.0$] & .211 & 5/10 & inconclusive \\
+DINOv2, KSDD2 & Harmful: \pol{sg\_review} $-$ \pol{drift\_only} & $-6.8$ & [$-7.7$, $-5.8$] & .008 & 10/10 & first better \\
+\bottomrule
+\end{tabular}

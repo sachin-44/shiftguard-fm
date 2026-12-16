@@ -1,0 +1,22 @@
+% Local stand-in for the official ICLR 2027 style, used ONLY when iclr2027_conference.sty is absent
+% (the official style is downloaded by .github/workflows/paper-iclr.yml, which builds the real PDF).
+% It copies the official geometry (5.5in x 9in text, Times 10pt) so the page count is close.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{iclr_fallback}
+\RequirePackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in,headheight=12pt,headsep=25pt,hmarginratio=1:1]{geometry}
+\RequirePackage{times}
+\RequirePackage{natbib}
+\RequirePackage{fancyhdr}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Under review as a workshop paper at ICLR 2027}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\iclrfinalcopy}{}
+\def\@maketitle{\vbox{\hsize\textwidth\linewidth\hsize\vskip 0.1in{\LARGE\bf\@title\par}\vskip 0.3in
+  {\bf Anonymous authors}\\ Paper under double-blind review\vskip 0.3in}}
+\renewenvironment{abstract}{\vskip .075in\centerline{\large\bf Abstract}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.0ex plus -0.5ex minus -.2ex}{1.5ex plus 0.3ex minus .2ex}{\large\bf\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.8ex plus -0.5ex minus -.2ex}{0.8ex plus .2ex}{\normalsize\bf\raggedright}}
+\makeatother
+\endinput

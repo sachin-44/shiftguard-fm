@@ -1,0 +1,53 @@
+\begin{table}[t]
+\centering
+\caption{Run~1 to Amendment~2: every pre-registered test. Paired mean difference per seed (first minus second policy; negative favours the first), 95\% bootstrap interval, $p$ (Holm-adjusted within each family; primaries and the replication test unadjusted), and seeds on which the first was lower. Cost in Run~1 had no label price.}
+\label{tab:early}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrrl}
+\toprule
+Stage & Metric: comparison & Mean & 95\% CI & $p$ & Lower & Verdict \\
+\midrule
+Run 1, seeds 300--309 & Harmful: SG $-$ \pol{drift\_only} (primary) & $-5.2$ & [$-6.2$, $-4.2$] & .002 & 10/10 & SG better \\
+ & Errors: SG $-$ \pol{static} & $-26.6$ & [$-45.5$, $-3.5$] & .102 & 8/10 & inconclusive \\
+ & Errors: SG $-$ \pol{drift\_only} & $-61.0$ & [$-91.3$, $-29.7$] & .031 & 8/10 & SG better \\
+ & Unneeded retrains: SG $-$ \pol{drift\_only} & $-5.6$ & [$-7.4$, $-3.6$] & .031 & 8/10 & SG better \\
+ & Cost (unpriced labels): SG $-$ \pol{static} & $-3.1$ & [$-36.0$, $+38.8$] & .902 & 6/10 & inconclusive \\
+ & Cost (unpriced labels): SG $-$ \pol{drift\_only} & $-247.0$ & [$-268.3$, $-221.9$] & .010 & 10/10 & SG better \\
+\midrule
+Amendment 1, seeds 400--409 & Harmful: SG $-$ \pol{drift\_only} (primary) & $-6.1$ & [$-7.0$, $-5.4$] & .002 & 10/10 & SG better \\
+ & Cost: SG $-$ \pol{static} & $+150.0$ & [$+132.2$, $+167.2$] & .018 & 0/10 & SG worse \\
+ & Cost: SG $-$ \pol{unc\_review} & $+172.1$ & [$+152.9$, $+192.3$] & .018 & 0/10 & SG worse \\
+ & Cost: SG $-$ \pol{periodic\_m} & $-109.2$ & [$-150.3$, $-71.6$] & .018 & 10/10 & SG better \\
+ & Cost: SG $-$ \pol{drift\_gate\_m} & $-90.0$ & [$-171.3$, $-10.6$] & .205 & 8/10 & inconclusive \\
+ & Cost: SG $-$ \pol{shadow\_m} & $-39.9$ & [$-84.9$, $+3.0$] & .246 & 6/10 & inconclusive \\
+ & Cost: \pol{sg\_budget} $-$ SG & $-111.3$ & [$-134.4$, $-88.6$] & .018 & 10/10 & budget better \\
+ & Cost: \pol{sg\_budget} $-$ \pol{static} & $+38.7$ & [$+28.9$, $+47.7$] & .018 & 0/10 & budget worse \\
+ & Errors: SG $-$ \pol{static} & $-4.9$ & [$-15.2$, $+3.1$] & .500 & 2/10 & inconclusive \\
+ & Harmful: SG $-$ \pol{drift\_gate\_m} & $-1.0$ & [$-1.5$, $-0.5$] & .062 & 7/10 & inconclusive \\
+\cmidrule(l){2-7}
+MVTec AD 2, seeds 500--509 & Harmful: SG $-$ \pol{drift\_only} & $-4.3$ & [$-5.4$, $-3.3$] & .006 & 10/10 & SG better \\
+ & Cost: SG $-$ \pol{static} & $+43.5$ & [$+28.6$, $+65.2$] & .006 & 0/10 & SG worse \\
+ & Cost: \pol{sg\_budget} $-$ \pol{static} & $+21.6$ & [$+10.4$, $+33.1$] & .016 & 1/10 & budget worse \\
+\cmidrule(l){2-7}
+Leave one category out (6) & Harmful: SG $-$ \pol{drift\_only} & $-8.2$ & [$-9.3$, $-7.2$] & .094 & 6/6 & inconclusive \\
+ & Cost: SG $-$ \pol{static} & $+123.1$ & [$+36.9$, $+203.2$] & .188 & 1/6 & inconclusive \\
+ & Cost: \pol{sg\_budget} $-$ \pol{static} & $+3.3$ & [$-67.6$, $+54.6$] & .938 & 2/6 & inconclusive \\
+\midrule
+Amendment 2, DINOv2, & Cost: \pol{sg\_patience} $-$ SG (primary) & $-65.0$ & [$-73.0$, $-57.0$] & .002 & 10/10 & patience better \\
+seeds 600--609 & Cost: \pol{sg\_patience} $-$ \pol{static} & $+60.9$ & [$+49.5$, $+72.6$] & .012 & 0/10 & patience worse \\
+ & Cost: \pol{sg\_patience} $-$ \pol{unc\_review} & $+83.0$ & [$+72.8$, $+92.3$] & .012 & 0/10 & patience worse \\
+ & Cost: \pol{sg\_patience} $-$ \pol{sg\_budget} & $+22.8$ & [$+0.2$, $+44.3$] & .180 & 4/10 & inconclusive \\
+ & Harmful: \pol{sg\_patience} $-$ \pol{drift\_only} & $-5.8$ & [$-6.7$, $-4.7$] & .012 & 10/10 & patience better \\
+ & Harmful: \pol{sg\_patience} $-$ SG (safety margin 0.5) & $-0.1$ & [$-0.3$, $0.0$] & 1.000 & 1/10 & safety kept \\
+ & Errors: \pol{sg\_patience} $-$ \pol{static} & $-15.1$ & [$-26.0$, $-5.7$] & .047 & 8/10 & patience better \\
+ & Harmful: SG $-$ \pol{drift\_only} (replication) & $-5.7$ & [$-6.5$, $-4.7$] & .002 & 10/10 & SG better \\
+\cmidrule(l){2-7}
+Amendment 2, CLIP, & Harmful: SG $-$ \pol{drift\_only} & $-7.1$ & [$-8.3$, $-5.8$] & .008 & 10/10 & SG better \\
+seeds 600--609 & Cost: SG $-$ \pol{static} & $+123.5$ & [$+87.7$, $+157.2$] & .008 & 0/10 & SG worse \\
+ & Cost: \pol{sg\_patience} $-$ SG & $-97.9$ & [$-134.1$, $-70.0$] & .008 & 10/10 & patience better \\
+ & Cost: \pol{sg\_patience} $-$ \pol{static} & $+25.5$ & [$-14.8$, $+62.7$] & .250 & 2/10 & inconclusive \\
+\bottomrule
+\multicolumn{7}{l}{SG = ShiftGuard. Lower = seeds on which the first policy's value was lower (ties not counted).}
+\end{tabular}}
+\end{table}
