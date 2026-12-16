@@ -196,3 +196,22 @@ amendment2:
   # then frozen; DINOv2 keeps the frozen Amendment 1 thresholds (results/tuning/selected.json)
   clip_selected: results/tuning_clip/selected.json
   external_seeds: [500, 501, 502, 503, 504, 505, 506, 507, 508, 509]   # exploratory only
+
+# Amendment 3 (docs/AMENDMENT_3.md), declared 17 Dec 2026 (IST) before any run on these seeds.
+ddm:
+  # classic DDM (Gama et al. 2004) on the verified-label error stream: the method's published
+  # defaults, not tuned (warning level 2 is recorded only; drift level 3 triggers a retrain)
+  warning: 2.0
+  drift: 3.0
+  min_samples: 30
+
+amendment3:
+  seeds: [700, 701, 702, 703, 704, 705, 706, 707, 708, 709]   # never used before
+  backbones: [dinov2_vits14, clip_vitb16, siglip_vitb16]
+  # SigLIP thresholds are chosen by the unchanged `tune` stage on the tuning seeds (100-102), then
+  # frozen; DINOv2 and CLIP keep their frozen thresholds
+  selected:
+    dinov2_vits14: null
+    clip_vitb16: results/tuning_clip/selected.json
+    siglip_vitb16: results/tuning_siglip/selected.json
+  external_seeds: [510, 511, 512, 513, 514, 515, 516, 517, 518, 519]   # never used before

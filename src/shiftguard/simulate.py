@@ -77,6 +77,8 @@ BASELINES = [
     "shadow",
     "shadow_m",
     "unc_review",
+    "ddm",  # Amendment 3: classic error-rate drift detector (DDM, Gama et al. 2004) on verified labels
+    "ddm_gate",  # the same trigger behind ShiftGuard's gate
 ]
 ABLATIONS = [
     "sg_no_gate",
@@ -88,8 +90,8 @@ ABLATIONS = [
     "sg_no_artifact_check",  # Amendment 1: without the packaged-artifact parity check
     "sg_no_prevalence_rule",  # Amendment 2 (exploratory): without rule R4
 ]
-POLICIES = BASELINES + ["shiftguard", "sg_budget", "sg_patience"] + ABLATIONS
-TABLE_POLICIES = {"shiftguard", "sg_budget", "sg_patience", *ABLATIONS}  # decide with the decision table
+POLICIES = BASELINES + ["shiftguard", "sg_budget", "sg_patience", "sg_review"] + ABLATIONS
+TABLE_POLICIES = {"shiftguard", "sg_budget", "sg_patience", "sg_review", *ABLATIONS}  # decide with the decision table
 MATCHED = {"drift_only_m", "drift_gate_m", "periodic_m", "shadow_m"}  # label rate matched to shiftguard
 COUNT_KEYS = [
     "retrains",
@@ -107,6 +109,7 @@ COUNT_KEYS = [
     "shadow_trials",
     "artifact_blocks",
     "patience_skips",  # Amendment 2: investigations sg_patience did not re-open
+    "ddm_alarms",  # Amendment 3: drift-level alarms of the DDM detector
 ]
 # whether the scenario's change actually lowers accuracy is measured, not assumed:
 # a retrain is "unnecessary" when the oracle accuracy of the deployed model had not dropped.
@@ -271,6 +274,8 @@ def run_policy(
     promoted_at, last_retrain, version = None, -(10**9), 1
     label_boost_until = -1
     last_investigation, quiet_since = None, False  # sg_patience (Amendment 2)
+    dcfg = p.get("ddm", {"warning": 2.0, "drift": 3.0, "min_samples": 30})
+    ddm = {"n": 0, "err": 0, "pmin": np.inf, "smin": np.inf}  # Amendment 3: DDM detector state
     shadow = None  # active shadow trial: {"cand", "deployed", "start", "noise", "t0"}
     fault_injected, fault_start, recovery = False, None, None
     is_failed_update = scenario in ("failed_update", "real_lighting_failed_update")
@@ -284,7 +289,7 @@ def run_policy(
     clean_key = "regular" if world.external else "clean"
     clean_oracle = oracle_ba(champ, world, clean_key)
     n_train = len(tr)
-    gated = kind not in ("drift_only", "sg_no_gate")
+    gated = kind not in ("drift_only", "sg_no_gate", "ddm")
     has_rollback = policy in TABLE_POLICIES and policy != "sg_no_rollback"
     checks_labels = policy in TABLE_POLICIES and policy != "sg_no_label_check"
     distinct = len({int(i) for b in stream for i in b["items"]}) / sum(len(b["items"]) for b in stream)
@@ -361,12 +366,33 @@ def run_policy(
             post_change_oracle.append(cur_oracle)
 
         # verified labels: a share of each batch, arriving label_delay batches later
-        boosted = t <= label_boost_until and policy != "sg_no_investigate"
+        boosted = t <= label_boost_until and policy not in ("sg_no_investigate", "sg_review")
         rate = 1.0 if boosted else base_label_rate
         for j in np.nonzero(b["label_coin"] < rate)[0]:
             labelled.append((t, int(b["items"][j]), int(b["y_feedback"][j])))
             counts["verified_labels"] += 1  # human QA cost: INVESTIGATE buys extra labels
         arrived = [(bt, i, lab) for bt, i, lab in labelled if bt <= t - cfg["label_delay"]]
+        ddm_drift = False
+        if kind in ("ddm", "ddm_gate"):
+            # DDM (Gama et al. 2004): error rate p and s = sqrt(p(1-p)/n) of the deployed model on
+            # the verified labels that arrive this batch, in arrival order; drift when
+            # p + s > p_min + 3 s_min (after `min_samples` labels). The detector restarts after a
+            # retrain attempt, as in the original method.
+            new = [(bt, i, lab) for bt, i, lab in labelled if bt == t - cfg["label_delay"]]
+            if new:
+                Xd = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in new])
+                wrong = (champ.proba(Xd) >= champ.threshold).astype(int) != np.array([lab for *_, lab in new])
+                for e in wrong:
+                    ddm["n"] += 1
+                    ddm["err"] += int(e)
+                    pd_ = ddm["err"] / ddm["n"]
+                    sd = np.sqrt(pd_ * (1 - pd_) / ddm["n"])
+                    if ddm["n"] < dcfg["min_samples"]:
+                        continue
+                    if pd_ + sd < ddm["pmin"] + ddm["smin"]:
+                        ddm["pmin"], ddm["smin"] = pd_, sd
+                    if pd_ + sd > ddm["pmin"] + dcfg["drift"] * ddm["smin"]:
+                        ddm_drift = True
 
         # ---------------------------------------------------------- signals
         s = C.Signals()
@@ -421,6 +447,11 @@ def run_policy(
             rule, action = "-", C.CONTINUE
         elif kind in ("drift_only", "drift_gate"):
             rule, action = ("D1", C.RETRAIN) if (s.input_drift and not in_cooldown) else ("D2", C.CONTINUE)
+        elif kind in ("ddm", "ddm_gate"):
+            rule, action = ("M1", C.RETRAIN) if (ddm_drift and not in_cooldown) else ("M2", C.CONTINUE)
+            if ddm_drift:
+                counts["ddm_alarms"] += 1
+                ddm.update(n=0, err=0, pmin=np.inf, smin=np.inf)
         elif kind == "periodic":
             rule, action = ("P1", C.RETRAIN) if (t + 1) % K == 0 else ("P2", C.CONTINUE)
         elif kind == "shadow":
@@ -455,6 +486,18 @@ def run_policy(
                 counts["review_widenings"] += 1
             else:
                 champ.margin = margin0
+        if policy == "sg_review":
+            # Amendment 3: R5 no longer buys extra verified labels; while drift or high uncertainty
+            # is flagged, the live review band is widened exactly as for unc_review (same
+            # review_widen, no new parameter). The deployed model's own band is restored otherwise.
+            own = champ.__dict__.setdefault("own_margin", champ.margin)
+            if s.input_drift or s.uncertainty_high:
+                target = min(1.0, p["baselines"]["review_widen"] * base_rev)
+                pr = champ.proba(Xr)
+                champ.margin = max(own, float(np.quantile(np.abs(pr - champ.threshold), target)))
+                counts["review_widenings"] += 1
+            else:
+                champ.margin = own
 
         def promote(cand, deployed, gate_info, t=t, b=b, cur_oracle=cur_oracle):
             nonlocal previous, champ, promoted_at, version
@@ -634,8 +677,9 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
     y = man["label"].to_numpy()
     col = f"seed_{seed}"
     splits = pd.read_csv(proc / "splits.csv")
-    if col not in splits and (proc / "splits_amendment2.csv").exists():  # Amendment 2 seeds
-        splits = pd.read_csv(proc / "splits_amendment2.csv")
+    for extra in ("splits_amendment2.csv", "splits_amendment3.csv"):  # Amendment 2 and 3 seeds
+        if col not in splits and (proc / extra).exists():
+            splits = pd.read_csv(proc / extra)
     split = splits[col].to_numpy()
     gfile = proc / "groups.csv"
     groups = pd.read_csv(gfile)["group"].to_numpy() if gfile.exists() else np.arange(len(man))

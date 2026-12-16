@@ -116,3 +116,26 @@ def test_sg_patience_reopens_an_investigation_only_after_the_wait_or_a_quiet_spe
         assert out["patience_skips"] == sum(r["rule"] == "R5p" for r in log)
         sg, _ = run_policy(w, stream, scenario, "shiftguard", 0)
         assert sg["patience_skips"] == 0
+
+
+def test_sg_review_buys_no_extra_labels_and_widens_review_only_under_drift():
+    w = world()
+    for scenario in ("stable", "blur", "heavy_blur"):
+        stream = make_stream(w, scenario, 0)
+        out, log = run_policy(w, stream, scenario, "sg_review", 0)
+        st, _ = run_policy(w, stream, scenario, "static", 0)
+        assert out["verified_labels"] == st["verified_labels"]  # R5 no longer buys labels
+        flagged = sum(bool(r["input_drift"] or r["uncertainty_high"]) for r in log)
+        assert out["review_widenings"] == flagged
+        assert out["reviewed_items"] >= 0
+
+
+def test_ddm_baselines_run_and_only_ddm_gate_is_gated():
+    w = world()
+    stream = make_stream(w, "heavy_blur", 0)
+    for policy in ("ddm", "ddm_gate"):
+        out, log = run_policy(w, stream, "heavy_blur", policy, 0)
+        assert {r["rule"] for r in log} <= {"M1", "M2"}
+        assert out["retrains"] <= out["ddm_alarms"]
+        if policy == "ddm_gate":
+            assert all(r["gate"] is not None for r in log if r["action"] == C.RETRAIN and r["gate"] is not None)

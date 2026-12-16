@@ -6,6 +6,8 @@ Backbones
   dinov2_vits14  Meta DINOv2 ViT-S/14, [CLS ; mean patch] 768-d (needs torch + weights)
   clip_vitb16    OpenAI CLIP ViT-B/16 image embedding, 512-d (open_clip; Amendment 2's second
                  foundation-model backbone, a different pre-training objective from DINOv2)
+  siglip_vitb16  Google SigLIP ViT-B/16 (WebLI, sigmoid image-text loss), 768-d image embedding
+                 (open_clip `ViT-B-16-SigLIP`, weights `webli`; Amendment 3's third backbone)
 
 The foundation backbones are frozen; nothing is fine-tuned. The DINOv2 / ResNet18 files used
 for the results are made by the extract-features GitHub Actions workflow and fetched by the
@@ -109,6 +111,10 @@ def load_backbone(name: str, pretrained: bool = True, device: str = "cpu"):
         import open_clip
 
         m, _, _ = open_clip.create_model_and_transforms("ViT-B-16", pretrained="openai" if pretrained else None)
+    elif name == "siglip_vitb16":
+        import open_clip
+
+        m, _, _ = open_clip.create_model_and_transforms("ViT-B-16-SigLIP", pretrained="webli" if pretrained else None)
     else:
         raise ValueError(name)
     return m.eval().to(device)
@@ -123,13 +129,15 @@ def embed(model, name: str, images: np.ndarray, device: str = "cpu", batch_size:
             x = images[i : i + batch_size].astype(np.float32) / 255.0
             if name == "clip_vitb16":  # images are already 224 x 224, CLIP's input size
                 x = (x - CLIP_MEAN) / CLIP_STD
+            elif name == "siglip_vitb16":  # 224 x 224 input; SigLIP normalises with mean 0.5, std 0.5
+                x = (x - 0.5) / 0.5
             else:
                 x = (x - IMAGENET_MEAN) / IMAGENET_STD
             x = torch.from_numpy(x).permute(0, 3, 1, 2).contiguous().to(device)
             if name == "dinov2_vits14":
                 f = model.forward_features(x)
                 z = torch.cat([f["x_norm_clstoken"], f["x_norm_patchtokens"].mean(1)], dim=1)
-            elif name == "clip_vitb16":
+            elif name in ("clip_vitb16", "siglip_vitb16"):
                 z = model.encode_image(x)
             else:
                 z = model(x)
