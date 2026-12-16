@@ -1,0 +1,32 @@
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=44mm, xmin=0.4, xmax=10.6, ymin=-6, ymax=27,
+  xtick={1,2,3,4,5,6,7,8,9,10}, xticklabels={stable,lighting,prevalence,blur,camera-shift,jpeg,heavy-blur,lens-dirt,contaminated,failed-update},
+  x tick label style={rotate=40, anchor=east, font=\tiny}, tick label style={font=\scriptsize},
+  ylabel={SG $-$ static, cost per run}, label style={font=\scriptsize},
+  legend style={font=\tiny, at={(0.5,1.02)}, anchor=south, legend columns=4, draw=none, fill=none}]
+\addlegendimage{area legend, fill=green!50!black, draw=none}\addlegendentry{labels bought}
+\addlegendimage{area legend, fill=orange!80, draw=none}\addlegendentry{unneeded retrains}
+\addlegendimage{area legend, fill=red!70, draw=none}\addlegendentry{harmful updates}
+\addlegendimage{area legend, fill=blue!60, draw=none}\addlegendentry{decision errors}
+\draw[gray] (axis cs:0.4,0) -- (axis cs:10.6,0);
+\fill[green!50!black] (axis cs:0.70,0.000) rectangle (axis cs:1.30,6.080);
+\fill[orange!80] (axis cs:0.70,6.080) rectangle (axis cs:1.30,7.080);
+\fill[blue!60] (axis cs:0.70,7.080) rectangle (axis cs:1.30,7.180);
+\fill[green!50!black] (axis cs:1.70,0.000) rectangle (axis cs:2.30,3.790);
+\fill[green!50!black] (axis cs:2.70,0.000) rectangle (axis cs:3.30,4.990);
+\fill[green!50!black] (axis cs:3.70,0.000) rectangle (axis cs:4.30,19.190);
+\fill[orange!80] (axis cs:3.70,19.190) rectangle (axis cs:4.30,21.190);
+\fill[red!70] (axis cs:3.70,21.190) rectangle (axis cs:4.30,23.690);
+\fill[blue!60] (axis cs:3.70,23.690) rectangle (axis cs:4.30,24.690);
+\fill[green!50!black] (axis cs:4.70,0.000) rectangle (axis cs:5.30,18.530);
+\fill[green!50!black] (axis cs:5.70,0.000) rectangle (axis cs:6.30,18.990);
+\fill[blue!60] (axis cs:5.70,18.990) rectangle (axis cs:6.30,20.290);
+\fill[green!50!black] (axis cs:6.70,0.000) rectangle (axis cs:7.30,19.590);
+\fill[red!70] (axis cs:6.70,19.590) rectangle (axis cs:7.30,22.090);
+\fill[blue!60] (axis cs:6.70,-4.600) rectangle (axis cs:7.30,0.000);
+\fill[green!50!black] (axis cs:7.70,0.000) rectangle (axis cs:8.30,20.590);
+\fill[blue!60] (axis cs:7.70,-2.700) rectangle (axis cs:8.30,0.000);
+\fill[green!50!black] (axis cs:8.70,0.000) rectangle (axis cs:9.30,16.880);
+\fill[green!50!black] (axis cs:9.70,0.000) rectangle (axis cs:10.30,18.220);
+\end{axis}
+\end{tikzpicture}

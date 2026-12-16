@@ -748,6 +748,36 @@ Seed rule: no promotion on any seed; first seed.
 - start: register v1 (registry version 1)
 - final champion: version 1
 
+## Which model ships (release rule, post hoc)
+
+Rule: ship the registry champion if it passes the release gate, else keep the previous release (added 2026-12-16, after the seed-400 registry champion failed the gate (post hoc); docs/RELEASE.md).
+
+- registry champion, seed 400: fails the release gate (auroc 0.946, balanced_acc 0.852, recall 0.762 (fails), ece 0.018)
+- decision: registry champion blocked by the release gate; previous release kept
+- shipped: v1 of seed 300, passes (auroc 0.975, balanced_acc 0.901, recall 0.857, ece 0.031)
+
+## Where ShiftGuard's extra cost comes from (exploratory, not pre-registered)
+
+Read from the committed confirmatory runs by scripts/diagnostics.py; nothing refit. Mean per seed, ShiftGuard minus static, cost of each term:
+
+| Term | Count difference | Cost difference |
+|---|---|---|
+| decision errors | -4.9 | -4.9 |
+| harmful updates | +0.2 | +5.0 |
+| unnecessary retrains | +0.3 | +3.0 |
+| verified labels | +1468.5 | +146.8 |
+| reviewed items | +0.1 | +0.0 |
+
+| Scenario | Investigate rule share after the change | Promotions per run | Errors, drift_only - static (p) | Errors, shiftguard - static (p) |
+|---|---|---|---|---|
+| blur | 0.83 | 0.2 | -1.6 (0.639) | +1.0 (0.500) |
+| heavy_blur | 0.88 | 0.3 | -17.5 (0.047) | -4.6 (0.250) |
+| lens_dirt | 0.90 | 0.2 | -36.7 (0.004) | -2.7 (0.500) |
+| jpeg | 0.79 | 0.7 | -6.9 (0.238) | +1.3 (0.125) |
+| camera_shift | 0.85 | 0.0 | -0.4 (0.971) | +0.0 (1.000) |
+| contaminated | 0.64 | 0.0 | +70.0 (0.002) | +0.0 (1.000) |
+| failed_update | 0.84 | 0.0 | +61.2 (0.002) | +0.0 (1.000) |
+
 ## Drift monitoring: consistency check and independent check
 
 KS share rule (controller and Evidently): KS p < 0.05 on at least 50% of the 20 PCA columns. A window is 100 images (4 batches); 20 random windows per condition.
