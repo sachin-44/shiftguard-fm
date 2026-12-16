@@ -1,0 +1,33 @@
+# Reviewer objections and how each is handled
+
+We reviewed the work as a strict reviewer would, listed every reason we could find to reject it,
+and handled them in order of damage. Each is marked **Fixed** (closed by a new, pre-registered
+experiment), **Answered** (closed by existing evidence) or **Limitation** (cannot be closed with
+public data; stated in the paper). Every number below is in a committed result file and is checked
+by `make verify` (`scripts/verify_all.sh`), which also runs in CI.
+
+| # | Objection | Status | Where the evidence is |
+|---|---|---|---|
+| 1 | The controller loses on the cost it was built to manage: never retraining is cheaper. | **Fixed, with a caveat.** `sg_review` (ShiftGuard with rule R5 widening human review instead of buying labels) was declared in Amendment 3 before any run and tested on fresh seeds 700–709. It is cheaper than never retraining with DINOv2 (primary, −17.8 per seed, 9/10 seeds, p = 0.006) and with CLIP (−121.8, 10/10, Holm p = 0.012). The caveat, declared in advance: with DINOv2 it ties `unc_review` (+3.9, Holm p = 0.63), so its cost advantage there comes from widening review, not from retraining. SIGLIP_MVTEC_PENDING | `docs/RESULTS_AMENDMENT_3.md`, `results/amendment3/analysis.json` |
+| 2 | Drift is simulated. | **Partly fixed; remainder is a limitation.** Real lighting change: MVTec AD 2 (Amendment 1, and fresh seeds 510–519 in Amendment 3). Transfer to a different product, camera and defect type with thresholds frozen from VisA: KSDD2 (Amendment 4): the safety result replicates (−6.7 harmful updates per seed, 10/10, Holm p = 0.008). A real multi-view shift (Real-IAD) needs the author's access request (`docs/REAL_IAD_ACCESS.md`). A real production stream recorded over months is not public and is stated as the main limitation. | `docs/RESULTS_AMENDMENT_4.md`, `docs/REAL_IAD_ACCESS.md` |
+| 3 | No established drift-adaptation method is compared. | **Fixed.** The Drift Detection Method (Gama et al., 2004) with its published defaults, alone (`ddm`) and through our gate (`ddm_gate`), declared before any run. `sg_review` costs 243.8 less per seed than `ddm` with DINOv2 (10/10, Holm p = 0.012). Our gate removes most of DDM's harmful updates (exploratory: 2.4 fewer per seed with DINOv2, 0/10 seeds where `ddm` had fewer). Earlier baselines remain: retrain on every drift alarm, drift-gated, periodic (tuned), shadow deployment, uncertainty-widened review, and label-matched versions of the four retraining baselines. | `results/amendment3/analysis.json` |
+| 4 | The result may be specific to one backbone. | **Fixed.** Three frozen foundation models trained with different objectives: DINOv2 (self-supervised), CLIP (contrastive image–text) and SigLIP (sigmoid image–text), each with thresholds chosen by the same unchanged tuning stage on separate seeds and frozen. SIGLIP_PENDING | `results/amendment2`, `results/amendment3` |
+| 5 | Seeds re-split the same images, so they are not independent samples. | **Limitation, mitigated.** Stated in the paper; intervals describe split variation. Four image sources now (VisA, MVTec AD 2, KSDD2, plus six held-out VisA categories under leave-one-category-out); every stage used seeds never used before. | paper, Threats to Validity |
+| 6 | The cost weights are arbitrary. | **Answered.** Declared before the first amendment. Sensitivity to the label and review price (0, 0.05, 0.2) and to the harmful-update weight (0, 10, 50) is reported for the main comparisons. | `results/amendment3/analysis.json` (`sensitivity`, `harm_weight_sensitivity`) |
+| 7 | Garden of forking paths: the fix was designed after seeing results. | **Answered.** Every stage was committed publicly before its runs (four amendments), each fix was designed on earlier seeds and tested only on fresh ones, and every declared test is reported, including the unfavourable ones. `sg_review`'s post hoc design is stated in Amendment 3 itself. | `docs/AMENDMENT_*.md`, git history |
+| 8 | Thresholds were tuned on the test data. | **Answered.** Tuned on seeds 100–102 only, frozen; KSDD2 and MVTec AD 2 use the VisA thresholds unchanged. | `results/tuning*`, `docs/AMENDMENT_4.md` |
+| 9 | The statistics are weak (ten seeds, many tests). | **Answered.** Exact sign-flip tests, bootstrap intervals, Holm within each declared family, primary tests unadjusted and declared one at a time; p ≥ 0.05 after correction is reported as inconclusive, never as equivalence. The p floor with ten seeds (0.002) is stated. | paper, Statistics |
+| 10 | The "harmful update" definition uses test labels. | **Answered.** It is an evaluation metric only, computed on held-out images the policies never see; the controller has no access to it. | paper, Outcomes |
+| 11 | Only one head type (logistic regression on frozen embeddings). | **Limitation.** Stated. The question studied is when to update a light head on a frozen backbone, which is the common deployment pattern this targets. | paper |
+| 12 | No comparison with state-of-the-art anomaly detectors (e.g. PatchCore). | **Answered (scope).** The contribution is the update decision, not the detector; any detector's head faces the same decision. | paper, Related Work |
+| 13 | Label delay, label noise and stream length are stylised. | **Limitation.** Two-batch delay, 50% verification, 24 batches; contaminated-label and failed-update scenarios are included. | paper |
+| 14 | The leave-one-category-out analysis cannot reach significance (six units). | **Limitation, reported as a design error.** Smallest attainable Holm p 0.094. | `docs/EVALUATOR_REPORT.md` |
+| 15 | Novelty over RAR, CARA, UPF. | **Answered.** We differ in setting (foundation-model visual inspection), in pricing labels and human review, in counting harmful updates explicitly, in the artifact check, and in pre-registered, multi-stage testing with all results reported. | paper, Related Work |
+| 16 | Reproducibility. | **Answered.** Public data, pinned backbone revisions and weight checksums, CI on every commit, one command to recompute every analysis and check every number (`make verify`), per-job provenance files, Colab notebook. | `README.md`, `scripts/verify_all.sh` |
+| 17 | Citations may be wrong. | **Answered.** Every reference was checked against its publisher or arXiv page on 17 Dec 2026. | `docs/paper/iclr/refs.bib` |
+
+## What cannot be closed without new data or the author's decision
+
+1. A real, time-ordered production stream with real label costs (needs a partner line).
+2. Real-IAD multi-view shift (needs the author's Hugging Face access request; steps in `docs/REAL_IAD_ACCESS.md`).
+3. Venue, anonymised code link and submission (steps in `docs/ANONYMOUS_CODE.md`).

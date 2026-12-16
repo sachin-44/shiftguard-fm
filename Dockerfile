@@ -1,5 +1,7 @@
 # ShiftGuard-FM inspection service (FastAPI) and console (Streamlit) share this image.
-FROM python:3.13-slim
+# Base image from the Docker official-images mirror on Amazon ECR Public (same image as docker.io/python),
+# because Docker Hub refused anonymous pulls from CI runners on 16-17 Dec 2026.
+FROM public.ecr.aws/docker/library/python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src \
     MLFLOW_DISABLE_TELEMETRY=true SHIFTGUARD_ROOT=/app TORCH_HOME=/app/.torch
 WORKDIR /app
