@@ -2,18 +2,25 @@
 
 Report for an independent evaluator.
 
-ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen DINOv2
-backbone (and, in the third stage, a frozen CLIP ViT-B/16 backbone). It was tested in three pre-registered stages. In all of them its primary safety claim holds: it makes far
-fewer harmful model updates than retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; fresh
-seeds of Amendment 1: 6.1 fewer per seed; lower on all 10 seeds each time, p = 0.002), and the same
-holds on a second dataset with real lighting changes (MVTec AD 2). It does **not** beat simply
-never updating the model: once human labels are priced (Amendment 1), it costs more than the static
-model (+150 per seed, Holm p 0.018) and more than widening human review, because of the labels it
-buys. Amendment 2 tested a declared fix, a waiting period before re-investigating
-(sg_patience): with DINOv2 it cut the cost by 65 per seed (10/10, p 0.002) and made fewer errors
-than static (Holm p 0.047), but static was still cheaper (+60.9, Holm p 0.012); with CLIP the fix
-and the safety result replicate and sg_patience versus static is inconclusive (Holm p 0.25). An independent run on a Colab T4 GPU reproduced the released DINOv2 features and all six v1
-confirmatory differences exactly.
+ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen
+foundation-model backbone (DINOv2-S/14; CLIP ViT-B/16 and SigLIP ViT-B/16 in later stages). It was
+tested in five pre-registered stages, each committed before its runs and each on seeds never used
+before. In every stage its primary safety claim holds: it makes far fewer harmful model updates than
+retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; Amendment 1: 6.1 fewer per seed; lower on
+all 10 seeds each time, p = 0.002), on a second dataset with real lighting changes (MVTec AD 2), with
+three backbones, and on a different product (KSDD2, 6.7 fewer, Holm p 0.008).
+
+The original controller does **not** beat never updating once human labels are priced (Amendment 1:
++150 per seed, Holm p 0.018), because of the labels it buys. A first declared fix (Amendment 2,
+`sg_patience`) halved the gap but static stayed cheaper (+60.9, Holm p 0.012). A second declared fix
+(Amendment 3, `sg_review`: rule R5 widens human review instead of buying labels) is cheaper than
+never updating on fresh seeds with DINOv2 (primary, −17.8 per seed, p 0.006), CLIP (−121.8),
+SigLIP (−107.3) and on MVTec AD 2 (−21.9; Holm p 0.016 each), keeps the safety result and costs
+243.8 less than the Drift Detection Method. It was designed after seeing earlier results, and its
+cost gain with DINOv2 and on MVTec AD 2 comes from widened review rather than retraining (it ties
+`unc_review` with DINOv2, Holm p 0.625, and `unc_review` is cheaper on MVTec AD 2). On KSDD2 its cost
+advantage is inconclusive (Holm p 0.21). An independent run on a Colab T4 GPU reproduced the
+released DINOv2 features and all six v1 confirmatory differences exactly.
 
 Every number below is copied from a file in the repository (public on GitHub).
 The section "Where each claim lives" maps each claim to its file. The evaluator does not need to
@@ -271,6 +278,64 @@ seed [+0.5, +1.7] and the naive trigger makes 74.5 fewer errors (p 0.004) at +0.
 this as a boundary of "refrain by default" (it holds when the backbone absorbs the shift), not a
 reversal: no retraining policy beat static significantly with either backbone.
 
+## 5d. Amendment 3: review instead of labels, a third backbone, an established baseline (pre-registered)
+
+Declared in [`AMENDMENT_3.md`](AMENDMENT_3.md) (commit 4e4c264, 16 Dec 2026 19:40 UTC) before any of
+its runs. New: `sg_review` (ShiftGuard whose rule R5 widens the review band instead of buying
+labels), the Drift Detection Method (Gama et al., 2004) alone (`ddm`) and behind the gate
+(`ddm_gate`), a third backbone (SigLIP ViT-B/16, thresholds chosen by the unchanged tuning stage on
+seeds 100–102 and frozen in `results/tuning_siglip/selected.json`), fresh VisA seeds 700–709 and
+fresh MVTec AD 2 seeds 510–519. One Holm family of eight tests, the primary unadjusted; a declared
+safety margin of 0.5 harmful updates for `sg_review` against ShiftGuard.
+
+| Data | Comparison | Mean difference | 95% interval | Seeds lower | p | Verdict |
+|---|---|---|---|---|---|---|
+| DINOv2, VisA | **Primary:** Cost, sg_review − static | −17.8 | [−25.3, −9.5] | 9/10 | 0.006 | sg_review better |
+| DINOv2, VisA | Cost, sg_review − unc_review | +3.9 | [−1.4, +10.3] | 2/10 | Holm 0.625 | inconclusive |
+| DINOv2, VisA | Harmful updates, sg_review − drift_only | −6.7 | [−7.4, −6.1] | 10/10 | Holm 0.016 | first better |
+| DINOv2, VisA | Harmful updates, sg_review − ShiftGuard | +0.1 | [0.0, +0.3] | 0/10 | Holm 1.000 | safety kept |
+| DINOv2, VisA | Cost, sg_review − ddm | −243.8 | [−354.1, −140.1] | 10/10 | Holm 0.016 | first better |
+| CLIP, VisA | Cost, sg_review − static | −121.8 | [−155.2, −89.4] | 10/10 | Holm 0.016 | first better |
+| SigLIP, VisA | Cost, sg_review − static | −107.3 | [−134.7, −80.6] | 10/10 | Holm 0.016 | first better |
+| SigLIP, VisA | Harmful updates, ShiftGuard − drift_only | −6.6 | [−7.8, −5.3] | 10/10 | Holm 0.016 | first better |
+| DINOv2, MVTec AD 2 | Cost, sg_review − static | −21.9 | [−35.3, −9.9] | 9/10 | Holm 0.016 | first better |
+| DINOv2, KSDD2 | Harmful updates, ShiftGuard − drift_only | −6.7 | [−7.7, −5.7] | 10/10 | Holm 0.008 | first better |
+| DINOv2, KSDD2 | Cost, sg_review − static | −74.9 | [−154.6, −11.6] | 6/10 | Holm 0.211 | inconclusive |
+| DINOv2, KSDD2 | Cost, sg_review − unc_review | −55.8 | [−114.2, −12.0] | 5/10 | Holm 0.211 | inconclusive |
+| DINOv2, KSDD2 | Harmful updates, sg_review − drift_only | −6.8 | [−7.7, −5.8] | 10/10 | Holm 0.008 | first better |
+
+Totals per seed (cost; `results/amendment3/analysis.json`): DINOv2 unc_review 887.3, sg_review
+891.2, static 909.0, ShiftGuard 1,047.2, ddm 1,134.9, drift_only 1,215.3; CLIP sg_review 1,715.2
+(lowest), static 1,837.0; SigLIP sg_review 1,409.5 (lowest), unc_review 1,474.9, static 1,516.8,
+ShiftGuard 1,594.2; MVTec AD 2 unc_review 905.4 (lowest), sg_review 914.4, static 936.3.
+
+What does **not** favour us, stated as plainly as the wins:
+
+- With DINOv2, `sg_review` ties widened review alone (+3.9, Holm p 0.625), so its gain there is
+  review, not retraining. On MVTec AD 2 widened review alone is cheaper (905.4 against 914.4) with
+  identical decision errors.
+- At a label and review price of 0.2 (declared 0.1) `sg_review` is +10.6 more expensive than static
+  with DINOv2 (p 0.062); with CLIP and SigLIP it stays cheaper (−84.3, −80.3).
+- With CLIP and SigLIP `sg_review` also beats `unc_review` (−48.0 and −65.4 per seed, p 0.031 and
+  0.004), but these two comparisons were not declared (`results/amendment3/posthoc.json`), so they
+  are hypotheses for a next stage, not findings.
+- The harmful-update-weight sensitivity (0, 10, 50) was added to the analysis code on 16 Dec at
+  20:09 UTC, after the first Amendment 3 jobs had finished; it is exploratory. The sign of
+  `sg_review` − static does not change at any weight.
+
+## 5e. Amendment 4: a different product, thresholds frozen (pre-registered)
+
+Declared in [`AMENDMENT_4.md`](AMENDMENT_4.md) (commit b8e7923, 16 Dec 2026 19:45 UTC) before any
+run: KolektorSDD2 (3,335 images, 356 defective; leakage audit `results/leakage_audit_ksdd2.json`),
+VisA thresholds unchanged, seeds 800–809, a Holm family of four. A data note added before any KSDD2
+feature or policy run excludes two stray duplicate files (`train/10301 (copy).png` and its mask).
+Safety replicates (ShiftGuard 6.7 fewer harmful updates than drift_only, 10/10, Holm p 0.008).
+`sg_review` had the lowest mean cost (797.8; static 872.6, unc_review 853.6), but both cost tests
+are inconclusive (−74.9 and −55.8, Holm p 0.21, lower on 6/10 and 5/10 seeds). Their bootstrap
+intervals exclude zero because a few seeds saved a lot; the declared exact test decides, so we do
+not claim a cost advantage on KSDD2. Full tables:
+[`RESULTS_AMENDMENT_3.md`](RESULTS_AMENDMENT_3.md), [`RESULTS_AMENDMENT_4.md`](RESULTS_AMENDMENT_4.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
@@ -312,15 +377,23 @@ was checked by checksum only.
 
 ## 8. Limitations, stated plainly
 
-- **Never updating is cheaper once labels are priced.** Amendment 1: ShiftGuard minus static
+- **For the original controller, never updating is cheaper once labels are priced.** Amendment 1: ShiftGuard minus static
   +150.0 per seed (Holm p 0.018), on MVTec AD 2 +43.5 (Holm p 0.006); unc_review is cheaper still.
   sg_budget closes most of the gap but still costs +38.7 more than static.
 - **Amendment 2: the fix halves the gap but does not close it with DINOv2.** sg_patience − static
   +60.9 per seed (Holm p 0.012); break-even label price about 0.014 of one decision error. With
   CLIP the same comparison is inconclusive (+25.5, Holm p 0.25), so the cost conclusion depends on
-  the backbone. Two backbones, one head type (logistic regression on frozen embeddings).
+  the backbone. 
+- **Amendment 3: the review-based fix wins on cost, with limits.** `sg_review` beats static on
+  fresh seeds with all three backbones and on MVTec AD 2, but it was designed after seeing earlier
+  results, its gain with DINOv2 and on MVTec AD 2 comes from widened review, it depends on the
+  review price, and on KSDD2 it is inconclusive. Three backbones, one head type.
+- **No production stream.** Shifts on VisA and KSDD2 are simulated; MVTec AD 2's lighting is the
+  only real shift. No months-long stream with real label costs is public; Real-IAD needs an access
+  agreement (`docs/REAL_IAD_ACCESS.md`).
 - **Seeds re-split the same images.** Each seed draws new streams from the same 4,709 VisA images,
-  so seeds are not independent datasets; with 10 seeds the smallest exact p is 0.002.
+  so seeds are not independent datasets (the same holds for MVTec AD 2 and KSDD2); with 10 seeds the
+  smallest exact p is 0.002.
 - **LOCO could not confirm anything:** six categories give a smallest Holm p of 0.094, a design
   error in the amendment.
 - **The release rule is post hoc.** It was added after the seed-400 registry model failed the
@@ -337,7 +410,7 @@ was checked by checksum only.
 - **Simulated labels and faults.** Verified labels are replayed VisA ground truth with a two-batch
   delay; contamination and the faulty deployment are injected. Rollback removed the faulty model
   in 2 of the 3 seeds where it was promoted (seeds 303 and 308; not 306).
-- **Synthetic shifts** on one dataset, ten seeds; intervals are wide. Streams sample with
+- **Mostly synthetic shifts**, ten seeds per stage; intervals are wide. Streams sample with
   replacement.
 - **CPU latency only for pretrained weights:** 107 ms per image on a 2-core runner; no GPU serving
   benchmark.
@@ -362,7 +435,7 @@ for the history, the pre-registration commits and the `features` branch.
 | 2 | `python3.13 -m venv .venv && source .venv/bin/activate` | A fresh environment |
 | 3 | `pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps` | Pinned packages installed |
 | 4 | `make lint` | `All checks passed!` and no file to reformat |
-| 5 | `pytest -q` | `44 passed` |
+| 5 | `pytest -q` | `47 passed` |
 | 6 | `make gate` | JSON with `"passed": true`, AUROC 0.975, balanced accuracy 0.901 |
 | 7 | `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
 | 8 | `git status --short results docs/RESULTS.md` | Nothing changed: the run gives the committed numbers |
@@ -370,8 +443,9 @@ for the history, the pre-registration commits and the `features` branch.
 | 10 | `docker build -t shiftguard-fm .`, `docker run -d -p 8000:8000 shiftguard-fm`, then `python scripts/smoke_predict.py http://localhost:8000` (as in `ci.yml`) | `/predict on a real image: defect p=0.9185; published features give p=0.9185` |
 | 11 | Open `notebooks/colab_reproduction.ipynb` in Colab with a GPU and run all (no secret needed) | `REPRODUCED`, and six lines of "here X, committed X" with equal values |
 | 12 | `make mlflow`, `make serve`, `make console` | MLflow UI, API on port 8000, console on port 8501 |
+| 13 | `make verify` | `analyses reproduce from the committed runs` and `N claims checked, 0 problem(s)` |
 
-CI does steps 4, 5, 6, the DVC graph check and step 10 on every push; the latest run on the
+CI does steps 4, 5, 6, 13, the DVC graph check and step 10 on every push; the latest run on the
 default branch is green.
 
 ## 10. Where each claim lives
@@ -398,6 +472,10 @@ default branch is green.
 | Controller rules and gate | `src/shiftguard/controller.py`, `tests/test_controller.py` |
 | Stream simulation and scenarios | `src/shiftguard/simulate.py`, `tests/test_simulate.py` |
 | Screenshots of the running services | `docs/images/`, README "Demo" |
+| Amendments 2–4 protocols and timestamps | `docs/AMENDMENT_2.md` (5bba72d), `docs/AMENDMENT_3.md` (4e4c264), `docs/AMENDMENT_4.md` (b8e7923) |
+| Amendments 3–4 numbers | `results/amendment3/analysis.json`, `results/amendment3/posthoc.json`, `results/amendment4/analysis.json`; runs and per-job provenance in `results/amendment3/*/`, `results/amendment4/ksdd2/` |
+| Every headline number in the paper and reports | `docs/claims.yaml`, checked by `make verify` (`scripts/verify_all.sh`, `scripts/verify_claims.py`) in CI |
+| Reviewer objections and their status | `docs/REVIEWER_OBJECTIONS.md` |
 
 ## 11. AI assistance and who did what
 
