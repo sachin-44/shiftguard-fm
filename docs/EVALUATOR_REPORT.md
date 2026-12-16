@@ -3,13 +3,16 @@
 Report for an independent evaluator.
 
 ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen DINOv2
-backbone. It was tested in three pre-registered stages. In all of them its primary safety claim holds: it makes far
+backbone (and, in the third stage, a frozen CLIP ViT-B/16 backbone). It was tested in three pre-registered stages. In all of them its primary safety claim holds: it makes far
 fewer harmful model updates than retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; fresh
 seeds of Amendment 1: 6.1 fewer per seed; lower on all 10 seeds each time, p = 0.002), and the same
 holds on a second dataset with real lighting changes (MVTec AD 2). It does **not** beat simply
 never updating the model: once human labels are priced (Amendment 1), it costs more than the static
 model (+150 per seed, Holm p 0.018) and more than widening human review, because of the labels it
-buys. An independent run on a Colab T4 GPU reproduced the released DINOv2 features and all six v1
+buys. Amendment 2 tested a declared fix, a waiting period before re-investigating
+(sg_patience): with DINOv2 it cut the cost by 65 per seed (10/10, p 0.002) and made fewer errors
+than static (Holm p 0.047), but static was still cheaper (+60.9, Holm p 0.012); with CLIP the fix
+and the safety result replicate and sg_patience versus static is inconclusive (Holm p 0.25). An independent run on a Colab T4 GPU reproduced the released DINOv2 features and all six v1
 confirmatory differences exactly.
 
 Every number below is copied from a file in the repository (public on GitHub).
@@ -255,7 +258,18 @@ without R5 − static cost −9.3 [−24.4, +5.7], p 0.30.
 
 **CLIP ViT-B/16** thresholds were chosen by the unchanged tuning stage on seeds 100–102 and frozen
 in `results/tuning_clip/selected.json` before the CLIP confirmatory runs (accuracy-drop trigger
-0.16, periodic K = 12). CLIP_RESULTS_PENDING
+0.16, periodic K = 12). On seeds 600–609 (Holm over 4):
+harmful updates ShiftGuard − drift_only −7.1 [−8.3, −5.8], 10/10 seeds, p 0.008 (safety replicates);
+cost ShiftGuard − static +123.5 [+87.7, +157.2], p 0.008 (worse); cost sg_patience − ShiftGuard
+−97.9 [−134.1, −70.0], 10/10, p 0.008 (the fix replicates); cost sg_patience − static +25.5
+[−14.8, +62.7], p 0.25 (inconclusive, lower on 2/10 seeds). Mean cost per seed: drift_gate 1,477.8
+(lowest), unc_review 1,484.4, static 1,525.5, sg_patience 1,551.1, ShiftGuard 1,649.0. The CLIP head
+is weaker (static 1,163.5 errors, drift_only 993.8), so retraining has more to recover. Post hoc and
+unadjusted: drift_gate − static −47.8 [−118.5, +14.1], p 0.25; drift_gate − unc_review −6.6, p 0.87.
+Ablations as for DINOv2, except that removing the gate from ShiftGuard adds 1.1 harmful updates per
+seed [+0.5, +1.7] and the naive trigger makes 74.5 fewer errors (p 0.004) at +0.6 harmful. We read
+this as a boundary of "refrain by default" (it holds when the backbone absorbs the shift), not a
+reversal: no retraining policy beat static significantly with either backbone.
 
 ## 6. Independent reproduction on Colab
 
@@ -301,6 +315,12 @@ was checked by checksum only.
 - **Never updating is cheaper once labels are priced.** Amendment 1: ShiftGuard minus static
   +150.0 per seed (Holm p 0.018), on MVTec AD 2 +43.5 (Holm p 0.006); unc_review is cheaper still.
   sg_budget closes most of the gap but still costs +38.7 more than static.
+- **Amendment 2: the fix halves the gap but does not close it with DINOv2.** sg_patience − static
+  +60.9 per seed (Holm p 0.012); break-even label price about 0.014 of one decision error. With
+  CLIP the same comparison is inconclusive (+25.5, Holm p 0.25), so the cost conclusion depends on
+  the backbone. Two backbones, one head type (logistic regression on frozen embeddings).
+- **Seeds re-split the same images.** Each seed draws new streams from the same 4,709 VisA images,
+  so seeds are not independent datasets; with 10 seeds the smallest exact p is 0.002.
 - **LOCO could not confirm anything:** six categories give a smallest Holm p of 0.094, a design
   error in the amendment.
 - **The release rule is post hoc.** It was added after the seed-400 registry model failed the

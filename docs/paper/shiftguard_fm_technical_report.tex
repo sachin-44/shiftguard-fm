@@ -472,6 +472,14 @@ seed, post hoc).
 chosen again on the practice seeds and frozen, and the same fresh seeds: mean cost per seed
 \texttt{static} \aTwoClipCostStatic, \SG{} \aTwoClipCostSG, \texttt{sg\_patience} \aTwoClipCostPat;
 harmful updates \SG{} \aTwoClipHarmSG{} versus \texttt{drift\_only} \aTwoClipHarmDrift.
+The safety result replicates (fewer harmful updates than \texttt{drift\_only} on 10 of 10 seeds) and the
+waiting period again cuts the cost (lower than \SG{} on 10 of 10 seeds). Unlike DINOv2, the difference
+between \texttt{sg\_patience} and \texttt{static} is not significant (Holm $p=0.25$). The CLIP head loses
+more accuracy under the shifts, so retraining has more to recover: gated retraining
+(\texttt{drift\_gate}) had the lowest mean cost of all policies, though its gap to \texttt{static} and to
+\texttt{unc\_review} is not significant (post hoc). We read this as a boundary of ``refrain by default'':
+it holds when the backbone absorbs the shift, and weakens when it does not. The gate itself mattered more
+with CLIP: removing it from \SG{} added 1.1 harmful updates per seed (CI $[0.5, 1.7]$).
 
 \begin{table}[ht]
 \centering\scriptsize

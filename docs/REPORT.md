@@ -182,7 +182,12 @@ promoted (`scripts/diagnostics.py`).
 5. **Amendment 1 sharpens point 2.** Once labels are priced, never retraining is cheaper than
    ShiftGuard on both datasets, and widening human review is cheaper still. The safety result
    replicates; the cost result is against ShiftGuard.
-6. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
+6. **Amendment 2 tests a fix and a second backbone** (fresh seeds 600–609, full tables in
+   [`RESULTS_AMENDMENT_2.md`](RESULTS_AMENDMENT_2.md)). A waiting period before re-investigating
+   (sg_patience) cut the cost by 65 per seed with DINOv2 (10/10) and by 97.9 with CLIP (10/10),
+   with the safety result intact. Never retraining stayed cheaper with DINOv2 (+60.9, Holm p 0.012);
+   with CLIP the difference is inconclusive (+25.5, Holm p 0.25).
+7. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
 

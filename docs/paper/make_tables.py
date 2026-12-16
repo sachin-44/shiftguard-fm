@@ -108,7 +108,14 @@ def totals_table(means: dict, stds: dict | None, metrics: list[str], name: str) 
 
 an_path = R / "amendment1" / "analysis.json"
 an = json.loads(an_path.read_text()) if an_path.exists() else {}
-M6 = ["operational_cost", "decision_errors", "harmful_updates", "unnecessary_retrains", "verified_labels", "reviewed_items"]
+M6 = [
+    "operational_cost",
+    "decision_errors",
+    "harmful_updates",
+    "unnecessary_retrains",
+    "verified_labels",
+    "reviewed_items",
+]
 
 if "confirmatory" in an:
     c = an["confirmatory"]
@@ -301,8 +308,13 @@ if a2f.exists():
             put(f"aTwoD{nm}Hi", f"{r['ci95_high']:+.1f}")
         put("aTwoSafety", "kept" if d["safety_kept"] else "not kept")
         tm = d["totals_mean"]
-        for pol, nm in (("static", "Static"), ("shiftguard", "SG"), ("sg_patience", "Pat"), ("unc_review", "Unc"),
-                        ("sg_budget", "Budget")):
+        for pol, nm in (
+            ("static", "Static"),
+            ("shiftguard", "SG"),
+            ("sg_patience", "Pat"),
+            ("unc_review", "Unc"),
+            ("sg_budget", "Budget"),
+        ):
             put(f"aTwoCost{nm}", f"{tm['operational_cost'][pol]:.0f}")
             put(f"aTwoLab{nm}", f"{tm['verified_labels'][pol]:,.0f}")
         put("aTwoInvSG", f"{tm['investigations']['shiftguard']:.0f}")
@@ -316,8 +328,13 @@ if a2f.exists():
         c = a2["clip_vitb16"]
         comparison_table(c["family"], "a2_clip_family")
         tm = c["totals_mean"]
-        for pol, nm in (("static", "Static"), ("shiftguard", "SG"), ("sg_patience", "Pat"), ("drift_only", "Drift"),
-                        ("unc_review", "Unc")):
+        for pol, nm in (
+            ("static", "Static"),
+            ("shiftguard", "SG"),
+            ("sg_patience", "Pat"),
+            ("drift_only", "Drift"),
+            ("unc_review", "Unc"),
+        ):
             put(f"aTwoClipCost{nm}", f"{tm['operational_cost'][pol]:.0f}")
             put(f"aTwoClipHarm{nm}", f"{tm['harmful_updates'][pol]:.1f}")
     ex = a2.get("external_exploratory")

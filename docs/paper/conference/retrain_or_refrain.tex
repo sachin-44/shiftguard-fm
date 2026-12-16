@@ -15,7 +15,6 @@
 \usepackage[hidelinks]{hyperref}
 
 \newcommand{\pol}[1]{\textsf{#1}}
-\newcommand{\tbd}{\textcolor{red}{[CLIP pending]}}
 
 \begin{document}
 
@@ -33,8 +32,8 @@ We test it in three pre-registered stages on VisA, each committed publicly befor
 The safety result replicates in every stage: ShiftGuard makes 5.2, 6.1 and 5.7 fewer harmful updates per seed than drift-triggered retraining (10/10 seeds each, $p=0.002$), and 4.3 fewer on MVTec AD~2.
 The cost result is negative and also replicates: once human labels are priced, never retraining is cheaper.
 We traced the extra cost to repeated investigations, declared a fix and tested it on new seeds: a waiting period before re-investigating cuts cost by 65 units per seed (10/10 seeds, $p=0.002$) without losing safety and makes fewer decision errors than the static model (Holm $p=0.047$), but still costs 61 more than never retraining.
-Ablations show that the safety comes mostly from the conservative retraining trigger, and that the gate matters when the trigger is aggressive.
-\tbd
+With a second backbone (CLIP ViT-B/16) the safety result holds (7.1 fewer harmful updates, Holm $p=0.008$) and the fix again cuts cost, but its gap to never retraining is no longer significant; with this weaker head, retraining recovers more errors and drift-triggered retraining through our gate has the lowest mean cost.
+Ablations of every rule show that the investigate rule carries the cost, human review carries the error reduction, and the gate matters whenever updates are frequent.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -54,7 +53,7 @@ We ask a narrow, practical question: \emph{for an FM-based inspection head under
 \textbf{Contributions.}
 (1)~ShiftGuard, a transparent controller (six ordered rules) with a four-check promotion gate and rollback, in a reproducible MLOps stack (DVC, MLflow registry, Evidently, FastAPI, CI release gate).
 (2)~A three-stage pre-registered evaluation in which every stage was committed publicly before its runs and used seeds never seen before: a first confirmatory run; an amendment that priced labels and added label-matched baselines, a leave-one-category-out analysis and an external dataset; and a second amendment that tests a fix designed from the first amendment's diagnosis, a second backbone and an ablation of every rule.
-(3)~Findings, favourable and unfavourable, with every pre-registered test reported (Table~\ref{tab:all}): gating reliably removes harmful updates; under priced labels no ShiftGuard variant beats refraining; and the extra cost is traceable to one rule, whose declared fix recovers about half of it.
+(3)~Findings, favourable and unfavourable, with every pre-registered test reported (Table~\ref{tab:all}): gating reliably removes harmful updates with both backbones; under priced labels no ShiftGuard variant beats refraining; the extra cost is traceable to one rule, whose declared fix recovers about half of it; and whether refraining wins depends on how much accuracy the backbone leaves for retraining to recover.
 
 \section{Related Work}
 \textbf{Concept drift and when to adapt.} Drift adaptation is surveyed by Gama et al.~\cite{gama2014survey}. Žliobaitė et al.~\cite{zliobaite2015costsensitive} asked when an update is worth its cost; CARA~\cite{mahadevan2023cara} and UPF~\cite{regol2025retrain} decide when to retrain by trading retraining cost against the cost of stale predictions. These works treat retraining as beneficial once paid for; we additionally model the risk that an update is \emph{harmful} and the cost of the labels needed to tell.
@@ -145,7 +144,7 @@ Table~\ref{tab:all} lists every pre-registered test of the three stages. We summ
 
 \textbf{Safety replicates.} ShiftGuard made 5.2, 6.1 and 5.7 fewer harmful updates per seed than \pol{drift\_only} in the three VisA stages (10/10 seeds each, $p=0.002$), 4.3 fewer on MVTec AD~2, and 8.2 fewer in all six held-out categories under leave-one-category-out. Mean harmful updates on seeds 600--609 were 0.3 versus 6.0.
 
-\textbf{Refraining is cheaper.} With labels priced, ShiftGuard cost 150 more per seed than \pol{static} on seeds 400--409 and 126 more on seeds 600--609; on MVTec AD~2 it cost 43.5 more. \pol{unc\_review}, which never retrains and widens human review under drift, was the cheapest policy on seeds 400--409, on seeds 600--609 and on MVTec AD~2, and on seeds 400--409 the only one that no other beats on errors, harmful updates and labels together (Fig.~\ref{fig:pareto}). With the same label budget ShiftGuard was cheaper than periodic retraining ($-109.2$, Holm $p=0.018$); against label-matched drift-gated and shadow retraining the result was inconclusive.
+\textbf{Refraining is cheaper.} With labels priced, ShiftGuard cost 150 more per seed than \pol{static} on seeds 400--409 and 126 more on seeds 600--609; on MVTec AD~2 it cost 43.5 more. \pol{unc\_review}, which never retrains and widens human review under drift, was the cheapest policy with DINOv2 on seeds 400--409 and 600--609 and on MVTec AD~2, and on seeds 400--409 the only one that no other beats on errors, harmful updates and labels together (Fig.~\ref{fig:pareto}). With the same label budget ShiftGuard was cheaper than periodic retraining ($-109.2$, Holm $p=0.018$); against label-matched drift-gated and shadow retraining the result was inconclusive.
 
 \subsection{Where the cost comes from, and a tested fix}
 \begin{figure}[t]
@@ -162,38 +161,42 @@ Because this diagnosis was made on seeds 400--409, Amendment~2 declared a fix an
 It still cost more than refraining: $+60.9$ versus \pol{static} and $+83.0$ versus \pol{unc\_review} (Holm $p=0.012$ each); versus \pol{sg\_budget} the result was inconclusive ($+22.8$, Holm $p=0.18$). The fix thus recovered 65 of the 126-unit gap to \pol{static} on these seeds. The rest is the price of the labels behind the 15 fewer errors: with labels and reviews free, \pol{sg\_patience} was 10.1 cheaper than \pol{static} (8/10 seeds, $p=0.016$, declared sensitivity analysis), and it breaks even when a label costs about 1.4\% of one decision error. On MVTec AD~2 (exploratory, seeds reused from Amendment~1) the fix cut cost by 12.5 and still cost 31.0 more than \pol{static}.
 
 \subsection{Second backbone (CLIP ViT-B/16)}
-\tbd
+CLIP thresholds were re-chosen by the unchanged tuning stage on seeds 100--102 and frozen (accuracy-drop trigger 0.16 instead of 0.20; $K=12$). On seeds 600--609 the safety result held: ShiftGuard made 7.1 fewer harmful updates than \pol{drift\_only} (CI $[-8.3,-5.8]$, 10/10 seeds, Holm $p=0.008$). ShiftGuard again cost more than \pol{static} ($+123.5$, Holm $p=0.008$) and the waiting period again cut its cost ($-97.9$, 10/10 seeds, Holm $p=0.008$). Unlike with DINOv2, \pol{sg\_patience} versus \pol{static} was inconclusive ($+25.5$, CI $[-14.8,+62.7]$, Holm $p=0.25$, lower on 2/10 seeds).
+
+The CLIP head is weaker here: \pol{static} makes 1{,}164 decision errors per seed against 683 with DINOv2, so retraining has more to recover. Retraining on every alarm made 170 fewer errors than \pol{static} (post hoc, $p=0.051$), and drift-triggered retraining through our gate (\pol{drift\_gate}) had the lowest mean cost of all policies (1{,}478 against 1{,}526 for \pol{static} and 1{,}484 for \pol{unc\_review}), though not distinguishably so (post hoc, $p=0.25$ and $0.87$). We read this as a boundary of the main cost result, not a reversal: refraining is cheapest when the frozen backbone already absorbs the shift.
 
 \subsection{Ablations}
 \begin{table}[t]
 \centering
-\caption{Ablations on fresh seeds 600--609 (DINOv2): ShiftGuard with one component removed, minus the full controller, mean per seed (cost with 95\% bootstrap interval). Exploratory, unadjusted. Last row: the gate alone behind an aggressive trigger (post hoc).}
+\caption{Ablations on fresh seeds 600--609: ShiftGuard with one component removed, minus the full controller; mean per seed, cost with 95\% bootstrap interval. Exploratory, unadjusted. Last row: the gate alone behind an aggressive trigger (post hoc).}
 \label{tab:abl}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{lrrrr}
 \toprule
-Removed & Cost & Harmful & Errors & Labels \\
+ & \multicolumn{2}{c}{DINOv2-S/14} & \multicolumn{2}{c}{CLIP ViT-B/16} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Removed & Cost & Harm. & Cost & Harm. \\
 \midrule
-R5 investigate & $-135$ {\tiny[$-153$,$-119$]} & $-0.2$ & $+5.1$ & $-1357$ \\
-review (abstention) & $+140$ {\tiny[$+124$,$+161$]} & $-0.1$ & $+219$ & $-193$ \\
-label-noise check & $+12$ {\tiny[$+3$,$+21$]} & $0.0$ & $0.0$ & $0$ \\
-artifact check & $+7$ {\tiny[$0$,$+21$]} & $+0.1$ & $+4.6$ & $0$ \\
-naive R3 trigger & $+6$ {\tiny[$-43$,$+49$]} & $+0.4$ & $-31.3$ & $-14$ \\
-R4 prevalence & $+3$ {\tiny[$+1$,$+5$]} & $0.0$ & $+0.2$ & $+28$ \\
-whole gate & $+2$ {\tiny[$-13$,$+19$]} & $-0.1$ & $+3.9$ & $0$ \\
-R1 rollback & $-2$ {\tiny[$-7$,$+1$]} & $0.0$ & $-2.4$ & $0$ \\
+R5 investigate & $-135$ {\tiny[$-153$,$-119$]} & $-0.2$ & $-163$ {\tiny[$-213$,$-120$]} & $-0.1$ \\
+review (abstention) & $+140$ {\tiny[$+124$,$+161$]} & $-0.1$ & $+141$ {\tiny[$+113$,$+167$]} & $0.0$ \\
+label-noise check & $+12$ {\tiny[$+3$,$+21$]} & $0.0$ & $+3$ {\tiny[$0$,$+6$]} & $0.0$ \\
+artifact check & $+7$ {\tiny[$0$,$+21$]} & $+0.1$ & $+22$ {\tiny[$+8$,$+39$]} & $+0.5$ \\
+naive R3 trigger & $+6$ {\tiny[$-43$,$+49$]} & $+0.4$ & $-30$ {\tiny[$-69$,$+5$]} & $+0.6$ \\
+R4 prevalence & $+3$ {\tiny[$+1$,$+5$]} & $0.0$ & $+4$ {\tiny[$+1$,$+8$]} & $0.0$ \\
+whole gate & $+2$ {\tiny[$-13$,$+19$]} & $-0.1$ & $+14$ {\tiny[$-7$,$+36$]} & $+1.1$ \\
+R1 rollback & $-2$ {\tiny[$-7$,$+1$]} & $0.0$ & $-12$ {\tiny[$-30$,$0$]} & $0.0$ \\
 \midrule
-gate behind drift trigger$^\ast$ & $-207$ {\tiny[$-258$,$-155$]} & $-5.2$ & -- & -- \\
+gate behind drift trigger$^\ast$ & $-207$ {\tiny[$-258$,$-155$]} & $-5.2$ & $-120$ {\tiny[$-209$,$-23$]} & $-6.1$ \\
 \bottomrule
-\multicolumn{5}{l}{$^\ast$\pol{drift\_gate} $-$ \pol{drift\_only}; harmful CI $[-6.2,-4.0]$, 10/10 seeds.}
+\multicolumn{5}{l}{$^\ast$\pol{drift\_gate} $-$ \pol{drift\_only}; harmful lower on 10/10 seeds for both.}
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:abl} removes one component at a time (exploratory). Two components carry the cost: removing R5 saves 135 per seed, almost all in labels, at 5.1 more errors (CI includes zero); removing review costs 140, through 219 more errors. Removing the whole gate changes almost nothing, because the conservative R3 trigger rarely asks for a promotion; the gate's value shows behind an aggressive trigger, where it removes 5.2 of \pol{drift\_only}'s 6.0 harmful updates (post hoc). A naive trigger (F1 point estimate instead of a Wilson bound on balanced accuracy) made 31.3 fewer errors ($p=0.057$) but more harmful updates on 4 of 10 seeds and fewer on none, the expected trade-off. The label-noise and artifact checks act only in their own scenario (contaminated feedback, failed update), which is why their averages are small. Without R5 the controller was 9.3 cheaper than \pol{static} (CI $[-24.4,+5.7]$, $p=0.30$, post hoc).
+Table~\ref{tab:abl} removes one component at a time (exploratory). The pattern is the same for both backbones. R5 carries the cost: removing it saves 135 (DINOv2) and 163 (CLIP) per seed, almost all in labels, with error changes whose intervals include zero. Review carries the error reduction: removing it costs 219 and 238 more errors. The gate's value depends on how often a promotion is attempted. With DINOv2 the conservative R3 trigger rarely asks, and removing the gate changes almost nothing; with CLIP, which promotes more, removing it adds 1.1 harmful updates per seed (CI $[+0.5,+1.7]$); behind an aggressive trigger it removes 5.2 and 6.1 harmful updates per seed (post hoc, 10/10 seeds). A naive trigger (F1 point estimate instead of a Wilson bound on balanced accuracy) made fewer errors ($-31.3$, $p=0.057$; $-74.5$, $p=0.004$) but more harmful updates on 4 of 10 seeds each, and fewer on none, the expected trade-off. The label-noise and artifact checks act only in their own scenarios (contaminated feedback, failed update), which is why their averages are small.
 
 \section{Discussion}
-\textbf{Refrain by default, gate every update.} With a strong frozen backbone, most of our shifts either cost little accuracy (lighting, prevalence, camera shift) or cost accuracy that only frequent retraining recovers (heavy blur, lens dirt). In this regime a static model plus human review is the cheapest policy, and an ungated retraining loop is the most expensive and the least safe. The gate is cheap insurance for the updates that are made.
+\textbf{Refrain when the backbone absorbs the shift; gate every update.} With DINOv2, most of our shifts either cost little accuracy (lighting, prevalence, camera shift) or cost accuracy that only frequent retraining recovers (heavy blur, lens dirt). There a static model plus human review is the cheapest policy, and an ungated retraining loop is the most expensive and the least safe. With the weaker CLIP head the shifts cost more accuracy, retraining recovers more, and gated retraining becomes competitive with refraining. In both cases the gate is cheap insurance: whatever the trigger, it removed most harmful updates.
 
 \textbf{What investigation must earn.} Buying labels to decide whether to retrain pays only if the labels change the decision. Our controller bought them repeatedly for the same drift episode; a declared waiting period removed about half of that waste with no loss of safety. What remains is a real trade: 15 fewer errors per seed for about 700 more labels. Whether that is worth it depends on the price of a label relative to an error, which a plant can measure and we cannot.
 
@@ -204,12 +207,12 @@ Table~\ref{tab:abl} removes one component at a time (exploratory). Two component
 
 \textbf{Construct.} Harmful updates are scored on held-out test images that a plant would not have. The cost weights are declared, not measured on a real line; we report label prices 0, 0.05 and 0.2, and \pol{sg\_patience} versus \pol{static} changes sign only near a price of 0.014.
 
-\textbf{External.} All VisA shifts are synthetic image transforms; only MVTec AD~2's lighting changes are real, its starting model is weak (balanced accuracy $\approx$0.58) and only 65\% of its stream images are distinct. Neither dataset is a time-ordered production stream. Verified labels are replayed ground truth with a fixed delay; contamination and the faulty deployment are injected. Two backbones, one head type.
+\textbf{External.} All VisA shifts are synthetic image transforms; only MVTec AD~2's lighting changes are real, its starting model is weak (balanced accuracy $\approx$0.58) and only 65\% of its stream images are distinct. Neither dataset is a time-ordered production stream. Verified labels are replayed ground truth with a fixed delay; contamination and the faulty deployment are injected. Two backbones and one head type; the CLIP result differs from DINOv2's in the cost comparison, so more backbones may differ further.
 
 \textbf{Statistical conclusion.} Seeds re-split the same images, so they are not independent samples of the population and the intervals describe split variation. With ten seeds the smallest $p$ is 0.002, so several Holm-adjusted values sit near 0.05. The leave-one-category-out analysis had six units and could not reach significance by design (smallest Holm $p$ 0.094), an error we report rather than repair. Ablations and per-scenario results are exploratory and unadjusted.
 
 \section{Conclusion}
-A transparent, gated controller makes model updates of an FM-based inspection head safe, in three pre-registered stages and on a second dataset. It does not make them worth their labels: refraining, with more human review under drift, was cheaper on every set where labels were priced. A declared limit on repeated investigation, tested on fresh seeds, halved the extra cost and made fewer errors than the static model; whether the rest is worth paying depends on what a label costs. We hope the controller, the protocol and the per-run results help others ask \emph{whether} to retrain before asking \emph{how}.
+A transparent, gated controller makes model updates of an FM-based inspection head safe, in three pre-registered stages, on a second dataset and with a second backbone. With the stronger backbone it does not make them worth their labels: refraining, with more human review under drift, was cheaper on every DINOv2 set where labels were priced. A declared limit on repeated investigation, tested on fresh seeds, halved the extra cost and made fewer errors than the static model; with CLIP its gap to refraining was no longer significant. Whether to retrain depends on what a label costs and on how much accuracy the backbone loses to the shift; how to retrain safely does not: through a gate. We hope the controller, the protocol and the per-run results help others ask \emph{whether} to retrain before asking \emph{how}.
 
 \section*{Reproducibility}
 Code, the three pre-registrations, frozen thresholds, per-run CSVs with provenance and the scripts that regenerate every number and figure will be released with the camera-ready version (withheld here for anonymity). All experiments ran on free CPU runners; DINOv2 and CLIP weights are public and checksummed.
@@ -259,8 +262,10 @@ seeds 600--609 & Cost: \pol{sg\_patience} $-$ \pol{static} & $+60.9$ & [$+49.5$,
  & Errors: \pol{sg\_patience} $-$ \pol{static} & $-15.1$ & [$-26.0$, $-5.7$] & .047 & 8/10 & patience better \\
  & Harmful: SG $-$ \pol{drift\_only} (replication) & $-5.7$ & [$-6.5$, $-4.7$] & .002 & 10/10 & SG better \\
 \cmidrule(l){2-7}
-Amendment 2, CLIP, & \tbd & & & & & \\
-seeds 600--609 & & & & & & \\
+Amendment 2, CLIP, & Harmful: SG $-$ \pol{drift\_only} & $-7.1$ & [$-8.3$, $-5.8$] & .008 & 10/10 & SG better \\
+seeds 600--609 & Cost: SG $-$ \pol{static} & $+123.5$ & [$+87.7$, $+157.2$] & .008 & 0/10 & SG worse \\
+ & Cost: \pol{sg\_patience} $-$ SG & $-97.9$ & [$-134.1$, $-70.0$] & .008 & 10/10 & patience better \\
+ & Cost: \pol{sg\_patience} $-$ \pol{static} & $+25.5$ & [$-14.8$, $+62.7$] & .250 & 2/10 & inconclusive \\
 \bottomrule
 \multicolumn{7}{l}{SG = ShiftGuard. Lower = seeds on which the first policy's value was lower (ties not counted).}
 \end{tabular}

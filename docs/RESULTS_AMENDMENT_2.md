@@ -106,10 +106,103 @@ Declared safety reading (harmful updates, `sg_patience` − `shiftguard`, upper 
 | decision errors | `sg_no_investigate` − `static` | -12.6 | [-26.3, +0.3] | 0.113 | 8/10 |
 | harmful updates | `sg_no_investigate` − `static` | +0.1 | [0.0, +0.3] | 1.000 | 0/10 |
 | decision errors | `sg_patience` − `shiftguard` | +2.6 | [-2.7, +7.9] | 0.395 | 3/10 |
+| operational cost | `drift_gate` − `static` | +30.2 | [-32.5, +95.0] | 0.406 | 4/10 |
+| operational cost | `drift_gate` − `unc_review` | +52.3 | [-8.8, +115.0] | 0.156 | 3/10 |
+| decision errors | `drift_only` − `static` | +27.7 | [-28.1, +81.0] | 0.367 | 4/10 |
 
-## CLIP ViT-B/16 (OpenAI weights)
+## CLIP ViT-B/16 (OpenAI weights), seeds 600–609
 
-Not run yet.
+CLIP thresholds were chosen by the unchanged tuning stage on seeds 100–102 and frozen before these runs: `results/tuning_clip/selected.json`.
+
+**Confirmatory family** (Holm)
+
+| Metric | Comparison | Mean diff / seed | 95% CI | p | First lower | Verdict |
+|---|---|---|---|---|---|---|
+| harmful updates | `shiftguard` − `drift_only` | -7.1 | [-8.3, -5.8] | 0.008 | 10/10 | first better |
+| operational cost | `shiftguard` − `static` | +123.5 | [+87.7, +157.2] | 0.008 | 0/10 | first worse |
+| operational cost | `sg_patience` − `shiftguard` | -97.9 | [-134.1, -70.0] | 0.008 | 10/10 | first better |
+| operational cost | `sg_patience` − `static` | +25.5 | [-14.8, +62.7] | 0.250 | 2/10 | inconclusive |
+
+**Mean totals per seed**
+
+| Policy | operational cost | decision errors | harmful updates | unnecessary retrains | verified labels | reviewed items | investigations | promotions |
+|---|---|---|---|---|---|---|---|---|
+| `drift_gate` | 1477.8 | 1030.3 | 1.2 | 5.7 | 3010.2 | 594.7 | 0.0 | 6.7 |
+| `unc_review` | 1484.4 | 1094.8 | 0.0 | 0.0 | 3010.2 | 886.1 | 0.0 | 0.0 |
+| `static` | 1525.5 | 1163.5 | 0.0 | 0.0 | 3010.2 | 610.3 | 0.0 | 0.0 |
+| `periodic` | 1536.7 | 1098.0 | 0.5 | 6.5 | 3010.2 | 601.5 | 0.0 | 4.4 |
+| `sg_patience` | 1551.1 | 1083.6 | 0.2 | 0.9 | 3927.9 | 607.1 | 26.3 | 3.0 |
+| `shadow` | 1556.8 | 1149.9 | 0.4 | 3.5 | 3010.2 | 608.9 | 0.0 | 1.8 |
+| `sg_budget` | 1566.4 | 1107.2 | 0.2 | 0.6 | 3875.5 | 606.4 | 57.4 | 2.8 |
+| `drift_gate_m` | 1591.8 | 959.6 | 1.4 | 6.5 | 4737.5 | 584.8 | 0.0 | 11.3 |
+| `drift_only` | 1597.8 | 993.8 | 7.3 | 6.2 | 3010.2 | 584.7 | 0.0 | 31.8 |
+| `shiftguard` | 1649.0 | 1100.9 | 0.2 | 0.8 | 4739.7 | 611.3 | 117.0 | 3.2 |
+| `periodic_m` | 1649.9 | 1030.3 | 0.9 | 6.4 | 4737.5 | 593.5 | 0.0 | 7.7 |
+| `shadow_m` | 1696.5 | 1109.8 | 0.5 | 4.0 | 4737.5 | 604.1 | 0.0 | 4.4 |
+| `drift_only_m` | 1753.6 | 983.1 | 6.3 | 8.0 | 4737.5 | 592.8 | 0.0 | 31.8 |
+
+**Label-price sensitivity** (declared; same runs, cost recomputed)
+
+| Label and review price | Comparison | Mean diff | 95% CI | p | First lower |
+|---|---|---|---|---|---|
+| 0.0 | `sg_patience` − `shiftguard` | -16.3 | [-50.8, +10.3] | 0.430 | 7/10 |
+| 0.0 | `sg_patience` − `static` | -65.9 | [-118.9, -20.4] | 0.021 | 8/10 |
+| 0.05 | `sg_patience` − `shiftguard` | -57.1 | [-92.2, -30.0] | 0.004 | 9/10 |
+| 0.05 | `sg_patience` − `static` | -20.2 | [-66.7, +20.4] | 0.424 | 6/10 |
+| 0.2 | `sg_patience` − `shiftguard` | -179.5 | [-217.8, -149.4] | 0.002 | 10/10 |
+| 0.2 | `sg_patience` − `static` | +117.0 | [+83.3, +152.7] | 0.002 | 0/10 |
+
+**Ablations** (exploratory, unadjusted): each variant minus `shiftguard`
+
+| Variant | Metric | Mean diff | 95% CI | p | First lower |
+|---|---|---|---|---|---|
+| `sg_no_gate` | operational cost | +13.8 | [-7.4, +35.9] | 0.266 | 4/10 |
+| `sg_no_gate` | harmful updates | +1.1 | [+0.5, +1.7] | 0.016 | 0/10 |
+| `sg_no_gate` | decision errors | -11.0 | [-32.9, +12.2] | 0.387 | 6/10 |
+| `sg_no_gate` | verified labels | -8.4 | [-25.2, 0.0] | 1.000 | 1/10 |
+| `sg_no_rollback` | operational cost | -12.2 | [-30.0, 0.0] | 0.250 | 3/10 |
+| `sg_no_rollback` | harmful updates | 0.0 | [0.0, 0.0] | 1.000 | 0/10 |
+| `sg_no_rollback` | decision errors | -11.9 | [-29.9, 0.0] | 0.250 | 3/10 |
+| `sg_no_rollback` | verified labels | 0.0 | [0.0, 0.0] | 1.000 | 0/10 |
+| `sg_naive_trigger` | operational cost | -30.3 | [-69.0, +4.8] | 0.180 | 6/10 |
+| `sg_naive_trigger` | harmful updates | +0.6 | [+0.1, +1.1] | 0.125 | 0/10 |
+| `sg_naive_trigger` | decision errors | -74.5 | [-114.1, -40.5] | 0.004 | 9/10 |
+| `sg_naive_trigger` | verified labels | -29.0 | [-63.3, +7.2] | 0.188 | 5/10 |
+| `sg_no_investigate` | operational cost | -163.3 | [-213.3, -120.2] | 0.002 | 10/10 |
+| `sg_no_investigate` | harmful updates | -0.1 | [-0.6, +0.3] | 1.000 | 1/10 |
+| `sg_no_investigate` | decision errors | +14.7 | [-12.8, +39.5] | 0.332 | 3/10 |
+| `sg_no_investigate` | verified labels | -1729.5 | [-1967.1, -1524.4] | 0.002 | 10/10 |
+| `sg_no_abstain` | operational cost | +141.1 | [+113.1, +167.0] | 0.002 | 0/10 |
+| `sg_no_abstain` | harmful updates | 0.0 | [-0.3, +0.3] | 1.000 | 1/10 |
+| `sg_no_abstain` | decision errors | +238.2 | [+213.8, +263.5] | 0.002 | 0/10 |
+| `sg_no_abstain` | verified labels | -340.0 | [-573.7, -139.7] | 0.004 | 9/10 |
+| `sg_no_label_check` | operational cost | +3.0 | [0.0, +6.0] | 0.250 | 0/10 |
+| `sg_no_label_check` | harmful updates | 0.0 | [0.0, 0.0] | 1.000 | 0/10 |
+| `sg_no_label_check` | decision errors | 0.0 | [0.0, 0.0] | 1.000 | 0/10 |
+| `sg_no_label_check` | verified labels | 0.0 | [0.0, 0.0] | 1.000 | 0/10 |
+| `sg_no_artifact_check` | operational cost | +22.1 | [+7.5, +38.5] | 0.062 | 0/10 |
+| `sg_no_artifact_check` | harmful updates | +0.5 | [+0.2, +0.8] | 0.062 | 0/10 |
+| `sg_no_artifact_check` | decision errors | +9.8 | [0.0, +20.3] | 0.250 | 0/10 |
+| `sg_no_artifact_check` | verified labels | 0.0 | [0.0, 0.0] | 1.000 | 0/10 |
+| `sg_no_prevalence_rule` | operational cost | +4.0 | [+1.2, +7.5] | 0.031 | 0/10 |
+| `sg_no_prevalence_rule` | harmful updates | 0.0 | [0.0, 0.0] | 1.000 | 0/10 |
+| `sg_no_prevalence_rule` | decision errors | +0.4 | [-0.3, +1.5] | 1.000 | 1/10 |
+| `sg_no_prevalence_rule` | verified labels | +36.6 | [+13.4, +62.8] | 0.031 | 0/10 |
+
+**Post hoc** (not pre-registered, asked after reading the results above; unadjusted)
+
+| Metric | Comparison | Mean diff | 95% CI | p | First lower |
+|---|---|---|---|---|---|
+| harmful updates | `drift_gate` − `drift_only` | -6.1 | [-7.2, -5.0] | 0.002 | 10/10 |
+| harmful updates | `drift_gate_m` − `drift_only_m` | -4.9 | [-5.6, -4.2] | 0.002 | 10/10 |
+| operational cost | `drift_gate` − `drift_only` | -120.0 | [-208.5, -23.4] | 0.049 | 9/10 |
+| operational cost | `sg_no_investigate` − `static` | -39.9 | [-87.4, +0.0] | 0.174 | 5/10 |
+| decision errors | `sg_no_investigate` − `static` | -47.9 | [-90.7, -12.1] | 0.023 | 7/10 |
+| harmful updates | `sg_no_investigate` − `static` | +0.1 | [0.0, +0.3] | 1.000 | 0/10 |
+| decision errors | `sg_patience` − `shiftguard` | -17.3 | [-49.5, +5.4] | 0.320 | 7/10 |
+| operational cost | `drift_gate` − `static` | -47.8 | [-118.5, +14.1] | 0.254 | 6/10 |
+| operational cost | `drift_gate` − `unc_review` | -6.6 | [-78.0, +55.6] | 0.869 | 4/10 |
+| decision errors | `drift_only` − `static` | -169.7 | [-316.1, -27.3] | 0.051 | 8/10 |
 
 ## MVTec AD 2 (exploratory: seeds 500–509 were already used in Amendment 1)
 

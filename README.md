@@ -26,7 +26,9 @@ retraining (+150 per seed in Amendment 1, Holm p = 0.018), because it buys label
 a decision. The declared fix, a waiting period before re-investigating (`sg_patience`), cut that
 cost by 65 per seed on fresh seeds (10/10, p = 0.002), kept the safety result and made fewer
 errors than never retraining (Holm p = 0.047), but never retraining was still cheaper (+60.9, Holm
-p = 0.012).
+p = 0.012). With CLIP ViT-B/16 the safety result (−7.1 harmful updates, 10/10) and the fix (−97.9,
+10/10) replicate, while sg_patience versus never retraining is inconclusive (+25.5, Holm p = 0.25):
+with a weaker backbone, gated retraining becomes competitive with refraining.
 
 **For an independent evaluator:** [`docs/EVALUATOR_REPORT.md`](docs/EVALUATOR_REPORT.md) covers the
 design, what was tuned and pre-registered, both confirmatory runs, the limitations, a reproduction
@@ -186,6 +188,16 @@ price of the labels behind the fewer errors. Ablations (exploratory): removing t
 saves 135 per seed, removing human review costs 140; removing the gate changes little because the
 cautious retraining trigger rarely asks for a promotion, while the same gate behind "retrain on
 every alarm" removes 5.2 of its 6.0 harmful updates per seed (post hoc).
+
+| Comparison (CLIP ViT-B/16, Holm over 4) | Mean difference | 95% interval | Seeds lower | p | Verdict |
+|---|---|---|---|---|---|
+| Harmful updates, ShiftGuard − drift-only | −7.1 | [−8.3, −5.8] | 10/10 | 0.008 | ShiftGuard better |
+| Cost, ShiftGuard − static | +123.5 | [+87.7, +157.2] | 0/10 | 0.008 | ShiftGuard worse |
+| Cost, sg_patience − ShiftGuard | −97.9 | [−134.1, −70.0] | 10/10 | 0.008 | sg_patience better |
+| Cost, sg_patience − static | +25.5 | [−14.8, +62.7] | 2/10 | 0.250 | inconclusive |
+
+With CLIP the lowest mean cost was gated retraining (drift_gate, 1,477.8 vs static 1,525.5; post hoc,
+p 0.25, not significant), and removing the gate from ShiftGuard added 1.1 harmful updates per seed.
 
 **Amendment 1 and v1 (earlier stages, still reported unchanged):**
 
@@ -357,7 +369,7 @@ curl -F "file=@part.png" localhost:8000/predict
   gate; both gate results are kept in `results/release.json`.
 - **The release gate is a regression guard, not an estimate.** It runs on the golden-gate half of
   validation (about 350 images); the accuracy estimates are the test-split results.
-- **One backbone in the replay.** DINOv2-S/14 only; other foundation models were not replayed.
+- **Two backbones, one head type.** DINOv2-S/14 and CLIP ViT-B/16 (Amendment 2); the cost comparison with static differs between them (significant with DINOv2, inconclusive with CLIP), so other backbones may differ again.
 - **Stream sampling.** Batches are drawn with replacement from the stream split, so the same image
   can appear more than once in a 600-part stream.
 - **Latency.** 107 ms per image for DINOv2-S/14 plus 0.23 ms for the head on the 2-core GitHub
