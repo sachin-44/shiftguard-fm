@@ -215,3 +215,15 @@ amendment3:
     clip_vitb16: results/tuning_clip/selected.json
     siglip_vitb16: results/tuning_siglip/selected.json
   external_seeds: [510, 511, 512, 513, 514, 515, 516, 517, 518, 519]   # never used before
+
+# Amendment 4 (docs/AMENDMENT_4.md), declared 17 Dec 2026 (IST) before any run on this dataset.
+ksdd2:
+  # KolektorSDD2 (ViCoS, CC BY-NC-SA 4.0), surface defects photographed on a production line.
+  # Official link from https://www.vicos.si/resources/kolektorsdd2/ ; not redistributed here.
+  url: https://go.vicos.si/kolektorsdd2
+  raw_dir: data/ksdd2_raw
+  processed_dir: data/ksdd2
+  features_dir: data/features_ksdd2
+  categories: [ksdd2]
+  seeds: [800, 801, 802, 803, 804, 805, 806, 807, 808, 809]   # never used before
+  # thresholds: DINOv2's frozen VisA thresholds, transferred unchanged (no re-tuning on KSDD2)

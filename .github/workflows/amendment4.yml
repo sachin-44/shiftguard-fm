@@ -1,0 +1,117 @@
+# Amendment 4 runs (docs/AMENDMENT_4.md): the replay suite on KolektorSDD2, DINOv2, CPU runners.
+#   features  DINOv2 features of KSDD2 for one shift variant     items: ["clean", "blur", ...]
+#   confirm   the suite, one job per seed                        items: ["800", ...]
+# Every job downloads KSDD2 from the official link, rebuilds data/ksdd2 and records the archive
+# and split hashes; outputs go to the `amendment4-results` branch (merged by hand afterwards).
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [features, confirm]
+      items:
+        description: JSON list for the matrix
+        default: '["main"]'
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: |
+          if [ "${{ inputs.stage }}" = "features" ]; then
+            pip install -r requirements-torch.txt
+            pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests
+          else
+            pip install -r requirements.lock
+          fi
+      - name: Data (KSDD2 download, manifest, splits, groups, leakage audit)
+        run: |
+          python -m shiftguard.ksdd2
+          sha256sum data/ksdd2/manifest.csv data/ksdd2/splits.csv data/ksdd2/groups.csv | tee /tmp/ksdd2_data.sha256
+          python -c "import json; a=json.load(open('results/leakage_audit_ksdd2.json')); print('archive', a['archive_sha256'], 'passed', a['passed'], 'largest group', a['largest_near_duplicate_group'])"
+        env:
+          PYTHONPATH: src
+          SHIFTGUARD_DATASET: ksdd2
+      - name: Features (from the amendment4-results branch)
+        if: inputs.stage == 'confirm'
+        run: |
+          git fetch -q origin amendment4-results
+          rm -rf /tmp/bb && mkdir -p /tmp/bb data/features_ksdd2
+          for v in $(python -c "import yaml; print(' '.join(yaml.safe_load(open('params.yaml'))['shifts']['variants']))"); do
+            git show "origin/amendment4-results:features/$v/dinov2_vits14_$v.npz" > "/tmp/bb/$v.npz"
+          done
+          python - <<'PY'
+          import glob, os, numpy as np
+          out, ms = {}, []
+          for f in sorted(glob.glob("/tmp/bb/*.npz")):
+              z = np.load(f)
+              v = os.path.basename(f)[:-4]
+              out[v] = z[v]
+              ms.append(float(z["ms_per_image"][0]))
+          out["ms_per_image"] = np.array([np.mean(ms)])
+          np.savez_compressed("data/features_ksdd2/dinov2_vits14.npz", **out)
+          print({k: v.shape for k, v in out.items()})
+          PY
+      - name: Run
+        env:
+          PYTHONPATH: src
+          PYTHONWARNINGS: ignore
+          SHIFTGUARD_DATASET: ksdd2
+          ITEM: ${{ matrix.item }}
+        run: |
+          case "${{ inputs.stage }}" in
+            features)
+              OUT=/tmp/fout; mkdir -p $OUT
+              python -m shiftguard.features --backbone dinov2_vits14 --variant "$ITEM" --out "$OUT/dinov2_vits14_$ITEM.npz"
+              ;;
+            confirm)
+              python -m shiftguard.simulate --backbone dinov2_vits14 --seeds "$ITEM" --name "a4_$ITEM"
+              OUT=results/a4_$ITEM ;;
+          esac
+          cp results/leakage_audit_ksdd2.json "$OUT/"
+          cp /tmp/ksdd2_data.sha256 "$OUT/"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+      - name: Publish to the amendment4-results branch
+        env:
+          ITEM: ${{ matrix.item }}
+        run: |
+          DEST="${{ inputs.stage }}/$ITEM"
+          mkdir -p /tmp/out && cp -r "$OUT"/. /tmp/out/
+          printf '{"commit": "%s", "run_id": "%s", "stage": "%s", "item": "%s"}\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ inputs.stage }}" "$ITEM" > /tmp/out/provenance.json
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -rf /tmp/pub
+            if git fetch -q origin amendment4-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B amendment4-results
+            else
+              git worktree add -q --orphan -b amendment4-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp -r /tmp/out/. "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "Amendment 4 results: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin amendment4-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D amendment4-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

@@ -12,3 +12,6 @@ mlartifacts/
 mlruns/
 *.egg-info/
 mlruns.db
+/data/ksdd2
+/data/ksdd2_raw
+/data/features_ksdd2
