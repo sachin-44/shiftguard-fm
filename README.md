@@ -110,7 +110,7 @@ predictions, the input embeddings, and delayed verified labels.
 | R2 | Verified accuracy looks degraded (as in R3) **and** the recent verified labels look unreliable (cross-validated label-noise estimate above the gate's limit) | **Alert on labels**: check the QA feed; do not retrain on it |
 | R3 | Verified balanced accuracy dropped below the validation baseline (point estimate down by more than `perf_drop` and the 80% Wilson upper bound below baseline; at least 30 labels and 6 defects; not in cooldown) | **Retrain candidate** |
 | R4 | Verified defect rate moved by 2× or more from training, accuracy stable | **Alert production** (label shift; retraining would not help) |
-| R5 | Input drift (K-S on 20 embedding PCA components over a 4-batch window, Evidently's rule: p < 0.05 on ≥ 50% of columns), the review rate doubled, or degradation during cooldown | **Investigate**: keep the model, verify more labels for two batches |
+| R5 | Input drift (K-S on 20 embedding PCA components over a 4-batch window, Evidently's rule: p < 0.05 on ≥ 50% of columns), the review rate doubled, or degradation during cooldown | **Investigate**: keep the model, verify every image of the next three batches (two in v1; see the erratum in [AMENDMENT_1.md](docs/AMENDMENT_1.md)) |
 | R6 | Otherwise | Continue |
 
 **Promotion gate** (a candidate must pass all three):

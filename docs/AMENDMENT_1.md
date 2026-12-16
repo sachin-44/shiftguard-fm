@@ -164,3 +164,12 @@ supplies real lighting changes of real photographs, but not a time-ordered strea
 - This amendment: commit `f8373aa` (2026-12-15).
 - Amended thresholds and amended results: the commits that add them are recorded in
   `docs/RESULTS.md`, each with the GitHub Actions run that produced it.
+
+## 10. Erratum (added 16 December 2026; the plan text above is unchanged)
+
+Section 2 says the investigation window of `sg_budget` is "2 batches". The code committed in the
+same commit `f8373aa`, before any Amendment 1 run, set `budget_rule.investigate_batches: 3` and
+used it for **every** table policy, so from Amendment 1 on an investigation (rule R5) labels every
+image of the next **three** batches (v1 used two). All Amendment 1 results were produced by that
+committed code; the text was wrong, not the runs. Found while preparing Amendment 2 and reported
+here rather than corrected silently.

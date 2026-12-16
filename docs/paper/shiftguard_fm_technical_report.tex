@@ -167,7 +167,7 @@ R1 & a recently promoted model is doing worse than the one before it & roll back
 R2 & the returned labels look unreliable & raise an alert, do not retrain\\
 R3 & accuracy on verified labels has dropped by more than a set amount & train a candidate and send it to the gate\\
 R4 & the defect rate changed & raise an alert\\
-R5 & drift is seen but accuracy has not dropped yet & collect extra verified labels for two batches (``investigate'')\\
+R5 & drift is seen but accuracy has not dropped yet & collect verified labels for every image of the next three batches (``investigate''; two in v1)\\
 R6 & none of the above & continue\\
 \bottomrule
 \end{tabularx}
