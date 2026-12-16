@@ -1,4 +1,6 @@
-# ShiftGuard-FM: report for an independent evaluator
+# ShiftGuard-FM: Safe Model Updating for Foundation-Model Visual Inspection under Distribution Shift
+
+Report for an independent evaluator.
 
 ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen DINOv2
 backbone. It was tested in two pre-registered runs. In both, its primary claim holds: it makes far

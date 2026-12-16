@@ -1,6 +1,6 @@
 # Anonymous conference draft
 
-`retrain_or_refrain.tex` is a short, double-blind IEEE-format draft of the study (author names and the
+`retrain_or_refrain.tex` is a short, double-blind IEEE-format draft of the study, titled "ShiftGuard-FM: Safe Model Updating for Foundation-Model Visual Inspection under Distribution Shift" (author names and the
 repository link are left out on purpose). Every number in it comes from committed files:
 `results/amendment1/analysis.json`, `results/v1/confirmatory.json`, `results/diagnostics/diagnostics.json`
 and `docs/RESULTS.md`.

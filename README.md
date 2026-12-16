@@ -1,6 +1,5 @@
-# ShiftGuard-FM
+# ShiftGuard-FM: Safe Model Updating for Foundation-Model Visual Inspection under Distribution Shift
 
-**Retrain or refrain? Safe model updates for foundation-model visual inspection under drift.**
 A frozen foundation-model backbone (DINOv2-S/14) turns each product image into an embedding; a
 small scikit-learn head decides *accept*, *reject* or *send to human review*. Around it sits a full
 MLOps loop (DVC, MLflow, Evidently, FastAPI, Streamlit, Docker, GitHub Actions, Colab) and a

@@ -1,4 +1,6 @@
-# ShiftGuard-FM: short project report
+# ShiftGuard-FM: Safe Model Updating for Foundation-Model Visual Inspection under Distribution Shift
+
+Short project report.
 
 ## 1. Problem
 
