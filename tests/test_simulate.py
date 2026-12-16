@@ -101,3 +101,18 @@ def test_artifact_parity_blocks_a_packaging_fault():
     assert C.artifact_parity(w.champion, w.champion, X, 0.99)["passed"]
     assert C.artifact_parity(w.champion, Faulty(w.champion), X, 0.0)["agreement"] <= 1.0
     assert not C.artifact_parity(w.champion, Broken(), X, 0.99)["passed"]
+
+
+def test_sg_patience_reopens_an_investigation_only_after_the_wait_or_a_quiet_spell():
+    w = world()
+    wait = w.p["patience"]["reinvestigate_after"]
+    for scenario in ("blur", "lighting", "heavy_blur"):
+        stream = make_stream(w, scenario, 0)
+        out, log = run_policy(w, stream, scenario, "sg_patience", 0)
+        starts = [r["t"] for r in log if r["action"] == C.INVESTIGATE]
+        for a, b in zip(starts, starts[1:], strict=False):
+            quiet = any(not (r["input_drift"] or r["uncertainty_high"]) for r in log[a + 1 : b + 1])
+            assert b - a >= wait or quiet
+        assert out["patience_skips"] == sum(r["rule"] == "R5p" for r in log)
+        sg, _ = run_policy(w, stream, scenario, "shiftguard", 0)
+        assert sg["patience_skips"] == 0

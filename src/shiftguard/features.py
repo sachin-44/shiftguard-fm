@@ -4,6 +4,8 @@ Backbones
   handcrafted    colour histogram + LBP + HOG + intensity stats (scikit-image, CPU, no weights)
   resnet18       torchvision ImageNet ResNet-18, global-pooled 512-d (needs torch + weights)
   dinov2_vits14  Meta DINOv2 ViT-S/14, [CLS ; mean patch] 768-d (needs torch + weights)
+  clip_vitb16    OpenAI CLIP ViT-B/16 image embedding, 512-d (open_clip; Amendment 2's second
+                 foundation-model backbone, a different pre-training objective from DINOv2)
 
 The foundation backbones are frozen; nothing is fine-tuned. The DINOv2 / ResNet18 files used
 for the results are made by the extract-features GitHub Actions workflow and fetched by the
@@ -60,6 +62,8 @@ def handcrafted(images: np.ndarray, n_jobs: int = -1) -> np.ndarray:
 
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+CLIP_MEAN = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32)
+CLIP_STD = np.array([0.26862954, 0.26130258, 0.27577711], dtype=np.float32)
 
 
 def dinov2_pins() -> tuple[str, str | None]:
@@ -101,6 +105,10 @@ def load_backbone(name: str, pretrained: bool = True, device: str = "cpu"):
         m.fc = torch.nn.Identity()
     elif name == "dinov2_vits14":
         m = _load_dinov2(torch, pretrained)
+    elif name == "clip_vitb16":
+        import open_clip
+
+        m, _, _ = open_clip.create_model_and_transforms("ViT-B-16", pretrained="openai" if pretrained else None)
     else:
         raise ValueError(name)
     return m.eval().to(device)
@@ -113,11 +121,16 @@ def embed(model, name: str, images: np.ndarray, device: str = "cpu", batch_size:
     with torch.inference_mode():
         for i in range(0, len(images), batch_size):
             x = images[i : i + batch_size].astype(np.float32) / 255.0
-            x = (x - IMAGENET_MEAN) / IMAGENET_STD
+            if name == "clip_vitb16":  # images are already 224 x 224, CLIP's input size
+                x = (x - CLIP_MEAN) / CLIP_STD
+            else:
+                x = (x - IMAGENET_MEAN) / IMAGENET_STD
             x = torch.from_numpy(x).permute(0, 3, 1, 2).contiguous().to(device)
             if name == "dinov2_vits14":
                 f = model.forward_features(x)
                 z = torch.cat([f["x_norm_clstoken"], f["x_norm_patchtokens"].mean(1)], dim=1)
+            elif name == "clip_vitb16":
+                z = model.encode_image(x)
             else:
                 z = model(x)
             out.append(z.float().cpu().numpy())
@@ -150,6 +163,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backbone", default="handcrafted")
     ap.add_argument("--device", default="cpu")
+    ap.add_argument("--variant", default=None, help="extract one shift variant only (parallel jobs)")
+    ap.add_argument("--out", default=None, help="output file (default data/features/<backbone>.npz)")
     ap.add_argument(
         "--only-missing",
         action="store_true",
@@ -160,9 +175,11 @@ def main() -> None:
     proc = path(p["data"]["processed_dir"], "x").parent
     images = np.load(proc / "images.npy")
     ids = pd.read_csv(proc / "manifest.csv")["id"].tolist()
-    out = path(p["features"]["dir"], f"{args.backbone}.npz")
+    out = path(args.out) if args.out else path(p["features"]["dir"], f"{args.backbone}.npz")
     old = dict(np.load(out)) if (args.only_missing and out.exists()) else {}
     todo = [v for v in p["shifts"]["variants"] if v not in old]
+    if args.variant:
+        todo = [args.variant]
     feats = extract(args.backbone, images, ids, p, args.device, variants=todo)
     if old:
         n_old = len(p["shifts"]["variants"]) - len(todo)

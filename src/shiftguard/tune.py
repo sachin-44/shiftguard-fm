@@ -138,11 +138,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--exclude-category", default=None, help="leave-one-category-out fold")
     ap.add_argument("--n-jobs", type=int, default=4)
+    ap.add_argument("--backbone", default=None, help="tune on another backbone's features (Amendment 2: CLIP)")
+    ap.add_argument("--out", default="results/tuning", help="output directory")
     a = ap.parse_args()
     p = load_params()
-    backbone = available_backbone(p)
+    backbone = a.backbone or available_backbone(p)
     cats = None
-    out = path("results", "tuning", "x").parent
+    out = path(a.out, "x").parent
     if a.exclude_category:
         cats = [c for c in p["data"]["categories"] if c != a.exclude_category]
         out = path("results", "loco", a.exclude_category, "x").parent
@@ -155,6 +157,7 @@ def main() -> None:
 
     # the frozen controller and the baselines on the tuning scenarios (for the record)
     policies = ["static", "drift_only", "drift_gate", "periodic", "shadow", "unc_review", "shiftguard", "sg_budget"]
+    policies += ["sg_patience"]
     rows = Parallel(n_jobs=a.n_jobs)(
         delayed(evaluate)(p, backbone, selected["controller"], s, pol, None, selected["periodic_every"])
         for pol in policies

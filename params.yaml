@@ -181,3 +181,18 @@ external:
       mvtec2_manifest.csv: bac92bcd31239cd5ccc60369d727d4a24d7ea56f5e3ccec0c6839852b6aff17c
   # external evaluation seeds, declared in docs/AMENDMENT_1.md before any external run
   seeds: [500, 501, 502, 503, 504, 505, 506, 507, 508, 509]
+
+# Amendment 2 (docs/AMENDMENT_2.md), declared 16 Dec 2026 before any run on these seeds.
+patience:
+  # policy sg_patience: while the same drift episode lasts, re-open an investigation (extra
+  # verified labels) at most every 8 batches. 8 batches = 200 items = the payback horizon already
+  # declared for sg_budget (budget_rule.horizon_items). Fixed in advance, not tuned.
+  reinvestigate_after: 8
+
+amendment2:
+  seeds: [600, 601, 602, 603, 604, 605, 606, 607, 608, 609]   # never used before
+  backbones: [dinov2_vits14, clip_vitb16]
+  # CLIP thresholds are re-tuned by the unchanged `tune` stage on the tuning seeds (100-102),
+  # then frozen; DINOv2 keeps the frozen Amendment 1 thresholds (results/tuning/selected.json)
+  clip_selected: results/tuning_clip/selected.json
+  external_seeds: [500, 501, 502, 503, 504, 505, 506, 507, 508, 509]   # exploratory only

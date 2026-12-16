@@ -29,10 +29,14 @@ Policies (Amendment 1 adds the baselines marked *, and sg_budget)
   shiftguard      the decision table + promotion gate + rollback (controller.py)
   sg_budget       ShiftGuard whose INVESTIGATE step is taken only when the label-free expected
                   error increase, valued over a payback horizon, exceeds the cost of the labels
+  sg_patience     Amendment 2: ShiftGuard that does not re-open an investigation within
+                  `patience.reinvestigate_after` batches of the last one, unless the drift signal
+                  went quiet in between (a new drift episode). Everything else is ShiftGuard.
   ablations       shiftguard without one component (E7): sg_no_gate, sg_no_rollback,
                   sg_no_investigate, sg_no_abstain, sg_no_label_check, and sg_naive_trigger (F1 point
                   estimate instead of balanced accuracy + Wilson bound), sg_no_artifact_check
-                  (Amendment 1: no packaged-artifact parity check before promotion)
+                  (Amendment 1: no packaged-artifact parity check before promotion),
+                  sg_no_prevalence_rule (Amendment 2, exploratory: without rule R4)
 """
 
 from __future__ import annotations
@@ -82,9 +86,10 @@ ABLATIONS = [
     "sg_no_abstain",
     "sg_no_label_check",
     "sg_no_artifact_check",  # Amendment 1: without the packaged-artifact parity check
+    "sg_no_prevalence_rule",  # Amendment 2 (exploratory): without rule R4
 ]
-POLICIES = BASELINES + ["shiftguard", "sg_budget"] + ABLATIONS
-TABLE_POLICIES = {"shiftguard", "sg_budget", *ABLATIONS}  # decide with the decision table
+POLICIES = BASELINES + ["shiftguard", "sg_budget", "sg_patience"] + ABLATIONS
+TABLE_POLICIES = {"shiftguard", "sg_budget", "sg_patience", *ABLATIONS}  # decide with the decision table
 MATCHED = {"drift_only_m", "drift_gate_m", "periodic_m", "shadow_m"}  # label rate matched to shiftguard
 COUNT_KEYS = [
     "retrains",
@@ -101,6 +106,7 @@ COUNT_KEYS = [
     "review_widenings",
     "shadow_trials",
     "artifact_blocks",
+    "patience_skips",  # Amendment 2: investigations sg_patience did not re-open
 ]
 # whether the scenario's change actually lowers accuracy is measured, not assumed:
 # a retrain is "unnecessary" when the oracle accuracy of the deployed model had not dropped.
@@ -264,6 +270,7 @@ def run_policy(
     previous = None  # last approved champion, for rollback
     promoted_at, last_retrain, version = None, -(10**9), 1
     label_boost_until = -1
+    last_investigation, quiet_since = None, False  # sg_patience (Amendment 2)
     shadow = None  # active shadow trial: {"cand", "deployed", "start", "noise", "t0"}
     fault_injected, fault_start, recovery = False, None, None
     is_failed_update = scenario in ("failed_update", "real_lighting_failed_update")
@@ -392,6 +399,8 @@ def run_policy(
                 lo >= ccfg["prevalence_ratio"] * base_rate or hi <= base_rate / ccfg["prevalence_ratio"]
             )
         in_cooldown = t - last_retrain < ccfg["cooldown"]
+        if not (s.input_drift or s.uncertainty_high):
+            quiet_since = True  # the drift signal went quiet: a later alarm is a new episode
         if s.perf_degraded and not in_cooldown and checks_labels:
             # Are the labels that triggered the alarm themselves trustworthy? (recent window only)
             s.label_noise = C.feedback_noise(world.F["clean"][tr], world.y[tr], Xw, yw, noise_fit, seed=seed, groups=gw)
@@ -418,6 +427,8 @@ def run_policy(
             start = shadow is None and s.input_drift and not in_cooldown
             rule, action = ("S1", "shadow_start") if start else ("S2", C.CONTINUE)
         else:
+            if policy == "sg_no_prevalence_rule":
+                s.prevalence_shift = False  # rule R4 removed; everything else unchanged
             rule, action = C.decide(s, in_cooldown)
             if policy == "sg_budget" and action == C.INVESTIGATE:
                 # value of information: is the expected error increase worth the extra labels?
@@ -427,6 +438,13 @@ def run_policy(
                 if delta * bcfg["horizon_items"] * costs["decision_error"] < costs["verified_label"] * extra:
                     rule, action = "R5b", C.CONTINUE
                     counts["voi_skips"] += 1
+            if policy == "sg_patience" and action == C.INVESTIGATE:
+                # Amendment 2: one investigation per drift episode, re-opened at most every
+                # `reinvestigate_after` batches while the same episode lasts
+                wait = p["patience"]["reinvestigate_after"]
+                if last_investigation is not None and t - last_investigation < wait and not quiet_since:
+                    rule, action = "R5p", C.CONTINUE
+                    counts["patience_skips"] += 1
 
         # uncertainty-triggered review: widen the review band while drift / uncertainty is flagged
         if kind == "unc_review":
@@ -451,6 +469,7 @@ def run_policy(
         if action == C.INVESTIGATE:
             counts["investigations"] += 1
             label_boost_until = t + bcfg["investigate_batches"]
+            last_investigation, quiet_since = t, False
         elif action == C.ALERT_PREVALENCE:
             counts["prevalence_alerts"] += 1
         elif action == C.ALERT_LABELS:
@@ -613,7 +632,11 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
     proc = path(p["data"]["processed_dir"], "x").parent
     man = pd.read_csv(proc / "manifest.csv")
     y = man["label"].to_numpy()
-    split = pd.read_csv(proc / "splits.csv")[f"seed_{seed}"].to_numpy()
+    col = f"seed_{seed}"
+    splits = pd.read_csv(proc / "splits.csv")
+    if col not in splits and (proc / "splits_amendment2.csv").exists():  # Amendment 2 seeds
+        splits = pd.read_csv(proc / "splits_amendment2.csv")
+    split = splits[col].to_numpy()
     gfile = proc / "groups.csv"
     groups = pd.read_csv(gfile)["group"].to_numpy() if gfile.exists() else np.arange(len(man))
     keep = man["category"].isin(categories).to_numpy() if categories else np.ones(len(man), bool)
@@ -711,6 +734,7 @@ SUMMARY_COLS = [
     "verified_labels",
     "investigations",
     "voi_skips",
+    "patience_skips",
     "label_rate",
     "distinct_image_share",
 ]
@@ -756,8 +780,10 @@ def main() -> None:
     ap.add_argument("--external", action="store_true", help="MVTec AD 2 external evaluation (Amendment 1)")
     ap.add_argument("--seeds", type=int, nargs="*", default=None, help="run only these seeds (sharding)")
     ap.add_argument("--name", default=None, help="results sub-directory (default: stream or external)")
+    ap.add_argument("--selected", default=None, help="frozen thresholds to load (default results/tuning/selected.json)")
     args = ap.parse_args()
-    p = frozen_params(load_params())
+    sel = json.loads(path(args.selected).read_text()) if args.selected else None
+    p = frozen_params(load_params(), sel)
     if args.external:
         backbone, seeds, name = "dinov2_vits14", p["external"]["seeds"], "external"
     else:

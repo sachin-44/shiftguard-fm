@@ -195,6 +195,15 @@ def main() -> None:
     audit = leakage_audit(manifest, splits, images)
     path("results", "leakage_audit.json").write_text(json.dumps(audit, indent=2, default=str))
     print(f"{len(manifest)} images, defects={int(manifest.label.sum())}, audit passed={audit['passed']}")
+    # Amendment 2: the fresh seeds get their own split file, so splits.csv (and its pinned hash)
+    # stays byte-identical; the same leakage audit is run on them
+    a2 = p.get("amendment2", {}).get("seeds", [])
+    if a2:
+        s2 = make_splits(manifest, d["fractions"], a2, groups)
+        s2.to_csv(proc / "splits_amendment2.csv", index=False)
+        audit2 = leakage_audit(manifest, s2, images)
+        path("results", "leakage_audit_amendment2.json").write_text(json.dumps(audit2, indent=2, default=str))
+        print(f"Amendment 2 splits: seeds {a2[0]}-{a2[-1]}, audit passed={audit2['passed']}")
 
 
 if __name__ == "__main__":

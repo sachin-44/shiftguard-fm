@@ -1,0 +1,152 @@
+name: amendment2
+
+# Amendment 2 runs (docs/AMENDMENT_2.md) on CPU runners, one matrix job per unit of work:
+#   clip_features  CLIP ViT-B/16 features for one shift variant           items: ["clean", "blur", ...]
+#   clip_tune      the unchanged tune stage on the tuning seeds, CLIP      items: ["main"]
+#   confirm        the VisA suite, one job per backbone and seed           items: ["dinov2_vits14-600", "clip_vitb16-600", ...]
+#   external       MVTec AD 2 replay with sg_patience (exploratory)       items: ["500", ...]
+# Every job rebuilds the data from the public sources, checks the pinned split files, and pushes
+# its outputs (plus provenance) to the `amendment2-results` branch. Results are merged into main
+# by hand afterwards (scripts/merge_amendment2.py); nothing here changes main.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [clip_features, clip_tune, confirm, external]
+      items:
+        description: JSON list for the matrix
+        default: '["main"]'
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: |
+          if [ "${{ inputs.stage }}" = "clip_features" ]; then
+            pip install -r requirements-torch.txt
+            pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests open_clip_torch
+          else
+            pip install -r requirements.lock
+          fi
+      - name: Data (VisA download, manifest, splits, groups)
+        run: python -m shiftguard.data
+        env:
+          PYTHONPATH: src
+      - name: Check the split files match the committed hashes
+        run: |
+          sha256sum -c .github/data_hashes.sha256
+          sha256sum data/processed/splits_amendment2.csv | tee /tmp/splits_amendment2.sha256
+      - name: Features (DINOv2 public release, checked; CLIP from the amendment2-results branch)
+        if: inputs.stage != 'clip_features'
+        run: |
+          mkdir -p data/features
+          python -m shiftguard.fetch_features
+          python -m shiftguard.mvtec2 fetch
+          if [ "${{ inputs.stage }}" = "clip_tune" ] || [ "${ITEM#clip_}" != "$ITEM" ]; then
+            git fetch -q origin amendment2-results
+            mkdir -p /tmp/clip
+            for v in $(python -c "import yaml; print(' '.join(yaml.safe_load(open('params.yaml'))['shifts']['variants']))"); do
+              git show "origin/amendment2-results:clip_features/$v/clip_vitb16_$v.npz" > "/tmp/clip/$v.npz"
+            done
+            python - <<'PY'
+          import glob, os, numpy as np
+          out, ms = {}, []
+          for f in sorted(glob.glob("/tmp/clip/*.npz")):
+              z = np.load(f)
+              v = os.path.basename(f)[:-4]
+              out[v] = z[v]
+              ms.append(float(z["ms_per_image"][0]))
+          out["ms_per_image"] = np.array([np.mean(ms)])
+          np.savez_compressed("data/features/clip_vitb16.npz", **out)
+          print({k: v.shape for k, v in out.items()})
+          PY
+            mkdir -p results/tuning_clip
+            git show origin/amendment2-results:clip_tune/main/selected.json > results/tuning_clip/selected.json 2>/dev/null || true
+          fi
+        env:
+          PYTHONPATH: src
+          GITHUB_TOKEN: ${{ github.token }}
+          ITEM: ${{ matrix.item }}
+      - name: Run
+        env:
+          PYTHONPATH: src
+          PYTHONWARNINGS: ignore
+          ITEM: ${{ matrix.item }}
+        run: |
+          case "${{ inputs.stage }}" in
+            clip_features)
+              OUT=/tmp/clipout; mkdir -p $OUT
+              python -m shiftguard.features --backbone clip_vitb16 --variant "$ITEM" --out "$OUT/clip_vitb16_$ITEM.npz"
+              python - <<'PY'
+          import hashlib, json, pathlib, open_clip, torch
+          root = pathlib.Path.home() / ".cache" / "huggingface"
+          w = sorted(p for p in root.rglob("*") if p.is_file() and p.suffix in (".bin", ".safetensors"))
+          json.dump({"backbone": "clip_vitb16", "model": "ViT-B-16", "pretrained": "openai",
+                     "open_clip": open_clip.__version__, "torch": torch.__version__,
+                     "weights": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in w}},
+                    open("/tmp/clipout/clip_provenance.json", "w"), indent=2)
+          PY
+              ;;
+            clip_tune)
+              python -m shiftguard.tune --backbone clip_vitb16 --out results/tuning_clip
+              OUT=results/tuning_clip ;;
+            confirm)
+              B="${ITEM%-*}"; S="${ITEM##*-}"
+              SEL=""
+              if [ "$B" = "clip_vitb16" ]; then
+                test -s results/tuning_clip/selected.json
+                SEL="--selected results/tuning_clip/selected.json"
+              fi
+              python -m shiftguard.simulate --backbone "$B" --seeds "$S" --name "a2_$ITEM" $SEL
+              OUT=results/a2_$ITEM ;;
+            external)
+              python -m shiftguard.simulate --external --seeds "$ITEM" --name "a2ext_$ITEM"
+              OUT=results/a2ext_$ITEM ;;
+          esac
+          cp /tmp/splits_amendment2.sha256 "$OUT/"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+      - name: Publish to the amendment2-results branch
+        env:
+          ITEM: ${{ matrix.item }}
+        run: |
+          DEST="${{ inputs.stage }}/$ITEM"
+          mkdir -p /tmp/out && cp -r "$OUT"/. /tmp/out/
+          printf '{"commit": "%s", "run_id": "%s", "stage": "%s", "item": "%s"}\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ inputs.stage }}" "$ITEM" > /tmp/out/provenance.json
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -rf /tmp/pub
+            if git fetch -q origin amendment2-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B amendment2-results
+            else
+              git worktree add -q --orphan -b amendment2-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp -r /tmp/out/. "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "Amendment 2 results: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin amendment2-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D amendment2-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
