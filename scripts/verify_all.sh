@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Strict self-check: recompute every pre-registered analysis from the committed per-run results,
+# fail if any analysis file changes, then check every number in the paper and reports against them.
+# Usage: bash scripts/verify_all.sh   (also `make verify`; runs in CI)
+set -euo pipefail
+export PYTHONPATH=src
+python -m shiftguard.analysis >/dev/null
+python -m shiftguard.amendment2 >/dev/null
+if [ -f results/amendment3/dinov2_vits14/runs.csv ]; then python -m shiftguard.amendment3 >/dev/null; fi
+if [ -f results/amendment4/ksdd2/runs.csv ]; then python -m shiftguard.amendment4 >/dev/null; fi
+git diff --exit-code -- results/amendment1/analysis.json results/amendment2/analysis.json \
+  results/amendment3/analysis.json results/amendment4/analysis.json
+echo "analyses reproduce from the committed runs"
+python scripts/verify_claims.py

@@ -21,6 +21,8 @@ jobs:
         run: pytest -q
         env:
           PYTHONPATH: src
+      - name: Analyses reproduce and every paper/report number matches its result file
+        run: bash scripts/verify_all.sh
 
   model-gate:
     # Validation gate: the committed champion must meet the release thresholds on the
