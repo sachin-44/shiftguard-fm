@@ -170,7 +170,8 @@ promoted (`scripts/diagnostics.py`).
    than retraining on every drift alarm (0.50 vs 5.70), in all 10 new seeds, and also fewer
    unneeded retrains, fewer errors and lower total cost than drift-only, all surviving Holm
    correction.
-2. **The static model remains the baseline to beat, and ShiftGuard does not beat it.** Over the
+2. **In v1 the static model remains the baseline to beat, and ShiftGuard does not beat it** (point 7
+   gives the later review-based fix that does). Over the
    suite ShiftGuard has 26.6 fewer errors on average, but the corrected test is inconclusive and
    total cost is the same (−3.1, p 0.90). On the six main scenarios static is ahead. The
    contribution is **safe updating**, not better accuracy than never updating.
@@ -187,7 +188,16 @@ promoted (`scripts/diagnostics.py`).
    (sg_patience) cut the cost by 65 per seed with DINOv2 (10/10) and by 97.9 with CLIP (10/10),
    with the safety result intact. Never retraining stayed cheaper with DINOv2 (+60.9, Holm p 0.012);
    with CLIP the difference is inconclusive (+25.5, Holm p 0.25).
-7. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
+7. **Amendments 3 and 4 test a review-based fix, a third backbone, an established baseline and a
+   new product** (fresh seeds, full tables in [`RESULTS_AMENDMENT_3.md`](RESULTS_AMENDMENT_3.md)
+   and [`RESULTS_AMENDMENT_4.md`](RESULTS_AMENDMENT_4.md)). `sg_review`, whose investigate rule
+   widens human review instead of buying labels, is cheaper than never retraining with DINOv2
+   (−17.8 per seed, p 0.006), CLIP (−121.8), SigLIP (−107.3) and on MVTec AD 2 (−21.9; Holm p 0.016
+   each), keeps the safety result, and costs 243.8 less than the Drift Detection Method. With DINOv2
+   it ties widened review alone (Holm p 0.625) and on MVTec AD 2 widened review alone is cheaper, so
+   there the gain is review, not retraining. On KSDD2 (a different product, thresholds frozen) the
+   safety result replicates (−6.7, Holm p 0.008) and the cost gain is inconclusive (Holm p 0.21).
+8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
 
@@ -195,8 +205,10 @@ promoted (`scripts/diagnostics.py`).
 
 - Verified labels are replayed ground truth; the contaminated feed and the faulty deployment are
   injected. Stream batches are sampled with replacement from the stream split.
-- Ten seeds of one dataset; intervals are wide and only the primary and three secondaries are
-  confirmed. The new shift families are synthetic.
+- Ten seeds per stage, re-splitting the same images (VisA, MVTec AD 2, KSDD2); intervals are wide.
+  Most shifts are synthetic; only MVTec AD 2's lighting changes are real, and no production
+  stream with real label costs is public. `sg_review` was designed after earlier results and
+  tested only on fresh seeds; its DINOv2 advantage depends on the price of review.
 - The release gate checks the shipped model on the golden-gate half of validation (never fitted):
   it guards against a broken release, it is not an estimate. The Amendment 1 registry model failed
   it and the previous release was kept, by a rule added afterwards (`docs/RELEASE.md`).
@@ -205,7 +217,5 @@ promoted (`scripts/diagnostics.py`).
   re-extracted 200 images under each of the 9 variants and matched the release (minimum cosine 1.0),
   and its full `dvc repro` gave all six confirmatory differences exactly; the other embeddings were
   not re-extracted on a GPU.
-- Next: an investigation step that stops buying labels once a drift episode shows no accuracy loss,
-  and a lower or adaptive accuracy-drop trigger, both to be tested on new seeds; a gain check that uses more verified labels under strong shifts, tuning scenarios that
-  include a shift where retraining is needed, a check of the packaged artifact before promotion,
-  and a cheaper investigate step.
+- Next: declare and test `sg_review` against widened review alone with CLIP and SigLIP (so far
+  post hoc), and a real multi-view camera shift (Real-IAD, after its access agreement).

@@ -1,4 +1,8 @@
-# Anonymous conference draft
+# Anonymous conference draft (superseded)
+
+**Superseded by [`../iclr/`](../iclr/)**, which adds Amendments 3 and 4 (the review-based fix,
+SigLIP, DDM, KSDD2). This IEEE draft covers v1 to Amendment 2 only; its statement that no
+ShiftGuard variant beat never retraining is true for those stages and no longer the full picture.
 
 `retrain_or_refrain.tex` is a short, double-blind IEEE-format draft of the study, titled "ShiftGuard-FM: Safe Model Updating for Foundation-Model Visual Inspection under Distribution Shift" (author names and the
 repository link are left out on purpose). Every number in it comes from committed files:
