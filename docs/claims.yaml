@@ -104,6 +104,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_primary_ci_low
   file: results/amendment3/analysis.json
   path: primary.ci95_low
@@ -124,6 +125,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_dino_vs_unc
   file: results/amendment3/analysis.json
   path: family[part=dinov2_vits14,metric=operational_cost,a=sg_review,b=unc_review].mean_diff
@@ -131,6 +133,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_dino_vs_unc_holm
   file: results/amendment3/analysis.json
   path: family[part=dinov2_vits14,metric=operational_cost,a=sg_review,b=unc_review].p_holm
@@ -139,6 +142,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_safety
   file: results/amendment3/analysis.json
   path: family[part=dinov2_vits14,metric=harmful_updates,a=sg_review,b=shiftguard].mean_diff
@@ -159,6 +163,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_clip
   file: results/amendment3/analysis.json
   path: family[part=clip_vitb16,metric=operational_cost,a=sg_review,b=static].mean_diff
@@ -167,6 +172,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_clip_holm
   file: results/amendment3/analysis.json
   path: family[part=clip_vitb16,metric=operational_cost,a=sg_review,b=static].p_holm
@@ -183,6 +189,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_siglip_ci_low
   file: results/amendment3/analysis.json
   path: family[part=siglip_vitb16,metric=operational_cost,a=sg_review,b=static].ci95_low
@@ -203,6 +210,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_siglip_harm
   file: results/amendment3/analysis.json
   path: family[part=siglip_vitb16,metric=harmful_updates,a=shiftguard,b=drift_only].mean_diff
@@ -211,6 +219,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_mvtec
   file: results/amendment3/analysis.json
   path: family[part=external,metric=operational_cost,a=sg_review,b=static].mean_diff
@@ -219,6 +228,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_mvtec_ci_low
   file: results/amendment3/analysis.json
   path: family[part=external,metric=operational_cost,a=sg_review,b=static].ci95_low
@@ -246,6 +256,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_mvtec_sgr_cost
   file: results/amendment3/analysis.json
   path: external.totals_mean.operational_cost.sg_review
@@ -253,6 +264,7 @@
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
   - docs/REVIEWER_OBJECTIONS.md
+  - README.md
 - id: a3_mvtec_err_equal
   file: results/amendment3/analysis.json
   path: external.exploratory[metric=decision_errors,a=sg_review,b=unc_review].mean_diff
@@ -266,6 +278,7 @@
   text: '6.8'
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
 - id: a3_rep_dino_cost
   file: results/amendment3/analysis.json
   path: replication[part=dinov2_vits14,metric=operational_cost,a=shiftguard,b=static].mean_diff
@@ -286,6 +299,7 @@
   text: '5.7'
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
 - id: a3_err_static_dinov2_vits14
   file: results/amendment3/analysis.json
   path: dinov2_vits14.exploratory[metric=decision_errors,a=sg_review,b=static].mean_diff
@@ -388,6 +402,7 @@
   text: '+10.6'
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
 - id: a3_sens_dino_02_p
   file: results/amendment3/analysis.json
   path: dinov2_vits14.sensitivity[price=0.2,a=sg_review,b=static].p_value
@@ -395,6 +410,7 @@
   text: '0.062'
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
 - id: a3_sens_clip_02
   file: results/amendment3/analysis.json
   path: clip_vitb16.sensitivity[price=0.2,a=sg_review,b=static].mean_diff
@@ -519,6 +535,7 @@
   text: '6.7'
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
 - id: a4_harm_holm
   file: results/amendment4/analysis.json
   path: family[metric=harmful_updates,a=shiftguard,b=drift_only].p_holm
@@ -532,6 +549,7 @@
   text: '-74.9'
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
 - id: a4_cost_unc
   file: results/amendment4/analysis.json
   path: family[metric=operational_cost,a=sg_review,b=unc_review].mean_diff
@@ -545,6 +563,7 @@
   text: '0.21'
   in:
   - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
 - id: a4_total_sg_review
   file: results/amendment4/analysis.json
   path: totals_mean.operational_cost.sg_review
