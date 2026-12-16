@@ -1,0 +1,10 @@
+{
+  "backbone": "clip_vitb16",
+  "model": "ViT-B-16",
+  "pretrained": "openai",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+    "open_clip_model.safetensors": "4b8699299b1e8997753c64b052ba32031449d5d853f55a039148560ee02b820f"
+  }
+}
