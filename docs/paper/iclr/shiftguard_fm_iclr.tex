@@ -20,7 +20,6 @@
 \usepackage{url}
 
 \newcommand{\pol}[1]{\textsf{#1}}
-\newcommand{\tbd}[1]{\textcolor{red}{#1}}
 
 \title{ShiftGuard-FM: Safe Model Updating for Foundation-Model Visual Inspection under Distribution Shift}
 \author{Anonymous authors\\Paper under double-blind review}
@@ -50,7 +49,7 @@ Frozen foundation-model backbones~\citep{oquab2024dinov2,radford2021clip,zhai202
 \textbf{Contributions.}
 (1)~ShiftGuard, a transparent controller (six ordered rules) with a four-check promotion gate and rollback, in a reproducible MLOps stack (DVC, MLflow registry, Evidently, FastAPI, CI release gate).
 (2)~A five-stage pre-registered evaluation: every stage was committed to a public repository before its runs and used fresh seeds; fixes were designed on earlier seeds and tested only on later ones.
-(3)~Findings, favourable and unfavourable, with every declared test reported (Tables~\ref{tab:early} and~\ref{tab:a34}): the gate removes harmful updates with three backbones and on three image sources; under priced labels the original controller loses to refraining; the loss is traceable to one rule; and a declared variant that widens review instead of buying labels is cheaper than refraining on VisA with every backbone tested, but not distinguishable from widened review alone with the strongest backbone.
+(3)~Findings, favourable and unfavourable, with every declared test reported (Tables~\ref{tab:early} and~\ref{tab:a34}): the gate removes harmful updates with three backbones and on three image sources; under priced labels the original controller loses to refraining; the loss is traceable to one rule; and a declared variant that widens review instead of buying labels is cheaper than refraining on VisA with every backbone tested and under real lighting changes, but with the strongest backbone it is not distinguishable from widened review alone, and under real lighting widened review alone is cheaper.
 (4)~A verification harness: \texttt{make verify} recomputes every analysis from per-run files and checks every number stated in the paper and reports against them.
 
 \section{Related work}
