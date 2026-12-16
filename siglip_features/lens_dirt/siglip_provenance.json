@@ -1,0 +1,10 @@
+{
+  "backbone": "siglip_vitb16",
+  "model": "ViT-B-16-SigLIP",
+  "pretrained": "webli",
+  "open_clip": "4.3.0",
+  "torch": "2.15.0+cpu",
+  "weights": {
+    "open_clip_model.safetensors": "81942ea8c09b9e41963357cca5d2682118bf7eb7491c2ae51a28bc4f4f95b194"
+  }
+}
