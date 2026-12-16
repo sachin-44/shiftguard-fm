@@ -87,7 +87,15 @@ def _load_dinov2(torch, pretrained: bool):
     if local.is_dir():
         m = torch.hub.load(str(local), "dinov2_vits14", source="local", pretrained=pretrained)
     else:
-        m = torch.hub.load(f"facebookresearch/dinov2:{ref}", "dinov2_vits14", pretrained=pretrained, trust_repo=True)
+        # skip_validation: the ref is a pinned commit, so the GitHub API check (rate-limited on
+        # shared CI runners) adds nothing; the weights are still checked against their SHA-256.
+        m = torch.hub.load(
+            f"facebookresearch/dinov2:{ref}",
+            "dinov2_vits14",
+            pretrained=pretrained,
+            trust_repo=True,
+            skip_validation=True,
+        )
     ckpt = Path(torch.hub.get_dir()) / "checkpoints" / "dinov2_vits14_pretrain.pth"
     if pretrained and want and ckpt.exists():
         got = hashlib.sha256(ckpt.read_bytes()).hexdigest()
