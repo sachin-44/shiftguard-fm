@@ -27,7 +27,7 @@
 {\large Safe Model Updating for Foundation-Model Visual Inspection under Distribution Shift}\\[8pt]
 \normalsize Technical report, Foundation Models course project (MLOps)}
 \author{}
-\date{16 December 2026}
+\date{17 December 2026}
 
 \begin{document}
 \maketitle
@@ -40,8 +40,11 @@ may get worse. The obvious fix, retraining whenever something changes, can also 
 the new labels may be wrong, or the new model may be broken. We built \SG{}, a system that decides
 \emph{when} to retrain and checks every new model before it goes live, and we tested it against
 simpler options with the tests written down in advance. Main finding: \SG{} reliably avoids the
-harmful updates that ``retrain on every alarm'' causes, but once human labelling time is counted as
-a cost, it is not cheaper than simply never retraining on these data.
+harmful updates that ``retrain on every alarm'' causes. Its first design was not cheaper than
+simply never retraining once human labelling time is counted; a variant that spends that time on
+reviewing uncertain parts instead of buying labels is cheaper on fresh data with all three
+foundation models tested, though with the strongest one the saving comes from the extra review
+rather than from retraining.
 \end{plainbox}
 
 \tableofcontents
@@ -489,15 +492,57 @@ with CLIP: removing it from \SG{} added 1.1 harmful updates per seed (CI $[0.5, 
 }{\paragraph{CLIP.} The CLIP runs were still finishing when this version was built.}
 
 %======================================================================
+\subsection{Fourth and fifth rounds: review instead of labels, a third model, a new product (Amendments 3 and 4)}
+\begin{plainbox}{In plain words}
+The extra cost came from one rule: when the camera image changes, \SG{} pays people to label 200
+parts to see whether the model got worse. We changed that rule so that, instead, the model sends
+more of the parts it is unsure about to a person (\texttt{sg\_review}). We wrote the change and the
+tests down first, then ran them on data never used before, with a third foundation model (SigLIP),
+an established drift method from the literature (DDM), new MVTec AD~2 photos and a new product
+(KSDD2, a different factory and defect type).
+\end{plainbox}
+
+\textbf{What came out (Table~\ref{tab:tr-a34}).}
+\begin{itemize}
+  \item \textbf{Cheaper than never retraining.} Per seed (one full set of scenarios), \texttt{sg\_review} cost 17.8 less than the
+        static model with DINOv2 (lower on 9 of 10 seeds, $p=0.006$), 121.8 less with CLIP, 107.3 less
+        with SigLIP and 21.9 less on MVTec AD~2's real lighting changes (Holm $p=0.016$ each).
+  \item \textbf{Still safe.} It kept the safety result: 6.7 fewer harmful updates per seed than ``retrain on every
+        alarm'' with DINOv2, and stayed within the declared margin of \SG{} itself. \SG{} again avoided harmful
+        updates with SigLIP (6.6 fewer) and on KSDD2 (6.7 fewer).
+  \item \textbf{Better than an established method.} It cost 243.8 less per seed than DDM with DINOv2.
+  \item \textbf{Where it does not win.} With DINOv2 it is no cheaper than simply widening review
+        without ever retraining (Holm $p=0.625$), and on MVTec AD~2 widening review alone was cheaper
+        (905.4 against 914.4). So with the strongest model the saving comes from the extra review,
+        not from retraining. If a person's review costs twice the declared price, it loses its
+        advantage with DINOv2 (+10.6, $p=0.062$). On KSDD2 its saving is not significant (Holm
+        $p=0.21$).
+\end{itemize}
+
+\begin{table}[ht]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Amendments 3 and 4: every pre-registered test on fresh seeds (generated from
+\texttt{results/amendment3} and \texttt{results/amendment4}). Negative favours the first policy.}
+\label{tab:tr-a34}
+\providecommand{\pol}[1]{\texttt{#1}}
+\input{iclr/tab_tests_a34.tex}
+\end{table}
+
+%======================================================================
 \section{What this means}
 \begin{itemize}
   \item \textbf{``Retrain on every alarm'' is a bad policy.} It causes harmful updates, wasted
         retraining, and many more errors when labels are noisy. \SG{} avoided harmful updates better
         than it in every comparison we ran.
   \item \textbf{Retraining is not free.} Once human labelling time has a price, never retraining
-        (possibly with more human review) is as good as or better than \SG{} on these data. The
+        (possibly with more human review) is as good as or better than the original \SG{}. The
         honest answer to ``retrain or refrain?'' here is: \emph{refrain by default, and when you do
         retrain, put the new model through a gate}.
+  \item \textbf{Spend human time on review, not on labels.} Replacing label buying with wider
+        review made the controller cheaper than never retraining on fresh data with every model
+        tested. With the strongest model the review alone does the work; with the weaker ones,
+        retraining adds a further saving (seen after the fact, to be tested next).
   \item \textbf{Buying fewer labels helps, but not enough.} \texttt{sg\_budget} and the waiting
         period of \texttt{sg\_patience} keep \SG{}'s safety while buying far fewer labels. Tested on
         fresh seeds, the waiting period removed about half of the extra cost and made fewer errors
@@ -512,7 +557,8 @@ with CLIP: removing it from \SG{} added 1.1 harmful updates per seed (CI $[0.5, 
   \item \textbf{No real production line.} The stream is replayed from datasets. Labels are the
         datasets' true labels, the wrong labels and the broken deployment are injected on purpose,
         and the VisA changes are synthetic image edits. MVTec AD 2 adds real lighting changes, but
-        its photos are not a time-ordered stream.
+        its photos are not a time-ordered stream. KSDD2's changes are also synthetic. A real
+        multi-camera dataset (Real-IAD) needs an access agreement and is future work.
   \item \textbf{Seeds are not fully independent.} Each seed re-splits the same 4,709 images. The
         category-by-category test and the second dataset are the checks that do not share this.
   \item \textbf{Weak model on MVTec AD 2.} Labelled defects exist only in its public test set, so
@@ -522,14 +568,16 @@ with CLIP: removing it from \SG{} added 1.1 harmful updates per seed (CI $[0.5, 
         prices.
   \item \textbf{Thresholds are not stable.} They changed across categories, and on the practice
         data several settings tied for best.
+  \item \textbf{The review-based fix came after the results.} \texttt{sg\_review} was designed
+        after seeing the earlier rounds; that is why it was tested only on new seeds.
   \item \textbf{One design error} (the category-by-category test could not reach significance) was
         found only when reading the results. It is reported, not fixed after the fact.
 \end{itemize}
 
 %======================================================================
 \section{Reproducing the results}
-Every number in this report is generated from the saved result files by a script; none is typed
-by hand. The whole pipeline rebuilds from the public datasets with one command (\texttt{dvc
+Every number in this report is either generated from the saved result files by a script or
+checked against them by \texttt{make verify}, which also runs on every commit. The whole pipeline rebuilds from the public datasets with one command (\texttt{dvc
 repro}), and the published embedding files are checked by SHA-256. An independent run on a Google
 Colab GPU reproduced all six v1 headline differences exactly. The long experiments ran as cloud
 jobs whose outputs record the exact code version.
