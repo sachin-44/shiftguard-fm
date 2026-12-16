@@ -148,7 +148,13 @@ mlflow:
   tracking_uri: sqlite:///mlruns.db
   model_name: shiftguard-head
 
-release_gate:              # CI blocks a champion below these on the golden (clean test) set
+release:
+  # Added 16 Dec 2026, after the seed-400 registry champion failed the release gate (post hoc,
+  # docs/RELEASE.md). If the registry champion fails the gate, the previous release is kept:
+  # the initial champion of the v1 registry seed, rebuilt with the Amendment 1 golden-gate split.
+  previous_release_seed: 300
+
+release_gate:              # CI blocks a champion below these on the golden-gate half of validation
   min_auroc: 0.85
   min_balanced_acc: 0.75
   min_recall: 0.80

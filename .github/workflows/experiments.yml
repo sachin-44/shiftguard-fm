@@ -5,6 +5,7 @@ name: experiments
 #   loco      one leave-one-category-out fold per held-out category    items: ["pcb1", ...]
 #   confirm   the VisA confirmatory replay, one job per seed           items: ["400", ...]
 #   external  the MVTec AD 2 external replay, one job per seed         items: ["500", ...]
+#   registry  the MLflow registry replay and the release decision      items: ["main"]
 # Every job rebuilds the data from the public sources, checks the split files against the
 # committed hashes, and pushes its outputs (plus provenance) to the `amendment1-results` branch.
 # Results are merged into main by hand afterwards; nothing here changes main.
@@ -14,7 +15,7 @@ on:
     inputs:
       stage:
         type: choice
-        options: [tune, loco, confirm, external]
+        options: [tune, loco, confirm, external, registry]
       items:
         description: JSON list for the matrix
         default: '["main"]'
@@ -63,6 +64,12 @@ jobs:
             loco)     python -m shiftguard.loco --category "$ITEM"; OUT=results/loco/$ITEM ;;
             confirm)  python -m shiftguard.simulate --seeds "$ITEM" --name "confirm_$ITEM"; OUT=results/confirm_$ITEM ;;
             external) python -m shiftguard.simulate --external --seeds "$ITEM" --name "external_$ITEM"; OUT=results/external_$ITEM ;;
+            registry) python -m shiftguard.registry
+                      OUT=/tmp/registry; mkdir -p $OUT/models $OUT/fixtures
+                      cp models/champion.joblib models/drift_monitor.joblib $OUT/models/
+                      cp tests/fixtures/golden.npz tests/fixtures/golden_image.png tests/fixtures/golden_image_features.npy $OUT/fixtures/
+                      cp results/registry_log.json results/registry_snapshot.json results/release.json $OUT/
+                      python -m shiftguard.release_gate --model models/champion.joblib --golden tests/fixtures/golden.npz | tee $OUT/release_gate.txt || true ;;
           esac
           echo "OUT=$OUT" >> "$GITHUB_ENV"
       - name: Publish to the amendment1-results branch

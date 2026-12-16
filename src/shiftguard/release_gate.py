@@ -1,6 +1,7 @@
 """CI release gate: block a champion that misses the release thresholds on the golden set.
 
-The golden set is the golden-gate half of the clean validation split of the registry demo seed,
+The golden set is the golden-gate half of the clean validation split of the shipped model's seed
+(see results/release.json),
 the same set the promotion gate uses, exported by the registry stage to
 tests/fixtures/golden.npz. Test data never reaches CI. Amendment 1: no model was fit, calibrated
 or thresholded on these images, so the check is no longer in-sample. It is still a small set

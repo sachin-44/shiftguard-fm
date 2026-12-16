@@ -212,10 +212,15 @@ stages:
       - data/processed
       - src/shiftguard/simulate.py
       - src/shiftguard/controller.py
+      - src/shiftguard/release_gate.py
     params:
       - mlflow
       - controller
+      - release
+      - release_gate
     outs:
+      - results/release.json:
+          cache: false
       - models/champion.joblib:
           cache: false
       - models/drift_monitor.joblib:

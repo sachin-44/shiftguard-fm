@@ -8,8 +8,9 @@
    which ShiftGuard both promotes and rolls back (else the first with a promotion). Every
    promotion registers a new version and moves `champion`; a blocked candidate is logged
    but never registered; a rollback moves `champion` back to the previous version.
-3. Writes results/registry_log.json and exports the final champion to
-   models/champion.joblib, which the API serves when no MLflow server is configured.
+3. Writes results/registry_log.json. The model that ships to models/champion.joblib (served by
+   the API when no MLflow server is configured) is decided by `release`: the final champion if it
+   passes the release gate, else the previous release (results/release.json, docs/RELEASE.md).
 """
 
 from __future__ import annotations
@@ -139,6 +140,66 @@ def demo_seed(p: dict) -> tuple[int, str]:
     return int(p["seeds"][0]), "no promotion on any seed; first seed"
 
 
+def _golden(world):
+    va = world.idx["val_gate"]
+    return va, world.F["clean"][va].astype(np.float32), world.y[va]
+
+
+def release(p: dict, backbone: str, world, seed: int, final_model) -> dict:
+    """Decide which model ships and export it with the CI release fixtures.
+
+    The registry champion ships only if it passes the release gate (params release_gate) on the
+    golden-gate half of validation of its own seed. If it fails, the gate does what a release gate
+    is for: the last released model stays in service. That is the initial champion of the
+    previous release seed (params release.previous_release_seed), rebuilt with today's code so its
+    golden set is also the Amendment 1 golden-gate half. This rule was added on 16 Dec 2026,
+    after the seed-400 registry champion failed the gate; see docs/RELEASE.md. Both gate results
+    are written to results/release.json, pass or fail.
+    """
+    from PIL import Image
+
+    from .release_gate import check
+
+    rules = p["release_gate"]
+    _, Xd, yd = _golden(world)
+    demo_gate = check(final_model, Xd, yd, rules)
+    out = {
+        "rule": "ship the registry champion if it passes the release gate, else keep the previous release",
+        "rule_added": "2026-12-16, after the seed-400 registry champion failed the gate (post hoc)",
+        "registry_seed": seed,
+        "registry_champion": final_model.version,
+        "registry_champion_gate": demo_gate,
+    }
+    if demo_gate["passed"]:
+        ship_world, ship_model, ship_seed = world, final_model, seed
+        out["decision"] = "registry champion ships"
+    else:
+        ship_seed = int(p["release"]["previous_release_seed"])
+        ship_world = build_world(p, backbone, ship_seed)
+        ship_model = ship_world.champion
+        out["decision"] = "registry champion blocked by the release gate; previous release kept"
+    va, Xs, ys = _golden(ship_world)
+    out["shipped_seed"] = ship_seed
+    out["shipped_model"] = ship_model.version
+    out["shipped_gate"] = check(ship_model, Xs, ys, rules)
+
+    joblib.dump(ship_model, path("models", "champion.joblib"))
+    joblib.dump(ship_world.monitor, path("models", "drift_monitor.joblib"))
+    # Release fixture for the CI gate: the GOLDEN-GATE half of validation of the shipped model's
+    # seed (the set the promotion gate uses). No model was fit, calibrated or thresholded on these
+    # images, and the test split is never exported, so CI never looks at test data.
+    np.savez_compressed(
+        path("tests", "fixtures", "golden.npz"), X=Xs, y=ys, backbone=backbone, seed=ship_seed, split="val_gate"
+    )
+    # One real golden image (already 224x224, lossless PNG) and its published feature row, so the
+    # Docker smoke test can check that /predict on the image matches /predict/features on the row.
+    images = np.load(path(p["data"]["processed_dir"], "images.npy"), mmap_mode="r")
+    k = int(va[np.flatnonzero(ship_world.y[va] == 1)[0]])
+    Image.fromarray(np.asarray(images[k])).save(path("tests", "fixtures", "golden_image.png"))
+    np.save(path("tests", "fixtures", "golden_image_features.npy"), ship_world.F["clean"][k].astype(np.float32))
+    return out
+
+
 def main() -> None:
     p = frozen_params(load_params())
     name = p["mlflow"]["model_name"]
@@ -179,28 +240,8 @@ def main() -> None:
     }
     path("results", "registry_log.json").write_text(json.dumps(out, indent=2, default=_json))
     final_model = mlflow.pyfunc.load_model(f"models:/{name}@champion").unwrap_python_model().model
-    joblib.dump(final_model, path("models", "champion.joblib"))
-    joblib.dump(world.monitor, path("models", "drift_monitor.joblib"))
-    # Release fixture for the CI gate: the GOLDEN-GATE half of validation of the demo seed (the
-    # set the promotion gate uses). Amendment 1: no model was fit, calibrated or thresholded on
-    # these images, and the test split is never exported, so CI never looks at test data.
-    va = world.idx["val_gate"]
-    np.savez_compressed(
-        path("tests", "fixtures", "golden.npz"),
-        X=world.F["clean"][va].astype(np.float32),
-        y=world.y[va],
-        backbone=backbone,
-        seed=seed,
-        split="val_gate",
-    )
-    # One real golden image (already 224x224, lossless PNG) and its published feature row, so the
-    # Docker smoke test can check that /predict on the image matches /predict/features on the row.
-    from PIL import Image
-
-    images = np.load(path(p["data"]["processed_dir"], "images.npy"), mmap_mode="r")
-    k = int(va[np.flatnonzero(world.y[va] == 1)[0]])
-    Image.fromarray(np.asarray(images[k])).save(path("tests", "fixtures", "golden_image.png"))
-    np.save(path("tests", "fixtures", "golden_image_features.npy"), world.F["clean"][k].astype(np.float32))
+    rel = release(p, backbone, world, seed, final_model)
+    path("results", "release.json").write_text(json.dumps(rel, indent=2, default=_json))
     export_snapshot(client, name, path("results", "registry_snapshot.json"))
     print(json.dumps({k: v for k, v in out.items() if k != "events"}, default=_json)[:400])
     for e in log:
