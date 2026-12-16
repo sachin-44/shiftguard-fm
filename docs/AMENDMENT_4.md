@@ -42,3 +42,11 @@ it does not replace MVTec AD 2 as the real-shift evidence.
 
 Everything else is exploratory and labelled so. Results are read as in Amendment 3, section 4,
 and reported whichever way they go.
+
+## Data note (added 17 Dec 2026 IST, before any KSDD2 feature or policy run)
+
+The first data build stopped because the official archive contains stray files named
+`<name> (copy).png` that have no `_GT.png` mask of their own. The build now skips any image whose
+name contains ` (copy)` and lists every skipped file in `results/leakage_audit_ksdd2.json`
+(`skipped_copy_files`). Any other image without a mask still stops the build. No result existed when
+this change was made.

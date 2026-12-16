@@ -77,6 +77,26 @@ def sensitivity(runs: pd.DataFrame, costs: dict, scenarios: list[str]) -> list[d
     return out
 
 
+def harm_weight_sensitivity(runs: pd.DataFrame, costs: dict, scenarios: list[str]) -> list[dict]:
+    """Exploratory: the declared cost re-computed with the harmful-update weight set to 0, 10 and
+    50 (declared value 25), for the comparisons a reader would check first."""
+    r = runs[runs.scenario.isin(scenarios)]
+    out = []
+    for w in (0, 10, 50):
+        c = {**costs, "harmful_update": w}
+        x = r.assign(cost=r.apply(lambda row, c=c: operational_cost(row, c), axis=1))
+        x = x.groupby(["seed", "policy"])["cost"].sum().unstack()
+        for a, b in [
+            ("sg_review", "static"),
+            ("shiftguard", "static"),
+            ("drift_gate", "static"),
+            ("drift_only", "static"),
+        ]:
+            if a in x and b in x:
+                out.append({"harmful_weight": w, "a": a, "b": b, **paired((x[a] - x[b]).to_numpy())})
+    return out
+
+
 def main() -> None:
     p = load_params()
     a3, costs = p["amendment3"], p["costs"]
@@ -95,6 +115,7 @@ def main() -> None:
             "scenarios": scen,
             "totals_mean": tot.groupby("policy").mean(numeric_only=True).drop(columns="seed").round(3).to_dict(),
             "sensitivity": sensitivity(runs, costs, scen),
+            "harm_weight_sensitivity": harm_weight_sensitivity(runs, costs, scen),
             "exploratory": [compare(tot, *c) for c in EXPLORATORY if {c[1], c[2]} <= set(tot.policy)],
             "ablations_exploratory": ablations(tot),
         }

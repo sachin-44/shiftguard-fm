@@ -45,8 +45,16 @@ def fetch(url: str, raw: Path) -> tuple[Path, str]:
     return out, sha
 
 
-def build(root: Path, size: int) -> tuple[pd.DataFrame, np.ndarray]:
-    imgs = sorted(f for f in root.rglob("*.png") if not f.stem.endswith("_GT"))
+def build(root: Path, size: int) -> tuple[pd.DataFrame, np.ndarray, list[str]]:
+    """Read every image that has its *_GT.png mask.
+
+    The official archive also holds a few stray "<name> (copy).png" files with no mask of
+    their own; they are skipped and listed in the leakage audit (declared in Amendment 4).
+    Any other image without a mask is an error.
+    """
+    all_imgs = sorted(f for f in root.rglob("*.png") if not f.stem.endswith("_GT"))
+    skipped = [str(f.relative_to(root)) for f in all_imgs if " (copy)" in f.stem]
+    imgs = [f for f in all_imgs if " (copy)" not in f.stem]
     rows, arr = [], []
     for f in imgs:
         gt = f.with_name(f.stem + "_GT.png")
@@ -65,14 +73,14 @@ def build(root: Path, size: int) -> tuple[pd.DataFrame, np.ndarray]:
             }
         )
         arr.append(np.asarray(Image.open(f).convert("RGB").resize((size, size), Image.BICUBIC), dtype=np.uint8))
-    return pd.DataFrame(rows), np.stack(arr)
+    return pd.DataFrame(rows), np.stack(arr), skipped
 
 
 def main() -> None:
     p = load_params()
     k = p["ksdd2"]
     root, sha = fetch(k["url"], path(k["raw_dir"], "x").parent)
-    man, images = build(root, p["data"]["image_size"])
+    man, images, skipped = build(root, p["data"]["image_size"])
     pairs, _ = near_duplicates(images, max_mae=2.0)
     groups = duplicate_groups(len(man), pairs)
     seeds = k["seeds"]
@@ -87,6 +95,7 @@ def main() -> None:
     audit["largest_near_duplicate_group"] = int(sizes.max())
     audit["archive_sha256"] = sha
     audit["n_defective"] = int(man.label.sum())
+    audit["skipped_copy_files"] = skipped
     path("results", "leakage_audit_ksdd2.json").write_text(json.dumps(audit, indent=2, default=str))
     print(
         f"KSDD2: {len(man)} images, {int(man.label.sum())} defective, largest near-duplicate group "
