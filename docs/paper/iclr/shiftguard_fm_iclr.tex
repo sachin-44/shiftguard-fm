@@ -18,6 +18,7 @@
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
+\usepackage{float}
 
 \newcommand{\pol}[1]{\textsf{#1}}
 
@@ -148,12 +149,14 @@ Code, all five pre-registrations, frozen thresholds, per-run CSVs with provenanc
 \IfFileExists{iclr2027_conference.bst}{\bibliographystyle{iclr2027_conference}}{\bibliographystyle{plainnat}}
 \bibliography{refs}
 
+\clearpage
 \appendix
 \section{Every pre-registered test}
 \input{tab_early_float.tex}
+\clearpage
 
 \section{Sensitivity and ablations (exploratory)}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{\pol{sg\_review} $-$ \pol{static} cost per seed under other declared-cost settings (declared: price 0.1, weight 25), with the number of seeds on which \pol{sg\_review} was cheaper. The harmful-update weight check was added after the first Amendment~3 jobs had finished.}
 \label{tab:sens}
@@ -161,7 +164,7 @@ Code, all five pre-registrations, frozen thresholds, per-run CSVs with provenanc
 \setlength{\tabcolsep}{3pt}
 \input{tab_sens_a34.tex}
 \end{table}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Removing one part of ShiftGuard, seeds 700--709: mean change in cost and harmful updates per seed (positive means the part helped). Full intervals are in the repository.}
 \label{tab:ablations}
