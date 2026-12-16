@@ -412,6 +412,74 @@ tell recent images from training images) flagged it in \lightDC\% of windows (av
 \lightAUC; on unchanged images \cleanAUC, so no false alarms). The original rule is too insensitive
 to weak shifts; the system still notices them later, through falling accuracy on verified labels.
 
+\subsection{Third round: fixing the label cost (Amendment 2)}
+\paragraph{Why a third round.} Amendment 1 showed where \SG{}'s extra cost comes from: rule R5
+(``investigate'') kept firing during the same long-lasting change, and every firing bought another
+three batches of labels, although the labels rarely led to a new model. We wrote down one fix
+before running anything, \texttt{sg\_patience}: after an investigation, do not open another one for
+8 batches unless the change signal went quiet in between. The 8 was not tuned; it is the same
+200-part payback horizon already used by \texttt{sg\_budget}. Because the idea came from looking at
+seeds 400--409, it was tested only on ten seeds never used before (600--609). The same round adds a
+second foundation model (CLIP) and removes each rule of the controller in turn.
+
+\IfFileExists{tables/a2_dino_family.tex}{%
+\paragraph{Did the fix work?} Partly. Main test: \texttt{sg\_patience} cost \aTwoPrimMean{} per seed
+less than \SG{} (95\% interval \aTwoPrimLo{} to \aTwoPrimHi{}; lower on \aTwoPrimSeeds{} of 10 seeds;
+$p=\aTwoPrimP$). Investigations per seed fell from \aTwoInvSG{} to \aTwoInvPat{}, labels from
+\aTwoLabSG{} to \aTwoLabPat{}. Safety was \aTwoSafety: harmful updates versus \SG{} \aTwoDHarmSG{}
+(upper end of the interval \aTwoDHarmSGHi{}, inside the declared margin of 0.5), and versus
+\texttt{drift\_only} \aTwoDHarmDrift{} (corrected $p=\aTwoDHarmDriftHolm$). For the first time a
+version of \SG{} made fewer wrong decisions than never retraining: \aTwoDErrStatic{} per seed
+(corrected $p=\aTwoDErrStaticHolm$).
+
+\paragraph{But never retraining is still cheaper.} Mean cost per seed: \texttt{static} \aTwoCostStatic,
+\texttt{unc\_review} \aTwoCostUnc, \texttt{sg\_budget} \aTwoCostBudget, \texttt{sg\_patience}
+\aTwoCostPat, \SG{} \aTwoCostSG. \texttt{sg\_patience} minus \texttt{static}: \aTwoDCostStatic{}
+(corrected $p=\aTwoDCostStaticHolm$); minus \texttt{unc\_review}: \aTwoDCostUnc{} ($p=\aTwoDCostUncHolm$);
+minus \texttt{sg\_budget}: \aTwoDCostBudget{} ($p=\aTwoDCostBudgetHolm$, inconclusive). The remaining
+gap is the labels behind the fewer errors: if labels were free, \texttt{sg\_patience} would be
+\aTwoZeroStatic{} per seed against \texttt{static} ($p=\aTwoZeroStaticP$). In short, a label has to
+cost less than about one seventieth of a wrong decision for the fixed controller to pay off.
+\SG{} itself again made far fewer harmful updates than \texttt{drift\_only} (\aTwoReplMean{},
+$p=\aTwoReplP$): the safety result has now held on three separate sets of fresh seeds. On MVTec AD 2
+(exploratory, earlier seeds) the fix changed cost by \aTwoExtPatSG{} against \SG{} and by
+\aTwoExtPatStatic{} against \texttt{static}.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Amendment 2, DINOv2, fresh seeds 600--609. First row: main test. Then the six
+pre-registered comparisons (Holm), then the repeat of the original main test.}
+\input{tables/a2_dino_family.tex}
+\end{table}
+
+\paragraph{Which parts of the controller matter?} Removing one part at a time (exploratory, same
+seeds; Table~\ref{tab:a2abl}): almost all of \SG{}'s cost is the investigate rule, and almost all
+of its error reduction is sending unsure parts to people. Removing the whole gate changed little
+here, because \SG{}'s retraining trigger is so cautious that it rarely asks for a new model; put the
+same gate behind ``retrain on every alarm'' and it removes most harmful updates (5.2 of 6.0 per
+seed, post hoc).
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Amendment 2, DINOv2: each part removed, minus the full controller (exploratory, unadjusted).}
+\label{tab:a2abl}
+\input{tables/a2_ablations.tex}
+\end{table}
+}{}
+
+\IfFileExists{tables/a2_clip_family.tex}{%
+\paragraph{Does it depend on DINOv2? (CLIP)} With CLIP ViT-B/16 as the frozen backbone, thresholds
+chosen again on the practice seeds and frozen, and the same fresh seeds: mean cost per seed
+\texttt{static} \aTwoClipCostStatic, \SG{} \aTwoClipCostSG, \texttt{sg\_patience} \aTwoClipCostPat;
+harmful updates \SG{} \aTwoClipHarmSG{} versus \texttt{drift\_only} \aTwoClipHarmDrift.
+
+\begin{table}[ht]
+\centering\scriptsize
+\caption{Amendment 2, CLIP ViT-B/16, seeds 600--609: the four pre-registered comparisons (Holm).}
+\input{tables/a2_clip_family.tex}
+\end{table}
+}{\paragraph{CLIP.} The CLIP runs were still finishing when this version was built.}
+
 %======================================================================
 \section{What this means}
 \begin{itemize}
@@ -422,8 +490,10 @@ to weak shifts; the system still notices them later, through falling accuracy on
         (possibly with more human review) is as good as or better than \SG{} on these data. The
         honest answer to ``retrain or refrain?'' here is: \emph{refrain by default, and when you do
         retrain, put the new model through a gate}.
-  \item \textbf{The label-budget rule helps.} \texttt{sg\_budget} keeps \SG{}'s safety while buying
-        far fewer labels, which brings its cost close to never retraining.
+  \item \textbf{Buying fewer labels helps, but not enough.} \texttt{sg\_budget} and the waiting
+        period of \texttt{sg\_patience} keep \SG{}'s safety while buying far fewer labels. Tested on
+        fresh seeds, the waiting period removed about half of the extra cost and made fewer errors
+        than never retraining, but never retraining stayed cheaper unless labels are very cheap.
   \item \textbf{A simple drift test is not enough.} An independent check caught a lighting change
         the first rule missed.
 \end{itemize}

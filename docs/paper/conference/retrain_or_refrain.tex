@@ -1,6 +1,7 @@
 % Anonymous conference draft (IEEE two-column). Every number is copied from a committed results
-% file: results/v1/confirmatory.json, results/amendment1/analysis.json, results/diagnostics/
-% diagnostics.json, docs/paper/tables/*.tex. Build: pdflatex twice in this folder.
+% file: results/v1/confirmatory.json, results/amendment1/analysis.json, results/amendment2/
+% analysis.json, results/amendment2/posthoc.json, results/diagnostics/diagnostics.json and
+% docs/paper/tables/*. Build: pdflatex twice in this folder.
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
@@ -14,6 +15,7 @@
 \usepackage[hidelinks]{hyperref}
 
 \newcommand{\pol}[1]{\textsf{#1}}
+\newcommand{\tbd}{\textcolor{red}{[CLIP pending]}}
 
 \begin{document}
 
@@ -25,14 +27,14 @@
 \maketitle
 
 \begin{abstract}
-When the inputs of a deployed visual-inspection model drift, operators must decide whether to retrain, wait, gather labels, or roll back.
-Retraining on every drift alarm is common, but it can ship worse models.
-We study this decision for a frozen foundation-model backbone (DINOv2-S/14) with a lightweight inspection head, and build ShiftGuard, a readable six-rule controller with a four-check promotion gate (golden set, gain, label noise, packaged-artifact parity) and automatic rollback, inside a complete MLOps pipeline.
-We evaluate it against eleven baselines in two pre-registered runs on VisA, with ten replayed production scenarios per seed, label-matched baselines, a priced operational cost, a leave-one-category-out analysis and an external test on MVTec AD~2 with real lighting changes.
-The safety result replicates: ShiftGuard makes 6.1 fewer harmful updates per seed than drift-triggered retraining (10/10 fresh seeds, $p=0.002$), and 4.3 fewer on MVTec AD~2 (Holm $p=0.006$).
-The cost result is negative: once human labels are priced, never retraining is cheaper (+150 cost units per seed, Holm $p=0.018$), and widening human review is cheaper still.
-An exploratory diagnosis shows why: almost all of the extra cost is investigation labels, which rarely turn into an update, even under persistent shifts where retraining would have reduced errors.
-We release the controller, pre-registrations and all per-run results, and argue that with strong frozen backbones, \emph{refrain by default, gate every update} is the safer operating point.
+When the inputs of a deployed visual-inspection model drift, operators must decide whether to retrain, wait, gather labels or roll back, and retraining on every drift alarm can ship worse models.
+We study this decision for a lightweight inspection head on a frozen foundation-model backbone, and build ShiftGuard, a readable six-rule controller with a four-check promotion gate and automatic rollback, inside a complete MLOps pipeline.
+We test it in three pre-registered stages on VisA, each committed publicly before its runs and each on fresh seeds, with ten replayed production scenarios per seed, eleven baselines including label-matched ones, a priced operational cost, an external dataset with real lighting changes and a second backbone.
+The safety result replicates in every stage: ShiftGuard makes 5.2, 6.1 and 5.7 fewer harmful updates per seed than drift-triggered retraining (10/10 seeds each, $p=0.002$), and 4.3 fewer on MVTec AD~2.
+The cost result is negative and also replicates: once human labels are priced, never retraining is cheaper.
+We traced the extra cost to repeated investigations, declared a fix and tested it on new seeds: a waiting period before re-investigating cuts cost by 65 units per seed (10/10 seeds, $p=0.002$) without losing safety and makes fewer decision errors than the static model (Holm $p=0.047$), but still costs 61 more than never retraining.
+Ablations show that the safety comes mostly from the conservative retraining trigger, and that the gate matters when the trigger is aggressive.
+\tbd
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -46,21 +48,21 @@ The common default, retraining whenever a drift test fires, treats every alarm a
 That is wasteful when the change is harmless (a dimmer lamp the backbone is invariant to) and harmful when the new labels are contaminated or the new model is packaged incorrectly.
 
 Frozen foundation-model (FM) backbones change this trade-off.
-With DINOv2 embeddings~\cite{oquab2024dinov2}, a small calibrated head already keeps most of its accuracy under several shifts, so the headroom that retraining can recover is smaller and the risk it carries is relatively larger.
-We therefore ask a narrow, practical question: \emph{for an FM-based inspection head under drift, when is retraining worth it, and what does it cost to make it safe?}
+With DINOv2 or CLIP embeddings~\cite{oquab2024dinov2,radford2021clip}, a small calibrated head already keeps most of its accuracy under several shifts, so the headroom that retraining can recover is smaller and the risk it carries is relatively larger.
+We ask a narrow, practical question: \emph{for an FM-based inspection head under drift, when is retraining worth it, and what does it cost to make it safe?}
 
 \textbf{Contributions.}
-(1)~ShiftGuard, a transparent controller (six ordered rules) with a four-check promotion gate and rollback, integrated in a reproducible MLOps stack (DVC, MLflow registry, Evidently, FastAPI, CI release gate).
-(2)~A two-stage pre-registered evaluation: a first confirmatory run, then an amendment written after two external reviews and committed before any new run, adding a priced operational cost, label-matched baselines, fresh seeds, a leave-one-category-out (LOCO) analysis and an external dataset with real shifts.
-(3)~Findings, favourable and unfavourable: gating reliably removes harmful updates, but under priced labels it does not beat refraining; we show where the cost comes from.
+(1)~ShiftGuard, a transparent controller (six ordered rules) with a four-check promotion gate and rollback, in a reproducible MLOps stack (DVC, MLflow registry, Evidently, FastAPI, CI release gate).
+(2)~A three-stage pre-registered evaluation in which every stage was committed publicly before its runs and used seeds never seen before: a first confirmatory run; an amendment that priced labels and added label-matched baselines, a leave-one-category-out analysis and an external dataset; and a second amendment that tests a fix designed from the first amendment's diagnosis, a second backbone and an ablation of every rule.
+(3)~Findings, favourable and unfavourable, with every pre-registered test reported (Table~\ref{tab:all}): gating reliably removes harmful updates; under priced labels no ShiftGuard variant beats refraining; and the extra cost is traceable to one rule, whose declared fix recovers about half of it.
 
 \section{Related Work}
 \textbf{Concept drift and when to adapt.} Drift adaptation is surveyed by Gama et al.~\cite{gama2014survey}. Žliobaitė et al.~\cite{zliobaite2015costsensitive} asked when an update is worth its cost; CARA~\cite{mahadevan2023cara} and UPF~\cite{regol2025retrain} decide when to retrain by trading retraining cost against the cost of stale predictions. These works treat retraining as beneficial once paid for; we additionally model the risk that an update is \emph{harmful} and the cost of the labels needed to tell.
-The closest framework is RAR~\cite{sadeghian2026rar}, a retrain/alert/rollback state machine with canary promotion on tabular streams with Hoeffding trees; like us, it finds that the gated policy does not dominate simpler baselines. We differ in setting (FM embeddings for visual inspection), in pricing verified labels and human review, in a packaged-artifact check, and in pre-registration.
+The closest framework is RAR~\cite{sadeghian2026rar}, a retrain/alert/rollback state machine with canary promotion on tabular streams; like us, it finds that the gated policy does not dominate simpler baselines. We differ in setting (FM embeddings for visual inspection), in pricing verified labels and human review, in a packaged-artifact check, and in pre-registration.
 
 \textbf{Safe and compatible updates.} Updates can break users' expectations even when aggregate accuracy improves~\cite{bansal2019updates}; positive-congruent training reduces such regressions~\cite{yan2021pct}. Our gate is a deployment-time analogue: a candidate is promoted only if it does not regress on a fixed golden set, gains on recent verified labels and matches its packaged artifact.
 
-\textbf{Shift detection and selective prediction.} We use per-dimension KS tests on PCA-reduced embeddings, which perform well in the comparison by Rabanser et al.~\cite{rabanser2019failing}, plus an independent domain classifier. Uncertain items are routed to people with a reject option~\cite{chow1970,geifman2017selective} on Platt-calibrated scores~\cite{platt1999}.
+\textbf{Shift detection and selective prediction.} We use per-dimension KS tests on PCA-reduced embeddings, which perform well in the comparison by Rabanser et al.~\cite{rabanser2019failing}, plus an independent domain classifier. Uncertain items go to people through a reject option~\cite{chow1970,geifman2017selective} on Platt-calibrated scores~\cite{platt1999}.
 
 \textbf{MLOps.} Production ML accrues hidden technical debt~\cite{sculley2015debt}, and release readiness needs explicit tests~\cite{breck2017mltest}; we implement both in a CI release gate and an MLflow~\cite{zaharia2018mlflow} registry. Industrial anomaly benchmarks such as VisA~\cite{zou2022visa} and MVTec AD~2~\cite{heckler2026mvtecad2} usually evaluate a fixed model, not its update policy.
 
@@ -72,7 +74,7 @@ The closest framework is RAR~\cite{sadeghian2026rar}, a retrain/alert/rollback s
   op/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, minimum width=14mm, fill=orange!10},
   ar/.style={-{Stealth[length=1.5mm]}, thick}]
 \node[box] (img) {image};
-\node[box, right=of img] (fm) {frozen\\DINOv2};
+\node[box, right=of img] (fm) {frozen\\FM backbone};
 \node[box, right=of fm] (head) {calibrated\\head};
 \node[box, right=of head] (dec) {accept /\\reject / review};
 \node[op, below=7mm of dec] (sig) {monitoring\\signals};
@@ -87,14 +89,15 @@ The closest framework is RAR~\cite{sadeghian2026rar}, a retrain/alert/rollback s
 \label{fig:system}
 \end{figure}
 
-\textbf{Model.} Each image is embedded by frozen DINOv2-S/14 (768-d); a pipeline of scaling, PCA to 128 dimensions and logistic regression, Platt-calibrated on a calibration half of validation, outputs a defect probability. Items whose probability lies in a band around the threshold (10\% of validation) go to human review.
+\textbf{Model.} Each image is embedded by a frozen backbone (DINOv2-S/14~\cite{oquab2024dinov2}, 768-d, or CLIP ViT-B/16~\cite{radford2021clip}, 512-d); scaling, PCA to 128 dimensions and logistic regression, Platt-calibrated on a calibration half of validation, output a defect probability. Items in a band around the threshold (10\% of validation) go to human review.
 
-\textbf{Signals.} Per batch of 25 parts: input drift (share of 20 PCA dimensions with a KS-test shift over the last 100 images), uncertainty (review rate relative to baseline), accuracy on verified labels (half of each batch, two batches late), the verified defect rate, and the noise of recent verified labels, estimated as the cross-validated disagreement between those labels and a head fitted on the trusted training images plus the other folds (too few distinct images counts as noisy, i.e., the check fails closed).
+\textbf{Signals.} Per batch of 25 parts: input drift (share of 20 PCA dimensions with a KS-test shift over the last 100 images), uncertainty (review rate relative to baseline), accuracy on verified labels (half of each batch, two batches late), the verified defect rate, and the noise of recent verified labels, estimated as the cross-validated disagreement between those labels and a head fitted on trusted training images plus the other folds (too few distinct images counts as noisy, so the check fails closed).
 
-\textbf{Controller.} Six rules checked in order: R1 roll back if the recently promoted model is worse than its predecessor; R2 alert on unreliable labels; R3 retrain a candidate if verified accuracy dropped by more than a threshold; R4 alert on a prevalence change; R5 \emph{investigate} (label every image for the next three batches) if inputs or uncertainty changed without measured degradation; R6 continue.
+\textbf{Controller.} Six rules checked in order: R1 roll back if the recently promoted model is worse than its predecessor; R2 alert on unreliable labels; R3 retrain a candidate if verified balanced accuracy dropped by more than a threshold, judged on a Wilson lower bound; R4 alert on a prevalence change; R5 \emph{investigate}, i.e., label every image for the next three batches, if inputs or uncertainty changed without measured degradation; R6 continue.
 
 \textbf{Gate.} A candidate is promoted only if it (i)~does not regress on a golden set (half of validation, never fitted), (ii)~gains on held-out recent verified labels, (iii)~was trained on labels whose estimated noise is below a threshold, and (iv)~as a packaged artifact agrees with the tested candidate on $\geq$99\% of golden decisions.
-\pol{sg\_budget} is a variant that investigates only when the label-free estimate of the error increase, over a payback horizon, exceeds the price of the extra labels.
+
+\textbf{Variants.} \pol{sg\_budget} investigates only when the label-free estimate of the error increase, over a 200-item payback horizon, exceeds the price of the labels. \pol{sg\_patience} (second amendment) does not re-open an investigation within 8 batches of the last one unless the drift signal went quiet in between; 8 batches is the same 200-item horizon, fixed in advance, not tuned.
 
 \section{Evaluation Protocol}
 \textbf{Data.} VisA~\cite{zou2022visa}, six categories, 4{,}709 images (600 defective), split per seed 40/15/15/30 (train/validation/test/stream) by category and label, with near-duplicate groups kept in one split.
@@ -102,103 +105,170 @@ External: MVTec AD~2~\cite{heckler2026mvtecad2}, whose test images are photograp
 
 \textbf{Streams.} 24 batches of 25 parts, change at batch 8. Ten scenarios: stable; lighting; prevalence (10\%$\rightarrow$35\% defects); blur; contaminated feedback (blur plus 35\% flipped labels); failed update (blur plus a packaging bug in the first promoted model); heavy blur; camera shift; JPEG; lens dirt. Every policy sees the same stream.
 
-\textbf{Policies.} \pol{static} (never update); \pol{drift\_only} (retrain on every drift alarm); \pol{drift\_gate} (drift trigger through our gate); \pol{periodic} (every $K$ batches, $K$ tuned); \pol{shadow} (candidate shadowed before promotion); \pol{unc\_review} (no retraining, wider review while drift is flagged); label-matched versions (\pol{\_m}) of the four retraining baselines given ShiftGuard's own label count; \pol{shiftguard}, \pol{sg\_budget} and seven ablations.
+\textbf{Policies.} \pol{static} (never update); \pol{drift\_only} (retrain on every drift alarm); \pol{drift\_gate} (drift trigger through our gate); \pol{periodic} (every $K$ batches, $K$ tuned); \pol{shadow} (candidate shadowed before promotion); \pol{unc\_review} (no retraining, wider review while drift is flagged); label-matched versions (\pol{\_m}) of the four retraining baselines given ShiftGuard's own label count; ShiftGuard, its two variants and eight ablations.
 
-\textbf{Cost.} Declared before the amended runs, per run: decision errors $+\,25\times$harmful updates $+\,10\times$unneeded retrains $+\,0.1\times$verified labels bought $+\,0.1\times$items reviewed.
+\textbf{Outcomes.} A \emph{harmful update} is a promotion after which the deployed model's balanced accuracy on held-out test images, under the batch's current conditions, is more than 0.02 below that of the model it replaced; policies never see these images. The operational cost, declared before the first amendment, is per run: decision errors $+\,25\times$harmful updates $+\,10\times$unneeded retrains $+\,0.1\times$verified labels bought $+\,0.1\times$items reviewed.
 
-\textbf{Pre-registration and statistics.} Run~1 (seeds 300--309) and the amendment (seeds 400--409; external 500--509; LOCO with category as unit) were each committed before their runs. Thresholds were tuned on seeds 100--102 only and frozen. Per seed, metrics are summed over the ten scenarios and compared in pairs: exact sign-flip permutation test, 95\% bootstrap interval, Holm correction within each declared family. Only pre-registered tests are treated as findings.
+\textbf{Pre-registration.} Run~1 (seeds 300--309), Amendment~1 (seeds 400--409; external seeds 500--509; leave-one-category-out with category as unit) and Amendment~2 (seeds 600--609; both backbones) were each committed to a public repository before any of their runs. Controller thresholds were tuned on seeds 100--102 only and frozen; for CLIP they were chosen by the unchanged tuning stage on the same seeds.
+
+\textbf{Statistics.} Per seed, each metric is summed over the ten scenarios and two policies are compared on identical streams: exact two-sided sign-flip permutation test over the ten seeds, 95\% percentile bootstrap interval of the mean paired difference, Holm correction within each declared family. A corrected $p\geq0.05$ is reported as inconclusive whatever the mean. With ten seeds the smallest attainable $p$ is $0.002$. Only pre-registered tests are findings; everything else is labelled exploratory.
 
 \section{Results}
-\begin{table}[t]
-\centering
-\caption{Amendment run, fresh seeds 400--409 (VisA). Paired mean difference per seed; negative favours the first policy. Holm correction over the nine secondaries.}
-\label{tab:main}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrl}
-\toprule
-Comparison & Mean & 95\% CI & Holm $p$ & Verdict \\
-\midrule
-\multicolumn{5}{l}{\emph{Primary}}\\
-Harmful upd., SG $-$ \pol{drift\_only} & $-6.1$ & [$-7.0$, $-5.4$] & .002$^\dagger$ & SG better \\
-\midrule
-\multicolumn{5}{l}{\emph{Secondary (operational cost unless noted)}}\\
-SG $-$ \pol{static} & $+150.0$ & [$+132$, $+167$] & .018 & SG worse \\
-SG $-$ \pol{unc\_review} & $+172.1$ & [$+153$, $+192$] & .018 & SG worse \\
-SG $-$ \pol{periodic\_m} & $-109.2$ & [$-150$, $-72$] & .018 & SG better \\
-SG $-$ \pol{drift\_gate\_m} & $-90.0$ & [$-171$, $-11$] & .205 & inconcl. \\
-SG $-$ \pol{shadow\_m} & $-39.9$ & [$-85$, $+3$] & .246 & inconcl. \\
-\pol{sg\_budget} $-$ SG & $-111.3$ & [$-134$, $-89$] & .018 & budget better \\
-\pol{sg\_budget} $-$ \pol{static} & $+38.7$ & [$+29$, $+48$] & .018 & budget worse \\
-Errors, SG $-$ \pol{static} & $-4.9$ & [$-15.2$, $+3.1$] & .500 & inconcl. \\
-Harmful, SG $-$ \pol{drift\_gate\_m} & $-1.0$ & [$-1.5$, $-0.5$] & .062 & inconcl. \\
-\bottomrule
-\multicolumn{5}{l}{$^\dagger$unadjusted (single primary test). SG = \pol{shiftguard}.}
-\end{tabular}
-\end{table}
+Table~\ref{tab:all} lists every pre-registered test of the three stages. We summarise them here.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=\columnwidth, height=50mm, xlabel={harmful updates per seed}, ylabel={operational cost per seed},
-  xmin=-0.4, xmax=7.6, ymin=860, ymax=1440, tick label style={font=\scriptsize}, label style={font=\scriptsize}]
+\begin{axis}[width=\columnwidth, height=52mm, xlabel={harmful updates per seed}, ylabel={operational cost per seed},
+  xmin=-0.4, xmax=7.6, ymin=990, ymax=1480, tick label style={font=\scriptsize}, label style={font=\scriptsize}]
 \addplot[only marks, mark=*, mark size=1.6pt, blue] coordinates {
-  (0.0,927.5) (0.0,905.4) (6.3,1219.1) (6.6,1391.6) (0.4,996.1) (1.2,1167.5) (0.8,1040.2) (0.8,1186.6) (0.3,1117.4) };
-\addplot[only marks, mark=square*, mark size=2pt, red] coordinates { (0.2,1077.4) (0.1,966.1) };
+  (0.0,1040.6) (0.0,1018.5) (6.0,1278.1) (6.0,1442.4) (0.8,1070.8) (1.4,1208.1) (0.2,1121.3) (0.6,1238.3) (0.4,1220.0) };
+\addplot[only marks, mark=square*, mark size=2pt, red] coordinates { (0.3,1166.5) (0.1,1078.8) (0.2,1101.5) };
 \tikzset{lab/.style={font=\tiny, inner sep=1pt}}
-\node[lab, blue, anchor=west] at (axis cs:0.12,935) {static};
-\node[lab, blue, anchor=west] at (axis cs:0.12,893) {unc\_review};
-\node[lab, red, anchor=west] at (axis cs:0.22,962) {sg\_budget};
-\node[lab, red, anchor=west] at (axis cs:0.32,1077.4) {shiftguard};
-\node[lab, blue, anchor=west] at (axis cs:0.5,1000) {drift\_gate};
-\node[lab, blue, anchor=west] at (axis cs:0.9,1040.2) {periodic};
-\node[lab, blue, anchor=west] at (axis cs:0.42,1120) {shadow\_m};
-\node[lab, blue, anchor=east] at (axis cs:0.7,1190) {periodic\_m};
-\node[lab, blue, anchor=west] at (axis cs:1.3,1160) {drift\_gate\_m};
-\node[lab, blue, anchor=east] at (axis cs:6.2,1219.1) {drift\_only};
-\node[lab, blue, anchor=east] at (axis cs:6.5,1391.6) {drift\_only\_m};
+\node[lab, blue, anchor=west] at (axis cs:0.12,1046) {static};
+\node[lab, blue, anchor=west] at (axis cs:0.12,1010) {unc\_review};
+\node[lab, red, anchor=west] at (axis cs:0.22,1071) {sg\_budget};
+\node[lab, red, anchor=west] at (axis cs:0.32,1104) {sg\_patience};
+\node[lab, red, anchor=west] at (axis cs:0.42,1166.5) {shiftguard};
+\node[lab, blue, anchor=west] at (axis cs:0.9,1066) {drift\_gate};
+\node[lab, blue, anchor=west] at (axis cs:0.3,1128) {periodic};
+\node[lab, blue, anchor=west] at (axis cs:0.5,1214) {shadow\_m};
+\node[lab, blue, anchor=west] at (axis cs:0.7,1240) {periodic\_m};
+\node[lab, blue, anchor=west] at (axis cs:1.5,1200) {drift\_gate\_m};
+\node[lab, blue, anchor=east] at (axis cs:5.9,1278.1) {drift\_only};
+\node[lab, blue, anchor=east] at (axis cs:5.9,1442.4) {drift\_only\_m};
 \end{axis}
 \end{tikzpicture}
-\caption{Safety versus cost on fresh seeds (means over seeds 400--409). Retraining on every alarm is both unsafe and costly; ShiftGuard is safe but pays for labels; never retraining (\pol{static}) and wider review (\pol{unc\_review}) are cheapest. \pol{shadow} (0.1, 974.6) omitted for legibility.}
+\caption{Safety versus cost on the newest fresh seeds (DINOv2, means over seeds 600--609). Retraining on every alarm is both unsafe and costly; ShiftGuard is safe but pays for labels; the waiting period (\pol{sg\_patience}) moves it towards, not past, never retraining. \pol{shadow} (0.1, 1088.3) omitted for legibility.}
 \label{fig:pareto}
 \end{figure}
 
-\textbf{Safety replicates.} In the first run (seeds 300--309, labels not priced) ShiftGuard made 5.2 fewer harmful updates per seed than \pol{drift\_only} (95\% CI $[-6.2,-4.2]$, 10/10 seeds, $p=0.002$). In the amendment it made 6.1 fewer (Table~\ref{tab:main}); mean harmful updates were 0.2 versus 6.3. With the same label budget, ShiftGuard was also cheaper than periodic retraining ($-109.2$).
+\textbf{Safety replicates.} ShiftGuard made 5.2, 6.1 and 5.7 fewer harmful updates per seed than \pol{drift\_only} in the three VisA stages (10/10 seeds each, $p=0.002$), 4.3 fewer on MVTec AD~2, and 8.2 fewer in all six held-out categories under leave-one-category-out. Mean harmful updates on seeds 600--609 were 0.3 versus 6.0.
 
-\textbf{Refraining is cheaper.} With labels priced, ShiftGuard costs 150 more per seed than \pol{static} (1{,}077 vs 927) and 172 more than \pol{unc\_review}, the only policy that no other beats on errors, harmful updates and labels together (Fig.~\ref{fig:pareto}). With labels and reviews free the gap to \pol{static} is $+3.1$ ($p=0.69$), so it is the labels. \pol{sg\_budget} recovers most of it (966) but remains above \pol{static}. In the first run, without a label price, cost versus \pol{static} was $-3.1$ ($p=0.90$): inconclusive in both runs, never a win.
+\textbf{Refraining is cheaper.} With labels priced, ShiftGuard cost 150 more per seed than \pol{static} on seeds 400--409 and 126 more on seeds 600--609; on MVTec AD~2 it cost 43.5 more. \pol{unc\_review}, which never retrains and widens human review under drift, was the cheapest policy on seeds 400--409, on seeds 600--609 and on MVTec AD~2, and on seeds 400--409 the only one that no other beats on errors, harmful updates and labels together (Fig.~\ref{fig:pareto}). With the same label budget ShiftGuard was cheaper than periodic retraining ($-109.2$, Holm $p=0.018$); against label-matched drift-gated and shadow retraining the result was inconclusive.
 
-\textbf{External and LOCO.} On MVTec AD~2 the same pattern holds: harmful updates $-4.3$ versus \pol{drift\_only} (Holm $p=0.006$); cost $+43.5$ versus \pol{static} (Holm $p=0.006$); \pol{sg\_budget} $+21.6$ (Holm $p=0.016$). Here only 65\% of stream images are distinct and the starting model is weak (balanced accuracy $\approx$0.58). Under LOCO, ShiftGuard had 8.2 fewer harmful updates in all six held-out categories and higher cost than \pol{static} in five; with six units the smallest attainable Holm-adjusted $p$ is 0.094, so this analysis cannot confirm anything, a design error we report rather than repair.
-
-\textbf{Robustness checks.} With 50\% flipped labels, ShiftGuard made 48.2 errors, \pol{static} 47.6 and \pol{drift\_only} 152.7. An independent domain classifier flags dimmer lighting in 75\% of windows (AUC 0.68) where the KS rule flags none, while the backbone keeps its accuracy, which is why ignoring that drift is harmless here.
-
-\subsection{Where the cost comes from (exploratory)}
+\subsection{Where the cost comes from, and a tested fix}
 \begin{figure}[t]
 \centering
 \input{fig_cost_terms.tex}
-\caption{ShiftGuard minus \pol{static}, mean cost per run by term and scenario (seeds 400--409). Labels bought dominate; negative bars (fewer decision errors) appear only under heavy blur and lens dirt.}
+\caption{Exploratory diagnosis on Amendment~1 seeds (400--409): ShiftGuard minus \pol{static}, mean cost per run by term and scenario. Labels bought dominate; negative bars (fewer decision errors) appear only under heavy blur and lens dirt.}
 \label{fig:terms}
 \end{figure}
 
-Not pre-registered; computed from the committed confirmatory runs without refitting. Of the $+150$ gap to \pol{static}, about $+147$ is verified labels (Fig.~\ref{fig:terms}). Under the five persistent shifts, rule R5 (investigate) fires in 79--90\% of post-change batches, yet ShiftGuard promotes at most 0.7 models per run. On the same streams, retraining on every alarm made 36.7 fewer errors than \pol{static} under lens dirt (9/10 seeds, $p=0.004$) and 17.5 fewer under heavy blur ($p=0.047$), at the price of harmful updates elsewhere (+70.0 errors under contaminated feedback, +61.2 under the failed update). So the labels ShiftGuard buys rarely become an update, and some available gain is left untaken. The frozen accuracy-drop trigger of R3 (0.20, chosen on tuning seeds whose shifts were milder) is the likely reason; we have not tested this.
+An exploratory breakdown of the Amendment~1 runs (Fig.~\ref{fig:terms}) put about $+147$ of the $+150$ gap to \pol{static} in verified labels. Under the five persistent shifts, rule R5 fired in 79--90\% of post-change batches, and each firing extended the full-labelling window, yet ShiftGuard promoted at most 0.7 models per run.
+
+Because this diagnosis was made on seeds 400--409, Amendment~2 declared a fix and tested it on seeds 600--609 only. \pol{sg\_patience} cut ShiftGuard's cost by 65.0 per seed (95\% CI $[-73.0,-57.0]$, 10/10 seeds, $p=0.002$, primary test), from 97.4 to 19.7 investigations and from 4{,}367 to 3{,}718 labels per seed. It kept the safety result: harmful updates versus ShiftGuard $-0.1$ (CI $[-0.3,0.0]$, inside the declared 0.5 margin), and versus \pol{drift\_only} $-5.8$ (Holm $p=0.012$). For the first time a ShiftGuard variant made fewer decision errors than \pol{static}: $-15.1$ per seed (CI $[-26.0,-5.7]$, Holm $p=0.047$).
+
+It still cost more than refraining: $+60.9$ versus \pol{static} and $+83.0$ versus \pol{unc\_review} (Holm $p=0.012$ each); versus \pol{sg\_budget} the result was inconclusive ($+22.8$, Holm $p=0.18$). The fix thus recovered 65 of the 126-unit gap to \pol{static} on these seeds. The rest is the price of the labels behind the 15 fewer errors: with labels and reviews free, \pol{sg\_patience} was 10.1 cheaper than \pol{static} (8/10 seeds, $p=0.016$, declared sensitivity analysis), and it breaks even when a label costs about 1.4\% of one decision error. On MVTec AD~2 (exploratory, seeds reused from Amendment~1) the fix cut cost by 12.5 and still cost 31.0 more than \pol{static}.
+
+\subsection{Second backbone (CLIP ViT-B/16)}
+\tbd
+
+\subsection{Ablations}
+\begin{table}[t]
+\centering
+\caption{Ablations on fresh seeds 600--609 (DINOv2): ShiftGuard with one component removed, minus the full controller, mean per seed (cost with 95\% bootstrap interval). Exploratory, unadjusted. Last row: the gate alone behind an aggressive trigger (post hoc).}
+\label{tab:abl}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lrrrr}
+\toprule
+Removed & Cost & Harmful & Errors & Labels \\
+\midrule
+R5 investigate & $-135$ {\tiny[$-153$,$-119$]} & $-0.2$ & $+5.1$ & $-1357$ \\
+review (abstention) & $+140$ {\tiny[$+124$,$+161$]} & $-0.1$ & $+219$ & $-193$ \\
+label-noise check & $+12$ {\tiny[$+3$,$+21$]} & $0.0$ & $0.0$ & $0$ \\
+artifact check & $+7$ {\tiny[$0$,$+21$]} & $+0.1$ & $+4.6$ & $0$ \\
+naive R3 trigger & $+6$ {\tiny[$-43$,$+49$]} & $+0.4$ & $-31.3$ & $-14$ \\
+R4 prevalence & $+3$ {\tiny[$+1$,$+5$]} & $0.0$ & $+0.2$ & $+28$ \\
+whole gate & $+2$ {\tiny[$-13$,$+19$]} & $-0.1$ & $+3.9$ & $0$ \\
+R1 rollback & $-2$ {\tiny[$-7$,$+1$]} & $0.0$ & $-2.4$ & $0$ \\
+\midrule
+gate behind drift trigger$^\ast$ & $-207$ {\tiny[$-258$,$-155$]} & $-5.2$ & -- & -- \\
+\bottomrule
+\multicolumn{5}{l}{$^\ast$\pol{drift\_gate} $-$ \pol{drift\_only}; harmful CI $[-6.2,-4.0]$, 10/10 seeds.}
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:abl} removes one component at a time (exploratory). Two components carry the cost: removing R5 saves 135 per seed, almost all in labels, at 5.1 more errors (CI includes zero); removing review costs 140, through 219 more errors. Removing the whole gate changes almost nothing, because the conservative R3 trigger rarely asks for a promotion; the gate's value shows behind an aggressive trigger, where it removes 5.2 of \pol{drift\_only}'s 6.0 harmful updates (post hoc). A naive trigger (F1 point estimate instead of a Wilson bound on balanced accuracy) made 31.3 fewer errors ($p=0.057$) but more harmful updates on 4 of 10 seeds and fewer on none, the expected trade-off. The label-noise and artifact checks act only in their own scenario (contaminated feedback, failed update), which is why their averages are small. Without R5 the controller was 9.3 cheaper than \pol{static} (CI $[-24.4,+5.7]$, $p=0.30$, post hoc).
 
 \section{Discussion}
-\textbf{Refrain by default, gate every update.} With a strong frozen backbone, most of our shifts either cost little accuracy (lighting, prevalence, camera shift) or cost accuracy that only frequent retraining recovers (heavy blur, lens dirt). In this regime, a static model plus human review is the cheapest policy, and an ungated retraining loop is the most expensive and the least safe. A gate is cheap insurance for the updates that \emph{are} made: it removed most harmful updates in every analysis.
+\textbf{Refrain by default, gate every update.} With a strong frozen backbone, most of our shifts either cost little accuracy (lighting, prevalence, camera shift) or cost accuracy that only frequent retraining recovers (heavy blur, lens dirt). In this regime a static model plus human review is the cheapest policy, and an ungated retraining loop is the most expensive and the least safe. The gate is cheap insurance for the updates that are made.
 
-\textbf{What a controller must earn.} Investigation is only worth its labels if it changes decisions. Our diagnosis suggests two concrete changes to test on new seeds: stop investigating once a drift episode shows no measured degradation, and make the R3 trigger relative to the label-free estimate of degradation. Both are hypotheses, not results.
+\textbf{What investigation must earn.} Buying labels to decide whether to retrain pays only if the labels change the decision. Our controller bought them repeatedly for the same drift episode; a declared waiting period removed about half of that waste with no loss of safety. What remains is a real trade: 15 fewer errors per seed for about 700 more labels. Whether that is worth it depends on the price of a label relative to an error, which a plant can measure and we cannot.
 
-\textbf{Pre-registration helped.} The first run's cost result was inconclusive; pricing labels, declared before the second run, turned it into a clear negative. Without the amendment the paper would have overstated the controller.
+\textbf{Pre-registration changed the paper.} The first run's cost result was inconclusive; pricing labels, declared before the second run, turned it into a clear negative, and the third stage tested the fix on seeds the diagnosis never saw. Without the amendments the paper would have overstated the controller.
 
-\section{Limitations}
-All VisA shifts are synthetic image transforms; only MVTec AD~2's lighting changes are real, and neither dataset is a time-ordered production stream. Seeds re-split the same images, so they are not independent samples of the population; the LOCO analysis was underpowered by design. Verified labels are replayed ground truth with a fixed delay, and contamination and the faulty deployment are injected. Only one backbone was replayed. Cost weights are declared, not measured on a real line; results at label prices 0, 0.05 and 0.2 are reported in the supplementary results. The packaged model was chosen by a release rule added after the registry model of the amendment failed the release gate; this affects no reported number.
+\section{Threats to Validity}
+\textbf{Internal.} Thresholds were tuned on seeds 100--102 and frozen before any confirmatory run. The waiting-period fix was designed after an exploratory diagnosis, which is why it was tested only on fresh seeds. Amendment~1's text said an investigation labels two batches while its committed code used three; we disclosed this as an erratum before Amendment~2's runs and report Amendment~1's results as run. The shipped model was chosen by a release rule added after the Amendment~1 registry model failed the release gate; it affects no reported number.
+
+\textbf{Construct.} Harmful updates are scored on held-out test images that a plant would not have. The cost weights are declared, not measured on a real line; we report label prices 0, 0.05 and 0.2, and \pol{sg\_patience} versus \pol{static} changes sign only near a price of 0.014.
+
+\textbf{External.} All VisA shifts are synthetic image transforms; only MVTec AD~2's lighting changes are real, its starting model is weak (balanced accuracy $\approx$0.58) and only 65\% of its stream images are distinct. Neither dataset is a time-ordered production stream. Verified labels are replayed ground truth with a fixed delay; contamination and the faulty deployment are injected. Two backbones, one head type.
+
+\textbf{Statistical conclusion.} Seeds re-split the same images, so they are not independent samples of the population and the intervals describe split variation. With ten seeds the smallest $p$ is 0.002, so several Holm-adjusted values sit near 0.05. The leave-one-category-out analysis had six units and could not reach significance by design (smallest Holm $p$ 0.094), an error we report rather than repair. Ablations and per-scenario results are exploratory and unadjusted.
 
 \section{Conclusion}
-A transparent, gated controller makes model updates of an FM-based inspection head safe, replicably and on a second dataset. It does not make them worth their labels: refraining, with more human review under drift, was cheaper. We hope the controller, the pre-registered protocol and the per-run results help others ask \emph{whether} to retrain before asking \emph{how}.
+A transparent, gated controller makes model updates of an FM-based inspection head safe, in three pre-registered stages and on a second dataset. It does not make them worth their labels: refraining, with more human review under drift, was cheaper on every set where labels were priced. A declared limit on repeated investigation, tested on fresh seeds, halved the extra cost and made fewer errors than the static model; whether the rest is worth paying depends on what a label costs. We hope the controller, the protocol and the per-run results help others ask \emph{whether} to retrain before asking \emph{how}.
 
 \section*{Reproducibility}
-Code, both pre-registrations, frozen thresholds, per-run CSVs with provenance, and the scripts that regenerate every number and figure will be released with the camera-ready version (withheld here for anonymity).
+Code, the three pre-registrations, frozen thresholds, per-run CSVs with provenance and the scripts that regenerate every number and figure will be released with the camera-ready version (withheld here for anonymity). All experiments ran on free CPU runners; DINOv2 and CLIP weights are public and checksummed.
+
+\begin{table*}[t]
+\centering
+\caption{Every pre-registered test. Paired mean difference per seed (first minus second policy; negative favours the first), 95\% bootstrap interval, $p$ (Holm-adjusted within each family; primaries and the replication test unadjusted), and seeds on which the first was lower. Cost in Run~1 had no label price.}
+\label{tab:all}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrl}
+\toprule
+Stage & Metric: comparison & Mean & 95\% CI & $p$ & Lower & Verdict \\
+\midrule
+Run 1, seeds 300--309 & Harmful: SG $-$ \pol{drift\_only} (primary) & $-5.2$ & [$-6.2$, $-4.2$] & .002 & 10/10 & SG better \\
+ & Errors: SG $-$ \pol{static} & $-26.6$ & [$-45.5$, $-3.5$] & .102 & 8/10 & inconclusive \\
+ & Errors: SG $-$ \pol{drift\_only} & $-61.0$ & [$-91.3$, $-29.7$] & .031 & 8/10 & SG better \\
+ & Unneeded retrains: SG $-$ \pol{drift\_only} & $-5.6$ & [$-7.4$, $-3.6$] & .031 & 8/10 & SG better \\
+ & Cost (unpriced labels): SG $-$ \pol{static} & $-3.1$ & [$-36.0$, $+38.8$] & .902 & 6/10 & inconclusive \\
+ & Cost (unpriced labels): SG $-$ \pol{drift\_only} & $-247.0$ & [$-268.3$, $-221.9$] & .010 & 10/10 & SG better \\
+\midrule
+Amendment 1, seeds 400--409 & Harmful: SG $-$ \pol{drift\_only} (primary) & $-6.1$ & [$-7.0$, $-5.4$] & .002 & 10/10 & SG better \\
+ & Cost: SG $-$ \pol{static} & $+150.0$ & [$+132.2$, $+167.2$] & .018 & 0/10 & SG worse \\
+ & Cost: SG $-$ \pol{unc\_review} & $+172.1$ & [$+152.9$, $+192.3$] & .018 & 0/10 & SG worse \\
+ & Cost: SG $-$ \pol{periodic\_m} & $-109.2$ & [$-150.3$, $-71.6$] & .018 & 10/10 & SG better \\
+ & Cost: SG $-$ \pol{drift\_gate\_m} & $-90.0$ & [$-171.3$, $-10.6$] & .205 & 8/10 & inconclusive \\
+ & Cost: SG $-$ \pol{shadow\_m} & $-39.9$ & [$-84.9$, $+3.0$] & .246 & 6/10 & inconclusive \\
+ & Cost: \pol{sg\_budget} $-$ SG & $-111.3$ & [$-134.4$, $-88.6$] & .018 & 10/10 & budget better \\
+ & Cost: \pol{sg\_budget} $-$ \pol{static} & $+38.7$ & [$+28.9$, $+47.7$] & .018 & 0/10 & budget worse \\
+ & Errors: SG $-$ \pol{static} & $-4.9$ & [$-15.2$, $+3.1$] & .500 & 2/10 & inconclusive \\
+ & Harmful: SG $-$ \pol{drift\_gate\_m} & $-1.0$ & [$-1.5$, $-0.5$] & .062 & 7/10 & inconclusive \\
+\cmidrule(l){2-7}
+MVTec AD 2, seeds 500--509 & Harmful: SG $-$ \pol{drift\_only} & $-4.3$ & [$-5.4$, $-3.3$] & .006 & 10/10 & SG better \\
+ & Cost: SG $-$ \pol{static} & $+43.5$ & [$+28.6$, $+65.2$] & .006 & 0/10 & SG worse \\
+ & Cost: \pol{sg\_budget} $-$ \pol{static} & $+21.6$ & [$+10.4$, $+33.1$] & .016 & 1/10 & budget worse \\
+\cmidrule(l){2-7}
+Leave one category out (6) & Harmful: SG $-$ \pol{drift\_only} & $-8.2$ & [$-9.3$, $-7.2$] & .094 & 6/6 & inconclusive \\
+ & Cost: SG $-$ \pol{static} & $+123.1$ & [$+36.9$, $+203.2$] & .188 & 1/6 & inconclusive \\
+ & Cost: \pol{sg\_budget} $-$ \pol{static} & $+3.3$ & [$-67.6$, $+54.6$] & .938 & 2/6 & inconclusive \\
+\midrule
+Amendment 2, DINOv2, & Cost: \pol{sg\_patience} $-$ SG (primary) & $-65.0$ & [$-73.0$, $-57.0$] & .002 & 10/10 & patience better \\
+seeds 600--609 & Cost: \pol{sg\_patience} $-$ \pol{static} & $+60.9$ & [$+49.5$, $+72.6$] & .012 & 0/10 & patience worse \\
+ & Cost: \pol{sg\_patience} $-$ \pol{unc\_review} & $+83.0$ & [$+72.8$, $+92.3$] & .012 & 0/10 & patience worse \\
+ & Cost: \pol{sg\_patience} $-$ \pol{sg\_budget} & $+22.8$ & [$+0.2$, $+44.3$] & .180 & 4/10 & inconclusive \\
+ & Harmful: \pol{sg\_patience} $-$ \pol{drift\_only} & $-5.8$ & [$-6.7$, $-4.7$] & .012 & 10/10 & patience better \\
+ & Harmful: \pol{sg\_patience} $-$ SG (safety margin 0.5) & $-0.1$ & [$-0.3$, $0.0$] & 1.000 & 1/10 & safety kept \\
+ & Errors: \pol{sg\_patience} $-$ \pol{static} & $-15.1$ & [$-26.0$, $-5.7$] & .047 & 8/10 & patience better \\
+ & Harmful: SG $-$ \pol{drift\_only} (replication) & $-5.7$ & [$-6.5$, $-4.7$] & .002 & 10/10 & SG better \\
+\cmidrule(l){2-7}
+Amendment 2, CLIP, & \tbd & & & & & \\
+seeds 600--609 & & & & & & \\
+\bottomrule
+\multicolumn{7}{l}{SG = ShiftGuard. Lower = seeds on which the first policy's value was lower (ties not counted).}
+\end{tabular}
+\end{table*}
 
 \begin{thebibliography}{99}
 \bibitem{oquab2024dinov2} M.~Oquab \emph{et al.}, ``DINOv2: Learning robust visual features without supervision,'' \emph{TMLR}, 2024.
+\bibitem{radford2021clip} A.~Radford \emph{et al.}, ``Learning transferable visual models from natural language supervision,'' in \emph{ICML}, PMLR~139, 2021.
 \bibitem{zou2022visa} Y.~Zou, J.~Jeong, L.~Pemula, D.~Zhang, and O.~Dabeer, ``SPot-the-difference self-supervised pre-training for anomaly detection and segmentation,'' in \emph{ECCV}, 2022.
 \bibitem{heckler2026mvtecad2} L.~Heckler-Kram \emph{et al.}, ``The MVTec AD 2 dataset: Advanced scenarios for unsupervised anomaly detection,'' \emph{IJCV}, 2026.
 \bibitem{gama2014survey} J.~Gama, I.~Žliobaitė, A.~Bifet, M.~Pechenizkiy, and A.~Bouchachia, ``A survey on concept drift adaptation,'' \emph{ACM Computing Surveys}, vol.~46, no.~4, pp.~1--37, 2014.

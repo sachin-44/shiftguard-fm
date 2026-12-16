@@ -272,5 +272,59 @@ if "external" in an:
         put(f"ext{nm}Verdict", "inconclusive" if v == "inconclusive" else f"{tt(r['a'])} {v.replace('first ', '')}")
     put("extDistinct", f"{100 * ex['distinct_image_share']:.0f}")
 
+a2f = R / "amendment2" / "analysis.json"
+if a2f.exists():
+    a2 = json.loads(a2f.read_text())
+    if "dinov2_vits14" in a2:
+        d = a2["dinov2_vits14"]
+        comparison_table([d["primary"], *d["family"], d["replication"]], "a2_dino_family")
+        fam = {(r["metric"], r["a"], r["b"]): r for r in d["family"]}
+        pr, rp = d["primary"], d["replication"]
+        put("aTwoPrimMean", f"{pr['mean_diff']:.1f}")
+        put("aTwoPrimLo", f"{pr['ci95_low']:.1f}")
+        put("aTwoPrimHi", f"{pr['ci95_high']:.1f}")
+        put("aTwoPrimP", f"{pr['p_value']:.3f}")
+        put("aTwoPrimSeeds", pr["seeds_first_lower"])
+        put("aTwoReplMean", f"{rp['mean_diff']:.1f}")
+        put("aTwoReplP", f"{rp['p_value']:.3f}")
+        for key, nm in (
+            (("operational_cost", "sg_patience", "static"), "CostStatic"),
+            (("operational_cost", "sg_patience", "unc_review"), "CostUnc"),
+            (("operational_cost", "sg_patience", "sg_budget"), "CostBudget"),
+            (("harmful_updates", "sg_patience", "drift_only"), "HarmDrift"),
+            (("harmful_updates", "sg_patience", "shiftguard"), "HarmSG"),
+            (("decision_errors", "sg_patience", "static"), "ErrStatic"),
+        ):
+            r = fam[key]
+            put(f"aTwoD{nm}", f"{r['mean_diff']:+.1f}")
+            put(f"aTwoD{nm}Holm", f"{r['p_holm']:.3f}")
+            put(f"aTwoD{nm}Hi", f"{r['ci95_high']:+.1f}")
+        put("aTwoSafety", "kept" if d["safety_kept"] else "not kept")
+        tm = d["totals_mean"]
+        for pol, nm in (("static", "Static"), ("shiftguard", "SG"), ("sg_patience", "Pat"), ("unc_review", "Unc"),
+                        ("sg_budget", "Budget")):
+            put(f"aTwoCost{nm}", f"{tm['operational_cost'][pol]:.0f}")
+            put(f"aTwoLab{nm}", f"{tm['verified_labels'][pol]:,.0f}")
+        put("aTwoInvSG", f"{tm['investigations']['shiftguard']:.0f}")
+        put("aTwoInvPat", f"{tm['investigations']['sg_patience']:.0f}")
+        s0 = [r for r in d["sensitivity"] if r["price"] == 0 and r["b"] == "static"][0]
+        put("aTwoZeroStatic", f"{s0['mean_diff']:+.1f}")
+        put("aTwoZeroStaticP", f"{s0['p_value']:.3f}")
+        abl = [r for r in d["ablations_exploratory"] if r["metric"] in ("operational_cost", "harmful_updates")]
+        comparison_table(abl, "a2_ablations", holm=False)
+    if "clip_vitb16" in a2:
+        c = a2["clip_vitb16"]
+        comparison_table(c["family"], "a2_clip_family")
+        tm = c["totals_mean"]
+        for pol, nm in (("static", "Static"), ("shiftguard", "SG"), ("sg_patience", "Pat"), ("drift_only", "Drift"),
+                        ("unc_review", "Unc")):
+            put(f"aTwoClipCost{nm}", f"{tm['operational_cost'][pol]:.0f}")
+            put(f"aTwoClipHarm{nm}", f"{tm['harmful_updates'][pol]:.1f}")
+    ex = a2.get("external_exploratory")
+    if ex:
+        fam = {(r["metric"], r["a"], r["b"]): r for r in ex["comparisons"]}
+        put("aTwoExtPatSG", f"{fam[('operational_cost', 'sg_patience', 'shiftguard')]['mean_diff']:+.1f}")
+        put("aTwoExtPatStatic", f"{fam[('operational_cost', 'sg_patience', 'static')]['mean_diff']:+.1f}")
+
 (OUT / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in mac.items()))
 print("macros:", len(mac))

@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrrl}
+\toprule
+Comparison & Mean diff. & 95\% CI & Lower & $p$ & Holm $p$ & Verdict \\
+\midrule
+Op.\ cost: \texttt{sg\_patience} $-$ \texttt{shiftguard} & -65.0 & [-73.0, -57.0] & 10/10 & 0.002 & -- & \texttt{sg\_patience} better \\
+Op.\ cost: \texttt{sg\_patience} $-$ \texttt{static} & +60.9 & [+49.5, +72.6] & 0/10 & 0.002 & 0.012 & \texttt{sg\_patience} worse \\
+Op.\ cost: \texttt{sg\_patience} $-$ \texttt{unc\_review} & +83.0 & [+72.8, +92.3] & 0/10 & 0.002 & 0.012 & \texttt{sg\_patience} worse \\
+Op.\ cost: \texttt{sg\_patience} $-$ \texttt{sg\_budget} & +22.8 & [+0.2, +44.3] & 4/10 & 0.090 & 0.180 & inconclusive \\
+Harmful upd.: \texttt{sg\_patience} $-$ \texttt{drift\_only} & -5.8 & [-6.7, -4.7] & 10/10 & 0.002 & 0.012 & \texttt{sg\_patience} better \\
+Harmful upd.: \texttt{sg\_patience} $-$ \texttt{shiftguard} & -0.1 & [-0.3, +0.0] & 1/10 & 1.000 & 1.000 & inconclusive \\
+Errors: \texttt{sg\_patience} $-$ \texttt{static} & -15.1 & [-26.0, -5.7] & 8/10 & 0.016 & 0.047 & \texttt{sg\_patience} better \\
+Harmful upd.: \texttt{shiftguard} $-$ \texttt{drift\_only} & -5.7 & [-6.5, -4.7] & 10/10 & 0.002 & -- & \texttt{shiftguard} better \\
+\bottomrule
+\end{tabular}

@@ -11,15 +11,22 @@ Retraining on every drift alarm wastes effort when the change is harmless (a dim
 make things worse when the new labels are bad or the new model ships broken. ShiftGuard-FM uses a
 fixed, readable decision table, a promotion gate (golden set, gain, label noise, packaged-artifact
 parity) and automatic rollback. Its thresholds are tuned on separate seeds and frozen, then tested
-in two pre-registered runs: v1 ([`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md), seeds
-300–309) and Amendment 1 ([`docs/AMENDMENT_1.md`](docs/AMENDMENT_1.md), written after two external
-reviews and before any new run: a priced operational cost, label-matched baselines, fresh seeds
-400–409, a leave-one-category-out analysis and a second, real-shift dataset, MVTec AD 2).
+in three pre-registered stages, each committed before its runs and each on seeds never used before:
+v1 ([`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md), seeds 300–309); Amendment 1
+([`docs/AMENDMENT_1.md`](docs/AMENDMENT_1.md), after two external reviews: a priced operational
+cost, label-matched baselines, seeds 400–409, a leave-one-category-out analysis and a second,
+real-shift dataset, MVTec AD 2); and Amendment 2 ([`docs/AMENDMENT_2.md`](docs/AMENDMENT_2.md):
+a declared fix for the label cost, a second backbone, CLIP ViT-B/16, an ablation of every rule,
+seeds 600–609).
 
-**Result in one line:** ShiftGuard reliably avoids the harmful updates that "retrain on every
-alarm" causes (6.1 fewer per seed, all 10 fresh seeds, p = 0.002; confirmed again on MVTec AD 2),
-but once human labels are priced it costs **more** than never retraining (+150 per seed, Holm
-p = 0.018), because it buys labels that rarely change a decision on these data.
+**Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
+causes (5.2, 6.1 and 5.7 fewer per seed in the three stages, all 10 seeds each time, p = 0.002;
+confirmed again on MVTec AD 2). Once human labels are priced it costs **more** than never
+retraining (+150 per seed in Amendment 1, Holm p = 0.018), because it buys labels that rarely change
+a decision. The declared fix, a waiting period before re-investigating (`sg_patience`), cut that
+cost by 65 per seed on fresh seeds (10/10, p = 0.002), kept the safety result and made fewer
+errors than never retraining (Holm p = 0.047), but never retraining was still cheaper (+60.9, Holm
+p = 0.012).
 
 **For an independent evaluator:** [`docs/EVALUATOR_REPORT.md`](docs/EVALUATOR_REPORT.md) covers the
 design, what was tuned and pre-registered, both confirmatory runs, the limitations, a reproduction
@@ -159,6 +166,28 @@ Scenarios (24 batches × 25 parts, change at batch 8): `stable`, `lighting`, `pr
 exactly the same stream.
 
 ## Headline results
+
+**Amendment 2 (newest, fresh seeds 600–609):** full tables in
+[`docs/RESULTS_AMENDMENT_2.md`](docs/RESULTS_AMENDMENT_2.md).
+
+| Comparison (DINOv2) | Mean difference | 95% interval | Seeds lower | p | Verdict |
+|---|---|---|---|---|---|
+| **Primary:** cost, sg_patience − ShiftGuard | **−65.0** | [−73.0, −57.0] | 10/10 | 0.002 | **sg_patience better** |
+| Cost, sg_patience − static | +60.9 | [+49.5, +72.6] | 0/10 | Holm 0.012 | sg_patience worse |
+| Cost, sg_patience − wider human review | +83.0 | [+72.8, +92.3] | 0/10 | Holm 0.012 | sg_patience worse |
+| Cost, sg_patience − sg_budget | +22.8 | [+0.2, +44.3] | 4/10 | Holm 0.180 | inconclusive |
+| Harmful updates, sg_patience − drift-only | −5.8 | [−6.7, −4.7] | 10/10 | Holm 0.012 | sg_patience better |
+| Harmful updates, sg_patience − ShiftGuard (declared margin 0.5) | −0.1 | [−0.3, 0.0] | 1/10 | Holm 1.000 | safety kept |
+| Errors, sg_patience − static | −15.1 | [−26.0, −5.7] | 8/10 | Holm 0.047 | sg_patience better |
+| Replication: harmful updates, ShiftGuard − drift-only | −5.7 | [−6.5, −4.7] | 10/10 | 0.002 | ShiftGuard better |
+
+With labels and reviews free, sg_patience − static is −10.1 (p 0.016), so the remaining gap is the
+price of the labels behind the fewer errors. Ablations (exploratory): removing the investigate rule
+saves 135 per seed, removing human review costs 140; removing the gate changes little because the
+cautious retraining trigger rarely asks for a promotion, while the same gate behind "retrain on
+every alarm" removes 5.2 of its 6.0 harmful updates per seed (post hoc).
+
+**Amendment 1 and v1 (earlier stages, still reported unchanged):**
 
 All numbers come from [`docs/RESULTS.md`](docs/RESULTS.md), which the `report` stage generates
 from `results/` (Amendment 1 numbers from `results/amendment1/analysis.json`). Per seed, each
