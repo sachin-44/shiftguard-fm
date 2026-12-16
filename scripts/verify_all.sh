@@ -11,4 +11,7 @@ if [ -f results/amendment4/ksdd2/runs.csv ]; then python -m shiftguard.amendment
 git diff --exit-code -- results/amendment1/analysis.json results/amendment2/analysis.json \
   results/amendment3/analysis.json results/amendment4/analysis.json
 echo "analyses reproduce from the committed runs"
+python docs/paper/iclr/make_tables.py >/dev/null
+git diff --exit-code -- docs/paper/iclr/tab_tests_a34.tex docs/paper/iclr/tab_totals_a34.tex docs/paper/iclr/tab_sens_a34.tex docs/paper/iclr/tab_ablations_a34.tex docs/paper/iclr/fig_cost_a34.tex
+echo "paper tables and figure regenerate unchanged"
 python scripts/verify_claims.py
