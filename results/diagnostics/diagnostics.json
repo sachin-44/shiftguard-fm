@@ -1,0 +1,734 @@
+{
+  "status": "exploratory, not pre-registered; read from the committed confirmatory runs",
+  "source": "results/stream/stream_runs.csv, results/stream/stream_traces.json (seeds 400-409)",
+  "cost_terms_shiftguard_minus": {
+    "static": {
+      "decision_errors": {
+        "count": -4.9,
+        "cost": -4.9
+      },
+      "harmful_updates": {
+        "count": 0.2,
+        "cost": 5.0
+      },
+      "unnecessary_retrains": {
+        "count": 0.3,
+        "cost": 3.0
+      },
+      "verified_labels": {
+        "count": 1468.5,
+        "cost": 146.85
+      },
+      "reviewed_items": {
+        "count": 0.1,
+        "cost": 0.010000000000000002
+      }
+    },
+    "unc_review": {
+      "decision_errors": {
+        "count": 46.1,
+        "cost": 46.1
+      },
+      "harmful_updates": {
+        "count": 0.2,
+        "cost": 5.0
+      },
+      "unnecessary_retrains": {
+        "count": 0.3,
+        "cost": 3.0
+      },
+      "verified_labels": {
+        "count": 1468.5,
+        "cost": 146.85
+      },
+      "reviewed_items": {
+        "count": -289.0,
+        "cost": -28.900000000000002
+      }
+    },
+    "drift_only": {
+      "decision_errors": {
+        "count": -73.0,
+        "cost": -73.0
+      },
+      "harmful_updates": {
+        "count": -6.1,
+        "cost": -152.5
+      },
+      "unnecessary_retrains": {
+        "count": -6.3,
+        "cost": -63.0
+      },
+      "verified_labels": {
+        "count": 1468.5,
+        "cost": 146.85
+      },
+      "reviewed_items": {
+        "count": -0.6,
+        "cost": -0.06
+      }
+    },
+    "sg_budget": {
+      "decision_errors": {
+        "count": 5.3,
+        "cost": 5.3
+      },
+      "harmful_updates": {
+        "count": 0.1,
+        "cost": 2.5
+      },
+      "unnecessary_retrains": {
+        "count": 0.0,
+        "cost": 0.0
+      },
+      "verified_labels": {
+        "count": 1031.3,
+        "cost": 103.13
+      },
+      "reviewed_items": {
+        "count": 3.6,
+        "cost": 0.36000000000000004
+      }
+    }
+  },
+  "per_scenario": {
+    "blur|drift_only": {
+      "decision_errors": 42.8,
+      "harmful_updates": 0.2,
+      "unnecessary_retrains": 1.9,
+      "verified_labels": 299.4,
+      "reviewed_items": 54.2
+    },
+    "blur|sg_budget": {
+      "decision_errors": 44.5,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.1,
+      "verified_labels": 326.9,
+      "reviewed_items": 59.0
+    },
+    "blur|shiftguard": {
+      "decision_errors": 45.4,
+      "harmful_updates": 0.1,
+      "unnecessary_retrains": 0.2,
+      "verified_labels": 491.3,
+      "reviewed_items": 58.8
+    },
+    "blur|static": {
+      "decision_errors": 44.4,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 299.4,
+      "reviewed_items": 59.1
+    },
+    "blur|unc_review": {
+      "decision_errors": 38.1,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 299.4,
+      "reviewed_items": 99.5
+    },
+    "camera_shift|drift_only": {
+      "decision_errors": 51.7,
+      "harmful_updates": 0.7,
+      "unnecessary_retrains": 1.0,
+      "verified_labels": 302.5,
+      "reviewed_items": 58.3
+    },
+    "camera_shift|sg_budget": {
+      "decision_errors": 52.3,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.1,
+      "verified_labels": 375.8,
+      "reviewed_items": 60.0
+    },
+    "camera_shift|shiftguard": {
+      "decision_errors": 52.1,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 487.8,
+      "reviewed_items": 60.0
+    },
+    "camera_shift|static": {
+      "decision_errors": 52.1,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 302.5,
+      "reviewed_items": 60.0
+    },
+    "camera_shift|unc_review": {
+      "decision_errors": 46.1,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 302.5,
+      "reviewed_items": 96.3
+    },
+    "contaminated|drift_only": {
+      "decision_errors": 117.6,
+      "harmful_updates": 2.3,
+      "unnecessary_retrains": 0.5,
+      "verified_labels": 298.1,
+      "reviewed_items": 80.9
+    },
+    "contaminated|sg_budget": {
+      "decision_errors": 47.6,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 346.6,
+      "reviewed_items": 54.3
+    },
+    "contaminated|shiftguard": {
+      "decision_errors": 47.6,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 466.9,
+      "reviewed_items": 54.3
+    },
+    "contaminated|static": {
+      "decision_errors": 47.6,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 298.1,
+      "reviewed_items": 54.3
+    },
+    "contaminated|unc_review": {
+      "decision_errors": 41.0,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 298.1,
+      "reviewed_items": 92.8
+    },
+    "failed_update|drift_only": {
+      "decision_errors": 112.9,
+      "harmful_updates": 1.4,
+      "unnecessary_retrains": 1.9,
+      "verified_labels": 295.9,
+      "reviewed_items": 46.1
+    },
+    "failed_update|sg_budget": {
+      "decision_errors": 51.7,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 342.8,
+      "reviewed_items": 56.0
+    },
+    "failed_update|shiftguard": {
+      "decision_errors": 51.7,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 478.1,
+      "reviewed_items": 56.0
+    },
+    "failed_update|static": {
+      "decision_errors": 51.7,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 295.9,
+      "reviewed_items": 56.0
+    },
+    "failed_update|unc_review": {
+      "decision_errors": 45.3,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 295.9,
+      "reviewed_items": 94.5
+    },
+    "heavy_blur|drift_only": {
+      "decision_errors": 66.9,
+      "harmful_updates": 0.8,
+      "unnecessary_retrains": 0.3,
+      "verified_labels": 303.0,
+      "reviewed_items": 51.3
+    },
+    "heavy_blur|sg_budget": {
+      "decision_errors": 75.7,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 363.2,
+      "reviewed_items": 54.1
+    },
+    "heavy_blur|shiftguard": {
+      "decision_errors": 79.8,
+      "harmful_updates": 0.1,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 498.9,
+      "reviewed_items": 54.1
+    },
+    "heavy_blur|static": {
+      "decision_errors": 84.4,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 303.0,
+      "reviewed_items": 54.4
+    },
+    "heavy_blur|unc_review": {
+      "decision_errors": 76.1,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 303.0,
+      "reviewed_items": 97.2
+    },
+    "jpeg|drift_only": {
+      "decision_errors": 56.0,
+      "harmful_updates": 0.4,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 297.9,
+      "reviewed_items": 48.4
+    },
+    "jpeg|sg_budget": {
+      "decision_errors": 62.8,
+      "harmful_updates": 0.1,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 315.8,
+      "reviewed_items": 43.4
+    },
+    "jpeg|shiftguard": {
+      "decision_errors": 64.2,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 487.8,
+      "reviewed_items": 47.2
+    },
+    "jpeg|static": {
+      "decision_errors": 62.9,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 297.9,
+      "reviewed_items": 45.9
+    },
+    "jpeg|unc_review": {
+      "decision_errors": 53.8,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 297.9,
+      "reviewed_items": 95.6
+    },
+    "lens_dirt|drift_only": {
+      "decision_errors": 68.6,
+      "harmful_updates": 0.5,
+      "unnecessary_retrains": 1.0,
+      "verified_labels": 301.2,
+      "reviewed_items": 60.4
+    },
+    "lens_dirt|sg_budget": {
+      "decision_errors": 103.5,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 410.7,
+      "reviewed_items": 68.8
+    },
+    "lens_dirt|shiftguard": {
+      "decision_errors": 102.6,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 507.1,
+      "reviewed_items": 68.8
+    },
+    "lens_dirt|static": {
+      "decision_errors": 105.3,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 301.2,
+      "reviewed_items": 69.2
+    },
+    "lens_dirt|unc_review": {
+      "decision_errors": 98.4,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 301.2,
+      "reviewed_items": 103.1
+    },
+    "lighting|drift_only": {
+      "decision_errors": 37.2,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 302.5,
+      "reviewed_items": 56.4
+    },
+    "lighting|sg_budget": {
+      "decision_errors": 37.2,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 306.1,
+      "reviewed_items": 56.4
+    },
+    "lighting|shiftguard": {
+      "decision_errors": 37.2,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 340.4,
+      "reviewed_items": 56.4
+    },
+    "lighting|static": {
+      "decision_errors": 37.2,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 302.5,
+      "reviewed_items": 56.4
+    },
+    "lighting|unc_review": {
+      "decision_errors": 37.0,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 302.5,
+      "reviewed_items": 58.9
+    },
+    "prevalence|drift_only": {
+      "decision_errors": 42.9,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 301.7,
+      "reviewed_items": 63.7
+    },
+    "prevalence|sg_budget": {
+      "decision_errors": 42.9,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 332.3,
+      "reviewed_items": 63.7
+    },
+    "prevalence|shiftguard": {
+      "decision_errors": 42.9,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 351.6,
+      "reviewed_items": 63.7
+    },
+    "prevalence|static": {
+      "decision_errors": 42.9,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 301.7,
+      "reviewed_items": 63.7
+    },
+    "prevalence|unc_review": {
+      "decision_errors": 42.4,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 301.7,
+      "reviewed_items": 66.7
+    },
+    "stable|drift_only": {
+      "decision_errors": 40.7,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 303.2,
+      "reviewed_items": 58.2
+    },
+    "stable|sg_budget": {
+      "decision_errors": 40.8,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.1,
+      "verified_labels": 322.4,
+      "reviewed_items": 58.0
+    },
+    "stable|shiftguard": {
+      "decision_errors": 40.8,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.1,
+      "verified_labels": 364.0,
+      "reviewed_items": 58.0
+    },
+    "stable|static": {
+      "decision_errors": 40.7,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 303.2,
+      "reviewed_items": 58.2
+    },
+    "stable|unc_review": {
+      "decision_errors": 40.0,
+      "harmful_updates": 0.0,
+      "unnecessary_retrains": 0.0,
+      "verified_labels": 303.2,
+      "reviewed_items": 61.7
+    }
+  },
+  "decision_errors_by_scenario": {
+    "blur": {
+      "drift_only_minus_static": {
+        "mean_diff": -1.6,
+        "seeds_lower": 5,
+        "n": 10,
+        "p_exact": 0.638671875
+      },
+      "shiftguard_minus_static": {
+        "mean_diff": 1.0,
+        "seeds_lower": 0,
+        "n": 10,
+        "p_exact": 0.5
+      }
+    },
+    "heavy_blur": {
+      "drift_only_minus_static": {
+        "mean_diff": -17.5,
+        "seeds_lower": 7,
+        "n": 10,
+        "p_exact": 0.046875
+      },
+      "shiftguard_minus_static": {
+        "mean_diff": -4.6,
+        "seeds_lower": 3,
+        "n": 10,
+        "p_exact": 0.25
+      }
+    },
+    "lens_dirt": {
+      "drift_only_minus_static": {
+        "mean_diff": -36.7,
+        "seeds_lower": 9,
+        "n": 10,
+        "p_exact": 0.00390625
+      },
+      "shiftguard_minus_static": {
+        "mean_diff": -2.7,
+        "seeds_lower": 2,
+        "n": 10,
+        "p_exact": 0.5
+      }
+    },
+    "jpeg": {
+      "drift_only_minus_static": {
+        "mean_diff": -6.9,
+        "seeds_lower": 6,
+        "n": 10,
+        "p_exact": 0.23828125
+      },
+      "shiftguard_minus_static": {
+        "mean_diff": 1.3,
+        "seeds_lower": 0,
+        "n": 10,
+        "p_exact": 0.125
+      }
+    },
+    "camera_shift": {
+      "drift_only_minus_static": {
+        "mean_diff": -0.4,
+        "seeds_lower": 6,
+        "n": 10,
+        "p_exact": 0.970703125
+      },
+      "shiftguard_minus_static": {
+        "mean_diff": 0.0,
+        "seeds_lower": 0,
+        "n": 10,
+        "p_exact": 1.0
+      }
+    },
+    "contaminated": {
+      "drift_only_minus_static": {
+        "mean_diff": 70.0,
+        "seeds_lower": 0,
+        "n": 10,
+        "p_exact": 0.001953125
+      },
+      "shiftguard_minus_static": {
+        "mean_diff": 0.0,
+        "seeds_lower": 0,
+        "n": 10,
+        "p_exact": 1.0
+      }
+    },
+    "failed_update": {
+      "drift_only_minus_static": {
+        "mean_diff": 61.2,
+        "seeds_lower": 0,
+        "n": 10,
+        "p_exact": 0.001953125
+      },
+      "shiftguard_minus_static": {
+        "mean_diff": 0.0,
+        "seeds_lower": 0,
+        "n": 10,
+        "p_exact": 1.0
+      }
+    }
+  },
+  "rules_after_change": {
+    "stable": {
+      "R3": 0.00625,
+      "R5": 0.09375,
+      "R6": 0.9
+    },
+    "lighting": {
+      "R4": 0.01875,
+      "R5": 0.0375,
+      "R6": 0.94375
+    },
+    "prevalence": {
+      "R4": 0.56875,
+      "R5": 0.06875,
+      "R6": 0.3625
+    },
+    "blur": {
+      "R3": 0.0125,
+      "R4": 0.025,
+      "R5": 0.83125,
+      "R6": 0.13125
+    },
+    "contaminated": {
+      "R2": 0.225,
+      "R3": 0.00625,
+      "R5": 0.64375,
+      "R6": 0.125
+    },
+    "failed_update": {
+      "R3": 0.00625,
+      "R4": 0.025,
+      "R5": 0.84375,
+      "R6": 0.125
+    },
+    "heavy_blur": {
+      "R1": 0.0125,
+      "R2": 0.025,
+      "R3": 0.025,
+      "R4": 0.0125,
+      "R5": 0.88125,
+      "R6": 0.04375
+    },
+    "camera_shift": {
+      "R4": 0.00625,
+      "R5": 0.85,
+      "R6": 0.14375
+    },
+    "jpeg": {
+      "R2": 0.0625,
+      "R3": 0.075,
+      "R4": 0.025,
+      "R5": 0.7875,
+      "R6": 0.05
+    },
+    "lens_dirt": {
+      "R1": 0.0125,
+      "R3": 0.0125,
+      "R4": 0.0125,
+      "R5": 0.9,
+      "R6": 0.0625
+    }
+  },
+  "shiftguard_per_scenario": {
+    "blur": {
+      "promotions": 0.2,
+      "investigations": 14.3,
+      "verified_labels": 491.3
+    },
+    "camera_shift": {
+      "promotions": 0.0,
+      "investigations": 14.3,
+      "verified_labels": 487.8
+    },
+    "contaminated": {
+      "promotions": 0.0,
+      "investigations": 10.5,
+      "verified_labels": 466.9
+    },
+    "failed_update": {
+      "promotions": 0.0,
+      "investigations": 14.1,
+      "verified_labels": 478.1
+    },
+    "heavy_blur": {
+      "promotions": 0.3,
+      "investigations": 14.7,
+      "verified_labels": 498.9
+    },
+    "jpeg": {
+      "promotions": 0.7,
+      "investigations": 12.9,
+      "verified_labels": 487.8
+    },
+    "lens_dirt": {
+      "promotions": 0.2,
+      "investigations": 15.1,
+      "verified_labels": 507.1
+    },
+    "lighting": {
+      "promotions": 0.0,
+      "investigations": 1.3,
+      "verified_labels": 340.4
+    },
+    "prevalence": {
+      "promotions": 0.0,
+      "investigations": 1.6,
+      "verified_labels": 351.6
+    },
+    "stable": {
+      "promotions": 0.1,
+      "investigations": 2.2,
+      "verified_labels": 364.0
+    }
+  },
+  "ablation_no_investigate": {
+    "operational_cost|static": {
+      "mean_diff": -5.4699999999999935,
+      "seeds_lower": 4,
+      "n": 10,
+      "p_exact": 0.4296875
+    },
+    "operational_cost|unc_review": {
+      "mean_diff": 16.620000000000026,
+      "seeds_lower": 4,
+      "n": 10,
+      "p_exact": 0.0625
+    },
+    "operational_cost|shiftguard": {
+      "mean_diff": -155.43,
+      "seeds_lower": 10,
+      "n": 10,
+      "p_exact": 0.001953125
+    },
+    "operational_cost|drift_only": {
+      "mean_diff": -297.14000000000004,
+      "seeds_lower": 10,
+      "n": 10,
+      "p_exact": 0.001953125
+    },
+    "harmful_updates|static": {
+      "mean_diff": 0.1,
+      "seeds_lower": 0,
+      "n": 10,
+      "p_exact": 1.0
+    },
+    "harmful_updates|unc_review": {
+      "mean_diff": 0.1,
+      "seeds_lower": 0,
+      "n": 10,
+      "p_exact": 1.0
+    },
+    "harmful_updates|shiftguard": {
+      "mean_diff": -0.1,
+      "seeds_lower": 1,
+      "n": 10,
+      "p_exact": 1.0
+    },
+    "harmful_updates|drift_only": {
+      "mean_diff": -6.2,
+      "seeds_lower": 10,
+      "n": 10,
+      "p_exact": 0.001953125
+    },
+    "decision_errors|static": {
+      "mean_diff": -9.5,
+      "seeds_lower": 5,
+      "n": 10,
+      "p_exact": 0.203125
+    },
+    "decision_errors|unc_review": {
+      "mean_diff": 41.5,
+      "seeds_lower": 0,
+      "n": 10,
+      "p_exact": 0.001953125
+    },
+    "decision_errors|shiftguard": {
+      "mean_diff": -4.6,
+      "seeds_lower": 6,
+      "n": 10,
+      "p_exact": 0.3359375
+    },
+    "decision_errors|drift_only": {
+      "mean_diff": -77.6,
+      "seeds_lower": 7,
+      "n": 10,
+      "p_exact": 0.029296875
+    }
+  }
+}

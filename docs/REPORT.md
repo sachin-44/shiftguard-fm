@@ -139,6 +139,29 @@ Per-seed totals over the suite:
   PCA columns on the whole stream and 8% in a 100-image window, so it is never flagged; DINOv2
   keeps 0.882 balanced accuracy under it.
 
+**Amendment 1 (pre-registered after two reviews, fresh seeds 400–409, labels priced).** Cost =
+errors + 25 × harmful updates + 10 × unneeded retrains + 0.1 × each verified label + 0.1 × each
+human review. Thresholds re-tuned on seeds 100–102 only and frozen before the runs.
+
+| Comparison | Mean difference | 95% interval | Holm p | Verdict |
+|---|---|---|---|---|
+| **Primary:** harmful updates, ShiftGuard − drift-only | −6.1 | [−7.0, −5.4] | p 0.002 | ShiftGuard better |
+| Cost, ShiftGuard − static | +150.0 | [+132.2, +167.2] | 0.018 | ShiftGuard worse |
+| Cost, ShiftGuard − periodic (same labels) | −109.2 | [−150.3, −71.6] | 0.018 | ShiftGuard better |
+| Cost, ShiftGuard − wider human review | +172.1 | [+152.9, +192.3] | 0.018 | ShiftGuard worse |
+| Cost, sg_budget − static | +38.7 | [+28.9, +47.7] | 0.018 | sg_budget worse |
+| Errors, ShiftGuard − static | −4.9 | [−15.2, +3.1] | 0.500 | inconclusive |
+
+The other four secondaries are in `docs/RESULTS.md` (two inconclusive against label-matched
+drift-plus-gate and shadow baselines; sg_budget cheaper than ShiftGuard by 111.3). With labels
+free, ShiftGuard − static is +3.1 (p 0.69). On **MVTec AD 2** (real lighting changes, VisA
+thresholds frozen) the same pattern holds: harmful updates −4.3 vs drift-only (Holm p 0.006), cost
++43.5 vs static (Holm p 0.006). The **leave-one-category-out** analysis showed fewer harmful
+updates in 6 of 6 categories but cannot reach significance with six units (smallest Holm p 0.094).
+*Exploratory:* about 147 of the 150 extra cost is investigation labels; the investigate rule fires
+in 79–90% of post-change batches under persistent shifts, yet at most 0.7 models per run are
+promoted (`scripts/diagnostics.py`).
+
 ## 5. What the results say
 
 1. **The pre-registered primary claim holds.** ShiftGuard makes 5.2 fewer harmful updates per seed
@@ -154,7 +177,10 @@ Per-seed totals over the suite:
    gate trades accuracy for safety.
 4. **Safety costs labels.** The investigate step asks for 42% more verified labels (4,254 vs
    2,990 per seed); removing it gave 16.6 more errors, a difference the data cannot confirm.
-5. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
+5. **Amendment 1 sharpens point 2.** Once labels are priced, never retraining is cheaper than
+   ShiftGuard on both datasets, and widening human review is cheaper still. The safety result
+   replicates; the cost result is against ShiftGuard.
+6. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
 
@@ -164,13 +190,15 @@ Per-seed totals over the suite:
   injected. Stream batches are sampled with replacement from the stream split.
 - Ten seeds of one dataset; intervals are wide and only the primary and three secondaries are
   confirmed. The new shift families are synthetic.
-- The release gate checks the champion on the clean validation split of seed 300, the data its
-  threshold and calibration were fit on: it guards against a broken release, it is not an estimate.
+- The release gate checks the shipped model on the golden-gate half of validation (never fitted):
+  it guards against a broken release, it is not an estimate. The Amendment 1 registry model failed
+  it and the previous release was kept, by a rule added afterwards (`docs/RELEASE.md`).
 - DINOv2 latency on the 2-core GitHub Actions runner is 107 ms per image plus 0.23 ms for the head.
 - The published features come from the CPU workflow. The executed Colab notebook (T4 GPU)
   re-extracted 200 images under each of the 9 variants and matched the release (minimum cosine 1.0),
   and its full `dvc repro` gave all six confirmatory differences exactly; the other embeddings were
   not re-extracted on a GPU.
-- Next: a gain check that uses more verified labels under strong shifts, tuning scenarios that
+- Next: an investigation step that stops buying labels once a drift episode shows no accuracy loss,
+  and a lower or adaptive accuracy-drop trigger, both to be tested on new seeds; a gain check that uses more verified labels under strong shifts, tuning scenarios that
   include a shift where retraining is needed, a check of the packaged artifact before promotion,
   and a cheaper investigate step.

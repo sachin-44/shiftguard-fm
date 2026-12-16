@@ -17,12 +17,12 @@
     "seed": 400,
     "scenario": "failed_update",
     "policy": "shiftguard",
-    "decision_errors": 51,
-    "reviewed_items": 57,
+    "decision_errors": 50,
+    "reviewed_items": 58,
     "system_recall": 0.8309859154929577,
-    "false_reject_rate": 0.07372400756143667,
-    "review_coverage": 0.095,
-    "post_change_oracle_ba": 0.8243326118326119,
+    "false_reject_rate": 0.07183364839319471,
+    "review_coverage": 0.09666666666666666,
+    "post_change_oracle_ba": 0.8187770562770562,
     "recovery_batches": null,
     "label_rate": 0.5,
     "distinct_image_share": 1.0,
@@ -40,6 +40,6 @@
     "review_widenings": 0,
     "shadow_trials": 0,
     "artifact_blocks": 0,
-    "operational_cost": 105.9
+    "operational_cost": 105.0
   }
 }

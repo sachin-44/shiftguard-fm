@@ -1,29 +1,32 @@
 # ShiftGuard-FM
 
-**Drift-aware MLOps for foundation-model visual inspection.** A frozen foundation-model backbone
-(DINOv2-S/14) turns each product image into an embedding; a small scikit-learn head decides
-*accept*, *reject* or *send to human review*. Around it sits a full MLOps loop (DVC, MLflow,
-Evidently, FastAPI, Streamlit, Docker, GitHub Actions, Colab) and a **controller** that answers the
-question most drift monitors skip:
+**Retrain or refrain? Safe model updates for foundation-model visual inspection under drift.**
+A frozen foundation-model backbone (DINOv2-S/14) turns each product image into an embedding; a
+small scikit-learn head decides *accept*, *reject* or *send to human review*. Around it sits a full
+MLOps loop (DVC, MLflow, Evidently, FastAPI, Streamlit, Docker, GitHub Actions, Colab) and a
+**controller** that answers the question most drift monitors skip:
 
 > The inputs changed. Should we retrain, alert, look closer, roll back, or do nothing?
 
 Retraining on every drift alarm wastes effort when the change is harmless (a dimmer lamp) and can
 make things worse when the new labels are bad or the new model ships broken. ShiftGuard-FM uses a
-fixed, readable decision table, a promotion gate and automatic rollback. Its thresholds are tuned
-on separate seeds and frozen, and it is evaluated in a **pre-registered confirmatory run**
-([`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md), committed before the run): ten new seeds,
-ten replayed production scenarios including three shift families no model had seen, one primary
-comparison and five Holm-corrected secondaries with paired permutation tests.
+fixed, readable decision table, a promotion gate (golden set, gain, label noise, packaged-artifact
+parity) and automatic rollback. Its thresholds are tuned on separate seeds and frozen, then tested
+in two pre-registered runs: v1 ([`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md), seeds
+300–309) and Amendment 1 ([`docs/AMENDMENT_1.md`](docs/AMENDMENT_1.md), written after two external
+reviews and before any new run: a priced operational cost, label-matched baselines, fresh seeds
+400–409, a leave-one-category-out analysis and a second, real-shift dataset, MVTec AD 2).
 
-**Result in one line:** ShiftGuard makes far fewer harmful updates than retraining on every drift
-alarm (0.5 vs 5.7 per seed, all 10 seeds, p = 0.002), but it does **not** beat simply never
-updating the model, which stays the baseline to beat.
+**Result in one line:** ShiftGuard reliably avoids the harmful updates that "retrain on every
+alarm" causes (6.1 fewer per seed, all 10 fresh seeds, p = 0.002; confirmed again on MVTec AD 2),
+but once human labels are priced it costs **more** than never retraining (+150 per seed, Holm
+p = 0.018), because it buys labels that rarely change a decision on these data.
 
 **For an independent evaluator:** [`docs/EVALUATOR_REPORT.md`](docs/EVALUATOR_REPORT.md) covers the
-design, what was tuned and pre-registered, the confirmatory results, the Colab reproduction, the
-limitations, a reproduction checklist with expected outputs, where each claim lives, and which
-parts were AI-assisted.
+design, what was tuned and pre-registered, both confirmatory runs, the limitations, a reproduction
+checklist and where each claim lives. [`docs/REVIEW_RESPONSE.md`](docs/REVIEW_RESPONSE.md) maps
+every review point to its fix. The plain-language technical report is
+[`docs/paper/shiftguard_fm_technical_report.pdf`](docs/paper/shiftguard_fm_technical_report.pdf).
 
 ## Contents
 
@@ -82,7 +85,7 @@ flowchart LR
   defective. (`pipe_fryum` was planned but failed the leakage audit before any model was run: 384 of
   its 600 images chain into one near-duplicate group, so it was replaced by `capsules`.) Downloaded from the public AWS
   bucket by `python -m shiftguard.data`.
-- **Splits per seed:** ten confirmatory seeds (300–309, fixed in [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md) and never used before) and three separate tuning seeds (100–102). Seeds 0–4 and 200–204 were used during development and no longer produce any reported number. Train 40%, validation 15%, test 15%, stream 30%, stratified by
+- **Splits per seed:** confirmatory seeds 300–309 (v1, [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md)) and 400–409 (Amendment 1, [`docs/AMENDMENT_1.md`](docs/AMENDMENT_1.md)), each fixed before its run, and three separate tuning seeds (100–102). Seeds 0–4 and 200–204 were used during development and no longer produce any reported number. Train 40%, validation 15%, test 15%, stream 30%, stratified by
   category × label. Near-identical images (32×32 grey mean absolute difference < 2) are grouped and
   always land in the same split.
 - **Leakage audit** (`results/leakage_audit.json`): zero exact and zero near-duplicate pairs cross
@@ -141,58 +144,75 @@ Balanced accuracy is used instead of F1 because it does not move when the defect
 
 | ID | What | Where |
 |---|---|---|
-| E1 | Handcrafted features (colour histogram, LBP, HOG) + head | `train` stage |
-| E2 | Frozen ResNet18 (ImageNet) + head | `train` stage |
-| E3 | Frozen DINOv2-S/14 + head | `train` stage |
-| E4 | E1–E3 + Platt calibration and a review band (10% of validation) | `train` stage (`+cal` rows) |
-| Tuning | Controller thresholds chosen on tuning seeds 100–102 and differently configured scenarios, then frozen | `tune` stage |
-| E5 | Drift-triggered retraining (`drift_only`) and the static model | `stream` stage |
-| E6 | ShiftGuard controller | `stream` stage |
-| E7 | Ablations: no gate, no rollback, no investigate step, no abstention, naive F1 trigger, no label-quality rule | `stream` stage |
-| E8 | Failure injection: the first promoted model is deployed with a feature-order packaging bug | `stream` + `registry` stages |
-| E9 | Held-out `heavy_blur` (defocus sigma 2.5), where retraining is expected to help | `stream` stage |
-| E10 | Label-quality rule at 15% and 50% flipped labels | `check` stage |
-| E11 | Three new shift families fixed before the run: `camera_shift`, `jpeg`, `lens_dirt` | `stream` stage |
+| E1–E4 | Handcrafted, ResNet18 and DINOv2-S/14 features + head; Platt calibration and a review band | `train` stage |
+| Tuning | Controller thresholds and the periodic baseline's interval chosen on tuning seeds 100–102 only, then frozen (`results/tuning/`) | `tune` stage |
+| v1 | Pre-registered run, seeds 300–309, ten scenarios, cost without a price on labels | `results/v1/` |
+| A1 confirm | Amendment 1 run, fresh seeds 400–409: primary + nine Holm-corrected secondaries, priced cost | `stream` stage, `results/stream/` |
+| A1 LOCO | Leave-one-category-out: thresholds re-tuned without one category, tested on it (unit = category) | `loco` stage, `results/loco/` |
+| A1 external | MVTec AD 2 (real lighting changes), seeds 500–509, thresholds frozen from VisA | `external` stage, `results/external/` |
+| Ablations | No gate, no rollback, no investigate step, no abstention, naive trigger, no label check, no artifact check | `stream` stage |
+| Checks | Label-quality rule at 15% / 50% flipped labels; independent domain-classifier drift check | `check`, `monitor` stages |
+| Release | MLflow registry replay on the pre-registered demo seed, then the release decision | `registry` stage |
 
 Scenarios (24 batches × 25 parts, change at batch 8): `stable`, `lighting`, `prevalence`
 (defects 10% → 35%), `blur`, `contaminated` (blur + 35% flipped feedback), `failed_update`
 (blur + faulty deployment), `heavy_blur`, `camera_shift`, `jpeg` and `lens_dirt`. Every policy sees
-exactly the same stream. All replay results use the 10 confirmatory seeds (300–309).
+exactly the same stream.
 
 ## Headline results
 
-All numbers are copied from [`docs/RESULTS.md`](docs/RESULTS.md), which the `report` stage
-generates from the files in `results/` (the confirmatory numbers also from
-`results/confirmatory.json`). The production replay uses the **DINOv2-S/14** backbone.
+All numbers come from [`docs/RESULTS.md`](docs/RESULTS.md), which the `report` stage generates
+from `results/` (Amendment 1 numbers from `results/amendment1/analysis.json`). Per seed, each
+metric is summed over the ten scenarios; differences are paired over seeds; exact sign-flip test,
+95% bootstrap interval; secondaries Holm-corrected as one family; negative favours the first policy.
 
-**Confirmatory result** (pre-registered; per seed, each metric summed over the 10 scenarios;
-paired differences over the 10 seeds; exact sign-flip permutation test, 95% bootstrap interval;
-the five secondaries are Holm-corrected as one family; negative favours ShiftGuard)
+**Operational cost** (Amendment 1, declared before the run) = decision errors + 25 × harmful
+updates + 10 × unneeded retrains + 0.1 × each verified label bought + 0.1 × each image sent to
+human review.
 
-| Comparison | Mean difference | 95% interval | Seeds lower / tied | p | Holm p | Verdict |
-|---|---|---|---|---|---|---|
-| **Primary:** harmful updates, ShiftGuard − drift-only | **−5.20** | [−6.20, −4.20] | 10 / 0 | 0.002 | n/a | **ShiftGuard better** |
-| Decision errors, ShiftGuard − static | −26.6 | [−45.5, −3.5] | 8 / 0 | 0.051 | 0.102 | inconclusive |
-| Decision errors, ShiftGuard − drift-only | −61.0 | [−91.3, −29.7] | 8 / 0 | 0.008 | 0.031 | ShiftGuard better |
-| Unneeded retrains, ShiftGuard − drift-only | −5.6 | [−7.4, −3.6] | 8 / 2 | 0.008 | 0.031 | ShiftGuard better |
-| Total cost, ShiftGuard − static | −3.1 | [−36.0, +38.8] | 6 / 1 | 0.902 | 0.902 | inconclusive |
-| Total cost, ShiftGuard − drift-only | −247.0 | [−268.3, −221.9] | 10 / 0 | 0.002 | 0.010 | ShiftGuard better |
+**Amendment 1, fresh seeds 400–409 (confirmatory)**
 
-Total cost = decision errors + 25 × harmful updates + 10 × unneeded retrains (the cost fixed for
-tuning). Per-seed totals over the suite (mean ± 95% t-interval):
+| Comparison | Mean difference | 95% interval | Seeds lower | Holm p | Verdict |
+|---|---|---|---|---|---|
+| **Primary:** harmful updates, ShiftGuard − drift-only | **−6.1** | [−7.0, −5.4] | 10/10 | p = 0.002 | **ShiftGuard better** |
+| Cost, ShiftGuard − static | +150.0 | [+132.2, +167.2] | 0/10 | 0.018 | ShiftGuard worse |
+| Cost, ShiftGuard − periodic (same labels) | −109.2 | [−150.3, −71.6] | 10/10 | 0.018 | ShiftGuard better |
+| Cost, ShiftGuard − drift + gate (same labels) | −90.0 | [−171.3, −10.6] | 8/10 | 0.205 | inconclusive |
+| Cost, ShiftGuard − shadow deployment (same labels) | −39.9 | [−84.9, +3.0] | 6/10 | 0.246 | inconclusive |
+| Cost, ShiftGuard − wider human review | +172.1 | [+152.9, +192.3] | 0/10 | 0.018 | ShiftGuard worse |
+| Cost, sg_budget − ShiftGuard | −111.3 | [−134.4, −88.6] | 10/10 | 0.018 | sg_budget better |
+| Cost, sg_budget − static | +38.7 | [+28.9, +47.7] | 0/10 | 0.018 | sg_budget worse |
+| Errors, ShiftGuard − static | −4.9 | [−15.2, +3.1] | 2/10 | 0.500 | inconclusive |
+| Harmful updates, ShiftGuard − drift + gate (same labels) | −1.0 | [−1.5, −0.5] | 7/10 | 0.062 | inconclusive |
 
-| Policy | Decision errors | Harmful updates | Unneeded retrains | Verified labels used |
-|---|---|---|---|---|
-| **Static model (never update), the baseline to beat** | 688.9 ± 96.9 | 0 | 0 | 2990 |
-| Retrain on every drift alarm | 723.3 ± 79.5 | 5.70 ± 0.83 | 6.70 ± 2.96 | 2990 |
-| **ShiftGuard** | 662.3 ± 83.2 | 0.50 ± 0.51 | 1.10 ± 1.04 | 4254 |
+Mean per seed: static 927 cost (569 errors, 3,005 labels), ShiftGuard 1,077 (564 errors, 0.2
+harmful updates, 4,474 labels), sg_budget 966, wider human review 905 (518 errors, 866 reviews vs
+577), drift-only 1,219 (6.3 harmful updates). Only wider human review is on the Pareto front. With
+labels and reviews free, ShiftGuard − static is +3.1 (p = 0.69): the gap is the labels.
 
-**What this means.** ShiftGuard makes updating safe compared with drift-triggered retraining. It
-is not shown to be better than never updating: its 26.6 fewer errors are inconclusive after
-correction and its total cost is the same as the static model's. It also uses 42% more verified
-labels, because its investigate step asks for them.
+**Second dataset, MVTec AD 2 (real lighting changes), seeds 500–509:** harmful updates,
+ShiftGuard − drift-only −4.3 (Holm p 0.006, ShiftGuard better); cost, ShiftGuard − static +43.5
+(Holm p 0.006, worse); cost, sg_budget − static +21.6 (Holm p 0.016, worse). Only 65% of stream
+images are distinct there, so seeds overlap more.
 
-**Offline (test split, balanced accuracy, mean over the 10 seeds)**
+**Leave one category out (unit = category, n = 6):** ShiftGuard had 8.2 fewer harmful updates
+than drift-only in all 6 categories (p 0.031) and cost more than static in 5 of 6 (+123). With six
+units the smallest possible Holm p is 0.094, so no LOCO comparison can be confirmed; this was a
+design error in the amendment and is reported as such.
+
+**First pre-registered run (v1, seeds 300–309, labels not priced):** harmful updates, ShiftGuard −
+drift-only −5.2 [−6.2, −4.2], p 0.002; errors vs static −26.6 (Holm p 0.10, inconclusive); cost vs
+static −3.1 (p 0.90). These stay reported; Amendment 1 did not replace them.
+
+**Where the extra cost comes from** (exploratory, `scripts/diagnostics.py`,
+`results/diagnostics/diagnostics.json`, read from the committed confirmatory runs, nothing refit):
+of ShiftGuard's +150 over static, about +147 is verified labels. Under persistent shifts the
+controller's "investigate" rule fires in 79–90% of post-change batches, yet it promotes only
+at most 0.7 models per run. On the same streams retraining on every alarm makes 36.7 fewer errors than
+static under lens dirt (9/10 seeds, p 0.004) and 17.5 fewer under heavy blur (p 0.047), so there
+was gain on the table that ShiftGuard's frozen accuracy-drop threshold (0.20) did not take.
+
+**Offline (test split, balanced accuracy, mean over the 10 v1 seeds)**
 
 | Backbone | Clean (AUROC) | Clean | Lighting | Blur | Heavy blur | Noise | Camera shift | JPEG | Lens dirt |
 |---|---|---|---|---|---|---|---|---|---|
@@ -200,49 +220,12 @@ labels, because its investigate step asks for them.
 | ResNet18, ImageNet (E2) | 0.905 | 0.832 | 0.793 | 0.635 | 0.565 | 0.680 | 0.750 | 0.519 | 0.717 |
 | **DINOv2-S/14 (E3)** | **0.957** | **0.884** | **0.882** | **0.836** | **0.723** | **0.723** | **0.817** | **0.639** | **0.752** |
 
-Platt calibration (E4) cuts DINOv2's calibration error on clean images from 0.067 to 0.018 (ECE).
-Intervals are in `docs/RESULTS.md`.
-
-**Exploratory results** (not pre-registered as hypotheses; uncorrected p; descriptions, not findings)
-
-- **Six main scenarios:** the static model makes the fewest errors (323.8, ShiftGuard 339.1,
-  drift-only 445.3; harmful updates 0, 0.5 and 3.6).
-- **Heavy blur, where retraining should help:** static 100.4 errors, ShiftGuard 88.3 (no harmful
-  update), drift-only 77.1 (0.7 harmful updates per run). ShiftGuard minus static −12.1 (better in
-  6 seeds, tied in 3; p 0.031); ShiftGuard minus drift-only +11.2 (p 0.154). The gate blocked 10
-  of ShiftGuard's 20 candidates.
-- **New shift families:** together, ShiftGuard minus static −29.8 errors (p 0.027) and minus
-  drift-only +34.0 (p 0.018), with 1.4 fewer harmful updates than drift-only. Lens dirt carries
-  most of it (static 138.8, ShiftGuard 107.4, drift-only 86.3); camera shift is close to static
-  (62.7 vs 64.3); on JPEG no policy helps (static 61.6,
-  ShiftGuard 64.8, drift-only 62.4).
-- **Contaminated feedback (35% flipped):** ShiftGuard 68.4 errors, static 61.4, drift-only 147.2
-  (1.9 harmful updates). ShiftGuard matched static in 6 of 10 seeds; a harmful candidate passed the
-  gate in 2 (seeds 306 and 309; in 309 rollback removed it, 83 errors vs 152 without rollback).
-- **Faulty deployment:** ShiftGuard promoted the faulty artifact in 3 of 10 seeds (drift-only in
-  all 10). Rollback removed it in 2 of the 3; in seed 308 that saved 21 errors (109 vs 130).
-- **Label-quality rule (15% / 50% flipped labels):** ShiftGuard 67.0 / 74.9 errors, static 61.4,
-  drift-only 98.3 / 179.1. Without the rule the errors are the same, but unneeded retrains rise
-  from 0.3 to 1.7 / 1.4.
-- **Ablations (whole suite):** without the gate, 14.1 fewer errors (p 0.16) but 0.8 more harmful
-  updates (p 0.016); without the investigate step, 16.6 more errors (p 0.12) and 1,264 fewer
-  labels; without abstention, 219 more errors; naive F1 trigger, 5.7 more unneeded retrains.
-- **Evidently vs the controller's drift test:** agree on every window, by construction (same test,
-  same rule, same columns), so this checks the implementation, not the rule.
-- **Leakage audit:** 0 exact and 0 near duplicates across splits for all 13 seeds.
-
-**Results that need explaining**
-
-1. *Earlier claims that did not survive.* On the old development seeds, ShiftGuard had 70% fewer
-   unneeded retrains than drift-only and looked better than static on heavy blur. The first is now
-   confirmed (6.7 → 1.1, Holm p 0.031). The heavy-blur gain over static is only exploratory here.
-   The old finding that the investigate step hurt reversed in sign and is not significant either way.
-2. *Lighting drift is not flagged.* Over all 1,413 stream images Evidently finds drift on 35% of
-   the PCA columns, under the 50% rule, and a 100-image window averages 8%. This does no harm:
-   DINOv2 keeps 0.882 balanced accuracy under that lighting.
-3. *Why ShiftGuard trails drift-only on strong shifts.* The tuning cost weighs a harmful update like
-   25 wrong decisions and no tuning scenario contains a shift this strong, so the frozen settings
-   favour caution. That is the price of the safety in the primary result.
+**Which model ships.** The registry replay runs on the pre-registered demo seed (400; no seed had
+a promotion, so the rule fell back to the first seed). That seed's model fails the release gate:
+recall 0.762 on its golden set, under the 0.80 floor. The release rule, added afterwards and
+labelled post hoc in `results/release.json` and [`docs/RELEASE.md`](docs/RELEASE.md), keeps the
+previous release instead: the initial model of seed 300 (recall 0.857, AUROC 0.975), rebuilt with
+the Amendment 1 golden set. That is the model in `models/champion.joblib` and the one CI checks.
 
 Full tables, ablations, tuning grid and latency are in [`docs/RESULTS.md`](docs/RESULTS.md); the
 write-up is [`docs/REPORT.md`](docs/REPORT.md).
@@ -265,7 +248,7 @@ The console's Inspect tab on the same image, served by the champion loaded from 
 Scenario replay: accuracy of the deployed model per batch for static, drift-only and ShiftGuard on heavy blur, seed 300.
 
 ![Console registry tab](docs/images/console_registry.png)
-Registry history from the `registry` stage (failed_update, seed 300): ShiftGuard made no promotion in this seed, so v1 stays champion.
+Registry history from the `registry` stage (failed_update): ShiftGuard made no promotion on the demo seed, so v1 stays champion. (Screenshot taken on the v1 demo seed 300; the Amendment 1 replay on seed 400 gives the same history.)
 
 ![Evidently report in the console](docs/images/console_monitoring.png)
 An Evidently drift report for blur: all 20 PCA columns drift.
@@ -275,7 +258,7 @@ MLflow runs of the offline experiments for the confirmatory seeds (60 runs).
 
 ![MLflow Model Registry](docs/images/mlflow_registry.png)
 The MLflow Model Registry: `shiftguard-head` v1 with the `champion` alias. No `previous` alias exists
-here, because the registry replay uses the pre-declared seed 300, where no candidate was promoted.
+here, because ShiftGuard promoted no candidate on the pre-declared demo seed (300 in v1, 400 in Amendment 1).
 Promotion, `previous` and rollback are exercised by `tests/test_registry.py` on a temporary MLflow
 store, and the registry state is exported to `results/registry_snapshot.json`.
 
@@ -331,39 +314,26 @@ curl -F "file=@part.png" localhost:8000/predict
 
 ## Honest limitations
 
-- **The static model is the baseline to beat, and ShiftGuard does not beat it.** Over the
-  confirmatory suite the error difference is inconclusive and total cost is equal; on the six main
-  scenarios static makes fewer errors. ShiftGuard's demonstrated value is making updates safe when
-  they are attempted. Where updating is needed (heavy blur, lens dirt), drift-only retraining gets
-  more accuracy than ShiftGuard, at the price of harmful updates.
-- **Safety costs labels.** ShiftGuard used 42% more verified labels per seed (4,254 vs 2,990).
-- **What was seen during development.** Seeds 0–4 and 200–204 and the six main scenarios were used
-  while building the system; the label-quality rule and the gate fix were designed after seeing the
-  contaminated scenario. That is why the confirmatory run uses new seeds and three new shift
-  families, all fixed in a pushed commit before the run, and why only the pre-registered
-  comparisons are treated as findings.
-- **The published features were made on CPU runners; Colab checked a sample.** DINOv2 and ResNet18
-  embeddings were extracted by the `extract-features` workflow on GitHub Actions, with DINOv2 pinned
-  to one commit and its weights checked by SHA-256. On Colab (T4 GPU) the notebook re-extracted 200
-  images under each of the 9 variants and matched the release (minimum cosine 1.0, largest absolute
-  difference 0.0001), and a full `dvc repro` there gave all six confirmatory differences exactly.
-  That is 1,800 of the 42,381 DINOv2 embeddings; the rest were not re-extracted on a GPU, and ResNet18 was
-  only checked by checksum.
-- **The release gate is a regression guard, not an estimate.** CI checks the champion on the clean
-  validation split of seed 300, the data its threshold and calibration were fitted on. The test
-  split is never exported.
-- **Verified labels are replayed ground truth**, not a live QA station; contamination is simulated.
-- **The faulty deployment is injected** (feature-order bug). The gate tests the candidate, not the
-  packaged artifact, so it cannot see this fault; rollback is the only defence, and it removed the
-  faulty model in 2 of the 3 seeds where it was promoted.
-- **Synthetic shifts.** The new families (camera shift, JPEG, lens dirt) are image transforms, not
-  recordings from a real line.
-- **Stream sampling.** Each scenario draws its batches from the stream split with replacement, so
-  the same image can appear more than once in a 600-part stream.
-- **Ten seeds, one dataset.** Intervals are wide; most per-scenario differences are exploratory.
+- **Never retraining is cheaper here.** With labels priced, static and wider human review beat
+  ShiftGuard on cost on both datasets; ShiftGuard's demonstrated value is that updates, when they
+  are attempted, are safe. The diagnostics above suggest why (investigation labels rarely lead to an
+  update), but that explanation is exploratory.
+- **Two datasets, both resplit.** Seeds re-split the same 4,709 VisA images (and MVTec AD 2's
+  images), so seeds are not independent samples of the population. LOCO uses category as the unit,
+  and with six categories it cannot reach significance after correction.
+- **Most shifts are synthetic.** Only MVTec AD 2's lighting changes are real; blur, JPEG, lens
+  dirt and camera shift are image transforms.
+- **Verified labels are replayed ground truth**, not a live QA station; contamination and the
+  faulty deployment are simulated.
+- **The release rule is post hoc.** It was added on 16 Dec 2026 after the seed-400 model failed the
+  gate; both gate results are kept in `results/release.json`.
+- **The release gate is a regression guard, not an estimate.** It runs on the golden-gate half of
+  validation (about 350 images); the accuracy estimates are the test-split results.
+- **One backbone in the replay.** DINOv2-S/14 only; other foundation models were not replayed.
+- **Stream sampling.** Batches are drawn with replacement from the stream split, so the same image
+  can appear more than once in a 600-part stream.
 - **Latency.** 107 ms per image for DINOv2-S/14 plus 0.23 ms for the head on the 2-core GitHub
-  Actions runner, batch size 1 (`results/latency_runner.json`); the development container timed
-  random weights only.
+  Actions runner, batch size 1 (`results/latency_runner.json`).
 
 ## Repository layout
 
@@ -386,16 +356,22 @@ src/shiftguard/
   release_gate.py              CI quality gate
   benchmark.py                 latency
   stats.py                     paired sign-flip permutation test, bootstrap interval, Holm correction
-  report.py                    results tables (docs/RESULTS.md, results/confirmatory.json)
+  report.py                    results tables (docs/RESULTS.md)
+  analysis.py                  Amendment 1 confirmatory, LOCO and external analysis
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)
                                and the executed copy from a T4 run
-scripts/                       Docker smoke test, DINOv2 consistency check, demo screenshots
+scripts/                       Docker smoke test, DINOv2 consistency check, demo screenshots,
+                               merge_runs.py (merge CI runs), diagnostics.py (exploratory cost split)
 .github/workflows/             ci.yml, features.yml + publish-features.yml (embeddings release),
                                benchmark.yml (latency), screenshots.yml (demo images)
 tests/                         pytest suite
-docs/PREREGISTRATION.md        confirmatory protocol, committed before the run
+docs/PREREGISTRATION.md        v1 confirmatory protocol, committed before the run
+docs/AMENDMENT_1.md            Amendment 1 protocol, committed before its runs
+docs/RELEASE.md                which model ships and why (post-hoc release rule)
+docs/REVIEW_RESPONSE.md        review points, fixes and where to check them
+docs/paper/                    plain-language technical report (LaTeX + PDF), tables, figures
 docs/REPORT.md                 short project report
 docs/images/                   demo screenshots
 docs/REGISTRATION.md           title and abstract for registration

@@ -6,6 +6,7 @@ name: experiments
 #   confirm   the VisA confirmatory replay, one job per seed           items: ["400", ...]
 #   external  the MVTec AD 2 external replay, one job per seed         items: ["500", ...]
 #   registry  the MLflow registry replay and the release decision      items: ["main"]
+#   report    regenerate docs/RESULTS.md from the committed results    items: ["main"]
 # Every job rebuilds the data from the public sources, checks the split files against the
 # committed hashes, and pushes its outputs (plus provenance) to the `amendment1-results` branch.
 # Results are merged into main by hand afterwards; nothing here changes main.
@@ -15,7 +16,7 @@ on:
     inputs:
       stage:
         type: choice
-        options: [tune, loco, confirm, external, registry]
+        options: [tune, loco, confirm, external, registry, report]
       items:
         description: JSON list for the matrix
         default: '["main"]'
@@ -41,12 +42,15 @@ jobs:
           cache: pip
       - run: pip install -r requirements.lock
       - name: Data (VisA download, manifest, splits, groups)
+        if: inputs.stage != 'report'
         run: python -m shiftguard.data
         env:
           PYTHONPATH: src
       - name: Check the split files match the committed hashes
+        if: inputs.stage != 'report'
         run: sha256sum -c .github/data_hashes.sha256
       - name: Features (public release, checked against the SHA-256 pins)
+        if: inputs.stage != 'report'
         run: |
           mkdir -p data/features
           python -m shiftguard.fetch_features
@@ -64,6 +68,8 @@ jobs:
             loco)     python -m shiftguard.loco --category "$ITEM"; OUT=results/loco/$ITEM ;;
             confirm)  python -m shiftguard.simulate --seeds "$ITEM" --name "confirm_$ITEM"; OUT=results/confirm_$ITEM ;;
             external) python -m shiftguard.simulate --external --seeds "$ITEM" --name "external_$ITEM"; OUT=results/external_$ITEM ;;
+            report)   python -m shiftguard.report
+                      OUT=/tmp/report; mkdir -p $OUT; cp docs/RESULTS.md $OUT/ ;;
             registry) python -m shiftguard.registry
                       OUT=/tmp/registry; mkdir -p $OUT/models $OUT/fixtures
                       cp models/champion.joblib models/drift_monitor.joblib $OUT/models/

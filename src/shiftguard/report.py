@@ -769,6 +769,55 @@ def main():
             out.append(line)
         out += [f"- final champion: version {reg['final_champion_version']}", ""]
 
+    rel_path = path("results", "release.json")
+    if rel_path.exists():
+        rel = json.loads(rel_path.read_text())
+
+        def gate_line(g: dict) -> str:
+            return ", ".join(f"{k} {v['value']:.3f}{'' if v['ok'] else ' (fails)'}" for k, v in g["checks"].items())
+
+        out += [
+            "## Which model ships (release rule, post hoc)",
+            "",
+            f"Rule: {rel['rule']} (added {rel['rule_added']}; docs/RELEASE.md).",
+            "",
+            f"- registry champion, seed {rel['registry_seed']}: "
+            f"{'passes' if rel['registry_champion_gate']['passed'] else 'fails'} the release gate "
+            f"({gate_line(rel['registry_champion_gate'])})",
+            f"- decision: {rel['decision']}",
+            f"- shipped: {rel['shipped_model']} of seed {rel['shipped_seed']}, "
+            f"{'passes' if rel['shipped_gate']['passed'] else 'fails'} ({gate_line(rel['shipped_gate'])})",
+            "",
+        ]
+
+    diag_path = path("results", "diagnostics", "diagnostics.json")
+    if diag_path.exists():
+        dg = json.loads(diag_path.read_text())
+        t = dg["cost_terms_shiftguard_minus"]["static"]
+        out += [
+            "## Where ShiftGuard's extra cost comes from (exploratory, not pre-registered)",
+            "",
+            "Read from the committed confirmatory runs by scripts/diagnostics.py; nothing refit. "
+            "Mean per seed, ShiftGuard minus static, cost of each term:",
+            "",
+            "| Term | Count difference | Cost difference |",
+            "|---|---|---|",
+            *[f"| {k.replace('_', ' ')} | {v['count']:+.1f} | {v['cost']:+.1f} |" for k, v in t.items()],
+            "",
+            "| Scenario | Investigate rule share after the change | Promotions per run | "
+            "Errors, drift_only - static (p) | Errors, shiftguard - static (p) |",
+            "|---|---|---|---|---|",
+        ]
+        for scen, d in dg["decision_errors_by_scenario"].items():
+            r5 = dg["rules_after_change"].get(scen, {}).get("R5", 0.0)
+            pr = dg["shiftguard_per_scenario"][scen]["promotions"]
+            a, b = d["drift_only_minus_static"], d["shiftguard_minus_static"]
+            out.append(
+                f"| {scen} | {r5:.2f} | {pr:.1f} | {a['mean_diff']:+.1f} ({a['p_exact']:.3f}) | "
+                f"{b['mean_diff']:+.1f} ({b['p_exact']:.3f}) |"
+            )
+        out.append("")
+
     mon_path = path("results", "monitoring_summary.json")
     if mon_path.exists():
         mon = json.loads(mon_path.read_text())

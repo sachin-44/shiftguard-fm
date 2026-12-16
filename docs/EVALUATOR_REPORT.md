@@ -1,14 +1,16 @@
 # ShiftGuard-FM: report for an independent evaluator
 
 ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen DINOv2
-backbone. Its pre-registered primary claim holds: it makes far fewer harmful model updates than
-retraining on every drift alarm (0.5 vs 5.7 per seed, lower on all 10 seeds, p = 0.002). It does
-**not** beat simply never updating the model, and where retraining is needed (heavy blur, lens
-dirt) retraining on every alarm makes fewer decision errors than ShiftGuard. An independent run on
-a Colab T4 GPU reproduced the released DINOv2 features and all six confirmatory differences
-exactly.
+backbone. It was tested in two pre-registered runs. In both, its primary claim holds: it makes far
+fewer harmful model updates than retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; fresh
+seeds of Amendment 1: 6.1 fewer per seed; lower on all 10 seeds each time, p = 0.002), and the same
+holds on a second dataset with real lighting changes (MVTec AD 2). It does **not** beat simply
+never updating the model: once human labels are priced (Amendment 1), it costs more than the static
+model (+150 per seed, Holm p 0.018) and more than widening human review, because of the labels it
+buys. An independent run on a Colab T4 GPU reproduced the released DINOv2 features and all six v1
+confirmatory differences exactly.
 
-Every number below is copied from a file in the repository (`sachin-44/shiftguard-fm`, private).
+Every number below is copied from a file in the repository (public on GitHub).
 The section "Where each claim lives" maps each claim to its file. The evaluator does not need to
 trust this report: the checklist at the end regenerates every number.
 
@@ -151,6 +153,63 @@ How to read this: ShiftGuard's advantage comes from refusing bad updates (contam
 faulty deployment). Where an update genuinely helps (blur, heavy blur, camera shift, lens dirt),
 retraining on every alarm makes fewer errors than ShiftGuard, at the price of harmful updates.
 
+## 5b. Amendment 1: fresh seeds, priced labels, a second dataset (pre-registered)
+
+After two external reviews, the changes and the new analysis were written down and committed
+before any new run ([`AMENDMENT_1.md`](AMENDMENT_1.md), commit `f8373aa`; provenance `c9a4b0b`).
+Thresholds were re-tuned on tuning seeds 100–102 only and frozen (commit `9681ecd`) before the
+confirmatory and external runs, which ran on GitHub Actions (runs 49582833088 and 49582838969).
+The v1 results above stay reported unchanged.
+
+The cost is now an **operational cost**: decision errors + 25 × harmful updates + 10 × unneeded
+retrains + 0.1 × each verified label bought + 0.1 × each image sent to human review.
+
+**Confirmatory, VisA, seeds 400–409** (one primary; nine secondaries Holm-corrected as one family)
+
+| Comparison | Mean difference | 95% interval | Seeds lower | Holm p | Verdict |
+|---|---|---|---|---|---|
+| **Primary:** harmful updates, ShiftGuard minus drift_only | -6.1 | [-7.0, -5.4] | 10 of 10 | p 0.002 | ShiftGuard better |
+| Cost, ShiftGuard minus static | +150.0 | [+132.2, +167.2] | 0 of 10 | 0.018 | ShiftGuard worse |
+| Cost, ShiftGuard minus drift_gate_m | -90.0 | [-171.3, -10.6] | 8 of 10 | 0.205 | Inconclusive |
+| Cost, ShiftGuard minus periodic_m | -109.2 | [-150.3, -71.6] | 10 of 10 | 0.018 | ShiftGuard better |
+| Cost, ShiftGuard minus shadow_m | -39.9 | [-84.9, +3.0] | 6 of 10 | 0.246 | Inconclusive |
+| Cost, ShiftGuard minus unc_review | +172.1 | [+152.9, +192.3] | 0 of 10 | 0.018 | ShiftGuard worse |
+| Cost, sg_budget minus ShiftGuard | -111.3 | [-134.4, -88.6] | 10 of 10 | 0.018 | sg_budget better |
+| Cost, sg_budget minus static | +38.7 | [+28.9, +47.7] | 0 of 10 | 0.018 | sg_budget worse |
+| Errors, ShiftGuard minus static | -4.9 | [-15.2, +3.1] | 2 of 10 | 0.500 | Inconclusive |
+| Harmful updates, ShiftGuard minus drift_gate_m | -1.0 | [-1.5, -0.5] | 7 of 10 | 0.062 | Inconclusive |
+
+(`_m` = the baseline given ShiftGuard's own label count on the same seed and scenario.)
+
+Mean per seed: static 927.5 cost, 569.2 errors, 3,005 labels; ShiftGuard 1,077.4, 564.3 errors,
+0.2 harmful updates, 4,474 labels; sg_budget 966.1; unc_review 905.4 (518.2 errors, 866 reviews vs
+577); drift_only 1,219.1 (6.3 harmful updates). unc_review is the only policy on the Pareto front.
+Sensitivity (declared, exploratory): with labels and reviews free, ShiftGuard minus static is
++3.1 (p 0.69), so the cost gap is the labels.
+
+**External, MVTec AD 2 (real lighting changes), seeds 500–509, VisA thresholds frozen:** harmful
+updates, ShiftGuard minus drift_only -4.3 (Holm p 0.006, ShiftGuard better); cost, ShiftGuard
+minus static +43.5 (Holm p 0.006, worse); cost, sg_budget minus static +21.6 (Holm p 0.016, worse).
+Only 65% of stream images are distinct, and the starting model is weak (balanced accuracy ≈ 0.58).
+
+**Leave one category out (unit = category, n = 6):** ShiftGuard had 8.2 fewer harmful updates
+than drift_only in all six categories (p 0.031, Holm 0.094) and cost 123 more than static, worse in
+5 of 6. With six units the smallest attainable Holm p is 0.094, so no LOCO comparison could be
+confirmed. This was a design error in the amendment; it is reported, not repaired.
+
+**Other declared checks:** the label-quality rule at 50% flipped labels (seeds 400–409, run after
+the freeze): ShiftGuard 48.2 errors, static 47.6, drift_only 152.7. Independent drift check
+(domain classifier on the full embedding): dimmer lighting flagged in 75% of windows (AUC 0.68)
+where the KS rule flags 0%; clean windows AUC 0.49; agreement with the controller 0.81.
+
+**Where the extra cost comes from** (exploratory, not pre-registered; `scripts/diagnostics.py`
+reads the committed confirmatory runs, nothing refit): about +147 of the +150 is verified labels.
+Under the five persistent shifts the controller's investigate rule (R5) fires in 79–90% of
+post-change batches, but ShiftGuard promotes at most 0.7 models per run. On the same streams
+drift_only makes 36.7 fewer errors than static under lens dirt (9 of 10 seeds, p 0.004) and 17.5
+fewer under heavy blur (p 0.047). So the labels bought rarely turn into an update, and some
+available gain is left untaken; the frozen accuracy-drop trigger (0.20) is the likely reason.
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
@@ -183,14 +242,23 @@ was checked by checksum only.
 - **Evidently cross-check:** Evidently and the controller agree on every window (1.00), which is
   by construction (same KS rule), so it checks the implementation, not the rule. Dimmer lighting
   is never flagged; blur and heavy blur always are.
-- **Release gate (CI):** champion v1 on the golden set: AUROC 0.946, balanced accuracy 0.884,
-  recall 0.910, ECE 0.019, all above the thresholds (0.85, 0.75, 0.80, 0.15).
+- **Release gate (CI):** the shipped model (initial champion of seed 300, golden-gate half of
+  validation, Amendment 1): AUROC 0.975, balanced accuracy 0.901, recall 0.857, ECE 0.031, all above
+  the thresholds (0.85, 0.75, 0.80, 0.15). The Amendment 1 registry replay's model (seed 400) failed
+  the recall floor (0.762) and was not shipped; see [`RELEASE.md`](RELEASE.md).
 - **Latency (GitHub Actions, 2 cores, batch 1, pretrained weights):** DINOv2-S/14 107.0 ms per
   image, head and decision 0.23 ms.
 
 ## 8. Limitations, stated plainly
 
-- **Small or no gain over never updating.** Error difference against static is inconclusive
+- **Never updating is cheaper once labels are priced.** Amendment 1: ShiftGuard minus static
+  +150.0 per seed (Holm p 0.018), on MVTec AD 2 +43.5 (Holm p 0.006); unc_review is cheaper still.
+  sg_budget closes most of the gap but still costs +38.7 more than static.
+- **LOCO could not confirm anything:** six categories give a smallest Holm p of 0.094, a design
+  error in the amendment.
+- **The release rule is post hoc.** It was added after the seed-400 registry model failed the
+  release gate ([`RELEASE.md`](RELEASE.md)); it changes only the packaged model, not any result.
+- **v1: small or no gain over never updating.** Error difference against static is inconclusive
   (Holm p 0.102) and total cost is essentially equal (-3.1, interval -36.0 to +38.8). On the six
   main scenarios static makes fewer errors (exploratory, +15.3 for ShiftGuard). The demonstrated
   value is safe updating, not better accuracy.
@@ -212,7 +280,7 @@ was checked by checksum only.
   building the system, and the label rule and gate fix were designed after seeing the contaminated
   scenario. That is why only the pre-registered run on new seeds and new shift families counts as
   evidence.
-- **The registry demo for seed 300 shows one version only,** because ShiftGuard did not promote on
+- **The registry demos (seed 300 in v1, seed 400 in Amendment 1) show one version only,** because ShiftGuard did not promote on
   that seed; promotion and rollback in the registry are covered by `tests/test_registry.py`.
 
 ## 9. Reproduction checklist
@@ -227,11 +295,11 @@ for the history, the pre-registration commits and the `features` branch.
 | 2 | `python3.13 -m venv .venv && source .venv/bin/activate` | A fresh environment |
 | 3 | `pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps` | Pinned packages installed |
 | 4 | `make lint` | `All checks passed!` and no file to reformat |
-| 5 | `pytest -q` | `40 passed` |
-| 6 | `make gate` | JSON with `"passed": true`, AUROC 0.946, balanced accuracy 0.884 |
+| 5 | `pytest -q` | `44 passed` |
+| 6 | `make gate` | JSON with `"passed": true`, AUROC 0.975, balanced accuracy 0.901 |
 | 7 | `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
 | 8 | `git status --short results docs/RESULTS.md` | Nothing changed: the run gives the committed numbers |
-| 9 | `python -c "import json; print(json.load(open('results/confirmatory.json'))['primary'])"` | `mean_diff` -5.2, `ci95_low` -6.2, `ci95_high` -4.2, `p_value` 0.00195 |
+| 9 | `python -c "import json; print(json.load(open('results/v1/confirmatory.json'))['primary'])"` | `mean_diff` -5.2, `ci95_low` -6.2, `ci95_high` -4.2, `p_value` 0.00195 |
 | 10 | `docker build -t shiftguard-fm .`, `docker run -d -p 8000:8000 shiftguard-fm`, then `python scripts/smoke_predict.py http://localhost:8000` (as in `ci.yml`) | `/predict on a real image: defect p=0.9185; published features give p=0.9185` |
 | 11 | Open `notebooks/colab_reproduction.ipynb` in Colab with a GPU and run all (no secret needed) | `REPRODUCED`, and six lines of "here X, committed X" with equal values |
 | 12 | `make mlflow`, `make serve`, `make console` | MLflow UI, API on port 8000, console on port 8501 |
@@ -244,7 +312,11 @@ default branch is green.
 | Claim | File |
 |---|---|
 | Pre-registered protocol and its timestamp | `docs/PREREGISTRATION.md`, commit 5348459 |
-| Confirmatory numbers | `results/confirmatory.json`, `docs/RESULTS.md` (generated by `src/shiftguard/report.py`) |
+| v1 confirmatory numbers | `results/v1/confirmatory.json`, `docs/RESULTS.md` (generated by `src/shiftguard/report.py`) |
+| Amendment 1 protocol and its timestamp | `docs/AMENDMENT_1.md`, commit f8373aa |
+| Amendment 1 confirmatory, LOCO and external numbers | `results/amendment1/analysis.json` (from `src/shiftguard/analysis.py`), runs in `results/stream`, `results/loco`, `results/external` with `provenance.json` |
+| Where the extra cost comes from (exploratory) | `results/diagnostics/diagnostics.json`, `scripts/diagnostics.py` |
+| Which model ships and why | `results/release.json`, `docs/RELEASE.md` |
 | Per-scenario and ablation tables | `results/stream/stream_summary.csv`, per seed in `results/stream/stream_runs.csv` |
 | Paired test and Holm correction | `src/shiftguard/stats.py`, `tests/test_stats.py` |
 | Frozen thresholds and tuning grid | `results/tuning/selected.json`, `results/tuning/grid.csv` |

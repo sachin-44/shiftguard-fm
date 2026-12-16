@@ -1,0 +1,51 @@
+{
+  "rule": "ship the registry champion if it passes the release gate, else keep the previous release",
+  "rule_added": "2026-12-16, after the seed-400 registry champion failed the gate (post hoc)",
+  "registry_seed": 400,
+  "registry_champion": "v1",
+  "registry_champion_gate": {
+    "passed": false,
+    "checks": {
+      "auroc": {
+        "value": 0.9462340491752257,
+        "ok": true
+      },
+      "balanced_acc": {
+        "value": 0.8515406162464986,
+        "ok": true
+      },
+      "recall": {
+        "value": 0.7619047619047619,
+        "ok": false
+      },
+      "ece": {
+        "value": 0.017654149570606688,
+        "ok": true
+      }
+    }
+  },
+  "decision": "registry champion blocked by the release gate; previous release kept",
+  "shipped_seed": 300,
+  "shipped_model": "v1",
+  "shipped_gate": {
+    "passed": true,
+    "checks": {
+      "auroc": {
+        "value": 0.9748720335039553,
+        "ok": true
+      },
+      "balanced_acc": {
+        "value": 0.9008841321544905,
+        "ok": true
+      },
+      "recall": {
+        "value": 0.8571428571428571,
+        "ok": true
+      },
+      "ece": {
+        "value": 0.031014946910528047,
+        "ok": true
+      }
+    }
+  }
+}

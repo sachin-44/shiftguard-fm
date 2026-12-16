@@ -23,10 +23,23 @@ in the [README](../README.md#headline-results) and the technical report
 | Stream sampled with replacement | Sampling without replacement until a pool is used up; reuse reported as `distinct_image_share` | `simulate._Cycler`, test |
 | Seeds re-split the same images, so they are not independent | Leave-one-category-out analysis with the category as the unit (re-tuned without the category each time), and a second dataset; the dependence is still stated as a limitation | `loco.py`, RESULTS LOCO section |
 | All shifts synthetic, one dataset | External test on MVTec AD 2, real photographs of the same objects under different lighting, with the frozen VisA thresholds | `mvtec2.py`, RESULTS external section |
-| Registry demo seed showed no promotion or rollback | The demo seed is chosen by a declared rule (first confirmatory seed where ShiftGuard both promotes and rolls back on `failed_update`) | `registry.demo_seed` |
+| Registry demo seed showed no promotion or rollback | The demo seed is chosen by a declared rule (first confirmatory seed where ShiftGuard both promotes and rolls back on `failed_update`). Outcome: no seed in 400–409 had a promotion, so the rule fell back to seed 400 and the demo again shows one version. That model then failed the release gate (recall 0.762 < 0.80); a post-hoc release rule keeps the previous release in service | `registry.demo_seed`, `results/registry_log.json`, `results/release.json`, [`RELEASE.md`](RELEASE.md) |
 | Evidently agreed with the controller by construction | Evidently is now called a consistency check; an independent drift check (domain classifier on the full 768-d embedding, cross-validated AUC) is added | `monitoring.domain_auc`, RESULTS drift section |
 | A token was needed to run the project | The repository and feature releases are public; no token or secret is needed | README "Reproduce", Colab notebook |
 | Pre-registration could be edited after the fact | Plans pinned by commit hash and date before the runs (tags could not be created from this environment) | `AMENDMENT_1.md` section 9 |
+
+## What the new runs found
+
+- **Confirmed again:** fewer harmful updates than retraining on every alarm (fresh seeds −6.1 per
+  seed, 10/10, p 0.002; MVTec AD 2 −4.3, Holm p 0.006).
+- **New, and unfavourable:** with labels priced, ShiftGuard costs more than never retraining
+  (+150.0, Holm p 0.018; MVTec AD 2 +43.5) and more than widening human review (+172.1). sg_budget
+  cuts ShiftGuard's cost by 111 but still costs 38.7 more than static.
+- **New, and favourable:** with the same labels, ShiftGuard costs less than periodic retraining
+  (−109.2, Holm p 0.018).
+- **Could not be confirmed by design:** the LOCO analysis (smallest attainable Holm p 0.094).
+- **Exploratory explanation** (`scripts/diagnostics.py`): almost all of the extra cost is
+  investigation labels that rarely lead to an update.
 
 ## What could not be fixed
 
