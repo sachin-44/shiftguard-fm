@@ -1,0 +1,72 @@
+{
+  "backbone": "clip_vitb16",
+  "controller": {
+    "perf_drop": 0.16,
+    "gate.max_feedback_noise": 0.1,
+    "gate.min_gain": -0.02
+  },
+  "tuning_cost": 1064.5333333333333,
+  "n_configs": 150,
+  "grid": {
+    "perf_drop": [
+      0.04,
+      0.08,
+      0.12,
+      0.16,
+      0.2
+    ],
+    "gate.max_feedback_noise": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.3
+    ],
+    "gate.min_gain": [
+      -0.04,
+      -0.02,
+      0.0,
+      0.02,
+      0.04
+    ]
+  },
+  "extended_once": {
+    "gate.max_feedback_noise": 0.05,
+    "gate.min_gain": -0.04
+  },
+  "optimum_interior": {
+    "perf_drop": true,
+    "gate.max_feedback_noise": true,
+    "gate.min_gain": true
+  },
+  "periodic_every": 12,
+  "periodic_costs": {
+    "12": 1064.1000000000001,
+    "8": 1079.533333333333,
+    "4": 1124.7666666666667,
+    "6": 1128.5
+  },
+  "tuning_seeds": [
+    100,
+    101,
+    102
+  ],
+  "tuning_scenarios": [
+    "stable",
+    "lighting",
+    "prevalence",
+    "blur",
+    "contaminated",
+    "failed_update",
+    "noise"
+  ],
+  "categories": [
+    "pcb1",
+    "cashew",
+    "candle",
+    "chewinggum",
+    "fryum",
+    "capsules"
+  ]
+}
