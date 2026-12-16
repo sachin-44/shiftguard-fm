@@ -102,7 +102,93 @@ def totals() -> None:
     (OUT / "tab_totals_a34.tex").write_text("\n".join(L) + "\n")
 
 
+def figure() -> None:
+    """Cost difference to never retraining (static), per policy and data set: a pgfplots bar chart."""
+    pols = [
+        ("unc_review", "widened review only"),
+        ("drift_gate", "drift + gate"),
+        ("ddm_gate", "DDM + gate"),
+        ("shiftguard", "ShiftGuard"),
+        ("sg_review", "sg\\_review"),
+    ]
+    parts = [p for p in ("dinov2_vits14", "clip_vitb16", "siglip_vitb16", "external") if p in A3]
+    data = [(PART[p].replace(", VisA", "").replace("DINOv2, ", ""), A3[p]["totals_mean"]) for p in parts]
+    data.append(("KSDD2", A4["totals_mean"]))
+    names = [n for n, _ in data]
+    L = [
+        r"\begin{tikzpicture}",
+        r"\begin{axis}[ybar, width=\linewidth, height=4.6cm, bar width=4.2pt, ymajorgrids,",
+        r"  grid style={line width=.1pt, draw=gray!30}, ylabel={cost $-$ \pol{static} per seed},",
+        r"  symbolic x coords={" + ",".join(names) + "}, xtick=data, tick label style={font=\\scriptsize},",
+        r"  label style={font=\scriptsize}, legend style={font=\tiny, at={(0.5,1.02)}, anchor=south,",
+        r"  legend columns=-1, draw=none}, enlarge x limits=0.12, extra y ticks={0},",
+        r"  extra y tick style={grid style={black, line width=.4pt}}]",
+    ]
+    shades = ["gray!35", "teal!45", "orange!55", "red!55", "blue!70"]
+    for (q, label), col in zip(pols, shades, strict=True):
+        pts = " ".join(f"({n},{t['operational_cost'][q] - t['operational_cost']['static']:.1f})" for n, t in data)
+        L.append(r"\addplot[fill=" + col + ", draw=none] coordinates {" + pts + "};")
+        L.append(r"\addlegendentry{" + label + "}")
+    L += [r"\end{axis}", r"\end{tikzpicture}"]
+    (OUT / "fig_cost_a34.tex").write_text("\n".join(L) + "\n")
+
+
+def ablations() -> None:
+    """Exploratory ablations of sg_review's parent (ShiftGuard) on seeds 700--709, per backbone."""
+    rows = [
+        ("sg_no_investigate", "no R5 (investigate)"),
+        ("sg_no_abstain", "no review band"),
+        ("sg_no_gate", "no gate"),
+        ("sg_no_artifact_check", "no artifact check"),
+        ("sg_naive_trigger", "naive trigger"),
+        ("sg_no_rollback", "no rollback"),
+    ]
+    parts = [p for p in ("dinov2_vits14", "clip_vitb16", "siglip_vitb16") if p in A3]
+    L = [r"\begin{tabular}{l" + "rr" * len(parts) + "}", r"\toprule"]
+    L.append(" & " + " & ".join(r"\multicolumn{2}{c}{" + PART[p].replace(", VisA", "") + "}" for p in parts) + r" \\")
+    L.append(" & ".join(["Removed from SG"] + ["cost & harm."] * len(parts)) + r" \\")
+    L.append(r"\midrule")
+    for a, label in rows:
+        cells = []
+        for p in parts:
+            ab = {(r["a"], r["metric"]): r for r in A3[p]["ablations_exploratory"]}
+            for m in ("operational_cost", "harmful_updates"):
+                r = ab.get((a, m))
+                cells.append(num(r["mean_diff"]) if r else "--")
+        L.append(label + " & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_ablations_a34.tex").write_text("\n".join(L) + "\n")
+
+
+def sensitivity() -> None:
+    """sg_review minus static at other label/review prices and harmful-update weights (exploratory)."""
+    parts = [p for p in ("dinov2_vits14", "clip_vitb16", "siglip_vitb16", "external") if p in A3]
+    L = [r"\begin{tabular}{l" + "r" * len(parts) + "}", r"\toprule"]
+    L.append(" & ".join(["Setting"] + [PART[p] for p in parts]) + r" \\")
+    L.append(r"\midrule")
+    for price in (0.0, 0.05, 0.2):
+        cells = []
+        for p in parts:
+            r = next((x for x in A3[p]["sensitivity"] if x["price"] == price and x["b"] == "static"), None)
+            cells.append(f"{num(r['mean_diff'])} ({r['seeds_first_lower']}/10)" if r else "--")
+        L.append(f"label/review price {price:g}" + " & " + " & ".join(cells) + r" \\")
+    for w in (0, 10, 50):
+        cells = []
+        for p in parts:
+            r = next(
+                (x for x in A3[p]["harm_weight_sensitivity"] if x["harmful_weight"] == w and x["a"] == "sg_review"),
+                None,
+            )
+            cells.append(f"{num(r['mean_diff'])} ({r['seeds_first_lower']}/10)" if r else "--")
+        L.append(f"harmful-update weight {w}" + " & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_sens_a34.tex").write_text("\n".join(L) + "\n")
+
+
 if __name__ == "__main__":
     tests()
     totals()
-    print("wrote tab_tests_a34.tex, tab_totals_a34.tex")
+    figure()
+    ablations()
+    sensitivity()
+    print("wrote tab_tests_a34.tex, tab_totals_a34.tex, fig_cost_a34.tex, tab_ablations_a34.tex, tab_sens_a34.tex")

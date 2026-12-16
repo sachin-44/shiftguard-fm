@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{DINOv2} & \multicolumn{2}{c}{CLIP} & \multicolumn{2}{c}{SigLIP} \\
+Removed from SG & cost & harm. & cost & harm. & cost & harm. \\
+\midrule
+no R5 (investigate) & $-133.8$ & $+0.1$ & $-107.5$ & $0.0$ & $-145.3$ & $-0.6$ \\
+no review band & $+132.9$ & $+0.1$ & $+175.9$ & $+0.1$ & $+171.9$ & $-0.3$ \\
+no gate & $-5.3$ & $+0.1$ & $+16.3$ & $+1.0$ & $+9.8$ & $+0.5$ \\
+no artifact check & $+6.3$ & $+0.1$ & $+35.4$ & $+0.8$ & $+32.5$ & $+0.5$ \\
+naive trigger & $-1.1$ & $+0.2$ & $-42.5$ & $+0.5$ & $-26.1$ & $+0.6$ \\
+no rollback & $-2.3$ & $0.0$ & $-1.0$ & $0.0$ & $-16.3$ & $-0.2$ \\
+\bottomrule
+\end{tabular}

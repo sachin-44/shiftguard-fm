@@ -13,6 +13,8 @@
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
@@ -113,16 +115,22 @@ With labels priced, ShiftGuard cost more than \pol{static} in every stage: $+150
 
 \subsection{Widening review instead of buying labels}
 \input{tab_a34_float.tex}
-On fresh seeds 700--709 (Table~\ref{tab:a34}), \pol{sg\_review} cost 17.8 less than \pol{static} per seed with DINOv2 (primary, 95\% CI $[-25.3,-9.5]$, 9/10 seeds, $p=0.006$) 121.8 less with CLIP (10/10, Holm $p=0.016$) and 107.3 less with SigLIP (95\% CI $[-134.7,-80.6]$, 10/10, Holm $p=0.016$). It made 49.7 (DINOv2), 160.2 (CLIP) and 142.8 (SigLIP) fewer decision errors than \pol{static} (exploratory). It cost 243.8 less than DDM with DINOv2 (10/10, Holm $p=0.016$). On MVTec AD~2's real lighting changes (fresh seeds 510--519) it cost 21.9 less than \pol{static} ($[-35.3,-9.9]$, 9/10, Holm $p=0.016$), but there widened review alone was cheaper still (mean 905.4 against 914.4 per seed, identical decision errors), so this gain also comes from review.
+\begin{figure}[t]
+\centering
+\input{fig_cost_a34.tex}
+\caption{Mean operational cost per seed relative to never retraining (\pol{static}; below zero is cheaper), fresh seeds. The original controller (ShiftGuard) is more expensive everywhere; \pol{sg\_review} is cheaper everywhere, significantly on the three VisA backbones and MVTec AD~2 but not on KSDD2 (Table~\ref{tab:a34}). Widened review alone (grey) explains its gain with DINOv2 and on MVTec AD~2. Generated from the result files by \texttt{make\_tables.py}.}
+\label{fig:cost}
+\end{figure}
+On fresh seeds 700--709 (Table~\ref{tab:a34}, Figure~\ref{fig:cost}), \pol{sg\_review} cost 17.8 less than \pol{static} per seed with DINOv2 (primary, 95\% CI $[-25.3,-9.5]$, 9/10 seeds, $p=0.006$) 121.8 less with CLIP (10/10, Holm $p=0.016$) and 107.3 less with SigLIP (95\% CI $[-134.7,-80.6]$, 10/10, Holm $p=0.016$). It made 49.7 (DINOv2), 160.2 (CLIP) and 142.8 (SigLIP) fewer decision errors than \pol{static} (exploratory). It cost 243.8 less than DDM with DINOv2 (10/10, Holm $p=0.016$). On MVTec AD~2's real lighting changes (fresh seeds 510--519) it cost 21.9 less than \pol{static} ($[-35.3,-9.9]$, 9/10, Holm $p=0.016$), but there widened review alone was cheaper still (mean 905.4 against 914.4 per seed, identical decision errors), so this gain also comes from review.
 
 The declared reading applies to the comparison with widened review alone: with DINOv2, \pol{sg\_review} $-$ \pol{unc\_review} was $+3.9$ (Holm $p=0.625$; equal cost on 5 of 10 seeds), so with this backbone its cost advantage comes from widening review, not from the controller's retraining. With the weaker CLIP head, retraining has more to recover: \pol{sg\_review} made 48.7 fewer errors than \pol{unc\_review} (exploratory, $p=0.031$) and cost 48.0 less (post hoc, $p=0.031$, lower on 6/10 seeds). SigLIP behaves like CLIP, more strongly: \pol{sg\_review} made 73.9 fewer errors than \pol{unc\_review} and cost 65.4 less ($[-91.5,-40.6]$, post hoc, $p=0.004$, 9/10 seeds). These two comparisons were not declared, so we treat them as hypotheses for the next stage.
 
-\textbf{Sensitivity.} The advantage over \pol{static} depends on the price of review. With DINOv2, \pol{sg\_review} reviews more items (851 against 567 per seed); at a label and review price of 0 or 0.05 it remains cheaper ($-46.2$, $-32.0$, 10/10 seeds), but at 0.2 it is $+10.6$ more expensive ($p=0.062$). With CLIP and SigLIP it stays cheaper at every price tested ($-84.3$ and $-80.3$ at 0.2, 10/10). Setting the harmful-update weight to 0, 10 or 50 instead of 25 leaves its sign unchanged with all three backbones (this check was added after the first Amendment~3 jobs had finished, so it is exploratory).
+\textbf{Sensitivity} (Table~\ref{tab:sens}). The advantage over \pol{static} depends on the price of review. With DINOv2, \pol{sg\_review} reviews more items (851 against 567 per seed); at a label and review price of 0 or 0.05 it remains cheaper ($-46.2$, $-32.0$, 10/10 seeds), but at 0.2 it is $+10.6$ more expensive ($p=0.062$). With CLIP and SigLIP it stays cheaper at every price tested ($-84.3$ and $-80.3$ at 0.2, 10/10). Setting the harmful-update weight to 0, 10 or 50 instead of 25 leaves its sign unchanged with all three backbones (this check was added after the first Amendment~3 jobs had finished, so it is exploratory).
 
 \textbf{Transfer to KSDD2.} With thresholds frozen from VisA, \pol{sg\_review} had the lowest mean cost of all policies (798 against 873 for \pol{static} and 854 for \pol{unc\_review}), but both cost comparisons were inconclusive ($-74.9$ and $-55.8$, Holm $p=0.21$; lower on 6/10 and 5/10 seeds). Their bootstrap intervals exclude zero because a few seeds saved a lot, but the declared exact test does not reach significance, so we do not claim a cost advantage there.
 
 \subsection{Ablations}
-On seeds 700--709 (exploratory) the gate's value again depends on how often a promotion is attempted. With DINOv2 the conservative R3 rarely asks, and removing the gate changes almost nothing; with CLIP, removing it adds 1.0 harmful update per seed ($[0.7, 1.3]$), and removing the artifact check adds 0.8. A naive trigger (F1 point estimate instead of a Wilson bound) makes fewer errors ($-23.0$, $-58.7$) at the price of more harmful updates. The label-noise check acts only in the contaminated scenario.
+On seeds 700--709 (exploratory, Table~\ref{tab:ablations}) the gate's value again depends on how often a promotion is attempted. With DINOv2 the conservative R3 rarely asks, and removing the gate changes almost nothing; with CLIP, removing it adds 1.0 harmful update per seed ($[0.7, 1.3]$), and removing the artifact check adds 0.8. A naive trigger (F1 point estimate instead of a Wilson bound) makes fewer errors ($-23.0$, $-58.7$) at the price of more harmful updates. The label-noise check acts only in the contaminated scenario.
 
 \section{Discussion}
 \textbf{Refrain from retraining when the backbone absorbs the shift; widen review when it does not; gate every update.} With DINOv2 most shifts cost little accuracy or cost accuracy that only frequent retraining recovers, so the cheapest safe policy is a static model whose review band widens under drift, and the controller's retraining adds nothing measurable on cost. With the weaker CLIP and SigLIP heads, retraining recovers more, and the controller beats both refraining and widened review alone (post hoc). Whatever the trigger (drift alarms, DDM or our rules), the gate removed most harmful updates. Labels bought to investigate a drift alarm were the expensive part; review is cheaper when it is aimed at the items the model is unsure about.
@@ -144,5 +152,23 @@ Code, all five pre-registrations, frozen thresholds, per-run CSVs with provenanc
 \appendix
 \section{Every pre-registered test}
 \input{tab_early_float.tex}
+
+\section{Sensitivity and ablations (exploratory)}
+\begin{table}[h]
+\centering
+\caption{\pol{sg\_review} $-$ \pol{static} cost per seed under other declared-cost settings (declared: price 0.1, weight 25), with the number of seeds on which \pol{sg\_review} was cheaper. The harmful-update weight check was added after the first Amendment~3 jobs had finished.}
+\label{tab:sens}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tab_sens_a34.tex}
+\end{table}
+\begin{table}[h]
+\centering
+\caption{Removing one part of ShiftGuard, seeds 700--709: mean change in cost and harmful updates per seed (positive means the part helped). Full intervals are in the repository.}
+\label{tab:ablations}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{tab_ablations_a34.tex}
+\end{table}
 
 \end{document}
