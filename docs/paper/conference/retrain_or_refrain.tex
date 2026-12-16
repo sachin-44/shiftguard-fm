@@ -32,7 +32,7 @@ We test it in three pre-registered stages on VisA, each committed publicly befor
 The safety result replicates in every stage: ShiftGuard makes 5.2, 6.1 and 5.7 fewer harmful updates per seed than drift-triggered retraining (10/10 seeds each, $p=0.002$), and 4.3 fewer on MVTec AD~2.
 The cost result is negative and also replicates: once human labels are priced, never retraining is cheaper.
 We traced the extra cost to repeated investigations, declared a fix and tested it on new seeds: a waiting period before re-investigating cuts cost by 65 units per seed (10/10 seeds, $p=0.002$) without losing safety and makes fewer decision errors than the static model (Holm $p=0.047$), but still costs 61 more than never retraining.
-With a second backbone (CLIP ViT-B/16) the safety result holds (7.1 fewer harmful updates, Holm $p=0.008$) and the fix again cuts cost, but its gap to never retraining is no longer significant; with this weaker head, retraining recovers more errors and drift-triggered retraining through our gate has the lowest mean cost.
+With a second backbone (CLIP ViT-B/16) the safety result holds (7.1 fewer harmful updates, Holm $p=0.008$) and the fix again cuts cost, but its gap to never retraining is no longer significant; with this weaker head, retraining recovers more errors and drift-triggered retraining through our gate has the lowest mean cost, though not significantly.
 Ablations of every rule show that the investigate rule carries the cost, human review carries the error reduction, and the gate matters whenever updates are frequent.
 \end{abstract}
 
