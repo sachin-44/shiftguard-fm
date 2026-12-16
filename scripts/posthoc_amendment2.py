@@ -65,8 +65,10 @@ def main() -> None:
             continue
         print("==", bk)
         for r in blk["comparisons"]:
-            print(f"  {r['metric']:17} {r['a']:>18} - {r['b']:<13} {r['mean_diff']:+8.1f} "
-                  f"[{r['ci95_low']:+.1f},{r['ci95_high']:+.1f}] p={r['p_value']:.3f} {r['seeds_first_lower']}/{r['n_seeds']}")
+            print(
+                f"  {r['metric']:17} {r['a']:>18} - {r['b']:<13} {r['mean_diff']:+8.1f} "
+                f"[{r['ci95_low']:+.1f},{r['ci95_high']:+.1f}] p={r['p_value']:.3f} {r['seeds_first_lower']}/{r['n_seeds']}"
+            )
         for r in blk["sg_patience_vs_shiftguard_by_scenario"]:
             print(f"  {r['scenario']:28} {r['metric']:17} {r['mean_diff']:+8.1f} p={r['p_value']:.3f}")
 

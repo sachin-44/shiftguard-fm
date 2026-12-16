@@ -11,7 +11,11 @@ import json
 from pathlib import Path
 
 A = json.loads(Path("results/amendment2/analysis.json").read_text())
-PH = json.loads(Path("results/amendment2/posthoc.json").read_text()) if Path("results/amendment2/posthoc.json").exists() else {}
+PH = (
+    json.loads(Path("results/amendment2/posthoc.json").read_text())
+    if Path("results/amendment2/posthoc.json").exists()
+    else {}
+)
 SEL = Path("results/tuning_clip/selected.json")
 NAMES = {"dinov2_vits14": "DINOv2-S/14", "clip_vitb16": "CLIP ViT-B/16 (OpenAI weights)"}
 
@@ -23,16 +27,26 @@ def f(x: float, d: int = 1) -> str:
 def row(r: dict, holm: bool = True) -> str:
     p = r.get("p_holm", r["p_value"]) if holm else r["p_value"]
     lower = f"{r['seeds_first_lower']}/{r['n_seeds']}"
-    return (f"| {r['metric'].replace('_', ' ')} | `{r['a']}` − `{r['b']}` | {f(r['mean_diff'])} | "
-            f"[{f(r['ci95_low'])}, {f(r['ci95_high'])}] | {p:.3f} | {lower} | {r.get('verdict', '')} |")
+    return (
+        f"| {r['metric'].replace('_', ' ')} | `{r['a']}` − `{r['b']}` | {f(r['mean_diff'])} | "
+        f"[{f(r['ci95_low'])}, {f(r['ci95_high'])}] | {p:.3f} | {lower} | {r.get('verdict', '')} |"
+    )
 
 
 HEAD = "| Metric | Comparison | Mean diff / seed | 95% CI | p | First lower | Verdict |\n|---|---|---|---|---|---|---|"
 
 
 def totals_table(t: dict, pols: list[str]) -> list[str]:
-    ms = ["operational_cost", "decision_errors", "harmful_updates", "unnecessary_retrains", "verified_labels",
-          "reviewed_items", "investigations", "promotions"]
+    ms = [
+        "operational_cost",
+        "decision_errors",
+        "harmful_updates",
+        "unnecessary_retrains",
+        "verified_labels",
+        "reviewed_items",
+        "investigations",
+        "promotions",
+    ]
     ms = [m for m in ms if m in t]
     out = ["| Policy | " + " | ".join(m.replace("_", " ") for m in ms) + " |", "|---" * (len(ms) + 1) + "|"]
     for p in sorted([p for p in pols if p in t[ms[0]]], key=lambda p: t["operational_cost"][p]):
@@ -51,8 +65,21 @@ def main() -> None:
         "95% bootstrap interval, Holm within each declared family. Seeds 600–609 had never been used before.",
         "",
     ]
-    main_pols = ["static", "unc_review", "drift_only", "drift_only_m", "drift_gate", "drift_gate_m", "periodic",
-                 "periodic_m", "shadow", "shadow_m", "shiftguard", "sg_budget", "sg_patience"]
+    main_pols = [
+        "static",
+        "unc_review",
+        "drift_only",
+        "drift_only_m",
+        "drift_gate",
+        "drift_gate_m",
+        "periodic",
+        "periodic_m",
+        "shadow",
+        "shadow_m",
+        "shiftguard",
+        "sg_budget",
+        "sg_patience",
+    ]
     for bk in ("dinov2_vits14", "clip_vitb16"):
         if bk not in A:
             L += [f"## {NAMES[bk]}", "", "Not run yet.", ""]
@@ -60,40 +87,76 @@ def main() -> None:
         b = A[bk]
         L += [f"## {NAMES[bk]}, seeds {b['seeds'][0]}–{b['seeds'][-1]}", ""]
         if bk == "clip_vitb16" and SEL.exists():
-            L += ["CLIP thresholds were chosen by the unchanged tuning stage on seeds 100–102 and frozen before "
-                  "these runs: `results/tuning_clip/selected.json`.", ""]
+            L += [
+                "CLIP thresholds were chosen by the unchanged tuning stage on seeds 100–102 and frozen before "
+                "these runs: `results/tuning_clip/selected.json`.",
+                "",
+            ]
         if "primary" in b:
             L += ["**Primary test** (one test, α = 0.05)", "", HEAD, row(b["primary"], holm=False), ""]
         L += ["**Confirmatory family** (Holm)", "", HEAD] + [row(r) for r in b["family"]] + [""]
         if "replication" in b:
-            L += ["**Replication of the earlier primary** (one test)", "", HEAD, row(b["replication"], holm=False), "",
-                  f"Declared safety reading (harmful updates, `sg_patience` − `shiftguard`, upper end of the "
-                  f"interval below {A['safety_margin']} per seed): **{'kept' if b['safety_kept'] else 'not kept'}**.", ""]
+            L += [
+                "**Replication of the earlier primary** (one test)",
+                "",
+                HEAD,
+                row(b["replication"], holm=False),
+                "",
+                f"Declared safety reading (harmful updates, `sg_patience` − `shiftguard`, upper end of the "
+                f"interval below {A['safety_margin']} per seed): **{'kept' if b['safety_kept'] else 'not kept'}**.",
+                "",
+            ]
         L += ["**Mean totals per seed**", ""] + totals_table(b["totals_mean"], main_pols) + [""]
-        L += ["**Label-price sensitivity** (declared; same runs, cost recomputed)", "",
-              "| Label and review price | Comparison | Mean diff | 95% CI | p | First lower |", "|---|---|---|---|---|---|"]
+        L += [
+            "**Label-price sensitivity** (declared; same runs, cost recomputed)",
+            "",
+            "| Label and review price | Comparison | Mean diff | 95% CI | p | First lower |",
+            "|---|---|---|---|---|---|",
+        ]
         for r in b["sensitivity"]:
-            L.append(f"| {r['price']} | `{r['a']}` − `{r['b']}` | {f(r['mean_diff'])} | [{f(r['ci95_low'])}, "
-                     f"{f(r['ci95_high'])}] | {r['p_value']:.3f} | {r['seeds_first_lower']}/{r['n_seeds']} |")
-        L += ["", "**Ablations** (exploratory, unadjusted): each variant minus `shiftguard`", "",
-              "| Variant | Metric | Mean diff | 95% CI | p | First lower |", "|---|---|---|---|---|---|"]
+            L.append(
+                f"| {r['price']} | `{r['a']}` − `{r['b']}` | {f(r['mean_diff'])} | [{f(r['ci95_low'])}, "
+                f"{f(r['ci95_high'])}] | {r['p_value']:.3f} | {r['seeds_first_lower']}/{r['n_seeds']} |"
+            )
+        L += [
+            "",
+            "**Ablations** (exploratory, unadjusted): each variant minus `shiftguard`",
+            "",
+            "| Variant | Metric | Mean diff | 95% CI | p | First lower |",
+            "|---|---|---|---|---|---|",
+        ]
         for r in b["ablations_exploratory"]:
-            L.append(f"| `{r['a']}` | {r['metric'].replace('_', ' ')} | {f(r['mean_diff'])} | [{f(r['ci95_low'])}, "
-                     f"{f(r['ci95_high'])}] | {r['p_value']:.3f} | {r['seeds_first_lower']}/{r['n_seeds']} |")
+            L.append(
+                f"| `{r['a']}` | {r['metric'].replace('_', ' ')} | {f(r['mean_diff'])} | [{f(r['ci95_low'])}, "
+                f"{f(r['ci95_high'])}] | {r['p_value']:.3f} | {r['seeds_first_lower']}/{r['n_seeds']} |"
+            )
         if bk in PH:
-            L += ["", "**Post hoc** (not pre-registered, asked after reading the results above; unadjusted)", "",
-                  "| Metric | Comparison | Mean diff | 95% CI | p | First lower |", "|---|---|---|---|---|---|"]
+            L += [
+                "",
+                "**Post hoc** (not pre-registered, asked after reading the results above; unadjusted)",
+                "",
+                "| Metric | Comparison | Mean diff | 95% CI | p | First lower |",
+                "|---|---|---|---|---|---|",
+            ]
             for r in PH[bk]["comparisons"]:
-                L.append(f"| {r['metric'].replace('_', ' ')} | `{r['a']}` − `{r['b']}` | {f(r['mean_diff'])} | "
-                         f"[{f(r['ci95_low'])}, {f(r['ci95_high'])}] | {r['p_value']:.3f} | "
-                         f"{r['seeds_first_lower']}/{r['n_seeds']} |")
+                L.append(
+                    f"| {r['metric'].replace('_', ' ')} | `{r['a']}` − `{r['b']}` | {f(r['mean_diff'])} | "
+                    f"[{f(r['ci95_low'])}, {f(r['ci95_high'])}] | {r['p_value']:.3f} | "
+                    f"{r['seeds_first_lower']}/{r['n_seeds']} |"
+                )
         L.append("")
     e = A.get("external_exploratory")
     if e:
-        L += ["## MVTec AD 2 (exploratory: seeds 500–509 were already used in Amendment 1)", "", HEAD.replace("| Verdict |", "|").replace("|---|---|---|---|---|---|---|", "|---|---|---|---|---|---|")]
+        L += [
+            "## MVTec AD 2 (exploratory: seeds 500–509 were already used in Amendment 1)",
+            "",
+            HEAD.replace("| Verdict |", "|").replace("|---|---|---|---|---|---|---|", "|---|---|---|---|---|---|"),
+        ]
         for r in e["comparisons"]:
-            L.append(f"| {r['metric'].replace('_', ' ')} | `{r['a']}` − `{r['b']}` | {f(r['mean_diff'])} | "
-                     f"[{f(r['ci95_low'])}, {f(r['ci95_high'])}] | {r['p_value']:.3f} | {r['seeds_first_lower']}/{r['n_seeds']} |")
+            L.append(
+                f"| {r['metric'].replace('_', ' ')} | `{r['a']}` − `{r['b']}` | {f(r['mean_diff'])} | "
+                f"[{f(r['ci95_low'])}, {f(r['ci95_high'])}] | {r['p_value']:.3f} | {r['seeds_first_lower']}/{r['n_seeds']} |"
+            )
         L += ["", "**Mean totals per seed**", ""] + totals_table(e["totals_mean"], main_pols) + [""]
     Path("docs/RESULTS_AMENDMENT_2.md").write_text("\n".join(L) + "\n")
     print("wrote docs/RESULTS_AMENDMENT_2.md")

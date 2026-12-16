@@ -3,7 +3,7 @@
 Report for an independent evaluator.
 
 ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen DINOv2
-backbone. It was tested in two pre-registered runs. In both, its primary claim holds: it makes far
+backbone. It was tested in three pre-registered stages. In all of them its primary safety claim holds: it makes far
 fewer harmful model updates than retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; fresh
 seeds of Amendment 1: 6.1 fewer per seed; lower on all 10 seeds each time, p = 0.002), and the same
 holds on a second dataset with real lighting changes (MVTec AD 2). It does **not** beat simply
@@ -211,6 +211,51 @@ post-change batches, but ShiftGuard promotes at most 0.7 models per run. On the 
 drift_only makes 36.7 fewer errors than static under lens dirt (9 of 10 seeds, p 0.004) and 17.5
 fewer under heavy blur (p 0.047). So the labels bought rarely turn into an update, and some
 available gain is left untaken; the frozen accuracy-drop trigger (0.20) is the likely reason.
+
+## 5c. Amendment 2: a declared fix for the label cost, a second backbone, every rule ablated (pre-registered)
+
+[`AMENDMENT_2.md`](AMENDMENT_2.md) was committed and pushed (commit `5bba72d`) before any of its
+runs; an erratum to Amendment 1 (`6e15b59`, also before the runs) records that Amendment 1's text
+said an investigation labels two batches while its code used three. Fresh seeds 600–609 had never
+been used. Full tables: [`RESULTS_AMENDMENT_2.md`](RESULTS_AMENDMENT_2.md);
+`results/amendment2/analysis.json`.
+
+**The fix.** `sg_patience` is ShiftGuard whose investigate rule does not re-open an investigation
+within 8 batches of the last one unless the drift signal went quiet in between. The 8 was fixed in
+advance (the 200-item payback horizon already declared for `sg_budget`), not tuned. Because the
+idea came from the exploratory diagnosis on seeds 400–409, it was tested only on seeds 600–609.
+
+**DINOv2, seeds 600–609:**
+
+| Comparison | Mean difference | 95% interval | Seeds lower | p | Verdict |
+|---|---|---|---|---|---|
+| **Primary:** cost, sg_patience − ShiftGuard | **−65.0** | [−73.0, −57.0] | 10/10 | 0.002 | **sg_patience better** |
+| Cost, sg_patience − static | +60.9 | [+49.5, +72.6] | 0/10 | Holm 0.012 | sg_patience worse |
+| Cost, sg_patience − unc_review | +83.0 | [+72.8, +92.3] | 0/10 | Holm 0.012 | sg_patience worse |
+| Cost, sg_patience − sg_budget | +22.8 | [+0.2, +44.3] | 4/10 | Holm 0.180 | inconclusive |
+| Harmful updates, sg_patience − drift_only | −5.8 | [−6.7, −4.7] | 10/10 | Holm 0.012 | sg_patience better |
+| Harmful updates, sg_patience − ShiftGuard | −0.1 | [−0.3, 0.0] | 1/10 | Holm 1.000 | safety kept (declared margin 0.5) |
+| Errors, sg_patience − static | −15.1 | [−26.0, −5.7] | 8/10 | Holm 0.047 | sg_patience better |
+| Replication: harmful updates, ShiftGuard − drift_only | −5.7 | [−6.5, −4.7] | 10/10 | 0.002 | ShiftGuard better |
+
+Investigations per seed fell from 97.4 to 19.7 and labels from 4,367 to 3,718. With labels and
+reviews free, sg_patience − static is −10.1 (8/10 seeds, p 0.016; declared sensitivity analysis),
+so the remaining gap is the price of the labels behind the 15 fewer errors; the break-even label
+price is about 0.014 (1.4% of one decision error). On MVTec AD 2 (exploratory, seeds already used
+in Amendment 1) sg_patience − ShiftGuard was −12.5 and sg_patience − static +31.0.
+
+**Ablations** (exploratory, unadjusted; each variant minus ShiftGuard on seeds 600–609): without
+the investigate rule cost −135.2 [−152.8, −118.8], labels −1,357, errors +5.1 (interval includes
+0); without review +140.2 (errors +218.9); without the label-noise check +12.0; without the
+artifact check +7.0; naive trigger +5.6 (errors −31.3, p 0.057; harmful +0.4, more on 4 of 10
+seeds); without R4 +3.0; without the whole gate +1.7 [−12.5, +19.3]; without rollback −2.4. Post
+hoc (`scripts/posthoc_amendment2.py`, unadjusted): the gate behind the aggressive drift trigger
+(drift_gate − drift_only) removes 5.2 harmful updates per seed [−6.2, −4.0], 10/10; ShiftGuard
+without R5 − static cost −9.3 [−24.4, +5.7], p 0.30.
+
+**CLIP ViT-B/16** thresholds were chosen by the unchanged tuning stage on seeds 100–102 and frozen
+in `results/tuning_clip/selected.json` before the CLIP confirmatory runs (accuracy-drop trigger
+0.16, periodic K = 12). CLIP_RESULTS_PENDING
 
 ## 6. Independent reproduction on Colab
 
