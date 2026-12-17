@@ -1,0 +1,20 @@
+{
+  "images": 30175,
+  "categories": [
+    "eraser",
+    "phone_battery",
+    "rolled_strip_base",
+    "toothbrush",
+    "usb",
+    "zipper"
+  ],
+  "ms_per_image": 81.78510841822701,
+  "feature_shape": [
+    30175,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "58c73244144367d66d61d069c97ba4b215f6298e3d236dc9d93ee8e683254a37",
+    "dinov2_vits14.npz": "9c46c260ca3cb17b7acc1ddb03174b7bebae1acec6deee82653c3c53eb7be689"
+  }
+}
