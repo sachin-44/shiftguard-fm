@@ -638,3 +638,132 @@
   text: '6.7'
   in:
   - docs/paper/shiftguard_fm_technical_report.tex
+- id: a5_cost_static
+  file: results/amendment5/analysis.json
+  path: family[metric=operational_cost,a=sg_review,b=static].mean_diff
+  text: '-3.6'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
+  - docs/EVALUATOR_REPORT.md
+  - docs/RESULTS_AMENDMENT_5.md
+- id: a5_cost_static_abs
+  file: results/amendment5/analysis.json
+  path: family[metric=operational_cost,a=sg_review,b=static].mean_diff
+  fmt: abs:{:.1f}
+  text: '3.6'
+  in:
+  - docs/REPORT.md
+  - docs/REVIEWER_OBJECTIONS.md
+  - docs/paper/shiftguard_fm_technical_report.tex
+- id: a5_cost_static_lo
+  file: results/amendment5/analysis.json
+  path: family[metric=operational_cost,a=sg_review,b=static].ci95_low
+  text: '-5.5'
+  in:
+  - docs/EVALUATOR_REPORT.md
+  - docs/RESULTS_AMENDMENT_5.md
+- id: a5_cost_static_holm
+  file: results/amendment5/analysis.json
+  path: family[metric=operational_cost,a=sg_review,b=static].p_holm
+  fmt: p0
+  text: '0.008'
+  in:
+  - docs/EVALUATOR_REPORT.md
+  - docs/REPORT.md
+  - docs/RESULTS_AMENDMENT_5.md
+- id: a5_cost_unc
+  file: results/amendment5/analysis.json
+  path: family[metric=operational_cost,a=sg_review,b=unc_review].mean_diff
+  text: '0.0'
+  in:
+  - docs/EVALUATOR_REPORT.md
+- id: a5_harm
+  file: results/amendment5/analysis.json
+  path: family[metric=harmful_updates,a=shiftguard,b=drift_only].mean_diff
+  text: '-0.2'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/EVALUATOR_REPORT.md
+  - docs/REPORT.md
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a5_harm_holm
+  file: results/amendment5/analysis.json
+  path: family[metric=harmful_updates,a=shiftguard,b=drift_only].p_holm
+  fmt: p0
+  text: '1.000'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/EVALUATOR_REPORT.md
+  - docs/REPORT.md
+  - docs/REVIEWER_OBJECTIONS.md
+  - docs/paper/shiftguard_fm_technical_report.tex
+- id: a5_ba_ref
+  file: results/amendment5/analysis.json
+  path: diagnostics_exploratory.static_balanced_accuracy_reference_views
+  fmt: '{:.3f}'
+  text: '0.749'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
+  - docs/EVALUATOR_REPORT.md
+  - docs/REPORT.md
+  - docs/REVIEWER_OBJECTIONS.md
+  - docs/paper/shiftguard_fm_technical_report.tex
+- id: a5_ba_after
+  file: results/amendment5/analysis.json
+  path: diagnostics_exploratory.static_balanced_accuracy_after_camera_change
+  fmt: '{:.3f}'
+  text: '0.694'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
+  - docs/EVALUATOR_REPORT.md
+  - docs/REPORT.md
+  - docs/REVIEWER_OBJECTIONS.md
+  - docs/paper/shiftguard_fm_technical_report.tex
+- id: a5_drift_post
+  file: results/amendment5/analysis.json
+  path: diagnostics_exploratory.drift_monitor.post_change_mean
+  fmt: '{:.2f}'
+  text: '0.21'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
+  - docs/EVALUATOR_REPORT.md
+  - docs/REVIEWER_OBJECTIONS.md
+- id: a5_drift_pre
+  file: results/amendment5/analysis.json
+  path: diagnostics_exploratory.drift_monitor.pre_change_mean
+  fmt: '{:.2f}'
+  text: '0.06'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a5_drift_flagged
+  file: results/amendment5/analysis.json
+  path: diagnostics_exploratory.drift_monitor.post_change_flagged_share
+  fmt: '{:.1%}'
+  text: '1.5%'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
+  - docs/EVALUATOR_REPORT.md
+  - docs/REPORT.md
+  - docs/REVIEWER_OBJECTIONS.md
+  - docs/paper/shiftguard_fm_technical_report.tex
+- id: a5_retrain_drift_only
+  file: results/amendment5/analysis.json
+  path: diagnostics_exploratory.retrains_per_seed.drift_only
+  text: '0.4'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - README.md
+  - docs/EVALUATOR_REPORT.md
+- id: a5_sg_static_expl
+  file: results/amendment5/analysis.json
+  path: exploratory[metric=operational_cost,a=shiftguard,b=static].mean_diff
+  fmt: abs:{:.1f}
+  text: '18.4'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+  - docs/EVALUATOR_REPORT.md

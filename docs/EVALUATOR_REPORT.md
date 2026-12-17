@@ -4,11 +4,13 @@ Report for an independent evaluator.
 
 ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen
 foundation-model backbone (DINOv2-S/14; CLIP ViT-B/16 and SigLIP ViT-B/16 in later stages). It was
-tested in five pre-registered stages, each committed before its runs and each on seeds never used
-before. In every stage its primary safety claim holds: it makes far fewer harmful model updates than
+tested in six pre-registered stages, each committed before its runs and each on seeds never used
+before. In every stage where drift-triggered retraining does harm, its primary safety claim holds: it makes far fewer harmful model updates than
 retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; Amendment 1: 6.1 fewer per seed; lower on
 all 10 seeds each time, p = 0.002), on a second dataset with real lighting changes (MVTec AD 2), with
-three backbones, and on a different product (KSDD2, 6.7 fewer, Holm p 0.008).
+three backbones, and on a different product (KSDD2, 6.7 fewer, Holm p 0.008). On Real-IAD, a real
+change of camera position, the frozen drift trigger rarely fired, almost nothing retrained, and the
+safety comparison is inconclusive (0.2 fewer, Holm p 1.000): untested there, not confirmed.
 
 The original controller does **not** beat never updating once human labels are priced (Amendment 1:
 +150 per seed, Holm p 0.018), because of the labels it buys. A first declared fix (Amendment 2,
@@ -19,7 +21,9 @@ SigLIP (−107.3) and on MVTec AD 2 (−21.9; Holm p 0.016 each), keeps the safe
 243.8 less than the Drift Detection Method. It was designed after seeing earlier results, and its
 cost gain with DINOv2 and on MVTec AD 2 comes from widened review rather than retraining (it ties
 `unc_review` with DINOv2, Holm p 0.625, and `unc_review` is cheaper on MVTec AD 2). On KSDD2 its cost
-advantage is inconclusive (Holm p 0.21). An independent run on a Colab T4 GPU reproduced the
+advantage is inconclusive (Holm p 0.21). On Real-IAD it is cheaper than never updating by a small
+margin (−3.6 per seed, 10/10 seeds, Holm p 0.008), again from review alone (identical to
+`unc_review` on every seed). An independent run on a Colab T4 GPU reproduced the
 released DINOv2 features and all six v1 confirmatory differences exactly.
 
 Every number below is copied from a file in the repository (public on GitHub).
@@ -303,6 +307,10 @@ safety margin of 0.5 harmful updates for `sg_review` against ShiftGuard.
 | DINOv2, KSDD2 | Cost, sg_review − static | −74.9 | [−154.6, −11.6] | 6/10 | Holm 0.211 | inconclusive |
 | DINOv2, KSDD2 | Cost, sg_review − unc_review | −55.8 | [−114.2, −12.0] | 5/10 | Holm 0.211 | inconclusive |
 | DINOv2, KSDD2 | Harmful updates, sg_review − drift_only | −6.8 | [−7.7, −5.8] | 10/10 | Holm 0.008 | first better |
+| DINOv2, Real-IAD | Harmful updates, ShiftGuard − drift_only | −0.2 | [−0.5, 0.0] | 2/10 | Holm 1.000 | inconclusive |
+| DINOv2, Real-IAD | Cost, sg_review − static | −3.6 | [−5.5, −2.0] | 10/10 | Holm 0.008 | first better |
+| DINOv2, Real-IAD | Cost, sg_review − unc_review | 0.0 | [0.0, 0.0] | 0/10 | Holm 1.000 | identical |
+| DINOv2, Real-IAD | Harmful updates, sg_review − drift_only | −0.2 | [−0.5, 0.0] | 2/10 | Holm 1.000 | inconclusive |
 
 Totals per seed (cost; `results/amendment3/analysis.json`): DINOv2 unc_review 887.3, sg_review
 891.2, static 909.0, ShiftGuard 1,047.2, ddm 1,134.9, drift_only 1,215.3; CLIP sg_review 1,715.2
@@ -335,6 +343,28 @@ are inconclusive (−74.9 and −55.8, Holm p 0.21, lower on 6/10 and 5/10 seeds
 intervals exclude zero because a few seeds saved a lot; the declared exact test decides, so we do
 not claim a cost advantage on KSDD2. Full tables:
 [`RESULTS_AMENDMENT_3.md`](RESULTS_AMENDMENT_3.md), [`RESULTS_AMENDMENT_4.md`](RESULTS_AMENDMENT_4.md).
+
+## 5f. Amendment 5: a real camera change, thresholds frozen (pre-registered)
+
+Declared in [`AMENDMENT_5.md`](AMENDMENT_5.md) (commit c78365d, 17 Dec 2026 14:56 UTC) before any
+Real-IAD data was downloaded; a data note (commit 95783b2, 17:46 UTC) recorded the inspected layout
+before any feature was computed. Real-IAD (`realiad_256`, all 30 products, 151,050 images, 51,329
+defective) photographs each object from five fixed camera positions. Positions 1–3 supply training,
+validation, test and the pre-change stream; at the change the stream switches to positions 4–5.
+VisA thresholds unchanged, seeds 900–909, the same Holm family of four as Amendment 4. The data is
+licensed for research only, so no image, file list or feature is in the repository; only aggregates
+are (`results/amendment5/realiad/`).
+
+Result, stated plainly: the camera change is real (never-update balanced accuracy 0.749 on positions
+1–3, 0.694 after the change), but the drift monitor with VisA thresholds rarely sees it (share of
+drifted components 0.21 on average after the change against a threshold of 0.5; 1.5% of 480
+post-change batches flagged). Drift-only retraining retrained 0.4 times per seed, so both safety
+tests are inconclusive (−0.2, Holm p 1.000): the safety claim is neither confirmed nor refuted here.
+`sg_review` is cheaper than never updating (−3.6 per seed, [−5.5, −2.0], 10/10, Holm p 0.008), about
+0.5% of the total, and only through review: it made the same decisions as `unc_review` on every
+seed. ShiftGuard without review costs more than never updating (+18.4, exploratory), from the labels
+its investigate step buys. The diagnostics were added after the run and are exploratory. Full
+tables: [`RESULTS_AMENDMENT_5.md`](RESULTS_AMENDMENT_5.md).
 
 ## 6. Independent reproduction on Colab
 
@@ -388,9 +418,13 @@ was checked by checksum only.
   fresh seeds with all three backbones and on MVTec AD 2, but it was designed after seeing earlier
   results, its gain with DINOv2 and on MVTec AD 2 comes from widened review, it depends on the
   review price, and on KSDD2 it is inconclusive. Three backbones, one head type.
-- **No production stream.** Shifts on VisA and KSDD2 are simulated; MVTec AD 2's lighting is the
-  only real shift. No months-long stream with real label costs is public; Real-IAD needs an access
-  agreement (`docs/REAL_IAD_ACCESS.md`).
+- **No production stream.** Shifts on VisA and KSDD2 are simulated; MVTec AD 2's lighting and
+  Real-IAD's camera positions are the real shifts. No months-long stream with real label costs is
+  public.
+- **The controller depends on its drift trigger.** On Real-IAD the camera change lowered accuracy
+  by about five points but the frozen drift trigger rarely fired, so the controller had nothing to
+  guard and its safety claim was not tested there. A trigger that misses a harmful shift is a gap the
+  controller cannot close; re-tuning the trigger on Real-IAD would break the frozen-threshold rule.
 - **Seeds re-split the same images.** Each seed draws new streams from the same 4,709 VisA images,
   so seeds are not independent datasets (the same holds for MVTec AD 2 and KSDD2); with 10 seeds the
   smallest exact p is 0.002.
@@ -472,8 +506,8 @@ default branch is green.
 | Controller rules and gate | `src/shiftguard/controller.py`, `tests/test_controller.py` |
 | Stream simulation and scenarios | `src/shiftguard/simulate.py`, `tests/test_simulate.py` |
 | Screenshots of the running services | `docs/images/`, README "Demo" |
-| Amendments 2–4 protocols and timestamps | `docs/AMENDMENT_2.md` (5bba72d), `docs/AMENDMENT_3.md` (4e4c264), `docs/AMENDMENT_4.md` (b8e7923) |
-| Amendments 3–4 numbers | `results/amendment3/analysis.json`, `results/amendment3/posthoc.json`, `results/amendment4/analysis.json`; runs and per-job provenance in `results/amendment3/*/`, `results/amendment4/ksdd2/` |
+| Amendments 2–5 protocols and timestamps | `docs/AMENDMENT_2.md` (5bba72d), `docs/AMENDMENT_3.md` (4e4c264), `docs/AMENDMENT_4.md` (b8e7923), `docs/AMENDMENT_5.md` (c78365d) |
+| Amendments 3–5 numbers | `results/amendment3/analysis.json`, `results/amendment3/posthoc.json`, `results/amendment4/analysis.json`, `results/amendment5/analysis.json`; runs and per-job provenance in `results/amendment3/*/`, `results/amendment4/ksdd2/`, `results/amendment5/realiad/` |
 | Every headline number in the paper and reports | `docs/claims.yaml`, checked by `make verify` (`scripts/verify_all.sh`, `scripts/verify_claims.py`) in CI |
 | Reviewer objections and their status | `docs/REVIEWER_OBJECTIONS.md` |
 

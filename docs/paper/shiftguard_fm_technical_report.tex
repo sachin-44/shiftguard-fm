@@ -40,7 +40,7 @@ may get worse. The obvious fix, retraining whenever something changes, can also 
 the new labels may be wrong, or the new model may be broken. We built \SG{}, a system that decides
 \emph{when} to retrain and checks every new model before it goes live, and we tested it against
 simpler options with the tests written down in advance. Main finding: \SG{} reliably avoids the
-harmful updates that ``retrain on every alarm'' causes. Its first design was not cheaper than
+harmful updates that ``retrain on every alarm'' causes, whenever its drift check notices the change. Its first design was not cheaper than
 simply never retraining once human labelling time is counted; a variant that spends that time on
 reviewing uncertain parts instead of buying labels is cheaper on fresh data with all three
 foundation models tested, though with the strongest one the saving comes from the extra review
@@ -215,6 +215,14 @@ copy of a test image.
 \textbf{MVTec AD 2}~\cite{heckler2026mvtecad2}: a second dataset in which the \emph{same physical
 objects were photographed under different real lighting}. It tests the system on a real change,
 not a simulated one.
+
+\textbf{KSDD2}~\cite{bozic2021ksdd2}: 3,335 photos of a different product (electrical commutators),
+356 defective, used to test whether the settings chosen on VisA carry over.
+
+\textbf{Real-IAD}~\cite{wang2024realiad}: 151,050 photos of 30 kinds of objects, each object
+photographed from five fixed camera positions. Before the change the line sees positions 1--3;
+after it, positions 4--5, a real change of camera position. The dataset is licensed for research
+only, so none of its images or features are published with this project.
 
 \subsection{The simulated production line}
 Each run replays 24 batches of 25 parts. After batch 8 a change happens. Verified labels arrive two
@@ -522,12 +530,30 @@ an established drift method from the literature (DDM), new MVTec AD~2 photos and
 \begin{table}[ht]
 \centering\scriptsize
 \setlength{\tabcolsep}{3pt}
-\caption{Amendments 3 and 4: every pre-registered test on fresh seeds (generated from
-\texttt{results/amendment3} and \texttt{results/amendment4}). Negative favours the first policy.}
+\caption{Amendments 3 to 5: every pre-registered test on fresh seeds (generated from
+\texttt{results/amendment3}, \texttt{results/amendment4} and \texttt{results/amendment5}).
+Negative favours the first policy.}
 \label{tab:tr-a34}
 \providecommand{\pol}[1]{\texttt{#1}}
 \input{iclr/tab_tests_a34.tex}
 \end{table}
+
+%======================================================================
+\subsection{Sixth round: a real camera change (Amendment 5)}
+\begin{plainbox}{In plain words}
+We asked: what happens when the camera itself moves? Real-IAD photographs every object from five
+positions. We trained on three positions and then switched the line to the other two, with every
+setting frozen from VisA and the tests written down before downloading the data.
+\end{plainbox}
+
+\textbf{What came out.} The camera move really hurt the never-retrained model (balanced accuracy
+0.749 before, 0.694 after). But the drift check, with the threshold chosen on VisA, almost never
+noticed it: only 1.5\% of batches after the move crossed the threshold. So almost nothing retrained,
+and there were almost no harmful updates to avoid: the safety test is inconclusive here
+(0.2 fewer per seed, Holm $p=1.000$). \texttt{sg\_review} was a little cheaper than never retraining
+(3.6 less per seed, lower on all 10 seeds, Holm $p=0.008$), but only because of the wider review: it
+made exactly the same decisions as widening review alone. The lesson is a limitation: \SG{} can only
+guard against changes its drift check sees.
 
 %======================================================================
 \section{What this means}
@@ -557,8 +583,11 @@ an established drift method from the literature (DDM), new MVTec AD~2 photos and
   \item \textbf{No real production line.} The stream is replayed from datasets. Labels are the
         datasets' true labels, the wrong labels and the broken deployment are injected on purpose,
         and the VisA changes are synthetic image edits. MVTec AD 2 adds real lighting changes, but
-        its photos are not a time-ordered stream. KSDD2's changes are also synthetic. A real
-        multi-camera dataset (Real-IAD) needs an access agreement and is future work.
+        its photos are not a time-ordered stream. KSDD2's changes are also synthetic. Real-IAD adds a
+        real camera move, but not as a recorded stream either.
+  \item \textbf{It depends on its drift check.} On Real-IAD the camera move made the model worse,
+        but the drift check rarely fired, so \SG{} never acted. A drift check that also catches
+        changes of viewpoint is future work.
   \item \textbf{Seeds are not fully independent.} Each seed re-splits the same 4,709 images. The
         category-by-category test and the second dataset are the checks that do not share this.
   \item \textbf{Weak model on MVTec AD 2.} Labelled defects exist only in its public test set, so
@@ -592,6 +621,8 @@ jobs whose outputs record the exact code version.
 \bibitem{chow1970} C.~Chow. On optimum recognition error and reject tradeoff. \emph{IEEE Trans.\ Information Theory}, 1970.
 \bibitem{geifman2017selective} Y.~Geifman, R.~El-Yaniv. Selective classification for deep neural networks. \emph{NeurIPS}, 2017.
 \bibitem{rabanser2019failing} S.~Rabanser, S.~G\"unnemann, Z.~Lipton. Failing loudly: an empirical study of methods for detecting dataset shift. \emph{NeurIPS}, 2019.
+\bibitem{bozic2021ksdd2} J.~Bo\v{z}i\v{c}, D.~Tabernik, D.~Sko\v{c}aj. Mixed supervision for surface-defect detection: from weakly to fully supervised learning. \emph{Computers in Industry}, 2021.
+\bibitem{wang2024realiad} C.~Wang et al. Real-IAD: a real-world multi-view dataset for benchmarking versatile industrial anomaly detection. \emph{CVPR}, 2024.
 \bibitem{zaharia2018mlflow} M.~Zaharia et al. Accelerating the machine learning lifecycle with MLflow. \emph{IEEE Data Eng.\ Bull.}, 2018.
 \end{thebibliography}
 \end{document}

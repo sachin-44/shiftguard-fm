@@ -35,6 +35,22 @@ EXPLORATORY = [
 ]
 
 
+def diagnostics(runs: pd.DataFrame) -> dict:
+    """Not declared: how large the camera change was for the never-updated model, how often the
+    drift monitor flagged it, and how often each policy retrained (results/amendment5/realiad)."""
+    st = runs[runs.policy == "static"]
+    ba = st.groupby("scenario").post_change_oracle_ba.mean()
+    per_seed = runs.groupby(["policy", "seed"])[["retrains", "promotions"]].sum().groupby("policy").mean()
+    drift = json.loads(path("results", "amendment5", "realiad", "drift_share.json").read_text())
+    return {
+        "static_balanced_accuracy_reference_views": round(float(ba["ext_stable"]), 4),
+        "static_balanced_accuracy_after_camera_change": round(float(ba["real_lighting"]), 4),
+        "drift_monitor": drift,
+        "retrains_per_seed": per_seed["retrains"].round(2).to_dict(),
+        "promotions_per_seed": per_seed["promotions"].round(2).to_dict(),
+    }
+
+
 def main() -> None:
     p = load_params()
     f = path("results", "amendment5", "realiad", "runs.csv")
@@ -51,6 +67,7 @@ def main() -> None:
         "family": family(tot, FAMILY),
         "exploratory": [compare(tot, *c) for c in EXPLORATORY],
         "ablations_exploratory": ablations(tot),
+        "diagnostics_exploratory": diagnostics(runs),
     }
     out = path("results", "amendment5", "analysis.json")
     out.write_text(json.dumps(res, indent=2, default=lambda o: o.item() if isinstance(o, np.generic) else str(o)))

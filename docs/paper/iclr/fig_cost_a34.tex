@@ -1,19 +1,19 @@
 \begin{tikzpicture}
 \begin{axis}[ybar, width=\linewidth, height=4.6cm, bar width=4.2pt, ymajorgrids,
   grid style={line width=.1pt, draw=gray!30}, ylabel={cost $-$ \pol{static} per seed},
-  symbolic x coords={DINOv2,CLIP,SigLIP,MVTec AD 2,KSDD2}, xtick=data, tick label style={font=\scriptsize},
+  symbolic x coords={DINOv2,CLIP,SigLIP,MVTec AD 2,KSDD2,Real-IAD}, xtick=data, tick label style={font=\scriptsize},
   label style={font=\scriptsize}, legend style={font=\tiny, at={(0.5,1.02)}, anchor=south,
   legend columns=-1, draw=none}, enlarge x limits=0.12, extra y ticks={0},
   extra y tick style={grid style={black, line width=.4pt}}]
-\addplot[fill=gray!35, draw=none] coordinates {(DINOv2,-21.7) (CLIP,-73.7) (SigLIP,-41.9) (MVTec AD 2,-30.9) (KSDD2,-19.0)};
+\addplot[fill=gray!35, draw=none] coordinates {(DINOv2,-21.7) (CLIP,-73.7) (SigLIP,-41.9) (MVTec AD 2,-30.9) (KSDD2,-19.0) (Real-IAD,-3.6)};
 \addlegendentry{widened review only}
-\addplot[fill=teal!45, draw=none] coordinates {(DINOv2,21.2) (CLIP,-110.8) (SigLIP,-71.5) (MVTec AD 2,65.9) (KSDD2,95.2)};
+\addplot[fill=teal!45, draw=none] coordinates {(DINOv2,21.2) (CLIP,-110.8) (SigLIP,-71.5) (MVTec AD 2,65.9) (KSDD2,95.2) (Real-IAD,2.0)};
 \addlegendentry{drift + gate}
-\addplot[fill=orange!55, draw=none] coordinates {(DINOv2,17.8) (CLIP,-53.5) (SigLIP,-35.0) (MVTec AD 2,10.2) (KSDD2,-1.5)};
+\addplot[fill=orange!55, draw=none] coordinates {(DINOv2,17.8) (CLIP,-53.5) (SigLIP,-35.0) (MVTec AD 2,10.2) (KSDD2,-1.5) (Real-IAD,7.0)};
 \addlegendentry{DDM + gate}
-\addplot[fill=red!55, draw=none] coordinates {(DINOv2,138.3) (CLIP,56.8) (SigLIP,77.5) (MVTec AD 2,41.2) (KSDD2,79.1)};
+\addplot[fill=red!55, draw=none] coordinates {(DINOv2,138.3) (CLIP,56.8) (SigLIP,77.5) (MVTec AD 2,41.2) (KSDD2,79.1) (Real-IAD,18.4)};
 \addlegendentry{ShiftGuard}
-\addplot[fill=blue!70, draw=none] coordinates {(DINOv2,-17.8) (CLIP,-121.8) (SigLIP,-107.3) (MVTec AD 2,-21.9) (KSDD2,-74.9)};
+\addplot[fill=blue!70, draw=none] coordinates {(DINOv2,-17.8) (CLIP,-121.8) (SigLIP,-107.3) (MVTec AD 2,-21.9) (KSDD2,-74.9) (Real-IAD,-3.6)};
 \addlegendentry{sg\_review}
 \end{axis}
 \end{tikzpicture}

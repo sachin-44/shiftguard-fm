@@ -1,6 +1,7 @@
-"""Write the Amendment 3 and 4 LaTeX tables of the ICLR-format paper from the committed analyses.
+"""Write the Amendment 3, 4 and 5 LaTeX tables of the ICLR-format paper from the committed analyses.
 
-Reads results/amendment3/analysis.json and results/amendment4/analysis.json; copies numbers only.
+Reads results/amendment3/analysis.json, results/amendment4/analysis.json and
+results/amendment5/analysis.json; copies numbers only.
 Run from the repository root:  python docs/paper/iclr/make_tables.py
 """
 
@@ -10,6 +11,7 @@ from pathlib import Path
 OUT = Path("docs/paper/iclr")
 A3 = json.loads(Path("results/amendment3/analysis.json").read_text())
 A4 = json.loads(Path("results/amendment4/analysis.json").read_text())
+A5 = json.loads(Path("results/amendment5/analysis.json").read_text())
 PART = {
     "dinov2_vits14": "DINOv2, VisA",
     "clip_vitb16": "CLIP, VisA",
@@ -66,6 +68,9 @@ def tests() -> None:
     L.append(r"\midrule")
     for r in A4["family"]:
         L.append(line("DINOv2, KSDD2", r, "p_holm"))
+    L.append(r"\midrule")
+    for r in A5["family"]:
+        L.append(line("DINOv2, Real-IAD", r, "p_holm"))
     L += [r"\bottomrule", r"\end{tabular}"]
     (OUT / "tab_tests_a34.tex").write_text("\n".join(L) + "\n")
 
@@ -83,7 +88,10 @@ def totals() -> None:
         "sg_review",
     ]
     parts = [p for p in ("dinov2_vits14", "clip_vitb16", "siglip_vitb16", "external") if p in A3]
-    cols = [(PART[p], A3[p]["totals_mean"]) for p in parts] + [("DINOv2, KSDD2", A4["totals_mean"])]
+    cols = [(PART[p], A3[p]["totals_mean"]) for p in parts] + [
+        ("DINOv2, KSDD2", A4["totals_mean"]),
+        ("DINOv2, Real-IAD", A5["totals_mean"]),
+    ]
     L = [r"\begin{tabular}{l" + "rr" * len(cols) + "}", r"\toprule"]
     L.append(" & " + " & ".join(r"\multicolumn{2}{c}{" + n + "}" for n, _ in cols) + r" \\")
     L.append(" & ".join([""] + ["cost & harm."] * len(cols)) + r" \\")
@@ -114,6 +122,7 @@ def figure() -> None:
     parts = [p for p in ("dinov2_vits14", "clip_vitb16", "siglip_vitb16", "external") if p in A3]
     data = [(PART[p].replace(", VisA", "").replace("DINOv2, ", ""), A3[p]["totals_mean"]) for p in parts]
     data.append(("KSDD2", A4["totals_mean"]))
+    data.append(("Real-IAD", A5["totals_mean"]))
     names = [n for n, _ in data]
     L = [
         r"\begin{tikzpicture}",

@@ -197,6 +197,13 @@ promoted (`scripts/diagnostics.py`).
    it ties widened review alone (Holm p 0.625) and on MVTec AD 2 widened review alone is cheaper, so
    there the gain is review, not retraining. On KSDD2 (a different product, thresholds frozen) the
    safety result replicates (−6.7, Holm p 0.008) and the cost gain is inconclusive (Holm p 0.21).
+   **Amendment 5 tests a real camera change** (Real-IAD, 151,050 images of 30 products, camera
+   positions 1–3 before the change and 4–5 after, thresholds frozen, seeds 900–909; tables in
+   [`RESULTS_AMENDMENT_5.md`](RESULTS_AMENDMENT_5.md)). The change lowers never-update balanced
+   accuracy from 0.749 to 0.694, but the frozen drift trigger rarely fires (1.5% of post-change
+   batches), so almost nothing retrains and the safety tests are inconclusive (−0.2, Holm p 1.000).
+   `sg_review` is slightly cheaper than never retraining (−3.6 per seed, 10/10, Holm p 0.008),
+   from review alone (identical to widened review on every seed).
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
@@ -205,8 +212,10 @@ promoted (`scripts/diagnostics.py`).
 
 - Verified labels are replayed ground truth; the contaminated feed and the faulty deployment are
   injected. Stream batches are sampled with replacement from the stream split.
-- Ten seeds per stage, re-splitting the same images (VisA, MVTec AD 2, KSDD2); intervals are wide.
-  Most shifts are synthetic; only MVTec AD 2's lighting changes are real, and no production
+- Ten seeds per stage, re-splitting the same images (VisA, MVTec AD 2, KSDD2, Real-IAD); intervals
+  are wide. Most shifts are synthetic; MVTec AD 2's lighting and Real-IAD's camera positions are
+  real. The controller depends on its drift trigger: on Real-IAD the trigger missed most of a
+  harmful camera change, so the safety claim was not tested there. No production
   stream with real label costs is public. `sg_review` was designed after earlier results and
   tested only on fresh seeds; its DINOv2 advantage depends on the price of review.
 - The release gate checks the shipped model on the golden-gate half of validation (never fitted):
@@ -218,4 +227,5 @@ promoted (`scripts/diagnostics.py`).
   and its full `dvc repro` gave all six confirmatory differences exactly; the other embeddings were
   not re-extracted on a GPU.
 - Next: declare and test `sg_review` against widened review alone with CLIP and SigLIP (so far
-  post hoc), and a real multi-view camera shift (Real-IAD, after its access agreement).
+  post hoc), and a drift trigger that also sees viewpoint changes, declared and tested on fresh
+  Real-IAD seeds.

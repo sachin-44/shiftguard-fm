@@ -8,8 +8,9 @@ python -m shiftguard.analysis >/dev/null
 python -m shiftguard.amendment2 >/dev/null
 if [ -f results/amendment3/dinov2_vits14/runs.csv ]; then python -m shiftguard.amendment3 >/dev/null; fi
 if [ -f results/amendment4/ksdd2/runs.csv ]; then python -m shiftguard.amendment4 >/dev/null; fi
+if [ -f results/amendment5/realiad/runs.csv ]; then python -m shiftguard.amendment5 >/dev/null; fi
 git diff --exit-code -- results/amendment1/analysis.json results/amendment2/analysis.json \
-  results/amendment3/analysis.json results/amendment4/analysis.json
+  results/amendment3/analysis.json results/amendment4/analysis.json results/amendment5/analysis.json
 echo "analyses reproduce from the committed runs"
 python docs/paper/iclr/make_tables.py >/dev/null
 git diff --exit-code -- docs/paper/iclr/tab_tests_a34.tex docs/paper/iclr/tab_totals_a34.tex docs/paper/iclr/tab_sens_a34.tex docs/paper/iclr/tab_ablations_a34.tex docs/paper/iclr/fig_cost_a34.tex
