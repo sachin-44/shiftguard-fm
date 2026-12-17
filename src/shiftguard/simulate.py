@@ -690,24 +690,26 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
     return _finish_world(F, y, idx, p, backbone, seed)
 
 
-def build_external_world(p: dict, seed: int) -> World:
-    """MVTec AD 2 world (Amendment 1): real photographs under several lighting set-ups.
+def build_external_world(p: dict, seed: int, dataset: str = "mvtec2") -> World:
+    """External world with a REAL shift: MVTec AD 2 lighting (Amendment 1) or Real-IAD camera
+    position (Amendment 5, dataset="realiad").
 
-    Scenes (one physical object, all its lighting conditions) are split 40/15/15/30 like VisA,
-    stratified by category and label. The champion, its calibration and golden-gate halves and
-    the drift reference use REGULAR lighting only (the world before the change). The stream
-    draws regular photographs before the change and other-lighting photographs after it; the
-    oracle scores on test-split photographs under the same lighting."""
+    Scenes (one physical object, all its conditions) are split 40/15/15/30 like VisA, stratified
+    by category and label. The champion, its calibration and golden-gate halves and the drift
+    reference use the REFERENCE conditions only (the world before the change: regular lighting
+    for MVTec AD 2, camera positions C1-C3 for Real-IAD). The stream draws reference photographs
+    before the change and the other conditions after it; the oracle scores on test-split
+    photographs under the same conditions."""
     from .data import make_splits
 
-    cfg = p["external"]["mvtec2"]
+    cfg = p["external"][dataset]
     d = path(cfg["dir"], "x").parent
     man = pd.read_csv(d / "manifest.csv")
     X = np.load(d / "dinov2_vits14.npz")["features"]
     y = man["label"].to_numpy()
     _, groups = np.unique(man["scene"].to_numpy(), return_inverse=True)
     split = make_splits(man, p["data"]["fractions"], [seed], groups)[f"seed_{seed}"].to_numpy()
-    regular = (man["condition"] == "regular").to_numpy()
+    regular = man["condition"].isin(cfg.get("reference_conditions", ["regular"])).to_numpy()
     idx = {s: np.nonzero((split == s) & regular)[0] for s in ("train", "val", "test")}
     idx["val_cal"], idx["val_gate"] = _split_val(man, idx["val"], groups, seed)
     idx["stream"] = np.nonzero(split == "stream")[0]
@@ -731,9 +733,12 @@ def run_seed(
     scenarios: list[str] | None = None,
     policies: list[str] | None = None,
     categories: list[str] | None = None,
-    external: bool = False,
+    external: bool | str = False,
 ) -> tuple[list, dict]:
-    world = build_external_world(p, seed) if external else build_world(p, backbone, seed, categories)
+    if external:  # True means MVTec AD 2 (Amendment 1); a string names the external dataset
+        world = build_external_world(p, seed, external if isinstance(external, str) else "mvtec2")
+    else:
+        world = build_world(p, backbone, seed, categories)
     policies = policies or POLICIES
     K = p.get("baselines", {}).get("periodic_every", 6)
     n_items = p["stream"]["n_batches"] * p["stream"]["batch_size"]
@@ -822,20 +827,26 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backbone", default=None)
     ap.add_argument("--external", action="store_true", help="MVTec AD 2 external evaluation (Amendment 1)")
+    ap.add_argument(
+        "--external-set", default="mvtec2", help="with --external: mvtec2 (Amendment 1) or realiad (Amendment 5)"
+    )
     ap.add_argument("--seeds", type=int, nargs="*", default=None, help="run only these seeds (sharding)")
+    ap.add_argument("--scenarios", nargs="*", default=None, help="run only these scenarios (sharding)")
     ap.add_argument("--name", default=None, help="results sub-directory (default: stream or external)")
     ap.add_argument("--selected", default=None, help="frozen thresholds to load (default results/tuning/selected.json)")
     args = ap.parse_args()
     sel = json.loads(path(args.selected).read_text()) if args.selected else None
     p = frozen_params(load_params(), sel)
+    ext = args.external_set if args.external else False
     if args.external:
-        backbone, seeds, name = "dinov2_vits14", p["external"]["seeds"], "external"
+        seeds = p["external"][ext].get("seeds", p["external"]["seeds"])
+        backbone, name = "dinov2_vits14", "external"
     else:
         backbone, seeds, name = args.backbone or available_backbone(p), p["seeds"], "stream"
     if args.seeds:
         seeds = args.seeds
     name = args.name or name
-    df, traces = run_many(p, backbone, seeds, external=args.external)
+    df, traces = run_many(p, backbone, seeds, external=ext, scenarios=args.scenarios)
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
     mlflow.set_experiment(f"{name}-controller-{backbone}")
     with mlflow.start_run(run_name=f"{name}-seeds-{seeds[0]}-{seeds[-1]}"):

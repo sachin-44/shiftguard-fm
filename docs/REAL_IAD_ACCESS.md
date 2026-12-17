@@ -1,4 +1,4 @@
-# Real-IAD: how to get access (for the author to do; nothing has been requested)
+# Real-IAD: how to get access (done by the author on 17 Dec 2026; the experiment is Amendment 5)
 
 **Why it matters.** Real-IAD photographs every object from five camera positions. Training on some
 positions and deploying on others is a real, recorded viewpoint shift, the kind of evidence a
@@ -11,8 +11,9 @@ MVTec AD 2 (lighting) and KSDD2 (transfer to a new product; not a shift in time 
   `Real-IAD/Real-IAD`.
 * The Hugging Face page is gated: you must be signed in to Hugging Face and agree to share your
   contact details with the dataset authors. The page says the request is approved automatically.
-* No licence is stated on either page. Before using it in a paper, read whatever terms the
-  Hugging Face page shows at the moment you request access, and cite the CVPR 2024 paper.
+* No licence was stated on either page when this note was first written. Update, 17 Dec 2026
+  (after access was granted): the Hugging Face page now states CC BY-NC-SA 4.0 and "released for
+  research purpose only"; this project uses it for research only and cites the CVPR 2024 paper.
 * Size: 30 object categories, about 150,000 images; the full set is tens of GB. One or two
   categories (a few GB) are enough for a viewpoint-shift experiment.
 

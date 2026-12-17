@@ -1,0 +1,188 @@
+# Amendment 5 runs (docs/AMENDMENT_5.md): Real-IAD viewpoint shift, DINOv2, CPU runners.
+#   inspect   structure of the annotations and one category archive     items: ["main"]
+#   features  DINOv2 features, one job per shard of categories          items: ["0", "1", "2", "3", "4"]
+#   confirm   the suite on one seed (optionally one scenario)           items: ["900", ...] or ["900/real_lighting", ...]
+# Real-IAD is gated and research-only: it is downloaded with the HF_TOKEN repository secret (never
+# printed), nothing from it is committed or uploaded as an artifact, and features move between jobs
+# only through the Actions cache, encrypted with that secret. Only aggregate results are published,
+# to the `amendment5-results` branch (merged by hand afterwards).
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [inspect, features, confirm]
+      items:
+        description: JSON list for the matrix
+        default: '["main"]'
+
+permissions:
+  contents: write
+
+env:
+  CACHE_VERSION: realiad-dinov2-v1
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: |
+          case "${{ inputs.stage }}" in
+            inspect)
+              pip install huggingface_hub==2.8.0 numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 pyyaml==6.0.4 ;;
+            features)
+              pip install -r requirements-torch.txt
+              pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests huggingface_hub==2.8.0 ;;
+            confirm)
+              pip install -r requirements.lock ;;
+          esac
+      - name: Check that the HF_TOKEN secret is set
+        if: inputs.stage != 'confirm'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+          echo "HF_TOKEN is set (value not shown)"
+      - name: Inspect (structure only)
+        if: inputs.stage == 'inspect'
+        env:
+          PYTHONPATH: src
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python -m shiftguard.realiad inspect
+          mkdir -p /tmp/out && cp results/realiad_inspect.json /tmp/out/
+          echo "OUT=/tmp/out" >> "$GITHUB_ENV"
+      - name: Features for one shard of categories
+        if: inputs.stage == 'features'
+        env:
+          PYTHONPATH: src
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ITEM: ${{ matrix.item }}
+        run: |
+          python -m shiftguard.realiad features --shard "$ITEM"
+          D=data/external/realiad/shard_$ITEM
+          mkdir -p /tmp/out /tmp/a5cache
+          # publishable: aggregate counts, timing and hashes only
+          python - <<PY
+          import json, hashlib, numpy as np, pandas as pd
+          d = "$D"
+          man = pd.read_csv(f"{d}/manifest.csv")
+          man.groupby(["category", "condition", "label"]).size().rename("images").reset_index().to_csv("/tmp/out/counts.csv", index=False)
+          z = np.load(f"{d}/dinov2_vits14.npz")
+          sha = {f: hashlib.sha256(open(f"{d}/{f}", "rb").read()).hexdigest() for f in ("manifest.csv", "dinov2_vits14.npz")}
+          json.dump({"images": int(len(man)), "categories": sorted(man.category.unique().tolist()),
+                     "ms_per_image": float(z["ms_per_image"][0]), "feature_shape": list(z["features"].shape),
+                     "sha256": sha}, open("/tmp/out/shard.json", "w"), indent=2)
+          PY
+          tar -C data/external/realiad -czf - "shard_$ITEM" \
+            | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:HF_TOKEN -out "/tmp/a5cache/shard_$ITEM.enc"
+          echo "OUT=/tmp/out" >> "$GITHUB_ENV"
+      - name: Save encrypted features to the Actions cache
+        if: inputs.stage == 'features'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-${{ matrix.item }}-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+      - name: Restore features, shard 0
+        if: inputs.stage == 'confirm'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-0-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore features, shard 1
+        if: inputs.stage == 'confirm'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-1-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore features, shard 2
+        if: inputs.stage == 'confirm'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-2-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore features, shard 3
+        if: inputs.stage == 'confirm'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-3-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore features, shard 4
+        if: inputs.stage == 'confirm'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-4-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Decrypt and combine
+        if: inputs.stage == 'confirm'
+        env:
+          PYTHONPATH: src
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+          mkdir -p data/external/realiad
+          for f in /tmp/a5cache/shard_*.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external/realiad -xzf -
+          done
+          python -m shiftguard.realiad combine
+          mkdir -p /tmp/out
+          python -m shiftguard.realiad counts --out /tmp/out/counts.csv
+          sha256sum data/external/realiad/manifest.csv data/external/realiad/dinov2_vits14.npz \
+            | sed 's#data/external/realiad/##' > /tmp/out/realiad_data.sha256
+      - name: Run the suite
+        if: inputs.stage == 'confirm'
+        env:
+          PYTHONPATH: src
+          PYTHONWARNINGS: ignore
+          ITEM: ${{ matrix.item }}
+        run: |
+          SEED="${ITEM%%/*}"
+          if [ "$SEED" != "$ITEM" ]; then SC="--scenarios ${ITEM#*/}"; TAG="${SEED}_${ITEM#*/}"; else SC=""; TAG="$SEED"; fi
+          python -m shiftguard.simulate --external --external-set realiad --seeds "$SEED" $SC --name "a5_$TAG"
+          cp -r "results/a5_$TAG"/. /tmp/out/
+          echo "OUT=/tmp/out" >> "$GITHUB_ENV"
+      - name: Publish aggregates to the amendment5-results branch
+        env:
+          ITEM: ${{ matrix.item }}
+        run: |
+          DEST="${{ inputs.stage }}/$(echo "$ITEM" | tr '/' '_')"
+          printf '{"commit": "%s", "run_id": "%s", "stage": "%s", "item": "%s"}\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ inputs.stage }}" "$ITEM" > "$OUT/provenance.json"
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -rf /tmp/pub
+            if git fetch -q origin amendment5-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B amendment5-results
+            else
+              git worktree add -q --orphan -b amendment5-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp -r "$OUT"/. "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "Amendment 5 results: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin amendment5-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D amendment5-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

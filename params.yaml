@@ -179,6 +179,19 @@ external:
     sha256:                 # published by the mvtec2-features workflow (run 49560810109, commit bc8e386)
       mvtec2_dinov2_vits14.npz: 454232dd3aa76b21512ce9145362d0f68ced1719f53cb74f361c3ea7ebf0283f
       mvtec2_manifest.csv: bac92bcd31239cd5ccc60369d727d4a24d7ea56f5e3ccec0c6839852b6aff17c
+  # Amendment 5 (docs/AMENDMENT_5.md): Real-IAD, real viewpoint changes. Gated (the author's own
+  # Hugging Face access), CC BY-NC-SA 4.0, research only; nothing from it is published here.
+  realiad:
+    repo_id: Real-IAD/Real-IAD
+    revision: null                     # the dataset's main branch; the inspection records file hashes
+    resolution: realiad_256            # one zip per category
+    annotations: realiad_jsons.zip     # official per-image annotations
+    annotation_set: realiad_jsons      # the fully annotated set (not the semi-supervised variants)
+    categories: all                    # every category in the release, none picked by us
+    n_shards: 5                        # feature jobs; categories (sorted) go to shard i::5
+    dir: data/external/realiad
+    reference_conditions: [C1, C2, C3] # camera positions before the change
+    seeds: [900, 901, 902, 903, 904, 905, 906, 907, 908, 909]   # never used before
   # external evaluation seeds, declared in docs/AMENDMENT_1.md before any external run
   seeds: [500, 501, 502, 503, 504, 505, 506, 507, 508, 509]
 
