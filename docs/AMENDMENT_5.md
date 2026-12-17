@@ -70,3 +70,20 @@ Real-IAD is research-only and was obtained through the author's own gated Huggin
   provenance, and the inspection summary (structure only).
 - Anyone with their own Real-IAD access can reproduce every number with
   `.github/workflows/amendment5.yml` and their own token.
+
+## Data note (added 17 Dec 2026, 23:25 IST, after the inspection job and before any feature or policy run)
+
+The inspection job (run 50117670375; structure only, published as `inspect/main/realiad_inspect.json`
+on the `amendment5-results` branch) found the layout this amendment assumed, with three points
+worth recording. Nothing in the protocol changes.
+
+- The annotation archive holds six annotation sets of 30 files each. The declared one,
+  `realiad_jsons` (fully annotated), is used; the semi-supervised variants are not.
+- Labels are per image. For one category checked (audiojack, 1,010 objects × 5 camera positions),
+  406 objects have some views labelled defective and others `OK`: a view in which the defect is not
+  visible is labelled normal. The declared rule (label from each image's own annotation) is used
+  as written. Scenes keep all five views of an object in one split, so no object is split across
+  training and evaluation either way.
+- Category archives also contain the defect masks as `.png` files. Only the images that the
+  annotation lists are read, so masks are ignored. Every annotated image of the checked category
+  was found in its archive.
