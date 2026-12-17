@@ -1,0 +1,20 @@
+{
+  "images": 30155,
+  "categories": [
+    "button_battery",
+    "mounts",
+    "porcelain_doll",
+    "tape",
+    "transistor1",
+    "wooden_beads"
+  ],
+  "ms_per_image": 45.88655046453325,
+  "feature_shape": [
+    30155,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "6e1e12469eb3d6ec3b47d127bf7ade58b032d0b9e798dca2371254a63385dd01",
+    "dinov2_vits14.npz": "a29be9b25c9163508269925622067033925a77a2d22eece15cbcf8cde19d6a72"
+  }
+}
