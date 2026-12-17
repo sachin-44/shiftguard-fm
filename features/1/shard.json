@@ -1,0 +1,20 @@
+{
+  "images": 30400,
+  "categories": [
+    "bottle_cap",
+    "mint",
+    "plastic_plug",
+    "switch",
+    "toy_brick",
+    "vcpill"
+  ],
+  "ms_per_image": 91.56413344381579,
+  "feature_shape": [
+    30400,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "90dc701db13a0144bdee711d68aec273952b502a6ff75e10201a7ab706c5ef59",
+    "dinov2_vits14.npz": "d1b610f664e3821965159dc896e026d357c7f0e0d6f13016091faf176b0b32bb"
+  }
+}
