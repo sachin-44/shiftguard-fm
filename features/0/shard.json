@@ -1,0 +1,20 @@
+{
+  "images": 30155,
+  "categories": [
+    "audiojack",
+    "fire_hood",
+    "plastic_nut",
+    "sim_card_set",
+    "toy",
+    "usb_adaptor"
+  ],
+  "ms_per_image": 47.852745583518484,
+  "feature_shape": [
+    30155,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "8785cd513cdd35994f8b1e153edb37dfb0397210e6a1fc31a58b4f4c65030340",
+    "dinov2_vits14.npz": "0aff7c09b5593f231f1cbd93e6d7a51736239ce73a3f9cd23097f5b2a3fe5ca9"
+  }
+}
