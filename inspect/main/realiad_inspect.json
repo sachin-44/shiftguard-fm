@@ -1,0 +1,129 @@
+{
+  "repo_id": "Real-IAD/Real-IAD",
+  "n_repo_files": 125,
+  "top_level": [
+    ".gitattributes",
+    "LICENSE.txt",
+    "README.md",
+    "ReadMe.txt",
+    "realiad_1024",
+    "realiad_256",
+    "realiad_512",
+    "realiad_jsons.zip",
+    "realiad_raw"
+  ],
+  "resolution_archives": [
+    "audiojack",
+    "bottle_cap",
+    "button_battery",
+    "end_cap",
+    "eraser",
+    "fire_hood",
+    "mint",
+    "mounts",
+    "pcb",
+    "phone_battery",
+    "plastic_nut",
+    "plastic_plug",
+    "porcelain_doll",
+    "regulator",
+    "rolled_strip_base",
+    "sim_card_set",
+    "switch",
+    "tape",
+    "terminalblock",
+    "toothbrush",
+    "toy",
+    "toy_brick",
+    "transistor1",
+    "u_block",
+    "usb",
+    "usb_adaptor",
+    "vcpill",
+    "wooden_beads",
+    "woodstick",
+    "zipper"
+  ],
+  "annotations_sha256": "7299bfee9d8c90e4caf72f49dd1340ce425cdcd2a5f32c70339ddc2123a2c27f",
+  "annotation_dirs": {
+    "realiad_jsons": 30,
+    "realiad_jsons_fuiad_0.0": 30,
+    "realiad_jsons_fuiad_0.1": 30,
+    "realiad_jsons_fuiad_0.2": 30,
+    "realiad_jsons_fuiad_0.4": 30,
+    "realiad_jsons_sv": 30
+  },
+  "json_top_keys": [
+    "meta",
+    "test",
+    "train"
+  ],
+  "json_meta": {
+    "prefix": "audiojack/",
+    "normal_class": "OK",
+    "pre_transform": false
+  },
+  "entry_keys": [
+    "anomaly_class",
+    "category",
+    "image_path",
+    "mask_path"
+  ],
+  "first_category_file": "realiad_jsons/audiojack.json",
+  "n_entries": {
+    "train": 1235,
+    "test": 3815
+  },
+  "anomaly_class_counts": {
+    "OK": 3754,
+    "HS": 144,
+    "QS": 335,
+    "ZW": 230,
+    "BX": 587
+  },
+  "mask_null_by_class": {
+    "ok=True,mask_null=True": 3754,
+    "ok=False,mask_null=False": 1296
+  },
+  "image_path_patterns": {
+    "OK/S####/audiojack_####_OK_C#_##############.jpg": 2465,
+    "NG/BX/S####/audiojack__####_NG_BX_C#_##############.jpg": 650,
+    "NG/QS/S####/audiojack__####_NG_QS_C#_##############.jpg": 635,
+    "NG/ZW/S####/audiojack__####_NG_ZW_C#_##############.jpg": 635,
+    "NG/HS/S####/audiojack__####_NG_HS_C#_##############.jpg": 630,
+    "NG/HS/S####/audiojack_####_NG_HS_C#_##############.jpg": 15,
+    "NG/QS/S####/audiojack_####_NG_QS_C#_##############.jpg": 15,
+    "NG/ZW/S####/audiojack_####_NG_ZW_C#_##############.jpg": 5
+  },
+  "sample_regex_matches": 5050,
+  "cameras": {
+    "C1": 1010,
+    "C2": 1010,
+    "C3": 1010,
+    "C4": 1010,
+    "C5": 1010
+  },
+  "images_per_sample": {
+    "5": 1010
+  },
+  "samples_with_mixed_labels": 406,
+  "archive_category": "audiojack",
+  "archive_bytes": 91488387,
+  "archive_images": 6346,
+  "archive_name_patterns": {
+    "audiojack/OK/S####/audiojack_####_OK_C#_##############.jpg": 2465,
+    "audiojack/NG/BX/S####/audiojack__####_NG_BX_C#_##############.jpg": 650,
+    "audiojack/NG/QS/S####/audiojack__####_NG_QS_C#_##############.jpg": 635,
+    "audiojack/NG/ZW/S####/audiojack__####_NG_ZW_C#_##############.jpg": 635,
+    "audiojack/NG/HS/S####/audiojack__####_NG_HS_C#_##############.jpg": 630,
+    "audiojack/NG/BX/S####/audiojack__####_NG_BX_C#_##############.png": 587,
+    "audiojack/NG/QS/S####/audiojack__####_NG_QS_C#_##############.png": 330,
+    "audiojack/NG/ZW/S####/audiojack__####_NG_ZW_C#_##############.png": 229
+  },
+  "annotated_images_found_in_archive": 5050,
+  "image_size": [
+    256,
+    256
+  ],
+  "image_mode": "RGB"
+}
