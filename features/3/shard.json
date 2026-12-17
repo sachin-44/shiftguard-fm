@@ -1,0 +1,20 @@
+{
+  "images": 30165,
+  "categories": [
+    "end_cap",
+    "pcb",
+    "regulator",
+    "terminalblock",
+    "u_block",
+    "woodstick"
+  ],
+  "ms_per_image": 91.30254258080558,
+  "feature_shape": [
+    30165,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "7b98f9f4e1bfaf1e1f1c1d76f54b9a68f32a1426bc1fb097df729e5ad724f24f",
+    "dinov2_vits14.npz": "85baabda830fed4b7ea61a95e6a9c8ead6e554b782226aacaf751b9920484a9b"
+  }
+}
