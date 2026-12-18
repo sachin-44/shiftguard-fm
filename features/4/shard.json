@@ -1,0 +1,15 @@
+{
+  "images": 12000,
+  "categories": [
+    "Doll"
+  ],
+  "ms_per_image": 59.34100306116669,
+  "feature_shape": [
+    12000,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "f6ebda548d2d7d07d1df455a15321506fd53866b295c89d98108f32defdd6c46",
+    "dinov2_vits14.npz": "f4d1da2f60b1e036d66fa240cf05717ff93f2e16930b1dc66e388251cb0a1d55"
+  }
+}
