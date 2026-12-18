@@ -1,0 +1,15 @@
+{
+  "images": 12000,
+  "categories": [
+    "Car"
+  ],
+  "ms_per_image": 90.70045255741674,
+  "feature_shape": [
+    12000,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "54441be75ffa3b3bfae605964f46abb58933e21148ef9140a63e79780f82a76d",
+    "dinov2_vits14.npz": "b2a0eddbc0a03aa775fea159567f36907f784a919e742a237fd45d6120fc44cd"
+  }
+}
