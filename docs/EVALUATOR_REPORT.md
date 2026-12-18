@@ -475,6 +475,35 @@ review (0.3) was added after the first M2AD jobs finished; it is described in a 
 `AMENDMENT_8.md` and reported as exploratory (section 7). All earlier results are kept as reported.
 Full tables: [`RESULTS_AMENDMENT_8.md`](RESULTS_AMENDMENT_8.md).
 
+## 5j. Amendment 9: can retraining save cost beyond the rule? (pre-registered)
+
+Declared in [`AMENDMENT_9.md`](AMENDMENT_9.md) (commit efe659a, 18 Dec 2026 17:59 UTC) before any run on its
+seeds. A first launch stopped before producing any result because the split files lacked the new seeds;
+the fix (commit 74e0b84) changed no design and is noted in the declaration. Design on tuning seeds
+100–102 only. Families: H (cost, `sg_learn` − `static_chow`, every scenario, two-sided, 8 tests) and I
+(strong shifts: cost vs `static_chow`; all scenarios: cost vs `periodic_learn`, harmful updates vs
+`drift_gate_learn`; 20 tests). Holm within each family.
+
+Result, stated plainly. Amendment 9 tried to give retraining a cost role beyond the rule: candidates
+also learn from the items the rule sends to review (the reviewer's label, at no extra price), a new
+rule retrains when the projected cost would exceed the price of one retrain, and the gate compares
+costs under the rule instead of balanced accuracy. Declared before its runs (fresh seeds 1300–1309,
+same eight combinations), the result is mostly unfavourable. Over all changes, `sg_learn` was not
+cheaper than never retraining with the rule on any combination (mean per-seed differences −17.3 to
++23.2, all inconclusive). Under strong shifts (heavy blur, JPEG, lens dirt) it was 21.2 cheaper per
+seed on KSDD2 (10/10 seeds, Holm p = 0.039) and cheaper on 8 or 9 of 10 seeds with each VisA
+backbone, not significant after correction (Holm p 0.064 to 0.195). It cost 52.7 to 266.3 less per
+seed than retraining on a schedule with the same labels on all eight (10/10 seeds, Holm p = 0.039);
+harmful updates against retraining on every alarm were inconclusive (Holm p ≥ 0.156). With an
+unneeded retrain priced at zero (declared secondary analysis) it was cheaper than the rule with
+CLIP, SigLIP and on KSDD2 (uncorrected p ≤ 0.018), so its losses come from unneeded retrains.
+Descriptive: the verified labels bought for monitoring are unused by a never-retrain policy; without
+them the rule alone would cost 22.3 to 61.4 per run instead of 52.3 to 91.1.
+
+With 20 tests in family I and ten seeds, only a result in the same direction on all ten seeds can pass
+Holm correction. All earlier results are kept as reported. Full tables:
+[`RESULTS_AMENDMENT_9.md`](RESULTS_AMENDMENT_9.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
@@ -546,7 +575,9 @@ was checked by checksum only.
 - **Amendment 8's large saving is a classic rule's.** Chow's reject rule with a threshold set by the
   declared prices cut cost by 34.3% to 63.0% everywhere, with or without the controller; on KSDD2
   the controller cost more than the rule alone. On weak heads the rule nears reviewing everything,
-  and it relies on calibrated probabilities.
+  and it relies on calibrated probabilities. Amendment 9's retraining on reviewed items cost 52.7 to
+  266.3 less per seed than scheduled retraining but beat the rule alone only under strong shifts
+  (significantly only on KSDD2); it assumes reviewers' labels are free and correct.
 - **Seeds re-split the same images.** Each seed draws new streams from the same 4,709 VisA images,
   so seeds are not independent datasets (the same holds for MVTec AD 2 and KSDD2); with 10 seeds the
   smallest exact p is 0.002.

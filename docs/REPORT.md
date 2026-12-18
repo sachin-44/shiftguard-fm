@@ -225,7 +225,21 @@ promoted (`scripts/diagnostics.py`).
    that did harm (Holm p ≤ 0.039). The saving belongs to the rule: never retraining with the same
    rule was not significantly more expensive anywhere and cheaper on KSDD2 (+22.4 for the
    controller, Holm p 0.016), and on M2AD the rule sends 94.2% of items to people, about the cost of
-   reviewing everything.
+   reviewing everything. Amendment 9 tried to give retraining a cost role beyond the rule: candidates also learn from the
+   items the rule sends to review (the reviewer's label, at no extra price), a new rule retrains
+   when the projected cost would exceed the price of one retrain, and the gate compares costs under
+   the rule instead of balanced accuracy. Declared before its runs (fresh seeds 1300–1309, same
+   eight combinations), the result is mostly unfavourable. Over all changes, `sg_learn` was not
+   cheaper than never retraining with the rule on any combination (mean per-seed differences −17.3
+   to +23.2, all inconclusive). Under strong shifts (heavy blur, JPEG, lens dirt) it was 21.2
+   cheaper per seed on KSDD2 (10/10 seeds, Holm p = 0.039) and cheaper on 8 or 9 of 10 seeds with
+   each VisA backbone, not significant after correction (Holm p 0.064 to 0.195). It cost 52.7 to
+   266.3 less per seed than retraining on a schedule with the same labels on all eight (10/10 seeds,
+   Holm p = 0.039); harmful updates against retraining on every alarm were inconclusive (Holm p ≥
+   0.156). With an unneeded retrain priced at zero (declared secondary analysis) it was cheaper than
+   the rule with CLIP, SigLIP and on KSDD2 (uncorrected p ≤ 0.018), so its losses come from unneeded
+   retrains. Descriptive: the verified labels bought for monitoring are unused by a never-retrain
+   policy; without them the rule alone would cost 22.3 to 61.4 per run instead of 52.3 to 91.1.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
@@ -242,7 +256,8 @@ promoted (`scripts/diagnostics.py`).
   change and a lighting change it had never seen. Slow and partial changes (Amendment 8) are flagged
   less often (18.1% to 82.5% of checks) and are mixtures of edits or recorded conditions, not recorded
   slow drift. The large Amendment 8 saving comes from a classic reject rule, not from the controller,
-  and on weak heads it nears reviewing everything. No production
+  and on weak heads it nears reviewing everything; retraining on reviewed items (Amendment 9)
+  beat it only under strong shifts, significantly only on KSDD2. No production
   stream with real label costs is public. `sg_review` was designed after earlier results and
   tested only on fresh seeds; its DINOv2 advantage depends on the price of review.
 - The release gate checks the shipped model on the golden-gate half of validation (never fitted):

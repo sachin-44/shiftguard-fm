@@ -45,10 +45,11 @@ second drift check added later notices a real camera move the first one missed, 
 simply never retraining once human labelling time is counted; a variant that spends that time on
 reviewing uncertain parts instead of buying labels is cheaper on fresh data with all three
 foundation models tested, though with the strongest one the saving comes from the extra review
-rather than from retraining. A last round added slow and partial changes and a textbook rule that
+rather than from retraining. A further round added slow and partial changes and a textbook rule that
 sets how much to review from the prices: it cut the cost by a third to two thirds on every dataset
 and model, but it does so with or without retraining, and on the weakest models it sends almost every
-part to a person.
+part to a person. A last round let new models learn from the reviewed parts: that made retraining
+much cheaper than retraining on a schedule, but it beat the rule alone only under strong changes.
 \end{plainbox}
 
 \tableofcontents
@@ -641,6 +642,30 @@ one; on M2AD the rule then reviewed 55.3\% of items, well below checking everyth
 retraining with the same rule beat \SG{} by 21.1 to 82.1 per seed on three of the four combinations.
 This check is exploratory. Every earlier result stays as it was.
 
+\subsection{Tenth round: can retraining itself save money beyond the rule? (Amendment 9)}
+\begin{plainbox}{In plain words}
+After round nine the saving belonged to the rule, and retraining added nothing. We tried to change
+that. The people who review items already decide the right answer, so we let new models learn from
+those reviewed items for free; we retrain only when the expected cost of the current model, over the
+next 200 items, would be higher than the price of one retrain; and the safety gate now asks whether
+the new model is cheaper under the rule, not just more accurate. We designed this on practice seeds,
+published the tests, and ran ten new seeds on the same eight combinations.
+\end{plainbox}
+
+\textbf{What came out, mostly against us.} Over all the changes, the new controller
+(\texttt{sg\_learn}) was not cheaper than never retraining with the rule on any combination: per seed
+it was between 17.3 cheaper (CLIP) and 23.2 dearer (MVTec AD 2), and none of these differences was
+clear. Under the three strong changes (heavy blur, JPEG, lens dirt) it was 21.2 per seed cheaper on
+KSDD2 on all ten seeds (Holm $p=0.039$), and cheaper on 8 or 9 of 10 seeds with each VisA model, which
+did not survive the correction for many tests (Holm $p$ 0.064 to 0.195). It cost 52.7 to 266.3 per seed
+less than retraining on a fixed schedule with the same free labels, on all eight (Holm $p=0.039$). If
+an unneeded retrain cost nothing, it would have been cheaper than the rule with CLIP, SigLIP and on
+KSDD2 (uncorrected $p\leq0.018$): what it loses, it loses on retrains that were not needed. One more
+finding is bigger than all of these: the labels the setup buys for monitoring are never used by a
+policy that never retrains, and without them the rule alone would cost 22.3 to 61.4 per run instead of
+52.3 to 91.1. So, honestly: retraining pays only for strong changes; otherwise the rule alone is the
+cheapest safe choice.
+
 %======================================================================
 \section{What this means}
 \begin{itemize}
@@ -662,7 +687,9 @@ This check is exploratory. Every earlier result stays as it was.
   \item \textbf{Let the prices decide how much to review.} Sending an item to a person whenever the
         chance of a wrong automatic decision is above the review price over the mistake price cut
         the cost by a third to two thirds everywhere. It does this with or without the controller,
-        so the controller's job is safety, not saving money.
+        so the controller's job is safety, not saving money. Letting new models learn from the
+        reviewed items (round ten) makes retraining much cheaper than retraining on a schedule, but
+        it beats the rule alone only under strong changes.
   \item \textbf{A simple drift test is not enough.} An independent check caught a lighting change
         the first rule missed, and a nearest-neighbour check caught a camera move it missed.
 \end{itemize}
@@ -691,6 +718,8 @@ This check is exploratory. Every earlier result stays as it was.
         prices.
   \item \textbf{Thresholds are not stable.} They changed across categories, and on the practice
         data several settings tied for best.
+  \item \textbf{Free, correct reviews are assumed.} Round ten lets models learn from reviewed items
+        at no extra price and assumes reviewers never err.
   \item \textbf{The review-based fix came after the results.} \texttt{sg\_review} was designed
         after seeing the earlier rounds; that is why it was tested only on new seeds.
   \item \textbf{One design error} (the category-by-category test could not reach significance) was

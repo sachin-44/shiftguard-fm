@@ -1270,3 +1270,105 @@
   fmt: '{:.1f}'
   text: '21.1'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a9_periodic_min
+  file: results/amendment9/analysis.json
+  path: family_I[part=realiad,b=periodic_learn].mean_diff
+  fmt: 'abs:{:.1f}'
+  text: '52.7'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_periodic_max
+  file: results/amendment9/analysis.json
+  path: family_I[part=ksdd2,b=periodic_learn].mean_diff
+  fmt: 'abs:{:.1f}'
+  text: '266.3'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_periodic_holm
+  file: results/amendment9/analysis.json
+  path: family_I[part=realiad,b=periodic_learn].p_holm
+  fmt: 'p0'
+  text: '0.039'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_strong_ksdd2
+  file: results/amendment9/analysis.json
+  path: family_I[part=ksdd2,scenarios=strong].mean_diff
+  fmt: 'abs:{:.1f}'
+  text: '21.2'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_strong_ksdd2_holm
+  file: results/amendment9/analysis.json
+  path: family_I[part=ksdd2,scenarios=strong].p_holm
+  fmt: 'p0'
+  text: '0.039'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a9_strong_siglip_holm
+  file: results/amendment9/analysis.json
+  path: family_I[part=visa_siglip,scenarios=strong].p_holm
+  fmt: 'p0'
+  text: '0.064'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_strong_clip_holm
+  file: results/amendment9/analysis.json
+  path: family_I[part=visa_clip,scenarios=strong].p_holm
+  fmt: 'p0'
+  text: '0.195'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_h_min
+  file: results/amendment9/analysis.json
+  path: family_H[part=visa_clip].mean_diff
+  fmt: '{:.1f}'
+  text: '-17.3'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_h_min_abs
+  file: results/amendment9/analysis.json
+  path: family_H[part=visa_clip].mean_diff
+  fmt: 'abs:{:.1f}'
+  text: '17.3'
+  in: [docs/paper/shiftguard_fm_technical_report.tex]
+- id: a9_h_max
+  file: results/amendment9/analysis.json
+  path: family_H[part=mvtec2].mean_diff
+  fmt: '{:+.1f}'
+  text: '+23.2'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_h_max_abs
+  file: results/amendment9/analysis.json
+  path: family_H[part=mvtec2].mean_diff
+  fmt: '{:.1f}'
+  text: '23.2'
+  in: [docs/paper/shiftguard_fm_technical_report.tex]
+- id: a9_harm_holm_min
+  file: results/amendment9/analysis.json
+  path: family_I[part=visa_clip,metric=harmful_updates].p_holm
+  fmt: 'p0'
+  text: '0.156'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_secondary_ksdd2_p
+  file: results/amendment9/analysis.json
+  path: parts.ksdd2.retrain_price_zero.sg_learn_vs_static_chow.p_value
+  fmt: 'p0'
+  text: '0.018'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a9_nolabels_min
+  file: results/amendment9/analysis.json
+  path: parts.ksdd2.rule_without_labels_cost_per_run
+  fmt: '{:.1f}'
+  text: '22.3'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/iclr/tab_a9.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RESULTS_AMENDMENT_9.md]
+- id: a9_nolabels_max
+  file: results/amendment9/analysis.json
+  path: parts.m2ad_view.rule_without_labels_cost_per_run
+  fmt: '{:.1f}'
+  text: '61.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/iclr/tab_a9.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RESULTS_AMENDMENT_9.md]
+- id: a9_rule_min
+  file: results/amendment9/analysis.json
+  path: parts.ksdd2.cost_per_run.static_chow
+  fmt: '{:.1f}'
+  text: '52.3'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/iclr/tab_a9.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RESULTS_AMENDMENT_9.md]
+- id: a9_rule_max
+  file: results/amendment9/analysis.json
+  path: parts.m2ad_view.cost_per_run.static_chow
+  fmt: '{:.1f}'
+  text: '91.1'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/iclr/tab_a9.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RESULTS_AMENDMENT_9.md]
