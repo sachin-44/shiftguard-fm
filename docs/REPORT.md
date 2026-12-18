@@ -203,7 +203,14 @@ promoted (`scripts/diagnostics.py`).
    accuracy from 0.749 to 0.694, but the frozen drift trigger rarely fires (1.5% of post-change
    batches), so almost nothing retrains and the safety tests are inconclusive (−0.2, Holm p 1.000).
    `sg_review` is slightly cheaper than never retraining (−3.6 per seed, 10/10, Holm p 0.008),
-   from review alone (identical to widened review on every seed).
+   from review alone (identical to widened review on every seed). **Amendment 6 adds a
+   nearest-neighbour drift test** to the trigger, declared before its runs and chosen on VisA tuning
+   seeds only (seeds 1000–1009, all four datasets; tables in
+   [`RESULTS_AMENDMENT_6.md`](RESULTS_AMENDMENT_6.md)). It flags 94.8% of post-change checks on
+   Real-IAD with 0.6% false alarms before the change; ShiftGuard then makes 1.0 fewer harmful updates
+   per seed than drift-only retraining (10/10, Holm p 0.008), `sg_review` costs 35.4 less than never
+   retraining (again equal to widened review alone), and all six tests on VisA, MVTec AD 2 and KSDD2
+   hold, including KSDD2's cost saving (−80.5, Holm p 0.012).
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
@@ -214,8 +221,9 @@ promoted (`scripts/diagnostics.py`).
   injected. Stream batches are sampled with replacement from the stream split.
 - Ten seeds per stage, re-splitting the same images (VisA, MVTec AD 2, KSDD2, Real-IAD); intervals
   are wide. Most shifts are synthetic; MVTec AD 2's lighting and Real-IAD's camera positions are
-  real. The controller depends on its drift trigger: on Real-IAD the trigger missed most of a
-  harmful camera change, so the safety claim was not tested there. No production
+  real. The controller depends on its drift trigger: on Real-IAD the original trigger missed most
+  of a harmful camera change; the nearest-neighbour test of Amendment 6 catches it, but it was
+  designed after seeing that failure and is tested on one real camera change. No production
   stream with real label costs is public. `sg_review` was designed after earlier results and
   tested only on fresh seeds; its DINOv2 advantage depends on the price of review.
 - The release gate checks the shipped model on the golden-gate half of validation (never fitted):
@@ -227,5 +235,4 @@ promoted (`scripts/diagnostics.py`).
   and its full `dvc repro` gave all six confirmatory differences exactly; the other embeddings were
   not re-extracted on a GPU.
 - Next: declare and test `sg_review` against widened review alone with CLIP and SigLIP (so far
-  post hoc), and a drift trigger that also sees viewpoint changes, declared and tested on fresh
-  Real-IAD seeds.
+  post hoc), and the nearest-neighbour drift test on another real viewpoint change.

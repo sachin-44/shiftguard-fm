@@ -21,8 +21,11 @@ seeds 600–609); Amendment 3 ([`docs/AMENDMENT_3.md`](docs/AMENDMENT_3.md): a r
 `sg_review`, a third backbone, SigLIP ViT-B/16, the Drift Detection Method as an established
 baseline, seeds 700–709, MVTec AD 2 seeds 510–519); Amendment 4
 ([`docs/AMENDMENT_4.md`](docs/AMENDMENT_4.md): transfer to a different product, KSDD2, with the
-VisA thresholds frozen, seeds 800–809); and Amendment 5 ([`docs/AMENDMENT_5.md`](docs/AMENDMENT_5.md):
-a real camera-position change on Real-IAD, 151,050 images of 30 products, seeds 900–909).
+VisA thresholds frozen, seeds 800–809); Amendment 5 ([`docs/AMENDMENT_5.md`](docs/AMENDMENT_5.md):
+a real camera-position change on Real-IAD, 151,050 images of 30 products, seeds 900–909); and
+Amendment 6 ([`docs/AMENDMENT_6.md`](docs/AMENDMENT_6.md): a nearest-neighbour drift test added to
+the trigger after Amendment 5's monitor missed the camera change, chosen on VisA tuning seeds only,
+re-run on all four datasets, seeds 1000–1009).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -42,10 +45,17 @@ inconclusive (−74.9, Holm p = 0.21). On Real-IAD's real camera change the froz
 flagged only 1.5% of post-change batches, although accuracy fell (balanced accuracy 0.749 to 0.694), so
 almost nothing retrained: the safety test was inconclusive (−0.2, Holm p = 1.000) and `sg_review`
 saved only 3.6 per seed against never retraining (10/10 seeds, Holm p = 0.008), the same as widened
-review alone. Full results:
+review alone. Amendment 6 added a nearest-neighbour drift test, declared before its runs: on
+Real-IAD it flagged 94.8% of post-change checks (the old rule alone 0.0%) with 0.6% false alarms
+before the change. With the trigger firing, `drift_only` made 1.0 harmful update per seed and
+ShiftGuard none (10/10 seeds, Holm p = 0.008), so the safety result now holds on a real camera
+change; `sg_review` cost 35.4 less than never retraining (Holm p = 0.008), again identical to
+widened review alone. All six declared tests on VisA, MVTec AD 2 and KSDD2 held with the new
+trigger, including the KSDD2 cost saving (−80.5, Holm p = 0.012). Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
-[`docs/RESULTS_AMENDMENT_5.md`](docs/RESULTS_AMENDMENT_5.md). Every number in this README, the
+[`docs/RESULTS_AMENDMENT_5.md`](docs/RESULTS_AMENDMENT_5.md),
+[`docs/RESULTS_AMENDMENT_6.md`](docs/RESULTS_AMENDMENT_6.md). Every number in this README, the
 paper and the reports is checked against its result file by `make verify`, which runs in CI.
 
 **For an independent evaluator:** [`docs/EVALUATOR_REPORT.md`](docs/EVALUATOR_REPORT.md) covers the
@@ -225,7 +235,26 @@ seeds with large savings (lower on only 6/10 and 5/10), but the declared exact t
 significant, so we report them as inconclusive. On Real-IAD the camera change barely moved the drift
 statistic (mean share of drifted components 0.21 against a threshold of 0.5), so `drift_only`
 retrained 0.4 times per seed and ShiftGuard never; the controller cannot react to a shift its
-trigger does not see.
+trigger does not see. Amendment 6 tests the fix for that (see above and
+[`docs/RESULTS_AMENDMENT_6.md`](docs/RESULTS_AMENDMENT_6.md)); Amendment 5's result is kept as it was.
+
+**Amendment 6 (nearest-neighbour drift test added to the trigger; fresh seeds 1000–1009):**
+the trigger flagged 94.8% of post-change checks on Real-IAD (old rule alone 0.0%), with false
+alarms before the change of 0.6% (Real-IAD), 1.2% (VisA), 4.7% (MVTec AD 2) and 3.1% (KSDD2),
+all under the declared 5% limit.
+
+| Data | Comparison | Mean / seed | 95% CI | Lower | p | Verdict |
+|---|---|---|---|---|---|---|
+| Real-IAD | Harmful updates, ShiftGuard − drift_only | −1.0 | [−1.0, −1.0] | 10/10 | Holm 0.008 | first better |
+| Real-IAD | Cost, sg_review − static | −35.4 | [−39.4, −31.4] | 10/10 | Holm 0.008 | first better |
+| Real-IAD | Cost, sg_review − unc_review | 0.0 | [0.0, 0.0] | 0/10 | Holm 1.000 | inconclusive (identical) |
+| Real-IAD | Harmful updates, sg_review − drift_only | −1.0 | [−1.0, −1.0] | 10/10 | Holm 0.008 | first better |
+| VisA | Harmful updates, ShiftGuard − drift_only | −6.5 | [−7.8, −5.4] | 10/10 | Holm 0.012 | first better |
+| VisA | Cost, sg_review − static | −13.6 | [−19.7, −6.9] | 9/10 | Holm 0.012 | first better |
+| MVTec AD 2 | Harmful updates, ShiftGuard − drift_only | −4.9 | [−5.9, −3.9] | 10/10 | Holm 0.012 | first better |
+| MVTec AD 2 | Cost, sg_review − static | −51.5 | [−66.1, −37.8] | 10/10 | Holm 0.012 | first better |
+| KSDD2 | Harmful updates, ShiftGuard − drift_only | −7.7 | [−8.7, −6.8] | 10/10 | Holm 0.012 | first better |
+| KSDD2 | Cost, sg_review − static | −80.5 | [−123.2, −41.0] | 10/10 | Holm 0.012 | first better |
 
 
 **Amendment 2 (fresh seeds 600–609):** full tables in
@@ -417,8 +446,9 @@ curl -F "file=@part.png" localhost:8000/predict
   priced, never retraining beats ShiftGuard on cost in every stage. `sg_review` is cheaper than
   never retraining on fresh seeds with all three backbones and on MVTec AD 2, but it was designed
   after seeing earlier results, its gain with DINOv2 and on MVTec AD 2 comes from widened review
-  rather than retraining, it depends on the price of review, on KSDD2 it is inconclusive, and on
-  Real-IAD its saving is small (3.6 per seed) and equal to widened review alone.
+  rather than retraining, it depends on the price of review, on KSDD2 it was inconclusive in
+  Amendment 4 (significant in Amendment 6), and on Real-IAD its saving (3.6 per seed, 35.4 with the
+  new drift test) equals widened review alone. No retraining policy repaired the camera change.
 - **Four datasets, each resplit.** Seeds re-split the same 4,709 VisA images (and MVTec AD 2's,
   KSDD2's and Real-IAD's images), so seeds are not independent samples of the population. LOCO uses category as the unit,
   and with six categories it cannot reach significance after correction.
@@ -427,9 +457,11 @@ curl -F "file=@part.png" localhost:8000/predict
   transforms. No months-long production stream with real label costs is public.
 - **The controller depends on its drift trigger.** On Real-IAD the camera change cost 5.5 points of
   balanced accuracy, but the frozen drift threshold (not re-tuned, by design) rarely fired, so no
-  drift-triggered policy reacted. Real-IAD is also research-only and gated: its images and features
+  drift-triggered policy reacted. The nearest-neighbour test of Amendment 6 does fire, but it was
+  designed after seeing that failure (on VisA tuning seeds only) and has been tested on one real
+  camera change. Real-IAD is also research-only and gated: its images and features
   are not in this repository; its results reproduce with one's own access through
-  `.github/workflows/amendment5.yml`.
+  `.github/workflows/amendment5.yml` and `.github/workflows/amendment6.yml`.
 - **Verified labels are replayed ground truth**, not a live QA station; contamination and the
   faulty deployment are simulated.
 - **The release rule is post hoc.** It was added on 16 Dec 2026 after the seed-400 model failed the

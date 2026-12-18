@@ -4,13 +4,17 @@ Report for an independent evaluator.
 
 ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen
 foundation-model backbone (DINOv2-S/14; CLIP ViT-B/16 and SigLIP ViT-B/16 in later stages). It was
-tested in six pre-registered stages, each committed before its runs and each on seeds never used
+tested in seven pre-registered stages, each committed before its runs and each on seeds never used
 before. In every stage where drift-triggered retraining does harm, its primary safety claim holds: it makes far fewer harmful model updates than
 retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; Amendment 1: 6.1 fewer per seed; lower on
 all 10 seeds each time, p = 0.002), on a second dataset with real lighting changes (MVTec AD 2), with
 three backbones, and on a different product (KSDD2, 6.7 fewer, Holm p 0.008). On Real-IAD, a real
 change of camera position, the frozen drift trigger rarely fired, almost nothing retrained, and the
-safety comparison is inconclusive (0.2 fewer, Holm p 1.000): untested there, not confirmed.
+safety comparison was inconclusive (0.2 fewer, Holm p 1.000). Amendment 6 added a nearest-neighbour
+drift test, declared before its runs and chosen on VisA tuning seeds only: it flagged 94.8% of
+post-change checks on Real-IAD, and then ShiftGuard made 1.0 fewer harmful updates per seed than
+drift-only retraining (10/10 seeds, Holm p 0.008); the earlier safety and cost results held on
+VisA, MVTec AD 2 and KSDD2 with the new trigger.
 
 The original controller does **not** beat never updating once human labels are priced (Amendment 1:
 +150 per seed, Holm p 0.018), because of the labels it buys. A first declared fix (Amendment 2,
@@ -21,9 +25,10 @@ SigLIP (−107.3) and on MVTec AD 2 (−21.9; Holm p 0.016 each), keeps the safe
 243.8 less than the Drift Detection Method. It was designed after seeing earlier results, and its
 cost gain with DINOv2 and on MVTec AD 2 comes from widened review rather than retraining (it ties
 `unc_review` with DINOv2, Holm p 0.625, and `unc_review` is cheaper on MVTec AD 2). On KSDD2 its cost
-advantage is inconclusive (Holm p 0.21). On Real-IAD it is cheaper than never updating by a small
-margin (−3.6 per seed, 10/10 seeds, Holm p 0.008), again from review alone (identical to
-`unc_review` on every seed). An independent run on a Colab T4 GPU reproduced the
+advantage was inconclusive in Amendment 4 (Holm p 0.21) and significant in Amendment 6 (−80.5, Holm p
+0.012). On Real-IAD it is cheaper than never updating by a small
+margin (−3.6 per seed, 10/10 seeds, Holm p 0.008; −35.4 with the new drift test), again from review
+alone (identical to `unc_review` on every seed). An independent run on a Colab T4 GPU reproduced the
 released DINOv2 features and all six v1 confirmatory differences exactly.
 
 Every number below is copied from a file in the repository (public on GitHub).
@@ -366,6 +371,33 @@ seed. ShiftGuard without review costs more than never updating (+18.4, explorato
 its investigate step buys. The diagnostics were added after the run and are exploratory. Full
 tables: [`RESULTS_AMENDMENT_5.md`](RESULTS_AMENDMENT_5.md).
 
+## 5g. Amendment 6: a drift test that sees the camera change (pre-registered)
+
+Declared in [`AMENDMENT_6.md`](AMENDMENT_6.md) (commit d779207, 18 Dec 2026 12:24 UTC) before any of
+its runs (the first was dispatched at 12:24 UTC, after the push). Why: with 30 products pooled, the
+K-S rule's top principal components mostly separate products, so a camera move that shifts every
+image a little away from its own product barely shows. The new test measures each image's cosine
+distance to its nearest training embedding and compares the window's median with medians of
+resampled windows of the same size from held-out reference images (calibration half of validation);
+drift if p < 0.01. The trigger becomes K-S rule OR this test, so every earlier alarm is kept. Its
+three settings (k = 1, median, α = 0.01) were chosen among eight variants on VisA tuning seeds
+100–102 only (`scripts/design_nn_drift.py`, `results/amendment6/design_tuning_seeds.json`); two
+disclosures: it was designed after seeing Amendment 5, and the design table includes `heavy_blur`,
+which the first pre-registration held out from design. Fresh seeds 1000–1009 on all four datasets.
+
+Result, stated plainly: the declared check passed. On Real-IAD the trigger flagged 94.8% of
+post-change checks (the K-S rule alone 0.0%), with 0.6% false alarms before the change; no dataset
+exceeded the declared 5% false-alarm limit (largest 4.7%, MVTec AD 2). With the trigger firing,
+`drift_only` retrained 12.1 times per seed on Real-IAD and made 1.0 harmful update per seed;
+ShiftGuard never retrained and made none (−1.0, 10/10, Holm p 0.008), so the safety claim, untested
+in Amendment 5, now holds on a real camera change. The gate alone also prevented that harm
+(`drift_gate`: 0.0). No retraining policy made fewer decision errors than never updating; only
+widened review did. `sg_review` cost 35.4 less than never updating ([−39.4, −31.4], 10/10, Holm
+p 0.008), again identical to `unc_review` on every seed. Family B (six tests, Holm): the safety and
+cost results held on VisA (−6.5, −13.6), MVTec AD 2 (−4.9, −51.5) and KSDD2 (−7.7, −80.5; all Holm
+p 0.012), including the KSDD2 cost comparison that was inconclusive in Amendment 4. Amendment 5's
+result is kept as reported. Full tables: [`RESULTS_AMENDMENT_6.md`](RESULTS_AMENDMENT_6.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
@@ -417,14 +449,16 @@ was checked by checksum only.
 - **Amendment 3: the review-based fix wins on cost, with limits.** `sg_review` beats static on
   fresh seeds with all three backbones and on MVTec AD 2, but it was designed after seeing earlier
   results, its gain with DINOv2 and on MVTec AD 2 comes from widened review, it depends on the
-  review price, and on KSDD2 it is inconclusive. Three backbones, one head type.
+  review price, and on KSDD2 it was inconclusive in Amendment 4 (significant in Amendment 6). Three backbones, one head type.
 - **No production stream.** Shifts on VisA and KSDD2 are simulated; MVTec AD 2's lighting and
   Real-IAD's camera positions are the real shifts. No months-long stream with real label costs is
   public.
 - **The controller depends on its drift trigger.** On Real-IAD the camera change lowered accuracy
   by about five points but the frozen drift trigger rarely fired, so the controller had nothing to
-  guard and its safety claim was not tested there. A trigger that misses a harmful shift is a gap the
-  controller cannot close; re-tuning the trigger on Real-IAD would break the frozen-threshold rule.
+  guard and its safety claim was not tested there. Amendment 6's nearest-neighbour test, chosen on
+  VisA tuning seeds without re-tuning anything on Real-IAD, catches that change (94.8% of
+  post-change checks), but it was designed after seeing the failure and has been tested on one real
+  camera change. Retraining did not repair the camera change for any policy.
 - **Seeds re-split the same images.** Each seed draws new streams from the same 4,709 VisA images,
   so seeds are not independent datasets (the same holds for MVTec AD 2 and KSDD2); with 10 seeds the
   smallest exact p is 0.002.
@@ -469,7 +503,7 @@ for the history, the pre-registration commits and the `features` branch.
 | 2 | `python3.13 -m venv .venv && source .venv/bin/activate` | A fresh environment |
 | 3 | `pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps` | Pinned packages installed |
 | 4 | `make lint` | `All checks passed!` and no file to reformat |
-| 5 | `pytest -q` | `47 passed` |
+| 5 | `pytest -q` | `53 passed` |
 | 6 | `make gate` | JSON with `"passed": true`, AUROC 0.975, balanced accuracy 0.901 |
 | 7 | `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
 | 8 | `git status --short results docs/RESULTS.md` | Nothing changed: the run gives the committed numbers |
@@ -506,8 +540,8 @@ default branch is green.
 | Controller rules and gate | `src/shiftguard/controller.py`, `tests/test_controller.py` |
 | Stream simulation and scenarios | `src/shiftguard/simulate.py`, `tests/test_simulate.py` |
 | Screenshots of the running services | `docs/images/`, README "Demo" |
-| Amendments 2–5 protocols and timestamps | `docs/AMENDMENT_2.md` (5bba72d), `docs/AMENDMENT_3.md` (4e4c264), `docs/AMENDMENT_4.md` (b8e7923), `docs/AMENDMENT_5.md` (c78365d) |
-| Amendments 3–5 numbers | `results/amendment3/analysis.json`, `results/amendment3/posthoc.json`, `results/amendment4/analysis.json`, `results/amendment5/analysis.json`; runs and per-job provenance in `results/amendment3/*/`, `results/amendment4/ksdd2/`, `results/amendment5/realiad/` |
+| Amendments 2–6 protocols and timestamps | `docs/AMENDMENT_2.md` (5bba72d), `docs/AMENDMENT_3.md` (4e4c264), `docs/AMENDMENT_4.md` (b8e7923), `docs/AMENDMENT_5.md` (c78365d), `docs/AMENDMENT_6.md` (d779207) |
+| Amendments 3–5 numbers | `results/amendment3/analysis.json`, `results/amendment3/posthoc.json`, `results/amendment4/analysis.json`, `results/amendment5/analysis.json`, `results/amendment6/analysis.json`; runs and per-job provenance in `results/amendment3/*/`, `results/amendment4/ksdd2/`, `results/amendment5/realiad/`, `results/amendment6/*/` |
 | Every headline number in the paper and reports | `docs/claims.yaml`, checked by `make verify` (`scripts/verify_all.sh`, `scripts/verify_claims.py`) in CI |
 | Reviewer objections and their status | `docs/REVIEWER_OBJECTIONS.md` |
 

@@ -1,0 +1,72 @@
+{
+ "realiad/1000": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1000",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1001": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1001",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1002": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1002",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1003": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1003",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1004": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1004",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1005": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1005",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1006": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1006",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1007": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1007",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1008": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1008",
+  "detector": "ks_or_nn"
+ },
+ "realiad/1009": {
+  "commit": "d779207492f9ff9a24bf5eaa2fd0d61f28b86fa5",
+  "run_id": "50294702691",
+  "stage": "realiad",
+  "item": "1009",
+  "detector": "ks_or_nn"
+ }
+}

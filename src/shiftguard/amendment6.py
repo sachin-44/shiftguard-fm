@@ -42,6 +42,12 @@ EXPLORATORY = [
     ("decision_errors", "sg_review", "static"),
     ("harmful_updates", "ddm", "ddm_gate"),
 ]
+# added after seeing the results (labelled post hoc): does retraining add anything over widened review?
+POST_HOC = [
+    ("operational_cost", "sg_review", "unc_review"),
+    ("decision_errors", "sg_review", "unc_review"),
+    ("operational_cost", "drift_only", "static"),
+]
 CATCH, NOISY = 0.5, 0.05  # declared in docs/AMENDMENT_6.md, section 4
 
 
@@ -80,6 +86,7 @@ def main() -> None:
             "trigger": trig,
             "too_noisy": bool(trig["pre_change_flagged_share"] > NOISY),
             "exploratory": [compare(tot, *c) for c in EXPLORATORY],
+            "post_hoc": [compare(tot, *c) for c in POST_HOC],
             "ablations_exploratory": ablations(tot),
             **retrains(runs),
         }
@@ -88,6 +95,8 @@ def main() -> None:
             st = runs[runs.policy == "static"].groupby("scenario").post_change_oracle_ba.mean()
             part["static_balanced_accuracy_reference_views"] = round(float(st["ext_stable"]), 4)
             part["static_balanced_accuracy_after_camera_change"] = round(float(st["real_lighting"]), 4)
+            m = tot.groupby("policy").operational_cost.mean()
+            part["sg_review_saving_share_of_static_cost"] = round(float(1 - m["sg_review"] / m["static"]), 4)
         res["parts"][data] = part
     if "realiad" in tots:
         res["family_A"] = family(tots["realiad"], FAMILY_A)

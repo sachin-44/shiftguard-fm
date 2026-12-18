@@ -45,7 +45,13 @@ def main() -> None:
                 continue
             runs.append(pd.read_csv(io.StringIO(show(f"{d}/{name}_runs.csv"))))
             prov[d] = json.loads(show(f"{d}/provenance.json"))
-            for f in ("realiad_data.sha256", "counts.csv"):
+            for f in (
+                "realiad_data.sha256",
+                "counts.csv",
+                "splits_amendment6.sha256",
+                "ksdd2_data.sha256",
+                "leakage_audit_amendment6.json",
+            ):
                 if exists(f"{d}/{f}"):
                     extra.setdefault(f, set()).add(show(f"{d}/{f}"))
             for key, log in json.loads(show(f"{d}/{name}_traces.json")).items():

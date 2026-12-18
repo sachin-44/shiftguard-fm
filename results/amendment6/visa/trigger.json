@@ -1,0 +1,10 @@
+{
+ "what": "never-update policy; share of drift checks flagged by the combined trigger (K-S OR nearest neighbour), by the K-S rule alone and by the nearest-neighbour test alone",
+ "pre_change_checks": 800,
+ "pre_change_flagged_share": 0.0125,
+ "pre_change_flagged_share_ks": 0.0,
+ "post_change_checks_shifted_scenarios": 1120,
+ "post_change_flagged_share": 0.9804,
+ "post_change_flagged_share_ks": 0.8902,
+ "post_change_flagged_share_nn": 0.9795
+}

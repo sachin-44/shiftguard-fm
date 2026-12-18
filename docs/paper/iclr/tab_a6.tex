@@ -1,0 +1,30 @@
+\begin{tabular}{lrrrl}
+\toprule
+Data & Pre-change flagged & Post-change flagged & K-S rule alone & Declared check \\
+\midrule
+Real-IAD & 0.6\% & 94.8\% & 0.0\% & catches the change; not noisy \\
+VisA & 1.2\% & 98.0\% & 89.0\% & not noisy \\
+MVTec AD 2 & 4.7\% & 93.1\% & 51.0\% & not noisy \\
+KSDD2 & 3.1\% & 94.0\% & 88.5\% & not noisy \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+
+\begin{tabular}{llrrrrl}
+\toprule
+Data & Metric: comparison & Mean & 95\% CI & $p$ & Lower & Verdict \\
+\midrule
+Real-IAD (A) & Harmful: SG $-$ \pol{drift\_only} & $-1.0$ & [$-1.0$, $-1.0$] & .008 & 10/10 & first better \\
+Real-IAD (A) & Cost: \pol{sg\_review} $-$ \pol{static} & $-35.4$ & [$-39.4$, $-31.4$] & .008 & 10/10 & first better \\
+Real-IAD (A) & Cost: \pol{sg\_review} $-$ \pol{unc\_review} & $0.0$ & [$0.0$, $0.0$] & 1.000 & 0/10 & inconclusive \\
+Real-IAD (A) & Harmful: \pol{sg\_review} $-$ \pol{drift\_only} & $-1.0$ & [$-1.0$, $-1.0$] & .008 & 10/10 & first better \\
+\midrule
+VisA (B) & Harmful: SG $-$ \pol{drift\_only} & $-6.5$ & [$-7.8$, $-5.4$] & .012 & 10/10 & first better \\
+VisA (B) & Cost: \pol{sg\_review} $-$ \pol{static} & $-13.6$ & [$-19.7$, $-6.9$] & .012 & 9/10 & first better \\
+MVTec AD 2 (B) & Harmful: SG $-$ \pol{drift\_only} & $-4.9$ & [$-5.9$, $-3.9$] & .012 & 10/10 & first better \\
+MVTec AD 2 (B) & Cost: \pol{sg\_review} $-$ \pol{static} & $-51.5$ & [$-66.1$, $-37.8$] & .012 & 10/10 & first better \\
+KSDD2 (B) & Harmful: SG $-$ \pol{drift\_only} & $-7.7$ & [$-8.7$, $-6.8$] & .012 & 10/10 & first better \\
+KSDD2 (B) & Cost: \pol{sg\_review} $-$ \pol{static} & $-80.5$ & [$-123.2$, $-41.0$] & .012 & 10/10 & first better \\
+\bottomrule
+\end{tabular}

@@ -1,7 +1,6 @@
-"""Write the Amendment 3, 4 and 5 LaTeX tables of the ICLR-format paper from the committed analyses.
+"""Write the Amendment 3 to 6 LaTeX tables of the ICLR-format paper from the committed analyses.
 
-Reads results/amendment3/analysis.json, results/amendment4/analysis.json and
-results/amendment5/analysis.json; copies numbers only.
+Reads results/amendment3/analysis.json to results/amendment6/analysis.json; copies numbers only.
 Run from the repository root:  python docs/paper/iclr/make_tables.py
 """
 
@@ -12,6 +11,8 @@ OUT = Path("docs/paper/iclr")
 A3 = json.loads(Path("results/amendment3/analysis.json").read_text())
 A4 = json.loads(Path("results/amendment4/analysis.json").read_text())
 A5 = json.loads(Path("results/amendment5/analysis.json").read_text())
+A6 = json.loads(Path("results/amendment6/analysis.json").read_text())
+A6_PART = {"realiad": "Real-IAD", "visa": "VisA", "mvtec2": "MVTec AD 2", "ksdd2": "KSDD2"}
 PART = {
     "dinov2_vits14": "DINOv2, VisA",
     "clip_vitb16": "CLIP, VisA",
@@ -194,6 +195,57 @@ def sensitivity() -> None:
     (OUT / "tab_sens_a34.tex").write_text("\n".join(L) + "\n")
 
 
+def pct(x: float) -> str:
+    return f"{100 * x:.1f}" + r"\%"
+
+
+def a6() -> None:
+    """Amendment 6: how often the combined drift trigger fires, and both declared families."""
+    L = [
+        r"\begin{tabular}{lrrrl}",
+        r"\toprule",
+        r"Data & Pre-change flagged & Post-change flagged & K-S rule alone & Declared check \\",
+        r"\midrule",
+    ]
+    for d, b in A6["parts"].items():
+        t = b["trigger"]
+        chk = ("catches the change" if b["catches_camera_change"] else "misses the change") if d == "realiad" else ""
+        chk += ("; " if chk else "") + ("too noisy" if b["too_noisy"] else "not noisy")
+        L.append(
+            f"{A6_PART[d]} & {pct(t['pre_change_flagged_share'])} & {pct(t['post_change_flagged_share'])} & "
+            f"{pct(t['post_change_flagged_share_ks'])} & {chk} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}", "", r"\vspace{4pt}", "", r"\begin{tabular}{llrrrrl}", r"\toprule"]
+    L.append(r"Data & Metric: comparison & Mean & 95\% CI & $p$ & Lower & Verdict \\")
+    L.append(r"\midrule")
+    for r in A6["family_A"]:
+        L.append(line("Real-IAD (A)", r, "p_holm"))
+    L.append(r"\midrule")
+    for r in A6["family_B"]:
+        L.append(line(A6_PART[r["part"]] + " (B)", r, "p_holm"))
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a6.tex").write_text("\n".join(L) + "\n")
+
+
+def nn_design() -> None:
+    """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
+    D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
+    sc = ["stable", "lighting", "prevalence", "blur", "contaminated", "failed_update", "heavy_blur", "noise"]
+    L = [r"\begin{tabular}{l" + "r" * (len(sc) + 1) + "}", r"\toprule"]
+    L.append("Test & Pre & " + " & ".join(r"\textit{" + x.replace("_", " ") + "}" for x in sc) + r" \\")
+    L.append(r"\midrule")
+    for k, v in D.items():
+        if not isinstance(v, dict):
+            continue
+        name = "K-S rule" if k == "ks" else k.replace("_", " ").replace("a0.", r"$\alpha$=0.")
+        if k == D["chosen"]:
+            name = r"\textbf{" + name + " (chosen)}"
+        post = v["post_change_alarm_share"]
+        L.append(f"{name} & {v['pre_change_alarm_share']:.3f} & " + " & ".join(f"{post[x]:.2f}" for x in sc) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_nn_design.tex").write_text("\n".join(L) + "\n")
+
+
 if __name__ == "__main__":
     tests()
     totals()
@@ -201,3 +253,5 @@ if __name__ == "__main__":
     ablations()
     sensitivity()
     print("wrote tab_tests_a34.tex, tab_totals_a34.tex, fig_cost_a34.tex, tab_ablations_a34.tex, tab_sens_a34.tex")
+    a6()
+    nn_design()

@@ -40,7 +40,8 @@ may get worse. The obvious fix, retraining whenever something changes, can also 
 the new labels may be wrong, or the new model may be broken. We built \SG{}, a system that decides
 \emph{when} to retrain and checks every new model before it goes live, and we tested it against
 simpler options with the tests written down in advance. Main finding: \SG{} reliably avoids the
-harmful updates that ``retrain on every alarm'' causes, whenever its drift check notices the change. Its first design was not cheaper than
+harmful updates that ``retrain on every alarm'' causes, whenever its drift check notices the change; a
+second drift check added later notices a real camera move the first one missed. Its first design was not cheaper than
 simply never retraining once human labelling time is counted; a variant that spends that time on
 reviewing uncertain parts instead of buying labels is cheaper on fresh data with all three
 foundation models tested, though with the strongest one the saving comes from the extra review
@@ -556,6 +557,29 @@ made exactly the same decisions as widening review alone. The lesson is a limita
 guard against changes its drift check sees.
 
 %======================================================================
+\subsection{Seventh round: a drift check that sees the camera move (Amendment 6)}
+\begin{plainbox}{In plain words}
+The old drift check looks at broad patterns in the image features. With 30 products mixed together,
+those patterns mostly tell the products apart, so a small move of every photo away from its own
+product hardly shows. We added a second check: for each new photo, how far is it from the closest
+training photo? If the recent photos are further away than normal photos usually are, that counts
+as drift. We chose its three settings on the VisA practice seeds only, wrote the test down, and
+then re-ran everything on ten new seeds on all four datasets.
+\end{plainbox}
+
+\textbf{What came out.} The new check saw the camera move: it flagged 94.8\% of checks after the
+move, against 0.0\% for the old check alone, and 0.6\% before the move (false alarms). No dataset went
+over the 5\% false-alarm limit we set in advance. Once drift was flagged, retraining on every alarm
+became harmful: \texttt{drift\_only} retrained 12.1 times per seed and made one harmful update per
+seed. \SG{} never retrained there and made none (lower on all 10 seeds, Holm $p=0.008$), so the
+safety claim now holds on a real camera change. Retraining did not fix the camera move for any
+policy; only wider review reduced errors. \texttt{sg\_review} was 35.4 cheaper than never retraining
+per seed (5.1\%, all 10 seeds, Holm $p=0.008$), again exactly like widening review alone. On VisA,
+MVTec AD 2 and KSDD2, all six declared tests still held with the new check, including the KSDD2 cost
+saving that was inconclusive in round five (80.5 per seed, Holm $p=0.012$). The round-six result stays
+in this report as it was.
+
+%======================================================================
 \section{What this means}
 \begin{itemize}
   \item \textbf{``Retrain on every alarm'' is a bad policy.} It causes harmful updates, wasted
@@ -574,7 +598,7 @@ guard against changes its drift check sees.
         fresh seeds, the waiting period removed about half of the extra cost and made fewer errors
         than never retraining, but never retraining stayed cheaper unless labels are very cheap.
   \item \textbf{A simple drift test is not enough.} An independent check caught a lighting change
-        the first rule missed.
+        the first rule missed, and a nearest-neighbour check caught a camera move it missed.
 \end{itemize}
 
 %======================================================================
@@ -586,8 +610,9 @@ guard against changes its drift check sees.
         its photos are not a time-ordered stream. KSDD2's changes are also synthetic. Real-IAD adds a
         real camera move, but not as a recorded stream either.
   \item \textbf{It depends on its drift check.} On Real-IAD the camera move made the model worse,
-        but the drift check rarely fired, so \SG{} never acted. A drift check that also catches
-        changes of viewpoint is future work.
+        but the original drift check rarely fired, so \SG{} never acted. The nearest-neighbour
+        check added in round seven catches it, but it was designed after seeing that failure
+        (on VisA practice seeds only) and has been tested on one real camera change.
   \item \textbf{Seeds are not fully independent.} Each seed re-splits the same 4,709 images. The
         category-by-category test and the second dataset are the checks that do not share this.
   \item \textbf{Weak model on MVTec AD 2.} Labelled defects exist only in its public test set, so
