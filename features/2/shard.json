@@ -1,0 +1,15 @@
+{
+  "images": 12000,
+  "categories": [
+    "Cube"
+  ],
+  "ms_per_image": 59.77102311641666,
+  "feature_shape": [
+    12000,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "4c45a6a07f6f780783c769e79d20a897124d5735567d4f416c7aec710345602f",
+    "dinov2_vits14.npz": "8e318de01bc44049b4dacd17879b49375b24e68227f32bcaf134fd43c313ebab"
+  }
+}
