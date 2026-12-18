@@ -1,0 +1,15 @@
+{
+  "images": 12000,
+  "categories": [
+    "Ring"
+  ],
+  "ms_per_image": 61.850893582749976,
+  "feature_shape": [
+    12000,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "a621391de182d22fcf301e7a4287c479f7ac4fb48f0cb186dfc5b6e429fc047c",
+    "dinov2_vits14.npz": "c3f0bfe63277a8544c4391fb7e9fb30adfa54e77d30fb3985a5d627023eb73c3"
+  }
+}
