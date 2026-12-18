@@ -26,12 +26,13 @@ def exists(p: str) -> bool:
     return subprocess.run(["git", "cat-file", "-e", f"{BRANCH}:{p}"], capture_output=True).returncode == 0
 
 
-def main() -> None:
+def main(prefix: str = "") -> None:
+    """prefix "" merges the declared runs; "sensitivity_review_0.3" the exploratory sensitivity run."""
     a8 = yaml.safe_load(open("params.yaml"))["amendment8"]
     for part in a8["parts"]:
         runs, prov, trig, extra = [], {}, {}, {}
         for s in a8["seeds"]:
-            d = f"{part}/{s}"
+            d = f"{prefix}/{part}/{s}" if prefix else f"{part}/{s}"
             if not exists(f"{d}/runs.csv"):
                 continue
             runs.append(pd.read_csv(io.StringIO(show(f"{d}/runs.csv"))))
@@ -42,7 +43,7 @@ def main() -> None:
                     extra.setdefault(f, set()).add(show(f"{d}/{f}"))
         if not runs:
             continue
-        out = Path("results/amendment8") / part
+        out = Path("results/amendment8") / prefix / part
         out.mkdir(parents=True, exist_ok=True)
         df = pd.concat(runs, ignore_index=True).drop_duplicates(["seed", "scenario", "policy"])
         df.sort_values(["seed", "scenario", "policy"]).to_csv(out / "runs.csv", index=False)
@@ -60,4 +61,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(sys.argv[1] if len(sys.argv) > 1 else "")

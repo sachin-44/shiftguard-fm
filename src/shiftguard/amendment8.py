@@ -165,6 +165,10 @@ def main() -> None:
         m = tot.groupby("policy").mean(numeric_only=True)
         mn = tot_new.groupby("policy").mean(numeric_only=True)
         trig = json.loads(path("results", "amendment8", part, "trigger.json").read_text())
+        n_items = len(every) * p["stream"]["n_batches"] * p["stream"]["batch_size"]
+        costs = p["costs"]
+        # reference (descriptive): a person reviews every item, so no automatic decision is wrong
+        review_all = costs["reviewed_item"] * n_items + costs["verified_label"] * m.verified_labels["static"]
         res["parts"][part] = {
             "n_seeds": int(runs.seed.nunique()),
             "totals_mean": m.drop(columns="seed").round(3).to_dict(),
@@ -178,6 +182,11 @@ def main() -> None:
             "saving_share_sg_chow_vs_static_slow_and_partial": round(
                 float(1 - mn.operational_cost["sg_chow"] / mn.operational_cost["static"]), 4
             ),
+            "share_reviewed": {
+                k: round(float(m.reviewed_items[k] / n_items), 4)
+                for k in ("static", "sg_review", "static_chow", "sg_chow")
+            },
+            "cost_per_run_review_everything": round(float(review_all / len(every)), 3),
             "per_scenario_cost": runs.pivot_table(index="scenario", columns="policy", values="operational_cost")
             .round(2)
             .to_dict(),
@@ -192,6 +201,37 @@ def main() -> None:
         res["family_F"] = _family(fam_f)
         res["family_G"] = _family(fam_g)
     res["complete"] = set(res["parts"]) == set(PARTS)
+    sens = {}
+    costs = p["costs"]
+    for part in PARTS:  # exploratory, added during the runs (docs/AMENDMENT_8.md, note)
+        f = path("results", "amendment8", "sensitivity_review_0.3", part, "runs.csv")
+        if not f.exists():
+            continue
+        r = pd.read_csv(f)
+        r = r[r.seed.isin(seeds)]
+        every, _ = scenarios(part)
+        tot = totals(r, every)
+        m = tot.groupby("policy").mean(numeric_only=True)
+        n_items = len(every) * p["stream"]["n_batches"] * p["stream"]["batch_size"]
+        sens[part] = {
+            "review_price": 0.3,
+            "n_seeds": int(r.seed.nunique()),
+            "cost_per_run_review_everything": round(
+                float((0.3 * n_items + costs["verified_label"] * m.verified_labels["static"]) / len(every)), 3
+            ),
+            "cost_per_run": (m.operational_cost / len(every)).round(3).to_dict(),
+            "share_reviewed": (m.reviewed_items / n_items).round(4).to_dict(),
+            "saving_share_sg_chow_vs_static": round(
+                float(1 - m.operational_cost["sg_chow"] / m.operational_cost["static"]), 4
+            ),
+            "exploratory": [
+                compare(tot, "operational_cost", "sg_chow", "static"),
+                compare(tot, "operational_cost", "sg_chow", "static_chow"),
+                compare(tot, "operational_cost", "sg_chow", "sg_review"),
+            ],
+        }
+    if sens:
+        res["sensitivity_review_price"] = sens
     out = path("results", "amendment8", "analysis.json")
     out.write_text(json.dumps(res, indent=2, default=lambda o: o.item() if isinstance(o, np.generic) else str(o)))
     if res["parts"]:
@@ -225,8 +265,9 @@ def report(res: dict) -> str:
         "over seeds of a policy's total cost divided by the number of scenarios of the part.",
         "",
         "| Part | static | sg_review | static_chow | sg_chow | saving sg_chow vs static | harmful, slow+partial:"
-        " drift_only_chow / drift_gate_chow / sg_chow | flagged after a slow / partial change (pre-change) |",
-        "|---|---|---|---|---|---|---|---|",
+        " drift_only_chow / drift_gate_chow / sg_chow | flagged after a slow / partial change (pre-change) |"
+        " share reviewed, static / sg_chow | cost per run if a person reviewed everything |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for part, b in res["parts"].items():
         m, n_sc = b["totals_mean"]["operational_cost"], len(b["per_scenario_cost"]["static"])
@@ -237,7 +278,8 @@ def report(res: dict) -> str:
             f"| {NAMES[part]} | {c} | {100 * b['saving_share_sg_chow_vs_static']:.1f}% | "
             f"{h['drift_only_chow']:.1f} / {h['drift_gate_chow']:.1f} / {h['sg_chow']:.1f} | "
             f"{100 * t['post_gradual_flagged_share']:.1f}% / {100 * t['post_partial_flagged_share']:.1f}% "
-            f"({100 * t['pre_flagged_share']:.1f}%) |"
+            f"({100 * t['pre_flagged_share']:.1f}%) | {100 * b['share_reviewed']['static']:.1f}% / "
+            f"{100 * b['share_reviewed']['sg_chow']:.1f}% | {b['cost_per_run_review_everything']:.1f} |"
         )
     for fam, title in (
         ("family_E", "Family E: cost, sg_chow - static, every scenario"),
@@ -260,6 +302,17 @@ def report(res: dict) -> str:
                 f"| {NAMES[part]} | {r['metric']}: {r['a']} - {r['b']} | {r['mean_diff']:+.2f} | "
                 f"[{r['ci95_low']:+.2f}, {r['ci95_high']:+.2f}] | {r['p_value']:.3f} | "
                 f"{r['seeds_first_lower']}/{r['n_seeds']} |"
+            )
+    if "sensitivity_review_price" in res:
+        L += ["", "## Exploratory sensitivity: a review priced at 0.3 instead of 0.1 (rule threshold c = 0.3)", ""]
+        L += ["| Part | static | sg_review | static_chow | sg_chow | saving sg_chow vs static | p (sg_chow - static) |"]
+        L.append("|---|---|---|---|---|---|---|")
+        for part, b in res["sensitivity_review_price"].items():
+            c = b["cost_per_run"]
+            L.append(
+                f"| {NAMES[part]} | {c['static']:.1f} | {c['sg_review']:.1f} | {c['static_chow']:.1f} | "
+                f"{c['sg_chow']:.1f} | {100 * b['saving_share_sg_chow_vs_static']:.1f}% | "
+                f"{b['exploratory'][0]['p_value']:.3f} |"
             )
     return "\n".join(L) + "\n"
 

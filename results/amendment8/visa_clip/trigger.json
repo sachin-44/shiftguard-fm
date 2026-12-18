@@ -1,0 +1,70 @@
+{
+ "mean_over_seeds": {
+  "post_gradual_flagged_share": 0.825,
+  "post_other_shift_flagged_share": 0.9852,
+  "post_partial_flagged_share": 0.7583,
+  "pre_flagged_share": 0.0031
+ },
+ "per_seed": {
+  "1200": {
+   "pre_flagged_share": 0.0,
+   "post_gradual_flagged_share": 0.8333,
+   "post_partial_flagged_share": 0.625,
+   "post_other_shift_flagged_share": 0.9844
+  },
+  "1201": {
+   "pre_flagged_share": 0.0078,
+   "post_gradual_flagged_share": 0.8125,
+   "post_partial_flagged_share": 0.8125,
+   "post_other_shift_flagged_share": 0.9922
+  },
+  "1202": {
+   "pre_flagged_share": 0.0,
+   "post_gradual_flagged_share": 0.8542,
+   "post_partial_flagged_share": 0.875,
+   "post_other_shift_flagged_share": 0.9844
+  },
+  "1203": {
+   "pre_flagged_share": 0.0,
+   "post_gradual_flagged_share": 0.8542,
+   "post_partial_flagged_share": 0.7917,
+   "post_other_shift_flagged_share": 0.9844
+  },
+  "1204": {
+   "pre_flagged_share": 0.0,
+   "post_gradual_flagged_share": 0.8125,
+   "post_partial_flagged_share": 0.7083,
+   "post_other_shift_flagged_share": 0.9922
+  },
+  "1205": {
+   "pre_flagged_share": 0.0,
+   "post_gradual_flagged_share": 0.7917,
+   "post_partial_flagged_share": 0.7292,
+   "post_other_shift_flagged_share": 0.9766
+  },
+  "1206": {
+   "pre_flagged_share": 0.0078,
+   "post_gradual_flagged_share": 0.8333,
+   "post_partial_flagged_share": 0.8125,
+   "post_other_shift_flagged_share": 0.9844
+  },
+  "1207": {
+   "pre_flagged_share": 0.0,
+   "post_gradual_flagged_share": 0.8333,
+   "post_partial_flagged_share": 0.8542,
+   "post_other_shift_flagged_share": 0.9844
+  },
+  "1208": {
+   "pre_flagged_share": 0.0078,
+   "post_gradual_flagged_share": 0.7917,
+   "post_partial_flagged_share": 0.5833,
+   "post_other_shift_flagged_share": 0.9766
+  },
+  "1209": {
+   "pre_flagged_share": 0.0078,
+   "post_gradual_flagged_share": 0.8333,
+   "post_partial_flagged_share": 0.7917,
+   "post_other_shift_flagged_share": 0.9922
+  }
+ }
+}
