@@ -118,3 +118,12 @@ sign-flip test (as in every earlier amendment), Holm correction within each fami
 
 Everything else is exploratory and labelled so. Whatever comes out is reported in every document,
 with Amendments 1–8 unchanged.
+
+## Pipeline fix before any result (2026-12-18)
+
+The first dispatch of the runs stopped before producing any result: the split files only had
+columns for seeds up to Amendment 8, so the KSDD2 jobs failed and the run was cancelled. Nothing
+was published. The fix adds the Amendment 9 seeds to the split generation (VisA:
+`splits_amendment9.csv` with its own leakage audit; KSDD2: new columns in `splits.csv`, each
+seed drawn independently, so earlier seeds' splits are unchanged). The method, the policies, the
+tests and the seeds above are unchanged.

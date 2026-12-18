@@ -1,6 +1,7 @@
 # Amendment 9 runs (docs/AMENDMENT_9.md): policies that learn from the reviews of the cost-aware
 # rule, fresh seeds 1300-1309, the same eight parts as Amendment 8, GitHub's free CPU runners (no
-# GPU, no new data access). Data steps are those of amendment8.yml, unchanged.
+# GPU, no new data access). Data steps are those of amendment8.yml, with
+# the Amendment 9 seeds' splits (splits_amendment9.csv; KSDD2 splits.csv gains their columns).
 #   items: ["visa_dinov2:1300", "realiad:1300", ...]  (part:seed; parts as in params.yaml amendment9)
 # Real-IAD stays private: its features come from the Amendment 5 encrypted Actions cache and are
 # decrypted with the existing HF_TOKEN secret, as in Amendments 5 and 6; M2AD features come from
@@ -172,8 +173,8 @@ jobs:
             visa_*)
               python -m shiftguard.data
               sha256sum -c .github/data_hashes.sha256
-              sha256sum data/processed/splits_amendment8.csv > /tmp/out/splits_amendment8.sha256
-              cp results/leakage_audit_amendment8.json /tmp/out/
+              sha256sum data/processed/splits_amendment9.csv > /tmp/out/splits_amendment9.sha256
+              cp results/leakage_audit_amendment9.json /tmp/out/
               case "$PART" in
                 visa_dinov2) python -m shiftguard.fetch_features ;;
                 visa_clip)   assemble amendment2-results clip_features clip_vitb16 data/features ;;

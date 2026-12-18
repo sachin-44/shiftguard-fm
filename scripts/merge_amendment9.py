@@ -14,7 +14,7 @@ import pandas as pd
 import yaml
 
 BRANCH = "origin/amendment9-results"
-HASHES = ("splits_amendment8.sha256", "ksdd2_data.sha256", "realiad_data.sha256", "m2ad_data.sha256")
+HASHES = ("splits_amendment9.sha256", "ksdd2_data.sha256", "realiad_data.sha256", "m2ad_data.sha256")
 
 
 def show(p: str) -> str:
