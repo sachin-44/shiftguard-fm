@@ -12,6 +12,9 @@ on:
       items:
         description: JSON list of part:seed for the matrix
         default: '["visa_dinov2:1200"]'
+      review_price:
+        description: exploratory sensitivity only (empty = the declared run)
+        default: ''
 
 permissions:
   contents: write
@@ -213,13 +216,21 @@ jobs:
         run: |
           PART="${ITEM%%:*}"; SEED="${ITEM##*:}"
           if [ "$PART" = "ksdd2" ]; then export SHIFTGUARD_DATASET=ksdd2; fi
-          python -m shiftguard.amendment8 run --part "$PART" --seed "$SEED"
-          cp -r "results/a8_${PART}_$SEED"/. /tmp/out/
+          RP="${{ inputs.review_price }}"
+          if [ -z "$RP" ]; then
+            python -m shiftguard.amendment8 run --part "$PART" --seed "$SEED"
+            cp -r "results/a8_${PART}_$SEED"/. /tmp/out/
+          else
+            python -m shiftguard.amendment8 run --part "$PART" --seed "$SEED" --review-price "$RP" \
+              --policies static static_chow sg_review sg_chow drift_only_chow
+            cp -r "results/a8s_${PART}_$SEED"/. /tmp/out/
+          fi
       - name: Publish aggregates to the amendment8-results branch
         env:
           ITEM: ${{ matrix.item }}
         run: |
           DEST="$(echo "$ITEM" | tr ':' '/')"
+          if [ -n "${{ inputs.review_price }}" ]; then DEST="sensitivity_review_${{ inputs.review_price }}/$DEST"; fi
           printf '{"commit": "%s", "run_id": "%s", "item": "%s", "detector": "ks_or_nn"}\n' \
             "$GITHUB_SHA" "$GITHUB_RUN_ID" "$ITEM" > /tmp/out/provenance.json
           git config user.name "ShiftGuard-FM"

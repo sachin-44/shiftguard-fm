@@ -128,3 +128,14 @@ pre-change share reported beside it). Results are reported whichever way they go
 As in Amendments 5–7: no images, file lists or features from Real-IAD or M2AD are committed or
 published; jobs publish aggregates only (per-run counts and costs, trigger shares, hashes and
 provenance) to the `amendment8-results` branch. Everything runs on GitHub's free CPU runners.
+
+## Note added 18 Dec 2026, about 22:05 IST, while the declared runs were in progress (exploratory)
+
+The first finished jobs showed that on the hardest real data (M2AD) the rule sends almost every
+item to a person, because at the declared prices a review (0.1) is far cheaper than a wrong
+decision (1) and the frozen head is often wrong there. Whether the saving survives a dearer review
+is therefore the obvious question, so one **exploratory** sensitivity run was added after seeing
+those jobs: the same seeds with a review priced at 0.3 (so c = 0.3), for VisA with DINOv2, MVTec
+AD 2, Real-IAD and M2AD camera, and five policies (`static`, `static_chow`, `sg_review`, `sg_chow`,
+`drift_only_chow`). It is not part of families E, F or G and is labelled exploratory wherever it
+is reported. Nothing in the declared analysis changes.
