@@ -199,6 +199,22 @@ external:
     dir: data/external/realiad
     reference_conditions: [C1, C2, C3] # camera positions before the change
     seeds: [900, 901, 902, 903, 904, 905, 906, 907, 908, 909]   # never used before
+  # Amendment 7 (docs/AMENDMENT_7.md): M2AD, 12 camera views x 10 illuminations, never seen before.
+  # Apache-2.0 (dataset card); read straight from Hugging Face, nothing from it is published here.
+  m2ad:
+    repo_id: ChengYuQi99/M2AD
+    revision: null                     # pinned in the data note after the inspection
+    annotations: jsons.zip
+    categories: all                    # every category in the release, none picked by us
+    dir: data/external/m2ad
+  m2ad_view:                           # camera change: views 1-6 before, 7-12 after
+    dir: data/external/m2ad_view
+    reference_conditions: [ref]
+    seeds: [1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109]   # never used before
+  m2ad_light:                          # lighting change: illuminations 1-5 before, 6-10 after
+    dir: data/external/m2ad_light
+    reference_conditions: [ref]
+    seeds: [1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109]   # never used before
   # external evaluation seeds, declared in docs/AMENDMENT_1.md before any external run
   seeds: [500, 501, 502, 503, 504, 505, 506, 507, 508, 509]
 
@@ -253,3 +269,10 @@ ksdd2:
 amendment6:
   detector: ks_or_nn
   seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]   # never used before, all four datasets
+
+# Amendment 7 (docs/AMENDMENT_7.md), declared 18 Dec 2026 before any M2AD image was read: the frozen
+# Amendment 6 check and controller on real camera and lighting changes they never saw.
+amendment7:
+  detector: ks_or_nn
+  worlds: [m2ad_view, m2ad_light]
+  seeds: [1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109]   # never used before
