@@ -1,0 +1,15 @@
+{
+  "images": 11880,
+  "categories": [
+    "Holder"
+  ],
+  "ms_per_image": 92.15673541910775,
+  "feature_shape": [
+    11880,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "703fc99f00cb4db3f40cb216c1374f98033503ce255523b21f9096f098b7ba9d",
+    "dinov2_vits14.npz": "6676d82d42fd60e11773d4d08a91cfc647c41480d89cdf6d81146697b444f18b"
+  }
+}
