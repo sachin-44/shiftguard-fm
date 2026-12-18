@@ -1,0 +1,955 @@
+{
+  "repo_id": "ChengYuQi99/M2AD",
+  "sha": "05abc5d03167354a7ef98541236b5c0bd00abadf",
+  "gated": false,
+  "private": false,
+  "license": "apache-2.0",
+  "files": {
+    ".gitattributes": 2520,
+    "Bird.zip": 15506344175,
+    "Car.zip": 16318099753,
+    "Cube.zip": 17628365529,
+    "Dice.zip": 16681648758,
+    "Doll.zip": 16835932455,
+    "Holder.zip": 17471748248,
+    "Motor.zip": 14955220087,
+    "README.md": 1768,
+    "Ring.zip": 16564602406,
+    "Teapot.zip": 15758841927,
+    "Tube.zip": 16709077850,
+    "jsons.zip": 1100022
+  },
+  "annotations_sha256": "bbeaa75c231c981e443c818859a701fcc0daf1769065abd91631f7e676725980",
+  "annotation_members": 1,
+  "annotation_patterns": {
+    "meta_unsupervised.json": {
+      "count": 1,
+      "numbers": {}
+    }
+  },
+  "json_files": 1,
+  "first_json": "meta_unsupervised.json",
+  "first_json_shape": {
+    "train": {
+      "Bird": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Bird/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Bird",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Car": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Car/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Car",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Cube": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Cube/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Cube",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Dice": {
+        "list_len": 3480,
+        "first": {
+          "img_path": "str:Dice/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Dice",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Doll": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Doll/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Doll",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Holder": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Holder/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Holder",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Motor": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Motor/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Motor",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Ring": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Ring/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Ring",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Teapot": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Teapot/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Teapot",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Tube": {
+        "list_len": 3600,
+        "first": {
+          "img_path": "str:Tube/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Tube",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      }
+    },
+    "test": {
+      "Bird": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Bird/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Bird",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Car": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Car/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Car",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Cube": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Cube/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Cube",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Dice": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Dice/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Dice",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Doll": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Doll/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Doll",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Holder": {
+        "list_len": 8280,
+        "first": {
+          "img_path": "str:Holder/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Holder",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Motor": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Motor/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Motor",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Ring": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Ring/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Ring",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Teapot": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Teapot/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Teapot",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      },
+      "Tube": {
+        "list_len": 8400,
+        "first": {
+          "img_path": "str:Tube/Good/#/A#_I#.png",
+          "view": "str:#",
+          "illumination": "str:#",
+          "object_name": "str:#",
+          "object_anomaly": "int",
+          "image_anomaly": "int",
+          "cls_name": "str:Tube",
+          "mask_path": "str:",
+          "seg_path": "str:",
+          "detectable": "str:"
+        }
+      }
+    }
+  },
+  "json_key_counts": {
+    "img_path": 119760,
+    "view": 119760,
+    "illumination": 119760,
+    "object_name": 119760,
+    "object_anomaly": 119760,
+    "image_anomaly": 119760,
+    "cls_name": 119760,
+    "mask_path": 119760,
+    "seg_path": 119760,
+    "detectable": 119760,
+    "Bird": 2,
+    "Car": 2,
+    "Cube": 2,
+    "Dice": 2,
+    "Doll": 2,
+    "Holder": 2,
+    "Motor": 2,
+    "Ring": 2,
+    "Teapot": 2,
+    "Tube": 2,
+    "train": 1,
+    "test": 1
+  },
+  "json_string_value_patterns": {
+    "view=#": 119760,
+    "illumination=#": 119760,
+    "mask_path=": 68960,
+    "seg_path=": 68960,
+    "detectable=": 68960,
+    "object_name=#": 59880,
+    "object_name=damage_#_#": 17880,
+    "object_name=hole_#_#": 14400,
+    "object_name=scratch_#_#": 13200,
+    "cls_name=Bird": 12000,
+    "cls_name=Car": 12000,
+    "cls_name=Cube": 12000,
+    "cls_name=Doll": 12000,
+    "cls_name=Motor": 12000,
+    "cls_name=Ring": 12000,
+    "cls_name=Teapot": 12000,
+    "cls_name=Tube": 12000,
+    "cls_name=Dice": 11880,
+    "cls_name=Holder": 11880,
+    "img_path=Bird/Good/#/A#_I#.png": 6000,
+    "img_path=Car/Good/#/A#_I#.png": 6000,
+    "img_path=Cube/Good/#/A#_I#.png": 6000,
+    "img_path=Doll/Good/#/A#_I#.png": 6000,
+    "img_path=Holder/Good/#/A#_I#.png": 6000,
+    "img_path=Motor/Good/#/A#_I#.png": 6000,
+    "img_path=Ring/Good/#/A#_I#.png": 6000,
+    "img_path=Teapot/Good/#/A#_I#.png": 6000,
+    "img_path=Tube/Good/#/A#_I#.png": 6000,
+    "img_path=Dice/Good/#/A#_I#.png": 5880,
+    "object_name=damage_#_hole_#_scratch_#_#": 4800,
+    "img_path=Doll/NG/abrasion_#_#/A#_I#.png": 2400,
+    "object_name=abrasion_#_#": 2400,
+    "img_path=Doll/NG/damage_#_#/A#_I#.png": 2400,
+    "img_path=Holder/NG/scratch_#_#/A#_I#.png": 2400,
+    "img_path=Motor/NG/damage_#_#/A#_I#.png": 2400,
+    "mask_path=Motor/GT/damage_#_#/A#_mask.png": 2400,
+    "seg_path=Motor/GT/damage_#_#/A#_seg.png": 2400,
+    "img_path=Ring/NG/scratch_#_#/A#_I#.png": 2400,
+    "img_path=Ring/NG/hole_#_#/A#_I#.png": 2400,
+    "img_path=Teapot/NG/hole_#_#/A#_I#.png": 2400
+  },
+  "categories": [
+    "Bird",
+    "Car",
+    "Cube",
+    "Dice",
+    "Doll",
+    "Holder",
+    "Motor",
+    "Ring",
+    "Teapot",
+    "Tube"
+  ],
+  "archive_category": "Bird",
+  "archive_members": 12910,
+  "archive_images": 12910,
+  "archive_other_members": {},
+  "archive_image_patterns": {
+    "Bird/Good/#/A#_I#.png": {
+      "count": 6000,
+      "numbers": {
+        "0": "50 distinct values",
+        "1": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ],
+        "2": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10"
+        ]
+      }
+    },
+    "Bird/NG/hole_#_#/A#_I#.png": {
+      "count": 1680,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "004",
+          "005",
+          "006",
+          "007",
+          "015",
+          "016",
+          "017",
+          "025",
+          "026",
+          "027",
+          "028",
+          "037",
+          "038",
+          "039"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ],
+        "3": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10"
+        ]
+      }
+    },
+    "Bird/NG/scratch_#_#/A#_I#.png": {
+      "count": 1680,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "000",
+          "001",
+          "002",
+          "003",
+          "012",
+          "013",
+          "014",
+          "029",
+          "030",
+          "031",
+          "032",
+          "040",
+          "041",
+          "042"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ],
+        "3": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10"
+        ]
+      }
+    },
+    "Bird/NG/damage_#_#/A#_I#.png": {
+      "count": 1680,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "008",
+          "009",
+          "010",
+          "011",
+          "018",
+          "019",
+          "020",
+          "033",
+          "034",
+          "035",
+          "036",
+          "043",
+          "044",
+          "045"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ],
+        "3": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10"
+        ]
+      }
+    },
+    "Bird/NG/damage_#_hole_#_scratch_#_#/A#_I#.png": {
+      "count": 960,
+      "numbers": {
+        "0": [
+          "1",
+          "2"
+        ],
+        "1": [
+          "1",
+          "2",
+          "5"
+        ],
+        "2": [
+          "1",
+          "2"
+        ],
+        "3": [
+          "021",
+          "022",
+          "023",
+          "024",
+          "046",
+          "047",
+          "048",
+          "049"
+        ],
+        "4": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ],
+        "5": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10"
+        ]
+      }
+    },
+    "Bird/GT/scratch_#_#/A#_mask.png": {
+      "count": 130,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "000",
+          "001",
+          "002",
+          "003",
+          "012",
+          "013",
+          "014",
+          "029",
+          "030",
+          "031",
+          "032",
+          "040",
+          "041",
+          "042"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ]
+      }
+    },
+    "Bird/GT/scratch_#_#/A#_seg.png": {
+      "count": 130,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "000",
+          "001",
+          "002",
+          "003",
+          "012",
+          "013",
+          "014",
+          "029",
+          "030",
+          "031",
+          "032",
+          "040",
+          "041",
+          "042"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ]
+      }
+    },
+    "Bird/GT/damage_#_#/A#_mask.png": {
+      "count": 125,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "008",
+          "009",
+          "010",
+          "011",
+          "018",
+          "019",
+          "020",
+          "033",
+          "034",
+          "035",
+          "036",
+          "043",
+          "044",
+          "045"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ]
+      }
+    },
+    "Bird/GT/damage_#_#/A#_seg.png": {
+      "count": 125,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "008",
+          "009",
+          "010",
+          "011",
+          "018",
+          "019",
+          "020",
+          "033",
+          "034",
+          "035",
+          "036",
+          "043",
+          "044",
+          "045"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ]
+      }
+    },
+    "Bird/GT/hole_#_#/A#_mask.png": {
+      "count": 109,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "004",
+          "005",
+          "006",
+          "007",
+          "015",
+          "016",
+          "017",
+          "025",
+          "026",
+          "027",
+          "028",
+          "037",
+          "038",
+          "039"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ]
+      }
+    },
+    "Bird/GT/hole_#_#/A#_seg.png": {
+      "count": 109,
+      "numbers": {
+        "0": [
+          "1",
+          "2",
+          "3"
+        ],
+        "1": [
+          "004",
+          "005",
+          "006",
+          "007",
+          "015",
+          "016",
+          "017",
+          "025",
+          "026",
+          "027",
+          "028",
+          "037",
+          "038",
+          "039"
+        ],
+        "2": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ]
+      }
+    },
+    "Bird/GT/damage_#_hole_#_scratch_#_#/A#_mask.png": {
+      "count": 91,
+      "numbers": {
+        "0": [
+          "1",
+          "2"
+        ],
+        "1": [
+          "1",
+          "2",
+          "5"
+        ],
+        "2": [
+          "1",
+          "2"
+        ],
+        "3": [
+          "021",
+          "022",
+          "023",
+          "024",
+          "046",
+          "047",
+          "048",
+          "049"
+        ],
+        "4": [
+          "000",
+          "030",
+          "060",
+          "090",
+          "120",
+          "150",
+          "180",
+          "210",
+          "240",
+          "270",
+          "300",
+          "330"
+        ]
+      }
+    }
+  },
+  "archive_dirs_depth": {
+    "3": 12910
+  },
+  "image_size": [
+    1024,
+    1024
+  ],
+  "image_mode": "RGB",
+  "image_format": "PNG"
+}
