@@ -191,3 +191,47 @@ def artifact_parity(candidate, artifact, X_golden, min_agreement: float) -> dict
     b = artifact.proba(X_golden) >= artifact.threshold
     agreement = float(np.mean(a == b))
     return {"passed": agreement >= min_agreement, "agreement": agreement}
+
+
+def cost_per_item(model, X_inputs, X_lab, y_lab, costs: dict) -> float:
+    """Amendment 9: estimated operational cost per image of `model` under the declared costs.
+
+    Review share: from the model's own decisions on recent unlabelled inputs (no labels needed).
+    Wrong automatic decisions: on randomly chosen verified images (an unbiased sample of the
+    stream), counted when the model decides the image automatically and gets it wrong.
+    The model must carry the cost-aware review rule (review_cost_ratio) it would serve with."""
+    review = float((model.decide(model.proba(X_inputs)) == "review").mean()) if len(X_inputs) else 0.0
+    if len(y_lab) == 0:
+        return float("nan")
+    d = model.decide(model.proba(X_lab))
+    wrong = (d != "review") & ((d == "defect") != np.asarray(y_lab).astype(bool))
+    return costs["reviewed_item"] * review + costs["decision_error"] * float(wrong.mean())
+
+
+def cost_gate(
+    champion,
+    candidate,
+    golden: tuple,
+    holdout: tuple,
+    X_recent,
+    noise: float,
+    cfg: dict,
+    costs: dict,
+    min_cost_gain: float,
+) -> dict:
+    """Amendment 9: the promotion gate with the balanced-accuracy gain check replaced by a COST
+    check. The golden check and the label-noise check are unchanged (gate above). The candidate
+    must lower the estimated cost per image (cost_per_item: its reviews on the recent inputs plus
+    its wrong automatic decisions on held-out random verified images) by at least min_cost_gain."""
+    base = gate(champion, candidate, golden, holdout, noise, cfg)
+    Xh, yh = holdout
+    v = base["values"]
+    v["cost_champion"] = cost_per_item(champion, X_recent, Xh, yh, costs)
+    v["cost_candidate"] = cost_per_item(candidate, X_recent, Xh, yh, costs)
+    enough = v["holdout_defects"] >= cfg.get("min_holdout_defects", 1) and v["holdout_defects"] < len(yh)
+    checks = {
+        "golden_ok": base["checks"]["golden_ok"],
+        "cost_ok": bool(enough and v["cost_champion"] - v["cost_candidate"] >= min_cost_gain),
+        "feedback_ok": base["checks"]["feedback_ok"],
+    }
+    return {"passed": all(checks.values()), "checks": checks, "values": v}

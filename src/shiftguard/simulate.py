@@ -109,8 +109,25 @@ COST_AWARE = {
     "ddm_gate_chow": "ddm_gate",
     "sg_chow": "sg_review",
 }
+# Amendment 9 (docs/AMENDMENT_9.md): policies that LEARN FROM THE REVIEWS the cost-aware rule asks
+# for. Every reviewed image comes back with the reviewer's label (no extra price: the review is
+# already paid), the cost-aware rule (Chow) stays on, and a candidate is promoted only if its
+# estimated cost per image beats the deployed model's (cost gate, controller.cost_gate). Opt-in by
+# name, so earlier stages run exactly as before.
+LEARNING = {
+    "sg_learn": "sg_learn",  # decision table + cost trigger R7 + cost gate + rollback
+    "drift_gate_learn": "drift_gate",  # retrain on every drift alarm, through the cost gate
+    "periodic_learn": "periodic",  # retrain every K batches, through the cost gate
+}
 POLICIES = BASELINES + ["shiftguard", "sg_budget", "sg_patience", "sg_review"] + ABLATIONS
-TABLE_POLICIES = {"shiftguard", "sg_budget", "sg_patience", "sg_review", *ABLATIONS}  # decide with the decision table
+TABLE_POLICIES = {
+    "shiftguard",
+    "sg_budget",
+    "sg_patience",
+    "sg_review",
+    "sg_learn",
+    *ABLATIONS,
+}  # decide with the decision table
 MATCHED = {"drift_only_m", "drift_gate_m", "periodic_m", "shadow_m"}  # label rate matched to shiftguard
 COUNT_KEYS = [
     "retrains",
@@ -332,9 +349,11 @@ def run_policy(
     label-budget-matched baselines pass a higher rate). periodic_every: K for `periodic`."""
     emit = on_event or (lambda *a: None)
     name = policy
-    chow = policy in COST_AWARE  # Amendment 8: the same policy with cost-aware abstention
-    policy = COST_AWARE.get(policy, policy)
+    chow = policy in COST_AWARE or policy in LEARNING  # Amendment 8: cost-aware abstention
+    learn = policy in LEARNING  # Amendment 9: reviewed images become labels; cost gate
+    policy = LEARNING.get(policy, COST_AWARE.get(policy, policy))
     p = world.p
+    a9 = p.get("amendment9", {})
     cfg, ccfg = p["stream"], p["controller"]
     costs, bcfg = p["costs"], p["budget_rule"]
     kind = base_policy(policy)
@@ -348,6 +367,9 @@ def run_policy(
     if chow:
         champ.review_cost_ratio = review_ratio
     margin0 = champ.margin
+    c_ref = None  # Amendment 9 (sg_learn): the cost per image the deployed model is expected to run at
+    if learn:
+        c_ref = C.cost_per_item(champ, world.golden[0], *world.golden, costs)
     previous = None  # last approved champion, for rollback
     promoted_at, last_retrain, version = None, -(10**9), 1
     label_boost_until = -1
@@ -358,6 +380,7 @@ def run_policy(
     fault_injected, fault_start, recovery = False, None, None
     is_failed_update = scenario in ("failed_update", "real_lighting_failed_update")
     labelled: list[tuple[int, int, int]] = []  # (batch, item, feedback label)
+    reviewed_labels: list[tuple[int, int, int]] = []  # Amendment 9: labels that came with a review
     log, counts = [], dict.fromkeys(COUNT_KEYS, 0)
     auto_err = rev = n = tp_auto = defects = defects_rev = fp_auto = normals = 0
     base_rev = max(champ.baseline.get("review_rate", 0.1), 0.02)
@@ -377,6 +400,16 @@ def run_policy(
         w = np.r_[np.ones(n_train), np.full(len(y) - n_train, 3.0)]
         return fit_head(X, y, p["model"]["pca_components"], p["model"]["C"], seed, sample_weight=w)
 
+    # Amendment 9 (learning policies only): the label check measures EXCESS disagreement, i.e. the
+    # cross-validated disagreement of the feedback minus the same measure on trusted labelled images
+    # (the clean calibration split), so a task that is simply hard is not mistaken for a bad QA feed.
+    # Every other policy keeps base_noise = 0 (unchanged).
+    base_noise = 0.0
+    if learn:
+        Xc0, yc0 = world.calibration
+        base_noise = C.feedback_noise(world.F["clean"][tr], world.y[tr], Xc0, yc0, noise_fit, seed=seed)
+        base_noise = float(base_noise) if np.isfinite(base_noise) else 0.0
+
     def recent_noise(arrived, t):
         rw = [(bt, i, lab) for bt, i, lab in arrived if bt > t - cfg["label_delay"] - ccfg["perf_window"]]
         if not rw:
@@ -384,7 +417,7 @@ def run_policy(
         Xn = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in rw])
         yn = np.array([lab for *_, lab in rw])
         gn = np.array([i % n_img for _, i, _ in rw])
-        return C.feedback_noise(world.F["clean"][tr], world.y[tr], Xn, yn, noise_fit, seed=seed, groups=gn)
+        return C.feedback_noise(world.F["clean"][tr], world.y[tr], Xn, yn, noise_fit, seed=seed, groups=gn) - base_noise
 
     def train_candidate(arrived, t, with_holdout: bool):
         """Amendment 1 recipe: 20% of the recent verified IMAGES calibrate the candidate together
@@ -406,6 +439,13 @@ def run_policy(
         Xtr = np.concatenate([world.F["clean"][tr], Xf[train_rows]])
         ytr = np.concatenate([world.y[tr], yf[train_rows]])
         w = np.concatenate([np.ones(len(tr)), np.full(train_rows.sum(), 3.0)])
+        if learn and arrived_rev:  # Amendment 9: reviewed images fit the head (never calibrate or gate)
+            held = set(items_f[in_cal | in_hold].tolist())
+            rv = [(bt, i, lab) for bt, i, lab in arrived_rev[-400:] if i % n_img not in held]
+            if rv:
+                Xtr = np.concatenate([Xtr, np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in rv])])
+                ytr = np.concatenate([ytr, np.array([lab for *_, lab in rv])])
+                w = np.concatenate([w, np.full(len(rv), 3.0)])
         Xc, yc = world.calibration
         cand = calibrated_deployable(
             Xtr,
@@ -445,12 +485,21 @@ def run_policy(
             post_change_oracle.append(cur_oracle)
 
         # verified labels: a share of each batch, arriving label_delay batches later
-        boosted = t <= label_boost_until and policy not in ("sg_no_investigate", "sg_review")
+        boosted = t <= label_boost_until and policy not in ("sg_no_investigate", "sg_review", "sg_learn")
         rate = 1.0 if boosted else base_label_rate
         for j in np.nonzero(b["label_coin"] < rate)[0]:
             labelled.append((t, int(b["items"][j]), int(b["y_feedback"][j])))
             counts["verified_labels"] += 1  # human QA cost: INVESTIGATE buys extra labels
+        if learn:
+            # Amendment 9: a reviewed image comes back with the reviewer's label (the same QA feed,
+            # so it is flipped in the contaminated streams too), after the same delay. It is only
+            # ever used to FIT a candidate: every check, calibration and gate uses the random
+            # verified labels, because reviewed images are the hard ones (a biased sample).
+            for j in np.nonzero((dec == "review") & (b["label_coin"] >= rate))[0]:
+                reviewed_labels.append((t, int(b["items"][j]), int(b["y_feedback"][j])))
+            counts["review_labels"] = len(reviewed_labels)
         arrived = [(bt, i, lab) for bt, i, lab in labelled if bt <= t - cfg["label_delay"]]
+        arrived_rev = [(bt, i, lab) for bt, i, lab in reviewed_labels if bt <= t - cfg["label_delay"]]
         ddm_drift = False
         if kind in ("ddm", "ddm_gate"):
             # DDM (Gama et al. 2004): error rate p and s = sqrt(p(1-p)/n) of the deployed model on
@@ -512,7 +561,10 @@ def run_policy(
             quiet_since = True  # the drift signal went quiet: a later alarm is a new episode
         if s.perf_degraded and not in_cooldown and checks_labels:
             # Are the labels that triggered the alarm themselves trustworthy? (recent window only)
-            s.label_noise = C.feedback_noise(world.F["clean"][tr], world.y[tr], Xw, yw, noise_fit, seed=seed, groups=gw)
+            s.label_noise = (
+                C.feedback_noise(world.F["clean"][tr], world.y[tr], Xw, yw, noise_fit, seed=seed, groups=gw)
+                - base_noise
+            )
             s.label_noise_high = C.noise_too_high(s.label_noise, ccfg["gate"]["max_feedback_noise"])
         if promoted_at is not None and previous is not None and has_rollback:
             since = [(bt, i, lab) for bt, i, lab in arrived if bt >= promoted_at]
@@ -552,6 +604,15 @@ def run_policy(
                 if delta * bcfg["horizon_items"] * costs["decision_error"] < costs["verified_label"] * extra:
                     rule, action = "R5b", C.CONTINUE
                     counts["voi_skips"] += 1
+            if policy == "sg_learn" and action in (C.CONTINUE, C.INVESTIGATE) and not in_cooldown and window:
+                # Amendment 9, rule R7 (cost trigger): retrain when the deployed model now runs so
+                # far above its expected cost per image that the excess, over the payback horizon
+                # already declared for the budget rule, would pay for a retrain.
+                if len(yw) >= ccfg["min_labels"]:
+                    live = C.cost_per_item(champ, Xr, Xw, yw, costs)
+                    if (live - c_ref) * bcfg["horizon_items"] > costs["unnecessary_retrain"]:
+                        rule, action = "R7", C.RETRAIN
+                        counts["cost_triggers"] = counts.get("cost_triggers", 0) + 1
             if policy == "sg_patience" and action == C.INVESTIGATE:
                 # Amendment 2: one investigation per drift episode, re-opened at most every
                 # `reinvestigate_after` batches while the same episode lasts
@@ -629,7 +690,18 @@ def run_policy(
             if gated:
                 if s.label_noise is None:  # label check not run by the table: the gate estimates it
                     s.label_noise = recent_noise(arrived, t)
-                gate_info = C.gate(champ, cand, golden, holdout, s.label_noise, ccfg["gate"])
+                if learn:  # Amendment 9: the candidate is judged with the rule it would serve with
+                    cand.review_cost_ratio = review_ratio
+                    gate_info = C.cost_gate(
+                        champ, cand, golden, holdout, Xr, s.label_noise, ccfg["gate"], costs, a9["min_cost_gain"]
+                    )
+                    if policy == "sg_learn":  # the new reference level: what the deployed model now runs at
+                        v = gate_info["values"]
+                        c_ref = v["cost_candidate"] if gate_info["passed"] else v["cost_champion"]
+                        if not np.isfinite(c_ref):
+                            c_ref = C.cost_per_item(champ, world.golden[0], *world.golden, costs)
+                else:
+                    gate_info = C.gate(champ, cand, golden, holdout, s.label_noise, ccfg["gate"])
             if not gated or gate_info["passed"]:
                 deployed = cand
                 if is_failed_update and not fault_injected:

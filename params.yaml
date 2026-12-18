@@ -289,3 +289,11 @@ amendment8:
   gradual_batches: 8       # mirrors simulate.GRADUAL_BATCHES: share of shifted images reaches 1 after 8 batches
   partial_share: 0.3       # mirrors simulate.PARTIAL_SHARE
   parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
+
+amendment9:
+  # docs/AMENDMENT_9.md: learning from the reviews (policies sg_learn, drift_gate_learn,
+  # periodic_learn in src/shiftguard/simulate.py). Chosen on the tuning seeds 100-102 only.
+  min_cost_gain: 0.0       # cost gate: the candidate's estimated cost per image may not be higher than the deployed model's
+  seeds: [1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309]   # never used before, every part
+  parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
+  strong_shifts: [heavy_blur, jpeg, lens_dirt]   # Family I(a): the strong held-out shifts (transform worlds)
