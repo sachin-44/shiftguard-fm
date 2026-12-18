@@ -1,0 +1,15 @@
+{
+  "images": 12000,
+  "categories": [
+    "Teapot"
+  ],
+  "ms_per_image": 81.849941086,
+  "feature_shape": [
+    12000,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "b999d34c02bd957635be4224c63626c0b4db59b720be5d5d8d99b4cdc577696a",
+    "dinov2_vits14.npz": "3aeaaa5cfaca0b6021b2b52101c5725f0aa0ffa7d518d755a80f29b470c5561e"
+  }
+}
