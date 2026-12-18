@@ -83,7 +83,8 @@ def main() -> None:
     man, images, skipped = build(root, p["data"]["image_size"])
     pairs, _ = near_duplicates(images, max_mae=2.0)
     groups = duplicate_groups(len(man), pairs)
-    seeds = k["seeds"] + k.get("amendment6_seeds", [])  # Amendment 6 adds fresh seeds (columns)
+    # Amendments 6 and 8 add fresh seeds (columns; each seed's column is drawn independently)
+    seeds = k["seeds"] + k.get("amendment6_seeds", []) + p.get("amendment8", {}).get("seeds", [])
     splits = make_splits(man, p["data"]["fractions"], seeds, groups)
     proc = path(k["processed_dir"], "x").parent
     np.save(proc / "images.npy", images)

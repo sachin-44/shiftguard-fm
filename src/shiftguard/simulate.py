@@ -63,7 +63,16 @@ NEW_FAMILY_SCENARIOS = ["camera_shift", "jpeg", "lens_dirt"]
 SCENARIOS = TUNING_SCENARIOS + ["heavy_blur"] + NEW_FAMILY_SCENARIOS  # the confirmatory suite
 TUNE_ONLY_SCENARIOS = ["noise"]  # Amendment 1: strong shift used only for tuning
 EXTERNAL_SCENARIOS = ["ext_stable", "real_lighting", "real_lighting_contaminated", "real_lighting_failed_update"]
-_ALL = SCENARIOS + TUNE_ONLY_SCENARIOS + EXTERNAL_SCENARIOS
+# Amendment 8 (docs/AMENDMENT_8.md): changes that come in SLOWLY or touch only PART of the line.
+# gradual_*: the share of shifted images grows from 1/8 at the change to all of them 8 batches later;
+# partial_*: a fixed 30% of the images is shifted from the change on. Transform worlds (VisA,
+# KSDD2) shift a fixed per-image subset; external worlds (real photographs) draw each slot from the
+# shifted pool with that probability.
+GRADUAL_BATCHES, PARTIAL_SHARE = 8, 0.3
+A8_SHIFTS = ["blur", "lighting", "camera_shift"]
+A8_SCENARIOS = [f"{k}_{v}" for k in ("gradual", "partial") for v in A8_SHIFTS]
+A8_EXTERNAL_SCENARIOS = ["ext_gradual", "ext_partial"]
+_ALL = SCENARIOS + TUNE_ONLY_SCENARIOS + EXTERNAL_SCENARIOS + A8_SCENARIOS + A8_EXTERNAL_SCENARIOS
 SCENARIO_INDEX = {name: i for i, name in enumerate(_ALL)}  # seeds the stream draw (unchanged for the first ten)
 
 BASELINES = [
@@ -90,6 +99,16 @@ ABLATIONS = [
     "sg_no_artifact_check",  # Amendment 1: without the packaged-artifact parity check
     "sg_no_prevalence_rule",  # Amendment 2 (exploratory): without rule R4
 ]
+# Amendment 8: cost-aware abstention added to an existing policy (name -> policy it extends).
+# Not in POLICIES, so earlier stages run exactly as before; Amendment 8 passes them explicitly.
+COST_AWARE = {
+    "static_chow": "static",
+    "unc_review_chow": "unc_review",
+    "drift_only_chow": "drift_only",
+    "drift_gate_chow": "drift_gate",
+    "ddm_gate_chow": "ddm_gate",
+    "sg_chow": "sg_review",
+}
 POLICIES = BASELINES + ["shiftguard", "sg_budget", "sg_patience", "sg_review"] + ABLATIONS
 TABLE_POLICIES = {"shiftguard", "sg_budget", "sg_patience", "sg_review", *ABLATIONS}  # decide with the decision table
 MATCHED = {"drift_only_m", "drift_gate_m", "periodic_m", "shadow_m"}  # label rate matched to shiftguard
@@ -145,7 +164,7 @@ class World:
 
     def oracle(self, key: str) -> tuple:
         fk, rows = self.oracle_rows.get(key, (key, self.idx["test"]))
-        return self.F[fk][rows], self.y[rows]
+        return self.F[fk][rows], self.y[rows % len(self.y)]  # Amendment 8: row N + i is image i, shifted
 
 
 def scenario_plan(name: str, t: int, cfg: dict) -> dict:
@@ -161,13 +180,53 @@ def scenario_plan(name: str, t: int, cfg: dict) -> dict:
         pool = "shifted" if (after and name != "ext_stable") else "regular"
         oracle = pool
     rate = cfg["high_defect_rate"] if (after and name == "prevalence") else cfg["base_defect_rate"]
+    share = 0.0
+    if name in A8_SCENARIOS or name in A8_EXTERNAL_SCENARIOS:  # Amendment 8: slow or partial change
+        if after:
+            ramp = min(1.0, (t - cfg["change_at"] + 1) / GRADUAL_BATCHES)
+            share = ramp if name.startswith(("gradual", "ext_gradual")) else PARTIAL_SHARE
+        if name in A8_EXTERNAL_SCENARIOS:
+            pool = oracle = "regular"
+        if share > 0:
+            if name in A8_EXTERNAL_SCENARIOS:
+                pool, oracle = "mix", f"mixext_{share:.4f}"
+            else:
+                v = name.split("_", 1)[1]
+                variant, oracle = f"cat_{v}", f"mix_{v}_{share:.4f}"
     return {
         "variant": variant,
         "oracle": oracle or variant,
         "pool": pool,
         "rate": rate,
         "contaminate": after and name in ("contaminated", "real_lighting_contaminated"),
+        "share": share,
     }
+
+
+def _image_coin(world: World, seed: int) -> np.ndarray:
+    """Amendment 8: one fixed uniform number per image and seed; an image belongs to the shifted
+    share s when its number is below s (so a partial change always hits the same images)."""
+    return np.random.default_rng([808, seed]).random(len(world.y))
+
+
+def _register_mixture(world: World, plan: dict, seed: int) -> None:
+    """Amendment 8: features and oracle rows for a batch that mixes shifted and unshifted images.
+    Transform worlds stack [clean; shifted] under the key cat_<variant> (shifted image i is row
+    N + i); the oracle scores the TEST split with the same per-image share. External worlds score
+    regular test photographs plus a share s of the shifted ones."""
+    if plan["oracle"] in world.oracle_rows:
+        return
+    u, n_img, s = _image_coin(world, seed), len(world.y), plan["share"]
+    if plan["pool"] == "mix":
+        reg, shf = world.oracle_rows["regular"][1], world.oracle_rows["shifted"][1]
+        rows = np.sort(np.concatenate([reg[u[reg] >= s], shf[u[shf] < s]]))
+        world.oracle_rows[plan["oracle"]] = ("clean", rows)
+        return
+    key, v = plan["variant"], plan["variant"][len("cat_") :]
+    if key not in world.F:
+        world.F[key] = np.concatenate([world.F["clean"], world.F[v]])
+    test = world.idx["test"]
+    world.oracle_rows[plan["oracle"]] = (key, np.where(u[test] < s, test + n_img, test))
 
 
 class _Cycler:
@@ -201,18 +260,30 @@ def make_stream(world: World, scenario: str, seed: int) -> list[dict]:
     for t in range(cfg["n_batches"]):
         plan = scenario_plan(scenario, t, cfg)
         n_def = int(rng.binomial(cfg["batch_size"], plan["rate"]))
-        items = np.array(
-            draw[(plan["pool"], 1)].take(n_def) + draw[(plan["pool"], 0)].take(cfg["batch_size"] - n_def), dtype=int
-        )
+        if plan["pool"] == "mix":  # Amendment 8, external worlds: each slot shifted with prob. share
+            mix = np.random.default_rng([809, seed, SCENARIO_INDEX[scenario], t])
+            labels = [1] * n_def + [0] * (cfg["batch_size"] - n_def)
+            picks = ["shifted" if mix.random() < plan["share"] else "regular" for _ in labels]
+            items = np.array([draw[(pl, lab)].take(1)[0] for pl, lab in zip(picks, labels, strict=True)], dtype=int)
+        else:
+            items = np.array(
+                draw[(plan["pool"], 1)].take(n_def) + draw[(plan["pool"], 0)].take(cfg["batch_size"] - n_def),
+                dtype=int,
+            )
+        if plan["share"] > 0:
+            _register_mixture(world, plan, seed)
+            if plan["pool"] != "mix":  # transform worlds: images in the shifted share read row N + i
+                items = np.where(_image_coin(world, seed)[items] < plan["share"], items + len(world.y), items)
         items = rng.permutation(items)
+        y_items = world.y[items % len(world.y)]
         flip = (rng.random(len(items)) < cfg["contamination"]) & plan["contaminate"]
         batches.append(
             {
                 **plan,
                 "items": items,
                 "label_coin": rng.random(len(items)),
-                "y_true": world.y[items],
-                "y_feedback": np.where(flip, 1 - world.y[items], world.y[items]),
+                "y_true": y_items,
+                "y_feedback": np.where(flip, 1 - y_items, y_items),
             }
         )
     return batches
@@ -260,6 +331,9 @@ def run_policy(
     label_rate: share of each batch that gets a verified label (default stream.label_rate; the
     label-budget-matched baselines pass a higher rate). periodic_every: K for `periodic`."""
     emit = on_event or (lambda *a: None)
+    name = policy
+    chow = policy in COST_AWARE  # Amendment 8: the same policy with cost-aware abstention
+    policy = COST_AWARE.get(policy, policy)
     p = world.p
     cfg, ccfg = p["stream"], p["controller"]
     costs, bcfg = p["costs"], p["budget_rule"]
@@ -270,6 +344,9 @@ def run_policy(
     champ = copy.copy(world.champion)
     if policy == "sg_no_abstain":
         champ.margin = 0.0
+    review_ratio = p["costs"]["reviewed_item"] / p["costs"]["decision_error"] if chow else None
+    if chow:
+        champ.review_cost_ratio = review_ratio
     margin0 = champ.margin
     previous = None  # last approved champion, for rollback
     promoted_at, last_retrain, version = None, -(10**9), 1
@@ -293,7 +370,8 @@ def run_policy(
     gated = kind not in ("drift_only", "sg_no_gate", "ddm")
     has_rollback = policy in TABLE_POLICIES and policy != "sg_no_rollback"
     checks_labels = policy in TABLE_POLICIES and policy != "sg_no_label_check"
-    distinct = len({int(i) for b in stream for i in b["items"]}) / sum(len(b["items"]) for b in stream)
+    n_img = len(world.y)  # Amendment 8 mixtures index shifted image i as row N + i: same image, same group
+    distinct = len({int(i) % n_img for b in stream for i in b["items"]}) / sum(len(b["items"]) for b in stream)
 
     def noise_fit(X, y):  # trusted training images weight 1, verified feedback weight 3 (as in retraining)
         w = np.r_[np.ones(n_train), np.full(len(y) - n_train, 3.0)]
@@ -305,7 +383,7 @@ def run_policy(
             return float("nan")
         Xn = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in rw])
         yn = np.array([lab for *_, lab in rw])
-        gn = np.array([i for _, i, _ in rw])
+        gn = np.array([i % n_img for _, i, _ in rw])
         return C.feedback_noise(world.F["clean"][tr], world.y[tr], Xn, yn, noise_fit, seed=seed, groups=gn)
 
     def train_candidate(arrived, t, with_holdout: bool):
@@ -317,7 +395,7 @@ def run_policy(
         fb = arrived[-400:]
         Xf = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in fb])
         yf = np.array([lab for *_, lab in fb])
-        items_f = np.array([i for _, i, _ in fb])
+        items_f = np.array([i % n_img for _, i, _ in fb])
         recent_fb = np.array([bt > t - cfg["label_delay"] - 2 * ccfg["perf_window"] for bt, *_ in fb])
         recent_items = np.unique(items_f[recent_fb])
         u = rng.random(len(recent_items))
@@ -414,7 +492,7 @@ def run_policy(
         if window:
             Xw = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in window])
             yw = np.array([lab for *_, lab in window])
-            gw = np.array([i for _, i, _ in window])  # image ids: the same image can recur in the stream
+            gw = np.array([i % n_img for _, i, _ in window])  # image ids: the same image can recur in the stream
             s.verified_defect_rate = float(yw.mean())
             if len(yw) >= ccfg["min_labels"] and yw.sum() >= ccfg["min_defects"] and yw.sum() < len(yw):
                 pw = champ.proba(Xw) >= champ.threshold
@@ -508,6 +586,8 @@ def run_policy(
             nonlocal previous, champ, promoted_at, version
             if oracle_ba(deployed, world, b["oracle"]) < cur_oracle - 0.02:
                 counts["harmful_updates"] += 1
+            if chow:
+                cand.review_cost_ratio = deployed.review_cost_ratio = review_ratio
             previous, champ, promoted_at = champ, deployed, t + 1
             version += 1
             counts["promotions"] += 1
@@ -613,7 +693,7 @@ def run_policy(
     out = {
         "seed": seed,
         "scenario": scenario,
-        "policy": policy,
+        "policy": name,
         "decision_errors": auto_err,
         "reviewed_items": rev,
         "system_recall": (tp_auto + defects_rev) / max(defects, 1),
@@ -690,7 +770,12 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
     y = man["label"].to_numpy()
     col = f"seed_{seed}"
     splits = pd.read_csv(proc / "splits.csv")
-    for extra in ("splits_amendment2.csv", "splits_amendment3.csv", "splits_amendment6.csv"):  # later seeds
+    for extra in (
+        "splits_amendment2.csv",
+        "splits_amendment3.csv",
+        "splits_amendment6.csv",
+        "splits_amendment8.csv",
+    ):  # later seeds
         if col not in splits and (proc / extra).exists():
             splits = pd.read_csv(proc / extra)
     split = splits[col].to_numpy()

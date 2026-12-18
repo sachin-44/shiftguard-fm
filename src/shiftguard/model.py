@@ -134,7 +134,14 @@ class DeployedModel:
 
     def decide(self, p: np.ndarray) -> np.ndarray:
         d = np.where(p >= self.threshold, "defect", "normal").astype(object)
-        d[np.abs(p - self.threshold) < self.margin] = "review"
+        band = np.abs(p - self.threshold) < self.margin
+        c = getattr(self, "review_cost_ratio", None)
+        if c is not None:
+            # Amendment 8, cost-aware abstention (Chow's rule): review an image whenever the
+            # probability that its automatic decision is wrong exceeds the price of a review
+            # relative to the price of a wrong decision. Off unless the attribute is set.
+            band |= np.where(p >= self.threshold, 1.0 - p, p) > c
+        d[band] = "review"
         return d
 
 

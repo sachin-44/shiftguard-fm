@@ -277,3 +277,15 @@ amendment7:
   detector: ks_or_nn
   worlds: [m2ad_view, m2ad_light]
   seeds: [1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109]   # never used before
+
+# Amendment 8 (docs/AMENDMENT_8.md), declared 18 Dec 2026 before any run on these seeds: the
+# cost-aware review rule (review an item when its error probability exceeds
+# costs.reviewed_item / costs.decision_error = 0.1, fixed by the declared costs, not tuned) and
+# changes that come slowly (gradual_*, ext_gradual) or touch part of the line (partial_*,
+# ext_partial). Everything else frozen as in Amendments 6 and 7.
+amendment8:
+  detector: ks_or_nn
+  seeds: [1200, 1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209]   # never used before, every part
+  gradual_batches: 8       # mirrors simulate.GRADUAL_BATCHES: share of shifted images reaches 1 after 8 batches
+  partial_share: 0.3       # mirrors simulate.PARTIAL_SHARE
+  parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
