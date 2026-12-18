@@ -139,3 +139,7 @@ those jobs: the same seeds with a review priced at 0.3 (so c = 0.3), for VisA wi
 AD 2, Real-IAD and M2AD camera, and five policies (`static`, `static_chow`, `sg_review`, `sg_chow`,
 `drift_only_chow`). It is not part of families E, F or G and is labelled exploratory wherever it
 is reported. Nothing in the declared analysis changes.
+
+Correction (added with the results): the note above was committed at 16:03 UTC on 18 Dec 2026
+(21:33 IST, commit 6c7c96d), not at about 22:05 IST as its heading says. The declared runs were
+started from commit 92604cd at 15:54 UTC; the sensitivity runs from 6c7c96d at 16:03 UTC.

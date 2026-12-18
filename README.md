@@ -28,7 +28,9 @@ the trigger after Amendment 5's monitor missed the camera change, chosen on VisA
 re-run on all four datasets, seeds 1000–1009); and Amendment 7
 ([`docs/AMENDMENT_7.md`](docs/AMENDMENT_7.md): the Amendment 6 check frozen and tested on M2AD's real
 camera and lighting changes, a dataset that played no part in designing it, declared before any
-M2AD image was read, seeds 1100–1109).
+M2AD image was read, seeds 1100–1109); and Amendment 8
+([`docs/AMENDMENT_8.md`](docs/AMENDMENT_8.md): slow and partial changes on every dataset and a
+cost-aware review rule, seeds 1200–1209 on eight dataset and backbone combinations).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -60,12 +62,21 @@ design: it flagged 94.4% of post-change checks after a camera change and 96.9% a
 change, with no false alarms before either (10/10 seeds each, Holm p = 0.002), and ShiftGuard again
 made 1.0 fewer harmful updates per seed than `drift_only` in both (10/10, Holm p = 0.016);
 `sg_review` cost 43.7 and 52.0 less than never retraining, again identical to widened review alone.
+Amendment 8 added slow and partial changes and Chow's reject rule (review an item when its chance
+of a wrong automatic decision exceeds the review price over the error price, 0.1): with it,
+ShiftGuard (`sg_chow`) cost 34.3% to 63.0% less than never retraining on all eight dataset and
+backbone combinations (10/10 seeds each, Holm p = 0.016), and under slow and partial changes it made
+fewer harmful updates than retraining on every alarm wherever that did harm (five of eight, Holm
+p ≤ 0.039). The saving comes from the rule, not from retraining: never retraining with the same rule
+was not more expensive anywhere, and on KSDD2 the controller cost 22.4 more per seed (Holm
+p = 0.016); on M2AD the rule sends 94.2% of items to people, about the cost of reviewing everything.
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
 [`docs/RESULTS_AMENDMENT_5.md`](docs/RESULTS_AMENDMENT_5.md),
 [`docs/RESULTS_AMENDMENT_6.md`](docs/RESULTS_AMENDMENT_6.md),
-[`docs/RESULTS_AMENDMENT_7.md`](docs/RESULTS_AMENDMENT_7.md). Every number in this README, the
+[`docs/RESULTS_AMENDMENT_7.md`](docs/RESULTS_AMENDMENT_7.md),
+[`docs/RESULTS_AMENDMENT_8.md`](docs/RESULTS_AMENDMENT_8.md). Every number in this README, the
 paper and the reports is checked against its result file by `make verify`, which runs in CI.
 
 **For an independent evaluator:** [`docs/EVALUATOR_REPORT.md`](docs/EVALUATOR_REPORT.md) covers the
@@ -73,7 +84,7 @@ design, what was tuned and pre-registered, both confirmatory runs, the limitatio
 checklist and where each claim lives. [`docs/REVIEW_RESPONSE.md`](docs/REVIEW_RESPONSE.md) maps
 every review point to its fix. The plain-language technical report is
 [`docs/paper/shiftguard_fm_technical_report.pdf`](docs/paper/shiftguard_fm_technical_report.pdf).
-The paper draft in ICLR workshop format is [`docs/paper/iclr/`](docs/paper/iclr/), and every
+The paper draft in ICLR format is [`docs/paper/iclr/`](docs/paper/iclr/), and every
 reason a strict reviewer could give to reject it, with how each is handled, is in
 [`docs/REVIEWER_OBJECTIONS.md`](docs/REVIEWER_OBJECTIONS.md).
 
@@ -285,6 +296,36 @@ old rule alone 25.0%), with 0.0% before either; declared pass mark 50%, Holm p =
 Exploratory: on the lighting change, `drift_only` cut decision errors from 847.4 to 766.5 per seed,
 a gain the gated policies gave up, but its labels made it 49.8 more expensive than never retraining.
 
+**Amendment 8 (slow and partial changes, cost-aware review; fresh seeds 1200–1209):** a slow change
+shifts a share of items rising from 1/8 to all over eight batches; a partial change shifts 30% of
+items. The `_chow` variants add Chow's reject rule with threshold 0.1 (review price over error price)
+to every policy and to every promoted model. Cost per run (seed total over scenarios), all scenarios:
+
+| Part | static | sg_review | static_chow | sg_chow | Saving | Reviewed by sg_chow |
+|---|---|---|---|---|---|---|
+| VisA, DINOv2 | 85.8 | 85.0 | 55.5 | 56.4 | 34.3% | 25.8% |
+| VisA, CLIP | 142.0 | 132.2 | 72.3 | 72.0 | 49.3% | 35.2% |
+| VisA, SigLIP | 122.7 | 117.5 | 66.6 | 67.9 | 44.6% | 31.6% |
+| KSDD2, DINOv2 | 93.4 | 86.8 | 54.2 | 55.6 | 40.4% | 26.5% |
+| MVTec AD 2 | 210.1 | 204.1 | 81.7 | 82.5 | 60.8% | 40.2% |
+| Real-IAD | 174.0 | 165.8 | 82.3 | 82.3 | 52.7% | 69.0% |
+| M2AD camera | 244.4 | 234.6 | 91.1 | 91.1 | 62.7% | 94.2% |
+| M2AD lighting | 243.4 | 230.4 | 90.0 | 90.0 | 63.0% | 93.8% |
+
+Declared families: E (cost, `sg_chow` − `static`) first better on all eight, 10/10 seeds, Holm
+p = 0.016. F (slow and partial changes only): cost lower on all eight (Holm p = 0.031); harmful
+updates 1.4 to 3.2 fewer per seed than `drift_only_chow` on VisA with all three backbones, KSDD2 and
+MVTec AD 2 (Holm p ≤ 0.039), inconclusive on Real-IAD and M2AD, where `drift_only_chow` made no
+harmful update under these changes. G (cost, `sg_chow` − `static_chow`, two-sided): inconclusive on
+seven, identical on every seed on Real-IAD and M2AD, and on KSDD2 the controller cost 22.4 more
+(0/10 seeds lower, Holm p = 0.016). Exploratory, added after the first M2AD jobs: with a review
+priced at 0.3 (threshold 0.3) the saving shrank to 13.3% to 41.2% on four combinations, the rule
+reviewed 55.3% of M2AD items, and the rule alone beat the controller by 21.1 to 82.1 per seed on
+three of the four. The frozen drift check flagged 56.0% to 82.5% of checks after a
+slow change and 18.1% to 75.8% after a partial one, and at most 3.0% before any change. Reviewing
+every item would cost 89.8 per run on M2AD, slightly less than `sg_chow`. Full tables:
+[`docs/RESULTS_AMENDMENT_8.md`](docs/RESULTS_AMENDMENT_8.md).
+
 
 **Amendment 2 (fresh seeds 600–609):** full tables in
 [`docs/RESULTS_AMENDMENT_2.md`](docs/RESULTS_AMENDMENT_2.md).
@@ -432,7 +473,7 @@ pip install -r requirements.lock -r requirements-torch.txt && pip install -e . -
 dvc repro            # download VisA (1.9 GB) → splits + leakage audit → fetch DINOv2/ResNet18 features
                      # (checksummed) + handcrafted features → offline experiments → tuning (tuning seeds)
                      # → label-rule check → confirmatory replay (seeds 300-309) → registry → monitoring → tables
-pytest -q            # 40 tests: data, shifts, model, controller, drift, simulation, statistics, registry, API
+pytest -q            # 60 tests: data, shifts, model, controller, drift, simulation, statistics, registry, API, amendments
 make lint            # ruff check + ruff format --check (same as CI)
 make gate            # release gate on the golden set (same check CI runs)
 make mlflow          # browse runs and the model registry at http://localhost:5000
@@ -471,6 +512,12 @@ curl -F "file=@part.png" localhost:8000/predict
 
 ## Honest limitations
 
+- **The large Amendment 8 saving is a classic rule's, not the controller's.** Chow's reject rule,
+  with its threshold fixed by the declared prices, cut cost by 34.3% to 63.0% on every combination,
+  but never retraining with the same rule was not significantly more expensive anywhere, and was
+  cheaper on KSDD2. On weak heads
+  (Real-IAD, M2AD) the rule sends 69.0% to 94.2% of items to people, close to reviewing everything,
+  and it relies on calibrated probabilities. The rule was chosen after a diagnosis on tuning seeds.
 - **The original controller loses on cost; the review-based fix wins only partly.** With labels
   priced, never retraining beats ShiftGuard on cost in every stage. `sg_review` is cheaper than
   never retraining on fresh seeds with all three backbones and on MVTec AD 2, but it was designed
@@ -490,8 +537,9 @@ curl -F "file=@part.png" localhost:8000/predict
   drift-triggered policy reacted. The nearest-neighbour test of Amendment 6 does fire. It was
   designed after seeing that failure (on VisA tuning seeds only), so Amendment 7 froze it and tested
   it on M2AD, which played no part in its design: it caught a camera change and a lighting change
-  there on every seed with no false alarms. Both are sudden changes of a whole condition; slow or
-  partial changes remain untested. Real-IAD is also research-only and gated: its images and features
+  there on every seed with no false alarms. Amendment 8 added slow and partial changes, which it
+  flags less often; on VisA and KSDD2 these are mixtures of synthetic edits, and on the real datasets
+  they mix images of two conditions rather than record a slowly changing line. Real-IAD is also research-only and gated: its images and features
   are not in this repository; its results reproduce with one's own access through
   `.github/workflows/amendment5.yml` and `.github/workflows/amendment6.yml`.
 - **Verified labels are replayed ground truth**, not a live QA station; contamination and the
@@ -536,6 +584,7 @@ src/shiftguard/
   realiad.py                   Real-IAD (real camera positions; gated, downloaded with HF_TOKEN)
   m2ad.py                      M2AD (real camera views and lightings; public, read in CI only)
   amendment7.py                Amendment 7 analysis (frozen drift check on M2AD)
+  amendment8.py                Amendment 8 runs and analysis (slow/partial changes, cost-aware review)
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

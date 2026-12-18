@@ -45,7 +45,10 @@ second drift check added later notices a real camera move the first one missed, 
 simply never retraining once human labelling time is counted; a variant that spends that time on
 reviewing uncertain parts instead of buying labels is cheaper on fresh data with all three
 foundation models tested, though with the strongest one the saving comes from the extra review
-rather than from retraining.
+rather than from retraining. A last round added slow and partial changes and a textbook rule that
+sets how much to review from the prices: it cut the cost by a third to two thirds on every dataset
+and model, but it does so with or without retraining, and on the weakest models it sends almost every
+part to a person.
 \end{plainbox}
 
 \tableofcontents
@@ -605,6 +608,39 @@ other way: on the lighting change, retraining on every alarm cut wrong decisions
 per seed, a gain the gated policies gave up, though its labels made it 49.8 more expensive than never
 retraining (not a pre-declared test). Every earlier result stays as it was.
 
+\subsection{Ninth round: slow and partial changes, and review set by the prices (Amendment 8)}
+\begin{plainbox}{In plain words}
+Two things were still missing. Every change so far happened all at once, and the money saved was
+small. We found on practice seeds that the fixed review band was the reason: it sends the same 10\%
+of items to a person whether a wrong automatic decision is cheap or expensive. A textbook rule from
+1970 (Chow's rule) says: send an item to a person when the chance the machine gets it wrong is above
+the price of a review divided by the price of a mistake, here $0.1/1$. We added that rule, added slow
+and partial changes to every dataset, wrote down the tests, published them, and ran ten new seeds on
+eight dataset and model combinations.
+\end{plainbox}
+
+\textbf{What came out.} With the rule, \SG{} (\texttt{sg\_chow}) cost 34.3\% to 63.0\% less than never
+retraining on all eight combinations, on every one of the ten seeds each time (Holm $p=0.016$); the
+earlier \texttt{sg\_review} saved 0.9\% to 7.0\% on the same runs. It was also cheaper under the slow
+and partial changes alone (all eight, Holm $p=0.031$), and under those changes it made 1.4 to 3.2
+fewer harmful updates per seed than retraining on every alarm on VisA with all three models, on KSDD2
+and on MVTec AD 2 (Holm $p\leq0.039$). On Real-IAD and M2AD retraining on an alarm did no harm under
+these changes, so there was nothing to prevent. The frozen drift check flagged 56.0\% to 82.5\% of
+checks after a slow change and 18.1\% to 75.8\% after a partial one, and at most 3.0\% before any
+change.
+
+Three results limit this. \textbf{The saving belongs to the rule, not to retraining:} never
+retraining with the same rule (\texttt{static\_chow}) cost the same as \SG{} on every seed on Real-IAD
+and M2AD, and on KSDD2 it was 22.4 per seed cheaper than \SG{} (Holm $p=0.016$). \textbf{On weak models
+the rule sends almost everything to people:} 69.0\% of items on Real-IAD and 94.2\% on M2AD; there,
+having a person check every item would cost about the same (89.8 per run against 91.1). \textbf{It
+trusts the model's probabilities:} if they are badly calibrated, the rule reviews the wrong items.
+After the first M2AD jobs showed this, we added a clearly labelled extra check with a dearer review
+(0.3 instead of 0.1). With it the saving shrank to 13.3\% to 41.2\% but held on every seed, or all but
+one; on M2AD the rule then reviewed 55.3\% of items, well below checking everything; and never
+retraining with the same rule beat \SG{} by 21.1 to 82.1 per seed on three of the four combinations.
+This check is exploratory. Every earlier result stays as it was.
+
 %======================================================================
 \section{What this means}
 \begin{itemize}
@@ -623,6 +659,10 @@ retraining (not a pre-declared test). Every earlier result stays as it was.
         period of \texttt{sg\_patience} keep \SG{}'s safety while buying far fewer labels. Tested on
         fresh seeds, the waiting period removed about half of the extra cost and made fewer errors
         than never retraining, but never retraining stayed cheaper unless labels are very cheap.
+  \item \textbf{Let the prices decide how much to review.} Sending an item to a person whenever the
+        chance of a wrong automatic decision is above the review price over the mistake price cut
+        the cost by a third to two thirds everywhere. It does this with or without the controller,
+        so the controller's job is safety, not saving money.
   \item \textbf{A simple drift test is not enough.} An independent check caught a lighting change
         the first rule missed, and a nearest-neighbour check caught a camera move it missed.
 \end{itemize}
@@ -639,8 +679,9 @@ retraining (not a pre-declared test). Every earlier result stays as it was.
         but the original drift check rarely fired, so \SG{} never acted. The nearest-neighbour
         check added in round seven catches it. It was designed after seeing that failure (on VisA
         practice seeds only), so in round eight we froze it and tested it on a new dataset, M2AD,
-        where it caught a camera change and a lighting change it had never seen. Both are sudden
-        changes of a whole condition; slow or partial changes are still untested.
+        where it caught a camera change and a lighting change it had never seen. Round nine added
+        slow and partial changes; it flags them less often (18.1\% to 82.5\% of checks), and on VisA
+        and KSDD2 they are still mixtures of synthetic edits.
   \item \textbf{Seeds are not fully independent.} Each seed re-splits the same 4,709 images. The
         category-by-category test and the second dataset are the checks that do not share this.
   \item \textbf{Weak model on MVTec AD 2.} Labelled defects exist only in its public test set, so

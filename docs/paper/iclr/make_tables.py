@@ -14,6 +14,18 @@ A5 = json.loads(Path("results/amendment5/analysis.json").read_text())
 A6 = json.loads(Path("results/amendment6/analysis.json").read_text())
 A7 = json.loads(Path("results/amendment7/analysis.json").read_text())
 A7_WORLD = {"m2ad_view": "M2AD camera", "m2ad_light": "M2AD lighting"}
+_A8 = Path("results/amendment8/analysis.json")
+A8 = json.loads(_A8.read_text()) if _A8.exists() else None
+A8_PART = {
+    "visa_dinov2": "VisA, DINOv2",
+    "visa_clip": "VisA, CLIP",
+    "visa_siglip": "VisA, SigLIP",
+    "ksdd2": "KSDD2, DINOv2",
+    "mvtec2": "MVTec AD 2",
+    "realiad": "Real-IAD",
+    "m2ad_view": "M2AD camera",
+    "m2ad_light": "M2AD lighting",
+}
 A6_PART = {"realiad": "Real-IAD", "visa": "VisA", "mvtec2": "MVTec AD 2", "ksdd2": "KSDD2"}
 PART = {
     "dinov2_vits14": "DINOv2, VisA",
@@ -255,6 +267,55 @@ def a7() -> None:
     (OUT / "tab_a7.tex").write_text("\n".join(L) + "\n")
 
 
+def a8() -> None:
+    """Amendment 8: cost per run with and without the cost-aware review rule, harm on slow and
+    partial changes, the trigger on them, then families E, F and G (Holm within each)."""
+    L = [
+        r"\begin{tabular}{lrrrrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{5}{c}{Cost per run, all scenarios} & \multicolumn{2}{c}{Harmful, slow+partial} & Flagged \\",
+        r"\cmidrule(lr){2-6}\cmidrule(lr){7-8}",
+        r"Part & \pol{static} & \pol{sg\_review} & \pol{static\_chow} & \pol{sg\_chow} & Saving & "
+        r"\pol{drift\_only\_chow} & \pol{sg\_chow} & slow / partial \\",
+        r"\midrule",
+    ]
+    for part, b in A8["parts"].items():
+        m, n_sc = b["totals_mean"]["operational_cost"], len(b["per_scenario_cost"]["static"])
+        h = b["totals_mean_slow_and_partial"]["harmful_updates"]
+        t = b["trigger"]["mean_over_seeds"]
+        c = [m[x] / n_sc for x in ("static", "sg_review", "static_chow", "sg_chow")]
+        L.append(
+            f"{A8_PART[part]} & " + " & ".join(f"{x:.1f}" for x in c) + f" & {pct(b['saving_share_sg_chow_vs_static'])} & "
+            f"{h['drift_only_chow']:.1f} & {h['sg_chow']:.1f} & "
+            f"{pct(t['post_gradual_flagged_share'])} / {pct(t['post_partial_flagged_share'])} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}", "", r"\vspace{4pt}", "", r"\begin{tabular}{lrrrrrrrr}", r"\toprule"]
+    L.append(
+        r" & \multicolumn{2}{c}{E: cost, \pol{sg\_chow} $-$ \pol{static}} & \multicolumn{2}{c}{F: cost, slow+partial}"
+        r" & \multicolumn{2}{c}{F: harmful vs \pol{drift\_only\_chow}} & \multicolumn{2}{c}{G: cost vs \pol{static\_chow}} \\"
+    )
+    L.append(r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}")
+    L.append(r"Part & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) \\")
+    L.append(r"\midrule")
+    fam = {}
+    for k in ("family_E", "family_F", "family_G"):
+        for r in A8[k]:
+            fam[(k, r["part"], r["metric"])] = r
+    for part in A8["parts"]:
+        cells = []
+        for k, met in (
+            ("family_E", "operational_cost"),
+            ("family_F", "operational_cost"),
+            ("family_F", "harmful_updates"),
+            ("family_G", "operational_cost"),
+        ):
+            r = fam[(k, part, met)]
+            cells += [num(r["mean_diff"]), p3(r["p_holm"])]
+        L.append(f"{A8_PART[part]} & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a8.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -284,3 +345,5 @@ if __name__ == "__main__":
     a6()
     nn_design()
     a7()
+    if A8:
+        a8()

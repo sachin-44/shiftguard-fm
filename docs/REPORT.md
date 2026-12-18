@@ -216,7 +216,16 @@ promoted (`scripts/diagnostics.py`).
    It flags 94.4% of post-change checks after a camera change and 96.9% after a lighting change, with
    no false alarms (10/10 seeds each, Holm p 0.002); ShiftGuard again makes 1.0 fewer harmful updates
    per seed than drift-only retraining (Holm p 0.016), and `sg_review` costs 43.7 and 52.0 less than
-   never retraining, again equal to widened review alone.
+   never retraining, again equal to widened review alone. **Amendment 8 adds slow and partial
+   changes and cost-aware review** (fresh seeds 1200–1209, eight dataset and backbone combinations;
+   tables in [`RESULTS_AMENDMENT_8.md`](RESULTS_AMENDMENT_8.md)). With Chow's reject rule, whose
+   threshold is the review price over the error price (0.1), ShiftGuard cost 34.3% to 63.0% less
+   than never retraining on all eight, 10/10 seeds each (Holm p 0.016), and under slow and partial
+   changes made 1.4 to 3.2 fewer harmful updates per seed than retraining on every alarm wherever
+   that did harm (Holm p ≤ 0.039). The saving belongs to the rule: never retraining with the same
+   rule was not significantly more expensive anywhere and cheaper on KSDD2 (+22.4 for the
+   controller, Holm p 0.016), and on M2AD the rule sends 94.2% of items to people, about the cost of
+   reviewing everything.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
@@ -230,7 +239,10 @@ promoted (`scripts/diagnostics.py`).
   and M2AD's views and lightings are real. The controller depends on its drift trigger: on Real-IAD the original trigger missed most
   of a harmful camera change; the nearest-neighbour test of Amendment 6 catches it. It was designed
   after seeing that failure, so Amendment 7 froze it and tested it on M2AD, where it caught a camera
-  change and a lighting change it had never seen; slow or partial changes remain untested. No production
+  change and a lighting change it had never seen. Slow and partial changes (Amendment 8) are flagged
+  less often (18.1% to 82.5% of checks) and are mixtures of edits or recorded conditions, not recorded
+  slow drift. The large Amendment 8 saving comes from a classic reject rule, not from the controller,
+  and on weak heads it nears reviewing everything. No production
   stream with real label costs is public. `sg_review` was designed after earlier results and
   tested only on fresh seeds; its DINOv2 advantage depends on the price of review.
 - The release gate checks the shipped model on the golden-gate half of validation (never fitted):

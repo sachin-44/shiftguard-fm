@@ -1,0 +1,35 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{Cost per run, all scenarios} & \multicolumn{2}{c}{Harmful, slow+partial} & Flagged \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+Part & \pol{static} & \pol{sg\_review} & \pol{static\_chow} & \pol{sg\_chow} & Saving & \pol{drift\_only\_chow} & \pol{sg\_chow} & slow / partial \\
+\midrule
+VisA, DINOv2 & 85.8 & 85.0 & 55.5 & 56.4 & 34.3\% & 1.8 & 0.0 & 56.0\% / 43.8\% \\
+VisA, CLIP & 142.0 & 132.2 & 72.3 & 72.0 & 49.3\% & 3.3 & 0.1 & 82.5\% / 75.8\% \\
+VisA, SigLIP & 122.7 & 117.5 & 66.6 & 67.9 & 44.6\% & 2.7 & 0.1 & 79.0\% / 47.5\% \\
+KSDD2, DINOv2 & 93.4 & 86.8 & 54.2 & 55.6 & 40.4\% & 1.8 & 0.0 & 66.0\% / 33.1\% \\
+MVTec AD 2 & 210.1 & 204.1 & 81.7 & 82.5 & 60.8\% & 1.4 & 0.0 & 61.9\% / 18.1\% \\
+Real-IAD & 174.0 & 165.8 & 82.3 & 82.3 & 52.7\% & 0.0 & 0.0 & 75.0\% / 20.6\% \\
+M2AD camera & 244.4 & 234.6 & 91.1 & 91.1 & 62.7\% & 0.0 & 0.0 & 78.1\% / 29.4\% \\
+M2AD lighting & 243.4 & 230.4 & 90.0 & 90.0 & 63.0\% & 0.0 & 0.0 & 81.2\% / 75.6\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{E: cost, \pol{sg\_chow} $-$ \pol{static}} & \multicolumn{2}{c}{F: cost, slow+partial} & \multicolumn{2}{c}{F: harmful vs \pol{drift\_only\_chow}} & \multicolumn{2}{c}{G: cost vs \pol{static\_chow}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Part & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) \\
+\midrule
+VisA, DINOv2 & $-470.5$ & .016 & $-154.2$ & .031 & $-1.8$ & .039 & $+14.5$ & .205 \\
+VisA, CLIP & $-1121.2$ & .016 & $-340.0$ & .031 & $-3.2$ & .031 & $-6.3$ & 1.000 \\
+VisA, SigLIP & $-875.9$ & .016 & $-258.1$ & .031 & $-2.6$ & .031 & $+21.6$ & 1.000 \\
+KSDD2, DINOv2 & $-604.5$ & .016 & $-159.3$ & .031 & $-1.8$ & .039 & $+22.4$ & .016 \\
+MVTec AD 2 & $-765.9$ & .016 & $-246.4$ & .031 & $-1.4$ & .031 & $+4.9$ & 1.000 \\
+Real-IAD & $-550.0$ & .016 & $-173.4$ & .031 & $0.0$ & 1.000 & $0.0$ & 1.000 \\
+M2AD camera & $-919.4$ & .016 & $-299.7$ & .031 & $0.0$ & 1.000 & $0.0$ & 1.000 \\
+M2AD lighting & $-920.3$ & .016 & $-300.7$ & .031 & $0.0$ & 1.000 & $0.0$ & 1.000 \\
+\bottomrule
+\end{tabular}

@@ -436,6 +436,45 @@ declaration (it names the M2AD paper as "Cheng et al."; the first author is Cao)
 dated note at the end of `AMENDMENT_7.md`, not by editing the declaration. All earlier results are
 kept as reported. Full tables: [`RESULTS_AMENDMENT_7.md`](RESULTS_AMENDMENT_7.md).
 
+## 5i. Amendment 8: slow and partial changes, cost-aware review (pre-registered)
+
+Declared in [`AMENDMENT_8.md`](AMENDMENT_8.md) (commit 92604cd, 18 Dec 2026 15:54 UTC) before any
+run on its seeds; the declared runs started from that commit at 15:54 UTC. Why: two gaps a strict
+reviewer would raise. Every change so far switched a whole condition at once, and the cost saving
+was small where the head is strong or the data real (0.5% on Real-IAD, 5.3% on M2AD). A diagnosis on
+VisA tuning seeds 100–102 only traced the small saving to the fixed review band. What was added:
+
+- **Slow and partial changes** on every dataset. Slow: the share of shifted items rises from 1/8 to
+  all over eight batches after the change. Partial: a fixed 30% of items are shifted. On VisA and
+  KSDD2 for blur, lighting and camera shift; on MVTec AD 2, Real-IAD and M2AD for their real change.
+  Every earlier scenario draws exactly the same stream as before (tested).
+- **Chow's reject rule** (Chow, 1970) added to the review band: an item also goes to review when its
+  calibrated chance of a wrong automatic decision exceeds c = review price / error price = 0.1. No
+  free parameter. Added as a `_chow` variant of every policy and applied to every promoted model.
+- **Eight combinations** (VisA with DINOv2, CLIP and SigLIP; KSDD2; MVTec AD 2; Real-IAD; M2AD camera
+  and lighting), fresh seeds 1200–1209, all on free CPU runners. Families: E (cost, `sg_chow` −
+  `static`, 8 tests), F (on slow and partial changes only: cost, `sg_chow` − `static`, and harmful
+  updates, `sg_chow` − `drift_only_chow`; 16 tests), G (cost, `sg_chow` − `static_chow`,
+  two-sided, no direction claimed; 8 tests). Holm within each family.
+
+Result, stated plainly. E: `sg_chow` cost 34.3% to 63.0% less than never updating on all eight
+combinations, 10/10 seeds each (Holm p 0.016); `sg_review` saved 0.9% to 7.0% on the same runs. F: on
+slow and partial changes alone it was cheaper on all eight (Holm p 0.031), and made 1.4 to 3.2 fewer
+harmful updates per seed than `drift_only_chow` on VisA with all three backbones, on KSDD2 and on
+MVTec AD 2 (Holm p ≤ 0.039); on Real-IAD and M2AD retraining on an alarm made no harmful update
+under these changes, so the comparison is inconclusive there. G, unfavourable to the controller:
+never updating with the same rule cost the same on every seed on Real-IAD and M2AD, was not
+significantly different on VisA and MVTec AD 2, and on KSDD2 was cheaper (the controller cost 22.4
+more per seed, 0/10 seeds lower, Holm p 0.016). So the saving comes from the rule, not from
+retraining. The rule sends 69.0% of items to people on Real-IAD and 94.2% / 93.8% on M2AD; reviewing
+every item would cost 89.8 per run there, slightly less than `sg_chow` (91.1, 90.0). The frozen drift
+check flagged 56.0% to 82.5% of checks after a slow change and 18.1% to 75.8% after a partial one,
+at most 3.0% before any change. Disclosed in the declaration: the rule was chosen after a prototype
+on tuning seeds 100–102, and one MVTec AD 2 seed-100 smoke check. An exploratory run with a dearer
+review (0.3) was added after the first M2AD jobs finished; it is described in a dated note in
+`AMENDMENT_8.md` and reported as exploratory (section 7). All earlier results are kept as reported.
+Full tables: [`RESULTS_AMENDMENT_8.md`](RESULTS_AMENDMENT_8.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
@@ -472,6 +511,11 @@ was checked by checksum only.
   validation, Amendment 1): AUROC 0.975, balanced accuracy 0.901, recall 0.857, ECE 0.031, all above
   the thresholds (0.85, 0.75, 0.80, 0.15). The Amendment 1 registry replay's model (seed 400) failed
   the recall floor (0.762) and was not shipped; see [`RELEASE.md`](RELEASE.md).
+- **Amendment 8, dearer review (added after the first M2AD jobs finished):** with a review priced
+  at 0.3 instead of 0.1 (Chow threshold 0.3), `sg_chow` cost 13.3% to 41.2% less than never updating
+  on VisA (DINOv2), MVTec AD 2, Real-IAD and M2AD camera; it reviewed 55.3% of M2AD items (177.5
+  per run against 209.8 for reviewing everything); and never updating with the same rule beat the
+  controller by 82.1, 23.1 and 21.1 per seed on the first three (0/10 seeds lower) and tied on M2AD.
 - **Latency (GitHub Actions, 2 cores, batch 1, pretrained weights):** DINOv2-S/14 107.0 ms per
   image, head and decision 0.23 ms.
 
@@ -497,7 +541,12 @@ was checked by checksum only.
   VisA tuning seeds without re-tuning anything on Real-IAD, catches that change (94.8% of
   post-change checks). It was designed after seeing the failure, so Amendment 7 froze it and
   tested it on M2AD, which played no part in its design; it caught a camera change and a lighting
-  change there on every seed with no false alarms. Slow or partial changes remain untested. Retraining did not repair the camera change for any policy.
+  change there on every seed with no false alarms. Slow and partial changes (Amendment 8) are
+  flagged less often (18.1% to 82.5% of checks) and are mixtures, not recorded slow drift. Retraining did not repair the camera change for any policy.
+- **Amendment 8's large saving is a classic rule's.** Chow's reject rule with a threshold set by the
+  declared prices cut cost by 34.3% to 63.0% everywhere, with or without the controller; on KSDD2
+  the controller cost more than the rule alone. On weak heads the rule nears reviewing everything,
+  and it relies on calibrated probabilities.
 - **Seeds re-split the same images.** Each seed draws new streams from the same 4,709 VisA images,
   so seeds are not independent datasets (the same holds for MVTec AD 2 and KSDD2); with 10 seeds the
   smallest exact p is 0.002.
@@ -542,7 +591,7 @@ for the history, the pre-registration commits and the `features` branch.
 | 2 | `python3.13 -m venv .venv && source .venv/bin/activate` | A fresh environment |
 | 3 | `pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps` | Pinned packages installed |
 | 4 | `make lint` | `All checks passed!` and no file to reformat |
-| 5 | `pytest -q` | `55 passed` |
+| 5 | `pytest -q` | `60 passed` |
 | 6 | `make gate` | JSON with `"passed": true`, AUROC 0.975, balanced accuracy 0.901 |
 | 7 | `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
 | 8 | `git status --short results docs/RESULTS.md` | Nothing changed: the run gives the committed numbers |
