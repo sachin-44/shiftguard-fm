@@ -1,0 +1,125 @@
+{
+ "ks": {
+  "pre_change_alarm_share": 0.0,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.0,
+   "prevalence": 0.0,
+   "blur": 0.85,
+   "contaminated": 0.88,
+   "failed_update": 0.9,
+   "heavy_blur": 0.94,
+   "noise": 0.92
+  }
+ },
+ "k1_median_a0.01": {
+  "pre_change_alarm_share": 0.0,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.0,
+   "prevalence": 0.25,
+   "blur": 1.0,
+   "contaminated": 0.96,
+   "failed_update": 0.98,
+   "heavy_blur": 0.98,
+   "noise": 0.96
+  }
+ },
+ "k1_median_a0.001": {
+  "pre_change_alarm_share": 0.0,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.0,
+   "prevalence": 0.1,
+   "blur": 0.96,
+   "contaminated": 0.94,
+   "failed_update": 0.98,
+   "heavy_blur": 0.94,
+   "noise": 0.96
+  }
+ },
+ "k1_mean_a0.01": {
+  "pre_change_alarm_share": 0.016,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.0,
+   "prevalence": 0.58,
+   "blur": 1.0,
+   "contaminated": 0.96,
+   "failed_update": 1.0,
+   "heavy_blur": 1.0,
+   "noise": 1.0
+  }
+ },
+ "k1_mean_a0.001": {
+  "pre_change_alarm_share": 0.005,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.0,
+   "prevalence": 0.19,
+   "blur": 1.0,
+   "contaminated": 0.94,
+   "failed_update": 1.0,
+   "heavy_blur": 1.0,
+   "noise": 1.0
+  }
+ },
+ "k5_median_a0.01": {
+  "pre_change_alarm_share": 0.0,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.04,
+   "prevalence": 0.33,
+   "blur": 1.0,
+   "contaminated": 0.98,
+   "failed_update": 0.98,
+   "heavy_blur": 1.0,
+   "noise": 0.98
+  }
+ },
+ "k5_median_a0.001": {
+  "pre_change_alarm_share": 0.0,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.0,
+   "prevalence": 0.15,
+   "blur": 0.96,
+   "contaminated": 0.96,
+   "failed_update": 0.96,
+   "heavy_blur": 0.98,
+   "noise": 0.96
+  }
+ },
+ "k5_mean_a0.01": {
+  "pre_change_alarm_share": 0.016,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.02,
+   "prevalence": 0.54,
+   "blur": 1.0,
+   "contaminated": 0.96,
+   "failed_update": 1.0,
+   "heavy_blur": 1.0,
+   "noise": 1.0
+  }
+ },
+ "k5_mean_a0.001": {
+  "pre_change_alarm_share": 0.005,
+  "post_change_alarm_share": {
+   "stable": 0.0,
+   "lighting": 0.0,
+   "prevalence": 0.23,
+   "blur": 0.98,
+   "contaminated": 0.94,
+   "failed_update": 0.98,
+   "heavy_blur": 1.0,
+   "noise": 1.0
+  }
+ },
+ "chosen": "k1_median_a0.01",
+ "seeds": [
+  100,
+  101,
+  102
+ ]
+}

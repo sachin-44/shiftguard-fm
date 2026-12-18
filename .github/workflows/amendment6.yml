@@ -1,0 +1,172 @@
+# Amendment 6 runs (docs/AMENDMENT_6.md): the controller with the combined drift trigger
+# (K-S rule OR nearest-neighbour test, `--detector ks_or_nn`), DINOv2, fresh seeds 1000-1009, CPU runners.
+#   realiad  Real-IAD viewpoint shift (features from the Amendment 5 encrypted cache)   items: ["1000", ...]
+#   visa     the VisA confirmatory suite                                               items: ["1000", ...]
+#   mvtec2   MVTec AD 2 replay                                                         items: ["1000", ...]
+#   ksdd2    the KolektorSDD2 suite (features from the amendment4-results branch)      items: ["1000", ...]
+# Real-IAD stays private: nothing from it is committed or uploaded as an artifact; its features are
+# restored from the Actions cache and decrypted with the HF_TOKEN secret, exactly as in Amendment 5.
+# Only aggregate results go to the `amendment6-results` branch (merged by hand afterwards).
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [realiad, visa, mvtec2, ksdd2]
+      items:
+        description: JSON list of seeds for the matrix
+        default: '["1000"]'
+
+permissions:
+  contents: write
+
+env:
+  CACHE_VERSION: realiad-dinov2-v1
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.lock
+      - name: Restore Real-IAD features, shard 0
+        if: inputs.stage == 'realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-0-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 1
+        if: inputs.stage == 'realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-1-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 2
+        if: inputs.stage == 'realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-2-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 3
+        if: inputs.stage == 'realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-3-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 4
+        if: inputs.stage == 'realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: ${{ env.CACHE_VERSION }}-shard-4-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Data
+        env:
+          PYTHONPATH: src
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/out
+          case "${{ inputs.stage }}" in
+            realiad)
+              if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+              mkdir -p data/external/realiad
+              for f in /tmp/a5cache/shard_*.enc; do
+                openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external/realiad -xzf -
+              done
+              python -m shiftguard.realiad combine
+              python -m shiftguard.realiad counts --out /tmp/out/counts.csv
+              sha256sum data/external/realiad/manifest.csv data/external/realiad/dinov2_vits14.npz \
+                | sed 's#data/external/realiad/##' > /tmp/out/realiad_data.sha256 ;;
+            visa)
+              python -m shiftguard.data
+              sha256sum -c .github/data_hashes.sha256
+              sha256sum data/processed/splits_amendment6.csv > /tmp/out/splits_amendment6.sha256
+              cp results/leakage_audit_amendment6.json /tmp/out/
+              mkdir -p data/features
+              python -m shiftguard.fetch_features ;;
+            mvtec2)
+              python -m shiftguard.data
+              sha256sum -c .github/data_hashes.sha256
+              python -m shiftguard.mvtec2 fetch ;;
+            ksdd2)
+              export SHIFTGUARD_DATASET=ksdd2
+              python -m shiftguard.ksdd2
+              sha256sum data/ksdd2/manifest.csv data/ksdd2/splits.csv data/ksdd2/groups.csv > /tmp/out/ksdd2_data.sha256
+              cp results/leakage_audit_ksdd2.json /tmp/out/
+              git fetch -q origin amendment4-results
+              rm -rf /tmp/bb && mkdir -p /tmp/bb data/features_ksdd2
+              for v in $(python -c "import yaml; print(' '.join(yaml.safe_load(open('params.yaml'))['shifts']['variants']))"); do
+                git show "origin/amendment4-results:features/$v/dinov2_vits14_$v.npz" > "/tmp/bb/$v.npz"
+              done
+              python - <<'PY'
+          import glob, os, numpy as np
+          out, ms = {}, []
+          for f in sorted(glob.glob("/tmp/bb/*.npz")):
+              z = np.load(f)
+              v = os.path.basename(f)[:-4]
+              out[v] = z[v]
+              ms.append(float(z["ms_per_image"][0]))
+          out["ms_per_image"] = np.array([np.mean(ms)])
+          np.savez_compressed("data/features_ksdd2/dinov2_vits14.npz", **out)
+          print({k: v.shape for k, v in out.items()})
+          PY
+              ;;
+          esac
+      - name: Run the suite with the combined drift trigger
+        env:
+          PYTHONPATH: src
+          PYTHONWARNINGS: ignore
+          SEED: ${{ matrix.item }}
+        run: |
+          NAME="a6_${{ inputs.stage }}_$SEED"
+          case "${{ inputs.stage }}" in
+            realiad) python -m shiftguard.simulate --external --external-set realiad --seeds "$SEED" --detector ks_or_nn --name "$NAME" ;;
+            mvtec2)  python -m shiftguard.simulate --external --seeds "$SEED" --detector ks_or_nn --name "$NAME" ;;
+            visa)    python -m shiftguard.simulate --backbone dinov2_vits14 --seeds "$SEED" --detector ks_or_nn --name "$NAME" ;;
+            ksdd2)   SHIFTGUARD_DATASET=ksdd2 python -m shiftguard.simulate --backbone dinov2_vits14 --seeds "$SEED" --detector ks_or_nn --name "$NAME" ;;
+          esac
+          cp -r "results/$NAME"/. /tmp/out/
+      - name: Publish aggregates to the amendment6-results branch
+        env:
+          ITEM: ${{ matrix.item }}
+        run: |
+          DEST="${{ inputs.stage }}/$ITEM"
+          printf '{"commit": "%s", "run_id": "%s", "stage": "%s", "item": "%s", "detector": "ks_or_nn"}\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ inputs.stage }}" "$ITEM" > /tmp/out/provenance.json
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -rf /tmp/pub
+            if git fetch -q origin amendment6-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B amendment6-results
+            else
+              git worktree add -q --orphan -b amendment6-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp -r /tmp/out/. "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "Amendment 6 results: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin amendment6-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D amendment6-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

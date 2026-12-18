@@ -51,7 +51,7 @@ from sklearn.metrics import balanced_accuracy_score, f1_score
 
 from . import controller as C
 from .config import load_params, path
-from .drift import DriftMonitor
+from .drift import DriftMonitor, NNDriftMonitor
 from .model import calibrated_deployable, expected_error, fit_head
 
 # the six scenarios of the main comparison (the original tuning set)
@@ -132,6 +132,7 @@ class World:
     pools: dict = field(default_factory=dict)  # stream pool name -> indices
     oracle_rows: dict = field(default_factory=dict)  # oracle key -> (feature key, test indices)
     external: bool = False
+    nn_monitor: NNDriftMonitor | None = None  # Amendment 6: second drift test (detector ks_or_nn)
 
     @property
     def golden(self) -> tuple:
@@ -400,6 +401,10 @@ def run_policy(
         Xr = np.concatenate([world.F[b2["variant"]][b2["items"]] for b2 in recent])
         dr = world.monitor.check(Xr)
         s.input_drift, s.drift_share = dr["drift"], dr["drift_share"]
+        nn = None
+        if world.nn_monitor is not None:  # Amendment 6: input drift = K-S rule OR nearest-neighbour rule
+            nn = world.nn_monitor.check_items(world.F, [(b2["variant"], b2["items"]) for b2 in recent])
+            s.input_drift = s.input_drift or nn["drift"]
         # uncertainty is measured with the ORIGINAL review band (unc_review widens the live one)
         s.uncertainty_high = bool(
             (np.abs(prob - champ.threshold) < margin0).mean() >= ccfg["uncertainty_ratio"] * base_rev
@@ -599,6 +604,7 @@ def run_policy(
                 "gate": gate_info,
                 "voi": voi,
                 **{k: v for k, v in s.as_dict().items()},
+                **({"ks_drift": dr["drift"], "nn_drift": nn["drift"], "nn_p": nn["nn_p"]} if nn else {}),
             }
         )
 
@@ -666,7 +672,14 @@ def _finish_world(F, y, idx, p, backbone, seed, **kw) -> World:
     )
     c = p["controller"]
     mon = DriftMonitor(c["drift_pcs"], c["drift_alpha"], c["drift_share"], seed).fit(F["clean"][idx["train"]])
-    return World(F, y, idx, champ, mon, p, **kw)
+    nn_mon = None
+    if c.get("drift_detector", "ks") == "ks_or_nn":  # Amendment 6
+        q = c["nn_drift"]
+        sizes = [k * p["stream"]["batch_size"] for k in range(1, c["drift_window"] + 1)]
+        nn_mon = NNDriftMonitor(q["alpha"], q["n_boot"], sizes, seed).fit(
+            F["clean"][idx["train"]], F["clean"][idx["val_cal"]]
+        )
+    return World(F, y, idx, champ, mon, p, nn_monitor=nn_mon, **kw)
 
 
 def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None = None) -> World:
@@ -677,7 +690,7 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
     y = man["label"].to_numpy()
     col = f"seed_{seed}"
     splits = pd.read_csv(proc / "splits.csv")
-    for extra in ("splits_amendment2.csv", "splits_amendment3.csv"):  # Amendment 2 and 3 seeds
+    for extra in ("splits_amendment2.csv", "splits_amendment3.csv", "splits_amendment6.csv"):  # later seeds
         if col not in splits and (proc / extra).exists():
             splits = pd.read_csv(proc / extra)
     split = splits[col].to_numpy()
@@ -834,9 +847,14 @@ def main() -> None:
     ap.add_argument("--scenarios", nargs="*", default=None, help="run only these scenarios (sharding)")
     ap.add_argument("--name", default=None, help="results sub-directory (default: stream or external)")
     ap.add_argument("--selected", default=None, help="frozen thresholds to load (default results/tuning/selected.json)")
+    ap.add_argument(
+        "--detector", default=None, choices=["ks", "ks_or_nn"], help="input-drift test (Amendment 6: ks_or_nn)"
+    )
     args = ap.parse_args()
     sel = json.loads(path(args.selected).read_text()) if args.selected else None
     p = frozen_params(load_params(), sel)
+    if args.detector:
+        p["controller"]["drift_detector"] = args.detector
     ext = args.external_set if args.external else False
     if args.external:
         seeds = p["external"][ext].get("seeds", p["external"]["seeds"])

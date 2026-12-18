@@ -212,6 +212,14 @@ def main() -> None:
         audit3 = leakage_audit(manifest, s3, images)
         path("results", "leakage_audit_amendment3.json").write_text(json.dumps(audit3, indent=2, default=str))
         print(f"Amendment 3 splits: seeds {a3[0]}-{a3[-1]}, audit passed={audit3['passed']}")
+    # Amendment 6: the same, for its fresh VisA seeds
+    a6 = p.get("amendment6", {}).get("seeds", [])
+    if a6:
+        s6 = make_splits(manifest, d["fractions"], a6, groups)
+        s6.to_csv(proc / "splits_amendment6.csv", index=False)
+        audit6 = leakage_audit(manifest, s6, images)
+        path("results", "leakage_audit_amendment6.json").write_text(json.dumps(audit6, indent=2, default=str))
+        print(f"Amendment 6 splits: seeds {a6[0]}-{a6[-1]}, audit passed={audit6['passed']}")
 
 
 if __name__ == "__main__":

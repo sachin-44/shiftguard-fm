@@ -123,6 +123,13 @@ controller:
   drift_window: 4          # batches pooled for the drift test (100 images)
   drift_alpha: 0.05        # KS p-value threshold per component (Evidently default)
   drift_share: 0.5         # share of drifted components that flags dataset drift (Evidently default)
+  # Amendment 6 (docs/AMENDMENT_6.md): `ks` is the rule above, used by every earlier stage;
+  # `ks_or_nn` flags input drift when the K-S rule OR the nearest-neighbour test fires
+  # (src/shiftguard/drift.py, NNDriftMonitor). Only the Amendment 6 runs pass --detector ks_or_nn.
+  drift_detector: ks
+  nn_drift:
+    alpha: 0.01            # one-sided resampling p-value per check; fixed on the VisA tuning seeds
+    n_boot: 20000          # resampled windows per window size (null from the calibration half)
   # perf_drop, gate.min_gain and gate.max_feedback_noise below are DEFAULTS: the `tune` stage picks
   # them on the tuning seeds/scenarios (tuning: block) and the stream and registry stages use
   # the frozen values from results/tuning/selected.json.
@@ -239,4 +246,10 @@ ksdd2:
   features_dir: data/features_ksdd2
   categories: [ksdd2]
   seeds: [800, 801, 802, 803, 804, 805, 806, 807, 808, 809]   # never used before
+  amendment6_seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]   # Amendment 6
   # thresholds: DINOv2's frozen VisA thresholds, transferred unchanged (no re-tuning on KSDD2)
+
+# Amendment 6 (docs/AMENDMENT_6.md), declared 18 Dec 2026 before any run with the new drift test.
+amendment6:
+  detector: ks_or_nn
+  seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009]   # never used before, all four datasets
