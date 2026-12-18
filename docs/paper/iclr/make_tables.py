@@ -16,6 +16,8 @@ A7 = json.loads(Path("results/amendment7/analysis.json").read_text())
 A7_WORLD = {"m2ad_view": "M2AD camera", "m2ad_light": "M2AD lighting"}
 _A8 = Path("results/amendment8/analysis.json")
 A8 = json.loads(_A8.read_text()) if _A8.exists() else None
+_A9 = Path("results/amendment9/analysis.json")
+A9 = json.loads(_A9.read_text()) if _A9.exists() else None
 A8_PART = {
     "visa_dinov2": "VisA, DINOv2",
     "visa_clip": "VisA, CLIP",
@@ -316,6 +318,53 @@ def a8() -> None:
     (OUT / "tab_a8.tex").write_text("\n".join(L) + "\n")
 
 
+def a9() -> None:
+    """Amendment 9: cost per run of the rule alone and of the learning policies, then families H
+    and I (Holm within each) and the share of changed scenarios whose extra cost under the rule
+    exceeds one retrain."""
+    L = [
+        r"\begin{tabular}{lrrrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{6}{c}{Cost per run, all scenarios} & Changes worth \\",
+        r"\cmidrule(lr){2-7}",
+        r"Part & \pol{static\_chow} & no labels & \pol{sg\_chow} & \pol{sg\_learn} & \pol{drift\_gate\_learn} & "
+        r"\pol{periodic\_learn} & a retrain \\",
+        r"\midrule",
+    ]
+    for part, b in A9["parts"].items():
+        c = b["cost_per_run"]
+        L.append(
+            f"{A8_PART[part]} & {c['static_chow']:.1f} & {b['rule_without_labels_cost_per_run']:.1f} & "
+            + " & ".join(f"{c[x]:.1f}" for x in ("sg_chow", "sg_learn", "drift_gate_learn", "periodic_learn"))
+            + f" & {pct(b['ceiling']['share_of_changed_scenarios_above_retrain_price'])} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}", "", r"\vspace{4pt}", "", r"\begin{tabular}{lrrrrrrrr}", r"\toprule"]
+    L.append(
+        r" & \multicolumn{2}{c}{H: cost vs \pol{static\_chow}} & \multicolumn{2}{c}{I: strong shifts}"
+        r" & \multicolumn{2}{c}{I: cost vs \pol{periodic\_learn}} & \multicolumn{2}{c}{I: harmful vs \pol{drift\_gate\_learn}} \\"
+    )
+    L.append(r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}")
+    L.append(r"Part & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) \\")
+    L.append(r"\midrule")
+    fam = {}
+    for k in ("family_H", "family_I"):
+        for r in A9[k]:
+            fam[(k, r["part"], r["scenarios"], r["metric"], r["b"])] = r
+    for part in A9["parts"]:
+        cells = []
+        for key in (
+            ("family_H", part, "all", "operational_cost", "static_chow"),
+            ("family_I", part, "strong", "operational_cost", "static_chow"),
+            ("family_I", part, "all", "operational_cost", "periodic_learn"),
+            ("family_I", part, "all", "harmful_updates", "drift_gate_learn"),
+        ):
+            r = fam.get(key)
+            cells += [num(r["mean_diff"]), p3(r["p_holm"])] if r else ["--", "--"]
+        L.append(f"{A8_PART[part]} & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a9.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -347,3 +396,5 @@ if __name__ == "__main__":
     a7()
     if A8:
         a8()
+    if A9:
+        a9()

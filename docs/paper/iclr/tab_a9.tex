@@ -1,0 +1,35 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & \multicolumn{6}{c}{Cost per run, all scenarios} & Changes worth \\
+\cmidrule(lr){2-7}
+Part & \pol{static\_chow} & no labels & \pol{sg\_chow} & \pol{sg\_learn} & \pol{drift\_gate\_learn} & \pol{periodic\_learn} & a retrain \\
+\midrule
+VisA, DINOv2 & 55.1 & 25.2 & 56.0 & 56.2 & 68.8 & 69.8 & 26.7\% \\
+VisA, CLIP & 71.8 & 41.9 & 72.2 & 70.7 & 81.8 & 77.5 & 66.7\% \\
+VisA, SigLIP & 67.2 & 37.3 & 68.7 & 67.8 & 81.2 & 78.0 & 46.7\% \\
+KSDD2, DINOv2 & 52.3 & 22.3 & 53.3 & 52.6 & 80.3 & 69.3 & 26.7\% \\
+MVTec AD 2 & 80.3 & 50.5 & 80.9 & 84.2 & 103.5 & 97.6 & 0.0\% \\
+Real-IAD & 83.0 & 52.8 & 83.0 & 84.5 & 91.3 & 93.3 & 60.0\% \\
+M2AD camera & 91.1 & 61.4 & 91.1 & 93.1 & 107.5 & 105.2 & 0.0\% \\
+M2AD lighting & 90.2 & 60.5 & 90.2 & 91.9 & 121.8 & 112.1 & 0.0\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{H: cost vs \pol{static\_chow}} & \multicolumn{2}{c}{I: strong shifts} & \multicolumn{2}{c}{I: cost vs \pol{periodic\_learn}} & \multicolumn{2}{c}{I: harmful vs \pol{drift\_gate\_learn}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Part & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) \\
+\midrule
+VisA, DINOv2 & $+17.1$ & .270 & $-6.2$ & .156 & $-216.7$ & .039 & $-1.8$ & .176 \\
+VisA, CLIP & $-17.3$ & 1.000 & $-31.4$ & .195 & $-109.1$ & .039 & $-1.9$ & .156 \\
+VisA, SigLIP & $+9.6$ & 1.000 & $-23.2$ & .064 & $-163.9$ & .039 & $-1.6$ & .164 \\
+KSDD2, DINOv2 & $+5.4$ & 1.000 & $-21.2$ & .039 & $-266.3$ & .039 & $-2.2$ & .156 \\
+MVTec AD 2 & $+23.2$ & .250 & -- & -- & $-80.7$ & .039 & $-0.9$ & .250 \\
+Real-IAD & $+8.9$ & .312 & -- & -- & $-52.7$ & .039 & $0.0$ & 1.000 \\
+M2AD camera & $+11.9$ & .250 & -- & -- & $-72.4$ & .039 & $0.0$ & 1.000 \\
+M2AD lighting & $+9.9$ & .312 & -- & -- & $-121.6$ & .039 & $-0.1$ & 1.000 \\
+\bottomrule
+\end{tabular}
