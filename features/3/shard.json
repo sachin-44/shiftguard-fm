@@ -1,0 +1,15 @@
+{
+  "images": 11880,
+  "categories": [
+    "Dice"
+  ],
+  "ms_per_image": 46.49701254772725,
+  "feature_shape": [
+    11880,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "4b3cf3217ca0d053727abd9fa922e05dd0db288187198974877d3c8a8fb55731",
+    "dinov2_vits14.npz": "a7442af9995a846892c14cd9c754d9cb7987c0fb63e2e1e57edccaa2d4ccb1f3"
+  }
+}
