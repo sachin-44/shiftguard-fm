@@ -1,0 +1,15 @@
+{
+  "images": 12000,
+  "categories": [
+    "Bird"
+  ],
+  "ms_per_image": 82.38452795574997,
+  "feature_shape": [
+    12000,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "949991b2628941a1f081e6518adb465c1af123cc02163331e159e366a3e72c11",
+    "dinov2_vits14.npz": "1881ab5635010a9f4af88d0e075c089833c67968e6d97bfe2707ca29f33d2a74"
+  }
+}
