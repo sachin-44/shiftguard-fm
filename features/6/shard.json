@@ -1,0 +1,15 @@
+{
+  "images": 12000,
+  "categories": [
+    "Motor"
+  ],
+  "ms_per_image": 82.9316575608333,
+  "feature_shape": [
+    12000,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "996ea7de7c9e26adb5269e08e601f07deae6ba6b06203fff774f23adf69fee07",
+    "dinov2_vits14.npz": "c93391c8ed7a2a6dc4ccf4b0d16b48fb570d46a106cccd4b7a67895e82e29475"
+  }
+}
