@@ -1,0 +1,25 @@
+\begin{tabular}{lrrrrl}
+\toprule
+World & Pre-change flagged & Post-change flagged & K-S rule alone & $p$ (Holm) & Declared check \\
+\midrule
+M2AD camera & 0.0\% & 94.4\% & 0.0\% & 0.002 & catches the change; not noisy \\
+M2AD lighting & 0.0\% & 96.9\% & 25.0\% & 0.002 & catches the change; not noisy \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+
+\begin{tabular}{llrrrrl}
+\toprule
+World & Metric: comparison & Mean & 95\% CI & $p$ & Lower & Verdict \\
+\midrule
+M2AD camera (D) & Harmful: SG $-$ \pol{drift\_only} & $-1.0$ & [$-1.0$, $-1.0$] & .016 & 10/10 & first better \\
+M2AD camera (D) & Cost: \pol{sg\_review} $-$ \pol{static} & $-43.7$ & [$-46.7$, $-40.3$] & .016 & 10/10 & first better \\
+M2AD camera (D) & Cost: \pol{sg\_review} $-$ \pol{unc\_review} & $0.0$ & [$0.0$, $0.0$] & 1.000 & 0/10 & inconclusive \\
+M2AD camera (D) & Harmful: \pol{sg\_review} $-$ \pol{drift\_only} & $-1.0$ & [$-1.0$, $-1.0$] & .016 & 10/10 & first better \\
+M2AD lighting (D) & Harmful: SG $-$ \pol{drift\_only} & $-1.0$ & [$-1.0$, $-1.0$] & .016 & 10/10 & first better \\
+M2AD lighting (D) & Cost: \pol{sg\_review} $-$ \pol{static} & $-52.0$ & [$-58.2$, $-46.2$] & .016 & 10/10 & first better \\
+M2AD lighting (D) & Cost: \pol{sg\_review} $-$ \pol{unc\_review} & $0.0$ & [$0.0$, $0.0$] & 1.000 & 0/10 & inconclusive \\
+M2AD lighting (D) & Harmful: \pol{sg\_review} $-$ \pol{drift\_only} & $-1.0$ & [$-1.0$, $-1.0$] & .016 & 10/10 & first better \\
+\bottomrule
+\end{tabular}

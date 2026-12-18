@@ -1,0 +1,52 @@
+{
+ "what": "never-update policy; share of drift checks flagged by the combined trigger (K-S OR nearest neighbour), by the K-S rule alone and by the nearest-neighbour test alone",
+ "pre_change_checks": 320,
+ "pre_change_flagged_share": 0.0,
+ "pre_change_flagged_share_ks": 0.0,
+ "post_change_checks_shifted_scenarios": 480,
+ "post_change_flagged_share": 0.9688,
+ "post_change_flagged_share_ks": 0.25,
+ "post_change_flagged_share_nn": 0.9688,
+ "per_seed": {
+  "1100": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 0.9792
+  },
+  "1101": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 0.9792
+  },
+  "1102": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 0.9375
+  },
+  "1103": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 0.9583
+  },
+  "1104": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 0.9375
+  },
+  "1105": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 0.9792
+  },
+  "1106": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 0.9792
+  },
+  "1107": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 1.0
+  },
+  "1108": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 0.9375
+  },
+  "1109": {
+   "pre_change_flagged_share": 0.0,
+   "post_change_flagged_share": 1.0
+  }
+ }
+}

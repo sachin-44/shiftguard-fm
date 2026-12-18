@@ -133,3 +133,12 @@ note only fills in what section 3 left to the dataset's own numbering.
   `…_seg.png`); only the images that the annotation lists are read, so masks are ignored.
 - **Reading**: each archive (15–18 GB) is read with ranged requests through `huggingface_hub`'s
   file system, member by member, and nothing is written to disk but features.
+
+## Correction note (18 Dec 2026, after the results; nothing above is edited)
+
+Section 2 cites the M2AD paper as "Cheng et al., 2025". Its first author is Yunkang Cao: Cao, Cheng,
+Xu, Zhang, Sun, Tan, Zhang, Huang and Shen, *Visual Anomaly Detection under Complex
+View-Illumination Interplay: A Large-Scale Benchmark*, arXiv:2505.10996, 2025. "Cheng" is the
+Hugging Face account name (`ChengYuQi99`). The docstring of `src/shiftguard/m2ad.py` has the same
+slip and is left as run, so the code at the run commits stays the code that produced the results.
+The dataset, revision, worlds, seeds and tests are unaffected.

@@ -210,7 +210,13 @@ promoted (`scripts/diagnostics.py`).
    Real-IAD with 0.6% false alarms before the change; ShiftGuard then makes 1.0 fewer harmful updates
    per seed than drift-only retraining (10/10, Holm p 0.008), `sg_review` costs 35.4 less than never
    retraining (again equal to widened review alone), and all six tests on VisA, MVTec AD 2 and KSDD2
-   hold, including KSDD2's cost saving (−80.5, Holm p 0.012).
+   hold, including KSDD2's cost saving (−80.5, Holm p 0.012). **Amendment 7 freezes that test**
+   and checks it on M2AD (Cao et al., 2025), which played no part in its design, declared before any
+   M2AD image was read (seeds 1100–1109; tables in [`RESULTS_AMENDMENT_7.md`](RESULTS_AMENDMENT_7.md)).
+   It flags 94.4% of post-change checks after a camera change and 96.9% after a lighting change, with
+   no false alarms (10/10 seeds each, Holm p 0.002); ShiftGuard again makes 1.0 fewer harmful updates
+   per seed than drift-only retraining (Holm p 0.016), and `sg_review` costs 43.7 and 52.0 less than
+   never retraining, again equal to widened review alone.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
@@ -219,11 +225,12 @@ promoted (`scripts/diagnostics.py`).
 
 - Verified labels are replayed ground truth; the contaminated feed and the faulty deployment are
   injected. Stream batches are sampled with replacement from the stream split.
-- Ten seeds per stage, re-splitting the same images (VisA, MVTec AD 2, KSDD2, Real-IAD); intervals
-  are wide. Most shifts are synthetic; MVTec AD 2's lighting and Real-IAD's camera positions are
-  real. The controller depends on its drift trigger: on Real-IAD the original trigger missed most
-  of a harmful camera change; the nearest-neighbour test of Amendment 6 catches it, but it was
-  designed after seeing that failure and is tested on one real camera change. No production
+- Ten seeds per stage, re-splitting the same images (VisA, MVTec AD 2, KSDD2, Real-IAD, M2AD);
+  intervals are wide. Most shifts are synthetic; MVTec AD 2's lighting, Real-IAD's camera positions
+  and M2AD's views and lightings are real. The controller depends on its drift trigger: on Real-IAD the original trigger missed most
+  of a harmful camera change; the nearest-neighbour test of Amendment 6 catches it. It was designed
+  after seeing that failure, so Amendment 7 froze it and tested it on M2AD, where it caught a camera
+  change and a lighting change it had never seen; slow or partial changes remain untested. No production
   stream with real label costs is public. `sg_review` was designed after earlier results and
   tested only on fresh seeds; its DINOv2 advantage depends on the price of review.
 - The release gate checks the shipped model on the golden-gate half of validation (never fitted):

@@ -12,6 +12,8 @@ A3 = json.loads(Path("results/amendment3/analysis.json").read_text())
 A4 = json.loads(Path("results/amendment4/analysis.json").read_text())
 A5 = json.loads(Path("results/amendment5/analysis.json").read_text())
 A6 = json.loads(Path("results/amendment6/analysis.json").read_text())
+A7 = json.loads(Path("results/amendment7/analysis.json").read_text())
+A7_WORLD = {"m2ad_view": "M2AD camera", "m2ad_light": "M2AD lighting"}
 A6_PART = {"realiad": "Real-IAD", "visa": "VisA", "mvtec2": "MVTec AD 2", "ksdd2": "KSDD2"}
 PART = {
     "dinov2_vits14": "DINOv2, VisA",
@@ -227,6 +229,32 @@ def a6() -> None:
     (OUT / "tab_a6.tex").write_text("\n".join(L) + "\n")
 
 
+def a7() -> None:
+    """Amendment 7: the frozen check on M2AD (never seen), family C then family D."""
+    L = [
+        r"\begin{tabular}{lrrrrl}",
+        r"\toprule",
+        r"World & Pre-change flagged & Post-change flagged & K-S rule alone & $p$ (Holm) & Declared check \\",
+        r"\midrule",
+    ]
+    for r in A7["family_C"]:
+        t = A7["parts"][r["world"]]["trigger"]
+        chk = ("catches the change" if r["catches_change"] else "misses the change") + (
+            "; too noisy" if r["too_noisy"] else "; not noisy"
+        )
+        L.append(
+            f"{A7_WORLD[r['world']]} & {pct(t['pre_change_flagged_share'])} & {pct(t['post_change_flagged_share'])} & "
+            f"{pct(t['post_change_flagged_share_ks'])} & {r['p_holm']:.3f} & {chk} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}", "", r"\vspace{4pt}", "", r"\begin{tabular}{llrrrrl}", r"\toprule"]
+    L.append(r"World & Metric: comparison & Mean & 95\% CI & $p$ & Lower & Verdict \\")
+    L.append(r"\midrule")
+    for r in A7["family_D"]:
+        L.append(line(A7_WORLD[r["world"]] + " (D)", r, "p_holm"))
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a7.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -255,3 +283,4 @@ if __name__ == "__main__":
     print("wrote tab_tests_a34.tex, tab_totals_a34.tex, fig_cost_a34.tex, tab_ablations_a34.tex, tab_sens_a34.tex")
     a6()
     nn_design()
+    a7()

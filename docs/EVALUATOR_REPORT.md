@@ -4,7 +4,7 @@ Report for an independent evaluator.
 
 ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen
 foundation-model backbone (DINOv2-S/14; CLIP ViT-B/16 and SigLIP ViT-B/16 in later stages). It was
-tested in seven pre-registered stages, each committed before its runs and each on seeds never used
+tested in eight pre-registered stages, each committed before its runs and each on seeds never used
 before. In every stage where drift-triggered retraining does harm, its primary safety claim holds: it makes far fewer harmful model updates than
 retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; Amendment 1: 6.1 fewer per seed; lower on
 all 10 seeds each time, p = 0.002), on a second dataset with real lighting changes (MVTec AD 2), with
@@ -14,7 +14,12 @@ safety comparison was inconclusive (0.2 fewer, Holm p 1.000). Amendment 6 added 
 drift test, declared before its runs and chosen on VisA tuning seeds only: it flagged 94.8% of
 post-change checks on Real-IAD, and then ShiftGuard made 1.0 fewer harmful updates per seed than
 drift-only retraining (10/10 seeds, Holm p 0.008); the earlier safety and cost results held on
-VisA, MVTec AD 2 and KSDD2 with the new trigger.
+VisA, MVTec AD 2 and KSDD2 with the new trigger. Because that test was designed after the
+Real-IAD failure, Amendment 7 froze it and tested it on M2AD, a dataset that played no part in its
+design, declared before any M2AD image was read: it flagged 94.4% of post-change checks after a
+camera change and 96.9% after a lighting change, with no false alarms (10/10 seeds each, Holm
+p 0.002), and ShiftGuard again made 1.0 fewer harmful updates per seed than drift-only retraining in
+both (10/10, Holm p 0.016).
 
 The original controller does **not** beat never updating once human labels are priced (Amendment 1:
 +150 per seed, Holm p 0.018), because of the labels it buys. A first declared fix (Amendment 2,
@@ -28,7 +33,7 @@ cost gain with DINOv2 and on MVTec AD 2 comes from widened review rather than re
 advantage was inconclusive in Amendment 4 (Holm p 0.21) and significant in Amendment 6 (−80.5, Holm p
 0.012). On Real-IAD it is cheaper than never updating by a small
 margin (−3.6 per seed, 10/10 seeds, Holm p 0.008; −35.4 with the new drift test), again from review
-alone (identical to `unc_review` on every seed). An independent run on a Colab T4 GPU reproduced the
+alone (identical to `unc_review` on every seed); the same holds on M2AD (−43.7 and −52.0). An independent run on a Colab T4 GPU reproduced the
 released DINOv2 features and all six v1 confirmatory differences exactly.
 
 Every number below is copied from a file in the repository (public on GitHub).
@@ -398,6 +403,39 @@ cost results held on VisA (−6.5, −13.6), MVTec AD 2 (−4.9, −51.5) and KS
 p 0.012), including the KSDD2 cost comparison that was inconclusive in Amendment 4. Amendment 5's
 result is kept as reported. Full tables: [`RESULTS_AMENDMENT_6.md`](RESULTS_AMENDMENT_6.md).
 
+## 5h. Amendment 7: the frozen drift test on data it never saw (pre-registered)
+
+Declared in [`AMENDMENT_7.md`](AMENDMENT_7.md) (commit c5e2d14, 18 Dec 2026 14:05 UTC) before any
+M2AD image was downloaded, decoded or embedded. Why: the Amendment 6 test was designed after seeing
+the Real-IAD failure, so its success there could reflect that history. The design history cannot
+change, so the test was frozen exactly as committed in 9150812 (combined trigger, k = 1, median,
+α = 0.01, every controller setting) and tested on data that played no part in designing or choosing
+it. Data: M2AD (Cao et al., 2025, arXiv:2505.10996; Hugging Face `ChengYuQi99/M2AD` at a pinned
+revision, Apache-2.0), 119,760 images of 10 products, each specimen photographed from 12 views under
+10 illuminations. Two worlds: a camera change (views 1–6 before, 7–12 after, every illumination on
+both sides) and a lighting change (illuminations 1–5 before, 6–10 after, every view on both sides).
+Fresh seeds 1100–1109. Family C (two tests, Holm): the check catches the change if the never-update
+policy's post-change flagged share exceeds 50% (one-sided exact sign-flip test over seeds); too noisy
+if it flags over 5% before the change. Family D (eight tests, Holm): Amendment 6's four Real-IAD
+comparisons in each world. The first job, at 14:05 UTC from c5e2d14, read only the annotation archive, one category's file list and
+one image's size, and embedded nothing; a data note with the job code followed in 7219009 (14:08 UTC), and the
+images were first read by the feature jobs after that. Only aggregates are published.
+
+Result, stated plainly: the declared check passed in both worlds. It flagged 94.4% of post-change
+checks after the camera change (lowest seed 91.7%; K-S rule alone 0.0%) and 96.9% after the lighting
+change (lowest seed 93.8%; K-S rule alone 25.0%), with 0.0% before either (Holm p 0.002 for both).
+Family D: ShiftGuard − `drift_only` harmful updates −1.0 in both worlds (10/10, Holm p 0.016);
+`sg_review` − never updating cost −43.7 ([−46.7, −40.3]) and −52.0 ([−58.2, −46.2]), 4.7% and 5.3%
+(10/10, Holm p 0.016); `sg_review` − `unc_review` 0.0, identical on every seed (Holm p 1.000), so
+the saving comes from review, not retraining. Exploratory and unfavourable: on the lighting change,
+retraining on every alarm cut decision errors from 847.4 to 766.5 per seed, a gain the gated
+policies gave up, though its labels made `drift_only` 49.8 more expensive than never updating;
+ShiftGuard without the review change cost 22.1 and 20.2 more than never updating. Both changes are
+sudden changes of a whole condition; slow or partial changes remain untested. A citation slip in the
+declaration (it names the M2AD paper as "Cheng et al."; the first author is Cao) is corrected in a
+dated note at the end of `AMENDMENT_7.md`, not by editing the declaration. All earlier results are
+kept as reported. Full tables: [`RESULTS_AMENDMENT_7.md`](RESULTS_AMENDMENT_7.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
@@ -450,15 +488,16 @@ was checked by checksum only.
   fresh seeds with all three backbones and on MVTec AD 2, but it was designed after seeing earlier
   results, its gain with DINOv2 and on MVTec AD 2 comes from widened review, it depends on the
   review price, and on KSDD2 it was inconclusive in Amendment 4 (significant in Amendment 6). Three backbones, one head type.
-- **No production stream.** Shifts on VisA and KSDD2 are simulated; MVTec AD 2's lighting and
-  Real-IAD's camera positions are the real shifts. No months-long stream with real label costs is
+- **No production stream.** Shifts on VisA and KSDD2 are simulated; MVTec AD 2's lighting,
+  Real-IAD's camera positions and M2AD's views and lightings are the real shifts. No months-long stream with real label costs is
   public.
 - **The controller depends on its drift trigger.** On Real-IAD the camera change lowered accuracy
   by about five points but the frozen drift trigger rarely fired, so the controller had nothing to
   guard and its safety claim was not tested there. Amendment 6's nearest-neighbour test, chosen on
   VisA tuning seeds without re-tuning anything on Real-IAD, catches that change (94.8% of
-  post-change checks), but it was designed after seeing the failure and has been tested on one real
-  camera change. Retraining did not repair the camera change for any policy.
+  post-change checks). It was designed after seeing the failure, so Amendment 7 froze it and
+  tested it on M2AD, which played no part in its design; it caught a camera change and a lighting
+  change there on every seed with no false alarms. Slow or partial changes remain untested. Retraining did not repair the camera change for any policy.
 - **Seeds re-split the same images.** Each seed draws new streams from the same 4,709 VisA images,
   so seeds are not independent datasets (the same holds for MVTec AD 2 and KSDD2); with 10 seeds the
   smallest exact p is 0.002.
@@ -503,7 +542,7 @@ for the history, the pre-registration commits and the `features` branch.
 | 2 | `python3.13 -m venv .venv && source .venv/bin/activate` | A fresh environment |
 | 3 | `pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps` | Pinned packages installed |
 | 4 | `make lint` | `All checks passed!` and no file to reformat |
-| 5 | `pytest -q` | `53 passed` |
+| 5 | `pytest -q` | `55 passed` |
 | 6 | `make gate` | JSON with `"passed": true`, AUROC 0.975, balanced accuracy 0.901 |
 | 7 | `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
 | 8 | `git status --short results docs/RESULTS.md` | Nothing changed: the run gives the committed numbers |
@@ -540,8 +579,8 @@ default branch is green.
 | Controller rules and gate | `src/shiftguard/controller.py`, `tests/test_controller.py` |
 | Stream simulation and scenarios | `src/shiftguard/simulate.py`, `tests/test_simulate.py` |
 | Screenshots of the running services | `docs/images/`, README "Demo" |
-| Amendments 2–6 protocols and timestamps | `docs/AMENDMENT_2.md` (5bba72d), `docs/AMENDMENT_3.md` (4e4c264), `docs/AMENDMENT_4.md` (b8e7923), `docs/AMENDMENT_5.md` (c78365d), `docs/AMENDMENT_6.md` (d779207) |
-| Amendments 3–5 numbers | `results/amendment3/analysis.json`, `results/amendment3/posthoc.json`, `results/amendment4/analysis.json`, `results/amendment5/analysis.json`, `results/amendment6/analysis.json`; runs and per-job provenance in `results/amendment3/*/`, `results/amendment4/ksdd2/`, `results/amendment5/realiad/`, `results/amendment6/*/` |
+| Amendments 2–7 protocols and timestamps | `docs/AMENDMENT_2.md` (5bba72d), `docs/AMENDMENT_3.md` (4e4c264), `docs/AMENDMENT_4.md` (b8e7923), `docs/AMENDMENT_5.md` (c78365d), `docs/AMENDMENT_6.md` (d779207), `docs/AMENDMENT_7.md` (c5e2d14) |
+| Amendments 3–5 numbers | `results/amendment3/analysis.json`, `results/amendment3/posthoc.json`, `results/amendment4/analysis.json`, `results/amendment5/analysis.json`, `results/amendment6/analysis.json`, `results/amendment7/analysis.json`; runs and per-job provenance in `results/amendment3/*/`, `results/amendment4/ksdd2/`, `results/amendment5/realiad/`, `results/amendment6/*/`, `results/amendment7/*/` (M2AD: aggregates and per-job provenance only) |
 | Every headline number in the paper and reports | `docs/claims.yaml`, checked by `make verify` (`scripts/verify_all.sh`, `scripts/verify_claims.py`) in CI |
 | Reviewer objections and their status | `docs/REVIEWER_OBJECTIONS.md` |
 
