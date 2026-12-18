@@ -1,0 +1,15 @@
+{
+  "images": 12000,
+  "categories": [
+    "Tube"
+  ],
+  "ms_per_image": 70.74470280724998,
+  "feature_shape": [
+    12000,
+    768
+  ],
+  "sha256": {
+    "manifest.csv": "c5b02f1e07c7a86cefdc3d4981a82c0ff45847c3b89174a129c166d0cafbae81",
+    "dinov2_vits14.npz": "613263e502c974d7603faf50d1cd61d5bf604263d85591f9be1bbff4a48d4e2c"
+  }
+}
