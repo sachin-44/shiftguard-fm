@@ -203,8 +203,9 @@ external:
   # Apache-2.0 (dataset card); read straight from Hugging Face, nothing from it is published here.
   m2ad:
     repo_id: ChengYuQi99/M2AD
-    revision: null                     # pinned in the data note after the inspection
+    revision: 05abc5d03167354a7ef98541236b5c0bd00abadf   # pinned by the data note (inspection run 50311517171)
     annotations: jsons.zip
+    annotation_file: meta_unsupervised.json   # the archive's only file; train and test lists pooled
     categories: all                    # every category in the release, none picked by us
     dir: data/external/m2ad
   m2ad_view:                           # camera change: views 1-6 before, 7-12 after

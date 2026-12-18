@@ -1,15 +1,17 @@
 # Amendment 7 (docs/AMENDMENT_7.md): the frozen Amendment 6 drift check and controller on M2AD
 # (real camera and lighting changes never seen before), CPU runners, no token and no account.
-#   inspect   structure only (counts, masked file-name patterns, one image size)
-# Further stages (features, runs) are added with the data note, before any feature exists.
-# Only aggregates go to the `amendment7-results` branch (merged by hand afterwards).
+#   inspect   structure only (counts, masked file-name patterns, one image size)   items: ["main"]
+#   features  DINOv2-S/14 features for one category (0-9, sorted order)               items: ["0", ..., "9"]
+#   runs      one world and one seed, detector ks_or_nn, all policies                items: ["m2ad_view:1100", ...]
+# Images are read straight from Hugging Face and never stored; features move between jobs only
+# through the Actions cache. Only aggregates go to the `amendment7-results` branch (merged by hand).
 
 on:
   workflow_dispatch:
     inputs:
       stage:
         type: choice
-        options: [inspect]
+        options: [inspect, features, runs]
       items:
         description: JSON list for the matrix
         default: '["main"]'
@@ -34,20 +36,145 @@ jobs:
           python-version: "3.13"
           cache: pip
       - name: Install
-        run: pip install huggingface_hub==2.8.0 numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 pyyaml==6.0.4
+        run: |
+          case "${{ inputs.stage }}" in
+            inspect)
+              pip install huggingface_hub==2.8.0 numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 pyyaml==6.0.4 ;;
+            features)
+              pip install -r requirements-torch.txt
+              pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests huggingface_hub==2.8.0 ;;
+            runs)
+              pip install -r requirements.lock ;;
+          esac
+          mkdir -p /tmp/out
       - name: Inspect (structure only)
         if: inputs.stage == 'inspect'
         env:
           PYTHONPATH: src
         run: |
-          mkdir -p /tmp/out
           python -m shiftguard.m2ad inspect
           cp results/m2ad_inspect.json /tmp/out/
+      - name: Features for one category
+        if: inputs.stage == 'features'
+        env:
+          PYTHONPATH: src
+          ITEM: ${{ matrix.item }}
+        run: |
+          python -m shiftguard.m2ad features --shard "$ITEM"
+          D=data/external/m2ad/shard_$ITEM
+          # publishable: aggregate counts, timing and hashes only
+          python - <<PY
+          import json, hashlib, numpy as np, pandas as pd
+          d = "$D"
+          man = pd.read_csv(f"{d}/manifest.csv")
+          man.groupby(["category", "view", "illumination", "label"]).size().rename("images").reset_index().to_csv("/tmp/out/counts.csv", index=False)
+          z = np.load(f"{d}/dinov2_vits14.npz")
+          sha = {f: hashlib.sha256(open(f"{d}/{f}", "rb").read()).hexdigest() for f in ("manifest.csv", "dinov2_vits14.npz")}
+          json.dump({"images": int(len(man)), "categories": sorted(man.category.unique().tolist()),
+                     "ms_per_image": float(z["ms_per_image"][0]), "feature_shape": list(z["features"].shape),
+                     "sha256": sha}, open("/tmp/out/shard.json", "w"), indent=2)
+          PY
+          mkdir -p /tmp/a7cache
+          tar -C data/external/m2ad -czf "/tmp/a7cache/shard_$ITEM.tgz" "shard_$ITEM"
+      - name: Save features to the Actions cache
+        if: inputs.stage == 'features'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-${{ matrix.item }}
+      - name: Restore M2AD features, shard 0
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-0
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 1
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-1
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 2
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-2
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 3
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-3
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 4
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-4
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 5
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-5
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 6
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-6
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 7
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-7
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 8
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-8
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 9
+        if: inputs.stage == 'runs'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-9
+          fail-on-cache-miss: true
+      - name: Run one world and seed with the frozen combined drift trigger
+        if: inputs.stage == 'runs'
+        env:
+          PYTHONPATH: src
+          PYTHONWARNINGS: ignore
+          ITEM: ${{ matrix.item }}
+        run: |
+          WORLD="${ITEM%%:*}"; SEED="${ITEM##*:}"
+          mkdir -p data/external/m2ad
+          for f in /tmp/a7cache/shard_*.tgz; do tar -C data/external/m2ad -xzf "$f"; done
+          python -m shiftguard.m2ad combine
+          python -m shiftguard.m2ad worlds > /tmp/out/worlds.json
+          python -m shiftguard.m2ad counts --out /tmp/out/counts.csv
+          sha256sum data/external/m2ad/manifest.csv data/external/m2ad/dinov2_vits14.npz \
+            | sed 's#data/external/m2ad/##' > /tmp/out/m2ad_data.sha256
+          NAME="a7_${WORLD}_$SEED"
+          python -m shiftguard.simulate --external --external-set "$WORLD" --seeds "$SEED" --detector ks_or_nn --name "$NAME"
+          cp -r "results/$NAME"/. /tmp/out/
       - name: Publish aggregates to the amendment7-results branch
         env:
           ITEM: ${{ matrix.item }}
         run: |
-          DEST="${{ inputs.stage }}/$ITEM"
+          DEST="${{ inputs.stage }}/$(echo "$ITEM" | tr ':' '/')"
           printf '{"commit": "%s", "run_id": "%s", "stage": "%s", "item": "%s"}\n' \
             "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ inputs.stage }}" "$ITEM" > /tmp/out/provenance.json
           git config user.name "ShiftGuard-FM"

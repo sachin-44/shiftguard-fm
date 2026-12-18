@@ -107,3 +107,29 @@ between jobs only through the repository's Actions cache. Only aggregates are pu
 cost and error counts (the same columns as `runs.csv` elsewhere), trigger rates, counts of images
 per category, view, illumination and label, hashes for provenance, and the inspection summary
 (structure only). Everything runs on GitHub's free CPU runners for this public repository.
+
+## Data note (added 18 Dec 2026, about 20:00 IST, after the inspection job and before any feature or policy run)
+
+The inspection job (run 50311517171; structure only, published as `inspect/main/m2ad_inspect.json`
+on the `amendment7-results` branch) found the following. Nothing in the protocol changes; this
+note only fills in what section 3 left to the dataset's own numbering.
+
+- **Access**: the dataset is not gated and not private; its card states Apache-2.0. Revision
+  `05abc5d03167354a7ef98541236b5c0bd00abadf` is pinned in `params.yaml`.
+- **Annotation**: `jsons.zip` holds one file, `meta_unsupervised.json`, with `train` and `test`
+  lists per category (pooled, as for Real-IAD): 119,760 entries in all (12,000 per category, 11,880
+  for Dice and Holder). Each entry has `img_path`, `view`, `illumination`, `object_name`,
+  `object_anomaly` and `image_anomaly`.
+- **Label rule**: the annotation gives a per-image label (`image_anomaly`), so that is used, as
+  section 2 declared. The specimen's label (`object_anomaly`) is kept in the manifest and counted,
+  not used.
+- **Views and illuminations**: image files are named `<category>/<Good|NG>/<specimen>/A<angle>_I<n>.png`.
+  The 12 views are camera angles A000, A030, …, A330 (30° apart); the 10 illuminations are
+  I01–I10. So, by section 3: `m2ad_view` has **A000–A150 before** and **A180–A330 after** (every
+  illumination in both); `m2ad_light` has **I01–I05 before** and **I06–I10 after** (every view in
+  both).
+- **Scenes**: the specimen folder (`<category>/<Good|NG>/<specimen>`): 120 images per specimen.
+- **Images**: 1024 × 1024 RGB PNG. The category archives also hold defect masks (`GT/…_mask.png`,
+  `…_seg.png`); only the images that the annotation lists are read, so masks are ignored.
+- **Reading**: each archive (15–18 GB) is read with ranged requests through `huggingface_hub`'s
+  file system, member by member, and nothing is written to disk but features.
