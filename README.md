@@ -32,7 +32,9 @@ M2AD image was read, seeds 1100–1109); and Amendment 8
 ([`docs/AMENDMENT_8.md`](docs/AMENDMENT_8.md): slow and partial changes on every dataset and a
 cost-aware review rule, seeds 1200–1209 on eight dataset and backbone combinations); and Amendment 9
 ([`docs/AMENDMENT_9.md`](docs/AMENDMENT_9.md): retraining on the items the rule sends to people, with a
-cost trigger and a cost gate, seeds 1300–1309 on the same eight combinations).
+cost trigger and a cost gate, seeds 1300–1309 on the same eight combinations); and Amendment 10
+([`docs/AMENDMENT_10.md`](docs/AMENDMENT_10.md): a three-times-longer deployment, retraining only on
+cost evidence, and the rule without bought labels, seeds 1400–1409).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -87,6 +89,17 @@ retrain priced at zero (declared secondary analysis) it was cheaper than the rul
 and on KSDD2 (uncorrected p ≤ 0.018), so its losses come from unneeded retrains. Descriptive: the
 verified labels bought for monitoring are unused by a never-retrain policy; without them the rule
 alone would cost 22.3 to 61.4 per run instead of 52.3 to 91.1. Tables: [`docs/RESULTS_AMENDMENT_9.md`](docs/RESULTS_AMENDMENT_9.md).
+Amendment 10 asked whether retraining pays over a longer deployment. Every earlier stream gave a
+retrain at most 400 images to pay back; Amendment 10 used streams three times as long (72 batches)
+and `sg_cost`, which retrains only on cost evidence, never on the accuracy alarm. Declared before
+its runs (fresh seeds 1400–1409, same eight combinations): `sg_cost` cost 2.1% to 13.0% less than
+never retraining with the rule on VisA with all three backbones and on KSDD2 (8 to 10 of 10 seeds,
+Holm p 0.016 to 0.039), and less under strong shifts on all four (Holm p ≤ 0.035); it made fewer
+unneeded retrains than `sg_learn` on seven of eight (Holm p ≤ 0.047). Against us: it cost 2.4% more
+on MVTec AD 2 (0/10 seeds lower, Holm p = 0.027) and was inconclusive on Real-IAD and M2AD, where
+retraining barely changed the decision errors. And the rule that buys no monitoring labels
+(`static_free`) was cheaper than every policy that buys them, by 32.7% to 53.5% against the rule
+with labels: the labels cost 90.0 to 90.4 per run, more than any retrain saved. Tables: [`docs/RESULTS_AMENDMENT_10.md`](docs/RESULTS_AMENDMENT_10.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -536,7 +549,9 @@ curl -F "file=@part.png" localhost:8000/predict
   (Real-IAD, M2AD) the rule sends 69.0% to 94.2% of items to people, close to reviewing everything,
   and it relies on calibrated probabilities. The rule was chosen after a diagnosis on tuning seeds.
   Amendment 9's retraining on reviewed items beat the rule alone only under strong shifts, and
-  significantly only on KSDD2; over all changes it never did.
+  significantly only on KSDD2; over all changes it never did. Over a three-times-longer deployment
+  (Amendment 10) cost-triggered retraining beat the rule on VisA and KSDD2 but not on MVTec AD 2,
+  Real-IAD or M2AD, and the rule without bought labels was cheaper than every policy that buys them.
 - **The original controller loses on cost; the review-based fix wins only partly.** With labels
   priced, never retraining beats ShiftGuard on cost in every stage. `sg_review` is cheaper than
   never retraining on fresh seeds with all three backbones and on MVTec AD 2, but it was designed
@@ -605,6 +620,7 @@ src/shiftguard/
   amendment7.py                Amendment 7 analysis (frozen drift check on M2AD)
   amendment8.py                Amendment 8 runs and analysis (slow/partial changes, cost-aware review)
   amendment9.py                Amendment 9 runs and analysis (retraining on reviewed items)
+  amendment10.py               Amendment 10 runs and analysis (long deployment, label-free rule)
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

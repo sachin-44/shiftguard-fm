@@ -1372,3 +1372,75 @@
   fmt: '{:.1f}'
   text: '91.1'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/iclr/tab_a9.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RESULTS_AMENDMENT_9.md]
+- id: a10_save_min
+  file: results/amendment10/analysis.json
+  path: parts.visa_dinov2.saving_share_sg_cost_vs_static_chow
+  fmt: '{:.1%}'
+  text: '2.1%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_save_max
+  file: results/amendment10/analysis.json
+  path: parts.visa_clip.saving_share_sg_cost_vs_static_chow
+  fmt: '{:.1%}'
+  text: '13.0%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_j_holm_min
+  file: results/amendment10/analysis.json
+  path: family_J[part=visa_clip].p_holm
+  fmt: 'p0'
+  text: '0.016'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_j_holm_max
+  file: results/amendment10/analysis.json
+  path: family_J[part=visa_dinov2].p_holm
+  fmt: 'p0'
+  text: '0.039'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_k_strong_holm_max
+  file: results/amendment10/analysis.json
+  path: family_K[part=visa_dinov2,scenarios=strong].p_holm
+  fmt: 'p0'
+  text: '0.035'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_k_retrains_holm_max
+  file: results/amendment10/analysis.json
+  path: family_K[part=realiad].p_holm
+  fmt: 'p0'
+  text: '0.047'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_mvtec_worse
+  file: results/amendment10/analysis.json
+  path: parts.mvtec2.saving_share_sg_cost_vs_static_chow
+  fmt: 'abs:{:.1%}'
+  text: '2.4%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_mvtec_holm
+  file: results/amendment10/analysis.json
+  path: family_J[part=mvtec2].p_holm
+  fmt: 'p0'
+  text: '0.027'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_free_min
+  file: results/amendment10/analysis.json
+  path: parts.m2ad_view.saving_share_static_free_vs_static_chow
+  fmt: '{:.1%}'
+  text: '32.7%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_free_max
+  file: results/amendment10/analysis.json
+  path: parts.visa_dinov2.saving_share_static_free_vs_static_chow
+  fmt: '{:.1%}'
+  text: '53.5%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_labels_min
+  file: results/amendment10/analysis.json
+  path: parts.visa_dinov2.label_cost_per_run_static_chow
+  fmt: '{:.1f}'
+  text: '90.0'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_labels_max
+  file: results/amendment10/analysis.json
+  path: parts.realiad.label_cost_per_run_static_chow
+  fmt: '{:.1f}'
+  text: '90.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]

@@ -504,6 +504,30 @@ With 20 tests in family I and ten seeds, only a result in the same direction on 
 Holm correction. All earlier results are kept as reported. Full tables:
 [`RESULTS_AMENDMENT_9.md`](RESULTS_AMENDMENT_9.md).
 
+## 5k. Amendment 10: a longer deployment, and the labels (pre-registered)
+
+Declared in [`AMENDMENT_10.md`](AMENDMENT_10.md) (commit 058cf9e, 19 Dec 2026) before any run on its seeds;
+the split files for its seeds were generated in the same commit. Designed on tuning seeds 100–102 after
+seeing Amendment 9's results; three designs rejected there (a label-free trigger, labels on demand,
+fewer labels) are reported in the declaration. Families: J (cost, `sg_cost` − `static_chow`, every
+scenario, two-sided, 8 tests) and K (cost under strong shifts, 4 tests; unneeded retrains, `sg_cost` −
+`sg_learn`, 8 tests). Holm within each family.
+
+Result, stated plainly. Amendment 10 asked whether retraining pays over a longer deployment. Every
+earlier stream gave a retrain at most 400 images to pay back; Amendment 10 used streams three times
+as long (72 batches) and `sg_cost`, which retrains only on cost evidence, never on the accuracy
+alarm. Declared before its runs (fresh seeds 1400–1409, same eight combinations): `sg_cost` cost
+2.1% to 13.0% less than never retraining with the rule on VisA with all three backbones and on KSDD2
+(8 to 10 of 10 seeds, Holm p 0.016 to 0.039), and less under strong shifts on all four (Holm p ≤
+0.035); it made fewer unneeded retrains than `sg_learn` on seven of eight (Holm p ≤ 0.047). Against
+us: it cost 2.4% more on MVTec AD 2 (0/10 seeds lower, Holm p = 0.027) and was inconclusive on
+Real-IAD and M2AD, where retraining barely changed the decision errors. And the rule that buys no
+monitoring labels (`static_free`) was cheaper than every policy that buys them, by 32.7% to 53.5%
+against the rule with labels: the labels cost 90.0 to 90.4 per run, more than any retrain saved.
+
+All earlier results are kept as reported. Full tables:
+[`RESULTS_AMENDMENT_10.md`](RESULTS_AMENDMENT_10.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
@@ -577,7 +601,10 @@ was checked by checksum only.
   the controller cost more than the rule alone. On weak heads the rule nears reviewing everything,
   and it relies on calibrated probabilities. Amendment 9's retraining on reviewed items cost 52.7 to
   266.3 less per seed than scheduled retraining but beat the rule alone only under strong shifts
-  (significantly only on KSDD2); it assumes reviewers' labels are free and correct.
+  (significantly only on KSDD2); it assumes reviewers' labels are free and correct. Over a
+  three-times-longer deployment (Amendment 10) cost-triggered retraining beat the rule by 2.1% to
+  13.0% on VisA and KSDD2 but cost 2.4% more on MVTec AD 2, and the rule that buys no labels was
+  cheaper than every policy that buys them.
 - **Seeds re-split the same images.** Each seed draws new streams from the same 4,709 VisA images,
   so seeds are not independent datasets (the same holds for MVTec AD 2 and KSDD2); with 10 seeds the
   smallest exact p is 0.002.

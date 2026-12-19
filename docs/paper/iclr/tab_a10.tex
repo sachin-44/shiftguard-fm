@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Cost per run, all scenarios} & \multicolumn{2}{c}{J: cost vs \pol{static\_chow}} & \multicolumn{2}{c}{K: strong shifts} & \multicolumn{2}{c}{K: unneeded retrains} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Part & \pol{static\_chow} & \pol{static\_free} & \pol{sg\_learn} & \pol{sg\_cost} & Mean & $p$ (Holm) & Mean & $p$ (Holm) & Mean & $p$ (Holm) \\
+\midrule
+VisA, DINOv2 & 168.0 & 78.1 & 165.8 & 164.5 & $-56.6$ & .039 & $-73.3$ & .035 & $-3.9$ & .039 \\
+VisA, CLIP & 233.8 & 143.8 & 201.9 & 203.5 & $-484.9$ & .016 & $-339.7$ & .023 & $-7.1$ & .023 \\
+VisA, SigLIP & 227.1 & 137.1 & 203.4 & 203.4 & $-378.8$ & .039 & $-317.9$ & .023 & $-12.9$ & .023 \\
+KSDD2, DINOv2 & 176.2 & 86.0 & 161.6 & 159.4 & $-269.0$ & .035 & $-186.8$ & .023 & $-7.0$ & .027 \\
+MVTec AD 2 & 240.5 & 150.3 & 249.4 & 246.3 & $+34.7$ & .027 & -- & -- & $-1.8$ & .062 \\
+Real-IAD & 254.0 & 163.6 & 256.8 & 254.8 & $+4.6$ & .375 & -- & -- & $-1.6$ & .047 \\
+M2AD camera & 275.5 & 185.4 & 279.8 & 276.1 & $+4.0$ & .250 & -- & -- & $-2.4$ & .047 \\
+M2AD lighting & 272.3 & 182.3 & 279.1 & 273.3 & $+6.2$ & .094 & -- & -- & $-2.1$ & .039 \\
+\bottomrule
+\end{tabular}

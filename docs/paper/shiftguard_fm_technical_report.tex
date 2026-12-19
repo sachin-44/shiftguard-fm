@@ -48,8 +48,10 @@ foundation models tested, though with the strongest one the saving comes from th
 rather than from retraining. A further round added slow and partial changes and a textbook rule that
 sets how much to review from the prices: it cut the cost by a third to two thirds on every dataset
 and model, but it does so with or without retraining, and on the weakest models it sends almost every
-part to a person. A last round let new models learn from the reviewed parts: that made retraining
-much cheaper than retraining on a schedule, but it beat the rule alone only under strong changes.
+part to a person. Letting new models learn from the reviewed parts made retraining much cheaper than
+retraining on a schedule, but it beat the rule alone only under strong changes. A last round ran
+three times longer: retraining then beat the rule on two of the five datasets, but simply not buying
+checking labels saved more than any retraining.
 \end{plainbox}
 
 \tableofcontents
@@ -666,6 +668,26 @@ policy that never retrains, and without them the rule alone would cost 22.3 to 6
 52.3 to 91.1. So, honestly: retraining pays only for strong changes; otherwise the rule alone is the
 cheapest safe choice.
 
+\subsection{Eleventh round: a longer deployment, and the labels (Amendment 10)}
+\begin{plainbox}{In plain words}
+Each test line so far ran for 24 batches, so a new model had at most 400 images to earn back its
+price. We tested a line that runs three times as long, with a controller that retrains only when the
+expected saving is worth it, never just because accuracy looked lower. We also measured what the
+rule costs if it buys no checking labels at all. As always, the tests were published first and run on
+ten new seeds.
+\end{plainbox}
+
+\textbf{What came out.} Over the longer run the controller (\texttt{sg\_cost}) was 2.1\% to 13.0\%
+cheaper than never retraining with the rule on VisA with all three models and on KSDD2 (Holm $p$ 0.016
+to 0.039), and cheaper under the strong changes on all four (Holm $p\leq0.035$). It also retrained
+without need less often than round ten's controller on seven of eight combinations (Holm $p\leq0.047$).
+\textbf{Against us:} it was 2.4\% dearer on MVTec AD 2 (Holm $p=0.027$) and no better on Real-IAD and
+M2AD, where retraining barely changed the mistakes. \textbf{The bigger finding:} the rule that buys no
+checking labels makes exactly the same decisions and was 32.7\% to 53.5\% cheaper on every
+combination, because the labels cost 90.0 to 90.4 per run, more than any retrain saved. So retraining
+earns its place only on long runs with models that can learn the change; otherwise, do not buy labels
+and do not retrain.
+
 %======================================================================
 \section{What this means}
 \begin{itemize}
@@ -689,7 +711,8 @@ cheapest safe choice.
         the cost by a third to two thirds everywhere. It does this with or without the controller,
         so the controller's job is safety, not saving money. Letting new models learn from the
         reviewed items (round ten) makes retraining much cheaper than retraining on a schedule, but
-        it beats the rule alone only under strong changes.
+        it beats the rule alone only under strong changes. Over a longer run (round eleven) it
+        beats the rule on VisA and KSDD2, but the rule without bought labels is cheaper still.
   \item \textbf{A simple drift test is not enough.} An independent check caught a lighting change
         the first rule missed, and a nearest-neighbour check caught a camera move it missed.
 \end{itemize}

@@ -18,6 +18,8 @@ _A8 = Path("results/amendment8/analysis.json")
 A8 = json.loads(_A8.read_text()) if _A8.exists() else None
 _A9 = Path("results/amendment9/analysis.json")
 A9 = json.loads(_A9.read_text()) if _A9.exists() else None
+_A10 = Path("results/amendment10/analysis.json")
+A10 = json.loads(_A10.read_text()) if _A10.exists() else None
 A8_PART = {
     "visa_dinov2": "VisA, DINOv2",
     "visa_clip": "VisA, CLIP",
@@ -365,6 +367,37 @@ def a9() -> None:
     (OUT / "tab_a9.tex").write_text("\n".join(L) + "\n")
 
 
+def a10() -> None:
+    """Amendment 10 (72-batch streams): cost per run, families J and K (Holm within each)."""
+    L = [
+        r"\begin{tabular}{lrrrrrrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{4}{c}{Cost per run, all scenarios} & \multicolumn{2}{c}{J: cost vs \pol{static\_chow}}"
+        r" & \multicolumn{2}{c}{K: strong shifts} & \multicolumn{2}{c}{K: unneeded retrains} \\",
+        r"\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}",
+        r"Part & \pol{static\_chow} & \pol{static\_free} & \pol{sg\_learn} & \pol{sg\_cost} & Mean & $p$ (Holm)"
+        r" & Mean & $p$ (Holm) & Mean & $p$ (Holm) \\",
+        r"\midrule",
+    ]
+    fam = {}
+    for k in ("family_J", "family_K"):
+        for r in A10[k]:
+            fam[(k, r["part"], r["scenarios"], r["metric"])] = r
+    for part, b in A10["parts"].items():
+        c = b["cost_per_run"]
+        cells = [f"{c[x]:.1f}" for x in ("static_chow", "static_free", "sg_learn", "sg_cost")]
+        for key in (
+            ("family_J", part, "all", "operational_cost"),
+            ("family_K", part, "strong", "operational_cost"),
+            ("family_K", part, "all", "unnecessary_retrains"),
+        ):
+            r = fam.get(key)
+            cells += [num(r["mean_diff"]), p3(r["p_holm"])] if r else ["--", "--"]
+        L.append(f"{A8_PART[part]} & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a10.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -398,3 +431,5 @@ if __name__ == "__main__":
         a8()
     if A9:
         a9()
+    if A10:
+        a10()

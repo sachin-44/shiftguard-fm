@@ -239,7 +239,18 @@ promoted (`scripts/diagnostics.py`).
    0.156). With an unneeded retrain priced at zero (declared secondary analysis) it was cheaper than
    the rule with CLIP, SigLIP and on KSDD2 (uncorrected p ≤ 0.018), so its losses come from unneeded
    retrains. Descriptive: the verified labels bought for monitoring are unused by a never-retrain
-   policy; without them the rule alone would cost 22.3 to 61.4 per run instead of 52.3 to 91.1.
+   policy; without them the rule alone would cost 22.3 to 61.4 per run instead of 52.3 to 91.1. Amendment 10 asked whether retraining pays over a longer deployment. Every earlier stream gave a
+   retrain at most 400 images to pay back; Amendment 10 used streams three times as long (72
+   batches) and `sg_cost`, which retrains only on cost evidence, never on the accuracy alarm.
+   Declared before its runs (fresh seeds 1400–1409, same eight combinations): `sg_cost` cost 2.1% to
+   13.0% less than never retraining with the rule on VisA with all three backbones and on KSDD2 (8
+   to 10 of 10 seeds, Holm p 0.016 to 0.039), and less under strong shifts on all four (Holm p ≤
+   0.035); it made fewer unneeded retrains than `sg_learn` on seven of eight (Holm p ≤ 0.047).
+   Against us: it cost 2.4% more on MVTec AD 2 (0/10 seeds lower, Holm p = 0.027) and was
+   inconclusive on Real-IAD and M2AD, where retraining barely changed the decision errors. And the
+   rule that buys no monitoring labels (`static_free`) was cheaper than every policy that buys them,
+   by 32.7% to 53.5% against the rule with labels: the labels cost 90.0 to 90.4 per run, more than
+   any retrain saved.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
@@ -257,7 +268,8 @@ promoted (`scripts/diagnostics.py`).
   less often (18.1% to 82.5% of checks) and are mixtures of edits or recorded conditions, not recorded
   slow drift. The large Amendment 8 saving comes from a classic reject rule, not from the controller,
   and on weak heads it nears reviewing everything; retraining on reviewed items (Amendment 9)
-  beat it only under strong shifts, significantly only on KSDD2. No production
+  beat it only under strong shifts, significantly only on KSDD2; over longer deployments (Amendment
+  10) it beat the rule on VisA and KSDD2 only, and the rule without bought labels was cheapest. No production
   stream with real label costs is public. `sg_review` was designed after earlier results and
   tested only on fresh seeds; its DINOv2 advantage depends on the price of review.
 - The release gate checks the shipped model on the golden-gate half of validation (never fitted):
