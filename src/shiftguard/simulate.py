@@ -118,6 +118,21 @@ LEARNING = {
     "sg_learn": "sg_learn",  # decision table + cost trigger R7 + cost gate + rollback
     "drift_gate_learn": "drift_gate",  # retrain on every drift alarm, through the cost gate
     "periodic_learn": "periodic",  # retrain every K batches, through the cost gate
+    # Amendment 10: sg_learn that retrains ONLY on cost evidence (R7), never on the accuracy alarm
+    # R3; "_lean" buys verified labels at the lower declared rate amendment10.lean_label_rate
+    "sg_cost": "sg_learn",
+    "sg_cost_lean": "sg_learn",
+    # Amendment 10: buys NO labels until the (label-free) drift check fires; then one investigation
+    # per drift episode, the cost trigger R7 and the cost gate; labels again only to watch a promotion
+    "sg_demand": "sg_learn",
+}
+# Amendment 10 (docs/AMENDMENT_10.md): LABEL-FREE variants. They buy no verified labels; the only
+# labels are those that come with the reviews the cost-aware rule already pays for. Opt-in by name.
+FREE = {
+    "static_free": "static_chow",  # the rule alone, buying no labels
+    "sg_free": "sg_learn",  # learns from reviews; label-free cost trigger R8; cost gate on reviewed hold-out
+    "periodic_free": "periodic_learn",  # retrain every K batches on reviewed images, same gate
+    "drift_gate_free": "drift_gate_learn",  # retrain on every drift alarm on reviewed images, same gate
 }
 POLICIES = BASELINES + ["shiftguard", "sg_budget", "sg_patience", "sg_review"] + ABLATIONS
 TABLE_POLICIES = {
@@ -349,6 +364,8 @@ def run_policy(
     label-budget-matched baselines pass a higher rate). periodic_every: K for `periodic`."""
     emit = on_event or (lambda *a: None)
     name = policy
+    free = policy in FREE  # Amendment 10: no verified labels are bought
+    policy = FREE.get(policy, policy)
     chow = policy in COST_AWARE or policy in LEARNING  # Amendment 8: cost-aware abstention
     learn = policy in LEARNING  # Amendment 9: reviewed images become labels; cost gate
     policy = LEARNING.get(policy, COST_AWARE.get(policy, policy))
@@ -358,6 +375,14 @@ def run_policy(
     costs, bcfg = p["costs"], p["budget_rule"]
     kind = base_policy(policy)
     base_label_rate = cfg["label_rate"] if label_rate is None else label_rate
+    a10 = p.get("amendment10", {})
+    cost_only = name in ("sg_cost", "sg_cost_lean")
+    demand = name == "sg_demand"
+    episode_investigated = False
+    if name == "sg_cost_lean" and label_rate is None:
+        base_label_rate = a10["lean_label_rate"]
+    if free or demand:
+        base_label_rate = 0.0
     K = periodic_every or p.get("baselines", {}).get("periodic_every", 6)
     shadow_batches = p["baselines"]["shadow_batches"]
     champ = copy.copy(world.champion)
@@ -370,6 +395,7 @@ def run_policy(
     c_ref = None  # Amendment 9 (sg_learn): the cost per image the deployed model is expected to run at
     if learn:
         c_ref = C.cost_per_item(champ, world.golden[0], *world.golden, costs)
+    e_ref = C.expected_cost(champ, world.golden[0], costs) if free else None  # Amendment 10
     previous = None  # last approved champion, for rollback
     promoted_at, last_retrain, version = None, -(10**9), 1
     label_boost_until = -1
@@ -485,8 +511,8 @@ def run_policy(
             post_change_oracle.append(cur_oracle)
 
         # verified labels: a share of each batch, arriving label_delay batches later
-        boosted = t <= label_boost_until and policy not in ("sg_no_investigate", "sg_review", "sg_learn")
-        rate = 1.0 if boosted else base_label_rate
+        boosted = t <= label_boost_until and (demand or policy not in ("sg_no_investigate", "sg_review", "sg_learn"))
+        rate = 0.0 if free else (1.0 if boosted else base_label_rate)
         for j in np.nonzero(b["label_coin"] < rate)[0]:
             labelled.append((t, int(b["items"][j]), int(b["y_feedback"][j])))
             counts["verified_labels"] += 1  # human QA cost: INVESTIGATE buys extra labels
@@ -496,8 +522,10 @@ def run_policy(
             # ever used to FIT a candidate: every check, calibration and gate uses the random
             # verified labels, because reviewed images are the hard ones (a biased sample).
             for j in np.nonzero((dec == "review") & (b["label_coin"] >= rate))[0]:
-                reviewed_labels.append((t, int(b["items"][j]), int(b["y_feedback"][j])))
-            counts["review_labels"] = len(reviewed_labels)
+                # Amendment 10 (free variants): reviewed images are the ONLY labels, so they feed
+                # every check, calibration and gate that used the verified labels
+                (labelled if free else reviewed_labels).append((t, int(b["items"][j]), int(b["y_feedback"][j])))
+            counts["review_labels"] = len(reviewed_labels) + (len(labelled) if free else 0)
         arrived = [(bt, i, lab) for bt, i, lab in labelled if bt <= t - cfg["label_delay"]]
         arrived_rev = [(bt, i, lab) for bt, i, lab in reviewed_labels if bt <= t - cfg["label_delay"]]
         ddm_drift = False
@@ -604,7 +632,41 @@ def run_policy(
                 if delta * bcfg["horizon_items"] * costs["decision_error"] < costs["verified_label"] * extra:
                     rule, action = "R5b", C.CONTINUE
                     counts["voi_skips"] += 1
-            if policy == "sg_learn" and action in (C.CONTINUE, C.INVESTIGATE) and not in_cooldown and window:
+            if policy == "sg_learn" and free:
+                # Amendment 10 (sg_free): no random labels, so the label-based rules R2-R5 and R7 are
+                # not used. R1 (rollback) stays; rule R8 (label-free cost trigger) retrains when the
+                # deployed model's own expected cost per image under the rule (from its calibrated
+                # probabilities on recent unlabelled inputs) exceeds its reference level by more than
+                # a retrain is worth over the payback horizon.
+                if s.watch_regression:
+                    rule, action = "R1", C.ROLLBACK
+                else:
+                    rule, action = "R6", C.CONTINUE
+                    live_e = C.expected_cost(champ, Xr, costs)
+                    if (
+                        not in_cooldown
+                        and (live_e - e_ref) * a10.get("horizon_items", bcfg["horizon_items"])
+                        > costs["unnecessary_retrain"]
+                    ):
+                        rule, action = "R8", C.RETRAIN
+                        counts["cost_triggers"] = counts.get("cost_triggers", 0) + 1
+            if demand:
+                # Amendment 10 (sg_demand): the label-based rules R2-R5 are not used; labels are
+                # bought only to investigate a drift episode once and to watch a promotion
+                if not s.input_drift:
+                    episode_investigated = False
+                if s.watch_regression:
+                    rule, action = "R1", C.ROLLBACK
+                elif s.input_drift and not episode_investigated and t > label_boost_until:
+                    rule, action = "R5d", C.INVESTIGATE
+                    episode_investigated = True
+                else:
+                    rule, action = "R6", C.CONTINUE
+            if cost_only and action == C.RETRAIN:  # Amendment 10: the accuracy alarm alone never retrains
+                rule, action = "R3c", C.CONTINUE
+            if policy == "sg_learn" and free:
+                pass
+            elif policy == "sg_learn" and action in (C.CONTINUE, C.INVESTIGATE) and not in_cooldown and window:
                 # Amendment 9, rule R7 (cost trigger): retrain when the deployed model now runs so
                 # far above its expected cost per image that the excess, over the payback horizon
                 # already declared for the budget rule, would pay for a retrain.
@@ -644,12 +706,14 @@ def run_policy(
                 champ.margin = own
 
         def promote(cand, deployed, gate_info, t=t, b=b, cur_oracle=cur_oracle):
-            nonlocal previous, champ, promoted_at, version
+            nonlocal previous, champ, promoted_at, version, label_boost_until
             if oracle_ba(deployed, world, b["oracle"]) < cur_oracle - 0.02:
                 counts["harmful_updates"] += 1
             if chow:
                 cand.review_cost_ratio = deployed.review_cost_ratio = review_ratio
             previous, champ, promoted_at = champ, deployed, t + 1
+            if demand:  # Amendment 10: buy labels to watch the new model (rollback rule R1)
+                label_boost_until = t + ccfg["watch_batches"]
             version += 1
             counts["promotions"] += 1
             emit("promote", t, cand, {"gate": gate_info, "deployed": deployed.version})
@@ -695,7 +759,9 @@ def run_policy(
                     gate_info = C.cost_gate(
                         champ, cand, golden, holdout, Xr, s.label_noise, ccfg["gate"], costs, a9["min_cost_gain"]
                     )
-                    if policy == "sg_learn":  # the new reference level: what the deployed model now runs at
+                    if policy == "sg_learn" and free:  # Amendment 10: reference = what the deployed model now expects
+                        e_ref = C.expected_cost(cand if gate_info["passed"] else champ, Xr, costs)
+                    elif policy == "sg_learn":  # the new reference level: what the deployed model now runs at
                         v = gate_info["values"]
                         c_ref = v["cost_candidate"] if gate_info["passed"] else v["cost_champion"]
                         if not np.isfinite(c_ref):
@@ -848,6 +914,7 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
         "splits_amendment6.csv",
         "splits_amendment8.csv",
         "splits_amendment9.csv",
+        "splits_amendment10.csv",
     ):  # later seeds
         if col not in splits and (proc / extra).exists():
             splits = pd.read_csv(proc / extra)

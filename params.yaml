@@ -297,3 +297,12 @@ amendment9:
   seeds: [1300, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309]   # never used before, every part
   parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
   strong_shifts: [heavy_blur, jpeg, lens_dirt]   # Family I(a): the strong held-out shifts (transform worlds)
+amendment10:
+  # docs/AMENDMENT_10.md: a longer deployment and a stricter retrain trigger (policy sg_cost:
+  # retrain only on cost evidence, rule R7), plus the label-free variants (static_free, sg_free,
+  # sg_demand) in src/shiftguard/simulate.py. Chosen on the tuning seeds 100-102 only.
+  n_batches: 72            # three times the earlier stream: 64 batches (1,600 images) after the change
+  lean_label_rate: 0.1     # sg_cost_lean only (rejected at design time, kept for the record)
+  seeds: [1400, 1401, 1402, 1403, 1404, 1405, 1406, 1407, 1408, 1409]   # never used before, every part
+  parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
+  strong_shifts: [heavy_blur, jpeg, lens_dirt]

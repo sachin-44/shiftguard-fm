@@ -235,3 +235,17 @@ def cost_gate(
         "feedback_ok": base["checks"]["feedback_ok"],
     }
     return {"passed": all(checks.values()), "checks": checks, "values": v}
+
+
+def expected_cost(model, X_inputs, costs: dict) -> float:
+    """Amendment 10: the model's OWN label-free estimate of its cost per image under the declared
+    costs: a reviewed image costs the review price; an automatic decision costs the error price
+    times the calibrated probability that it is wrong. Needs no labels; it is only as good as the
+    calibration, which a shift can break (the reviewed hold-out in the gate is the check on that)."""
+    if len(X_inputs) == 0:
+        return float("nan")
+    pr = model.proba(X_inputs)
+    d = model.decide(pr)
+    p_wrong = np.where(d == "defect", 1.0 - pr, pr)
+    c = np.where(d == "review", costs["reviewed_item"], costs["decision_error"] * p_wrong)
+    return float(c.mean())

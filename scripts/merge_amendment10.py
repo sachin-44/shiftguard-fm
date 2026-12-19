@@ -1,0 +1,57 @@
+"""Merge the outputs that the amendment10 workflow pushed to the `amendment10-results` branch into
+results/amendment10/<part>/: runs.csv, provenance.json and the data hashes the jobs recorded. Only aggregates are on that branch.
+
+  git fetch origin amendment10-results
+  python scripts/merge_amendment10.py
+"""
+
+import io
+import json
+import subprocess
+from pathlib import Path
+
+import pandas as pd
+import yaml
+
+BRANCH = "origin/amendment10-results"
+HASHES = ("splits_amendment10.sha256", "ksdd2_data.sha256", "realiad_data.sha256", "m2ad_data.sha256")
+
+
+def show(p: str) -> str:
+    return subprocess.run(["git", "show", f"{BRANCH}:{p}"], capture_output=True, text=True, check=True).stdout
+
+
+def exists(p: str) -> bool:
+    return subprocess.run(["git", "cat-file", "-e", f"{BRANCH}:{p}"], capture_output=True).returncode == 0
+
+
+def main(prefix: str = "") -> None:
+    a8 = yaml.safe_load(open("params.yaml"))["amendment10"]
+    for part in a8["parts"]:
+        runs, prov, extra = [], {}, {}
+        for s in a8["seeds"]:
+            d = f"{prefix}/{part}/{s}" if prefix else f"{part}/{s}"
+            if not exists(f"{d}/runs.csv"):
+                continue
+            runs.append(pd.read_csv(io.StringIO(show(f"{d}/runs.csv"))))
+            prov[d] = json.loads(show(f"{d}/provenance.json"))
+            for f in HASHES:
+                if exists(f"{d}/{f}"):
+                    extra.setdefault(f, set()).add(show(f"{d}/{f}"))
+        if not runs:
+            continue
+        out = Path("results/amendment10") / prefix / part
+        out.mkdir(parents=True, exist_ok=True)
+        df = pd.concat(runs, ignore_index=True).drop_duplicates(["seed", "scenario", "policy"])
+        df.sort_values(["seed", "scenario", "policy"]).to_csv(out / "runs.csv", index=False)
+        (out / "provenance.json").write_text(json.dumps(prov, indent=1))
+        for f, vals in extra.items():
+            assert len(vals) == 1, f"jobs saw different {f}"
+            (out / f).write_text(vals.pop())
+        print(part, len(df), "rows,", df.seed.nunique(), "seeds")
+
+
+if __name__ == "__main__":
+    import sys
+
+    main(sys.argv[1] if len(sys.argv) > 1 else "")
