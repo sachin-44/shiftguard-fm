@@ -1,0 +1,62 @@
+{
+ "ksdd2/1400": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1400",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1401": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1401",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1402": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1402",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1403": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1403",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1404": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1404",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1405": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1405",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1406": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1406",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1407": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1407",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1408": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1408",
+  "detector": "ks_or_nn"
+ },
+ "ksdd2/1409": {
+  "commit": "058cf9e1531fa05e013d601632507657db717561",
+  "run_id": "50470818744",
+  "item": "ksdd2:1409",
+  "detector": "ks_or_nn"
+ }
+}
