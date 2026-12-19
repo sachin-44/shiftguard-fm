@@ -92,6 +92,7 @@
       "saving_share_static_free_vs_static_chow": 0.5354,
       "saving_share_static_free_vs_static": 0.7021,
       "label_cost_per_run_static_chow": 89.954,
+      "post_hoc_break_even_label_price": 0.0039,
       "per_scenario_cost": {
         "sg_cost": {
           "blur": 160.16,
@@ -325,6 +326,7 @@
       "saving_share_static_free_vs_static_chow": 0.3847,
       "saving_share_static_free_vs_static": 0.7402,
       "label_cost_per_run_static_chow": 89.954,
+      "post_hoc_break_even_label_price": 0.0337,
       "per_scenario_cost": {
         "sg_cost": {
           "blur": 194.31,
@@ -558,6 +560,7 @@
       "saving_share_static_free_vs_static_chow": 0.3961,
       "saving_share_static_free_vs_static": 0.691,
       "label_cost_per_run_static_chow": 89.954,
+      "post_hoc_break_even_label_price": 0.0263,
       "per_scenario_cost": {
         "sg_cost": {
           "blur": 213.33,
@@ -791,6 +794,7 @@
       "saving_share_static_free_vs_static_chow": 0.5119,
       "saving_share_static_free_vs_static": 0.6623,
       "label_cost_per_run_static_chow": 90.199,
+      "post_hoc_break_even_label_price": 0.0186,
       "per_scenario_cost": {
         "sg_cost": {
           "blur": 145.26,
@@ -1024,6 +1028,7 @@
       "saving_share_static_free_vs_static_chow": 0.3749,
       "saving_share_static_free_vs_static": 0.7801,
       "label_cost_per_run_static_chow": 90.158,
+      "post_hoc_break_even_label_price": -0.0064,
       "per_scenario_cost": {
         "sg_cost": {
           "ext_gradual": 247.55,
@@ -1207,6 +1212,7 @@
       "saving_share_static_free_vs_static_chow": 0.356,
       "saving_share_static_free_vs_static": 0.696,
       "label_cost_per_run_static_chow": 90.427,
+      "post_hoc_break_even_label_price": -0.0009,
       "per_scenario_cost": {
         "sg_cost": {
           "ext_gradual": 265.47,
@@ -1390,6 +1396,7 @@
       "saving_share_static_free_vs_static_chow": 0.3272,
       "saving_share_static_free_vs_static": 0.713,
       "label_cost_per_run_static_chow": 90.127,
+      "post_hoc_break_even_label_price": -0.0007,
       "per_scenario_cost": {
         "sg_cost": {
           "ext_gradual": 279.49,
@@ -1573,6 +1580,7 @@
       "saving_share_static_free_vs_static_chow": 0.3306,
       "saving_share_static_free_vs_static": 0.735,
       "label_cost_per_run_static_chow": 90.022,
+      "post_hoc_break_even_label_price": -0.0011,
       "per_scenario_cost": {
         "sg_cost": {
           "ext_gradual": 275.9,

@@ -44,6 +44,20 @@ Cost per run is the mean over seeds of a policy's total cost divided by the numb
 | M2AD camera | all | unnecessary_retrains: sg_cost - sg_learn | -2.40 | [-4.20, -1.00] | 0.047 | 7/10 | first better |
 | M2AD lighting | all | unnecessary_retrains: sg_cost - sg_learn | -2.10 | [-3.40, -1.00] | 0.039 | 8/10 | first better |
 
+## Post hoc: break-even price of a verified label (sg_cost would cost the same as static_free)
+
+Added after the results and after the Amendment 11 design attempt (docs/AMENDMENT_11_DESIGN.md); not declared.
+The declared price of a label is 0.1. A negative value means retraining never pays for its labels there.
+
+- VisA, DINOv2: 0.004
+- VisA, CLIP: 0.034
+- VisA, SigLIP: 0.026
+- KSDD2, DINOv2: 0.019
+- MVTec AD 2: -0.006
+- Real-IAD: -0.001
+- M2AD camera: -0.001
+- M2AD lighting: -0.001
+
 ## Exploratory (no correction)
 
 | Part | Metric | Mean diff | 95% CI | p | seeds lower |

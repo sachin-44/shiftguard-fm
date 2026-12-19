@@ -117,6 +117,15 @@ def main() -> None:
             "label_cost_per_run_static_chow": round(
                 float(costs["verified_label"] * m.verified_labels["static_chow"] / n_sc), 3
             ),
+            # post hoc (added after the results, after the Amendment 11 design attempt; not declared):
+            # the price of one verified label at which sg_cost would cost the same as static_free
+            "post_hoc_break_even_label_price": round(
+                float(
+                    (cpr["static_free"] - cpr["sg_cost"]) / (m.verified_labels["sg_cost"] / n_sc)
+                    + costs["verified_label"]
+                ),
+                4,
+            ),
             "per_scenario_cost": runs.pivot_table(index="scenario", columns="policy", values="operational_cost")
             .round(2)
             .to_dict(),
@@ -177,6 +186,15 @@ def report(res: dict) -> str:
                 f"[{r['ci95_low']:+.2f}, {r['ci95_high']:+.2f}] | {r['p_holm']:.3f} | "
                 f"{r['seeds_first_lower']}/{r['n_seeds']} | {r['verdict']} |"
             )
+    L += [
+        "",
+        "## Post hoc: break-even price of a verified label (sg_cost would cost the same as static_free)",
+        "",
+        "Added after the results and after the Amendment 11 design attempt (docs/AMENDMENT_11_DESIGN.md); not declared.",
+        "The declared price of a label is 0.1. A negative value means retraining never pays for its labels there.",
+        "",
+    ]
+    L += [f"- {NAMES[part]}: {b['post_hoc_break_even_label_price']:.3f}" for part, b in res["parts"].items()]
     L += ["", "## Exploratory (no correction)", ""]
     L += ["| Part | Metric | Mean diff | 95% CI | p | seeds lower |", "|---|---|---|---|---|---|"]
     for part, b in res["parts"].items():

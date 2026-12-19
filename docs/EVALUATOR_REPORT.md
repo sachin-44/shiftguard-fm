@@ -523,7 +523,10 @@ alarm. Declared before its runs (fresh seeds 1400–1409, same eight combination
 us: it cost 2.4% more on MVTec AD 2 (0/10 seeds lower, Holm p = 0.027) and was inconclusive on
 Real-IAD and M2AD, where retraining barely changed the decision errors. And the rule that buys no
 monitoring labels (`static_free`) was cheaper than every policy that buys them, by 32.7% to 53.5%
-against the rule with labels: the labels cost 90.0 to 90.4 per run, more than any retrain saved.
+against the rule with labels: the labels cost 90.0 to 90.4 per run, more than any retrain saved.A follow-up attempt to retrain on far fewer labels lost to the rule without labels on tuning seeds,
+and was stopped before any fresh-seed run (`docs/AMENDMENT_11_DESIGN.md`); post hoc, retraining
+would break even with that rule only if a label cost at most 0.034 instead of 0.1 (VisA, CLIP), and
+never on the real-shift datasets.
 
 All earlier results are kept as reported. Full tables:
 [`RESULTS_AMENDMENT_10.md`](RESULTS_AMENDMENT_10.md).

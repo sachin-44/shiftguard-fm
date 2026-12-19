@@ -125,6 +125,9 @@ LEARNING = {
     # Amendment 10: buys NO labels until the (label-free) drift check fires; then one investigation
     # per drift episode, the cost trigger R7 and the cost gate; labels again only to watch a promotion
     "sg_demand": "sg_learn",
+    # Amendment 11: sg_cost buying verified labels at the low declared rate amendment11.label_rate,
+    # with every label window widened so that it holds as many labels as at the protocol's rate
+    "sg_lean": "sg_learn",
 }
 # Amendment 10 (docs/AMENDMENT_10.md): LABEL-FREE variants. They buy no verified labels; the only
 # labels are those that come with the reviews the cost-aware rule already pays for. Opt-in by name.
@@ -376,7 +379,12 @@ def run_policy(
     kind = base_policy(policy)
     base_label_rate = cfg["label_rate"] if label_rate is None else label_rate
     a10 = p.get("amendment10", {})
-    cost_only = name in ("sg_cost", "sg_cost_lean")
+    cost_only = name in ("sg_cost", "sg_cost_lean", "sg_lean")
+    if name == "sg_lean" and label_rate is None:
+        a11 = p["amendment11"]
+        base_label_rate = a11["label_rate"]
+        scale = cfg["label_rate"] / base_label_rate
+        ccfg = {**ccfg, "perf_window": int(round(ccfg["perf_window"] * scale))}
     demand = name == "sg_demand"
     episode_investigated = False
     if name == "sg_cost_lean" and label_rate is None:

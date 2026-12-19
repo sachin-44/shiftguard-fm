@@ -1444,3 +1444,9 @@
   fmt: '{:.1f}'
   text: '90.4'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a10_break_even_clip
+  file: results/amendment10/analysis.json
+  path: parts.visa_clip.post_hoc_break_even_label_price
+  fmt: '{:.3f}'
+  text: '0.034'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RESULTS_AMENDMENT_10.md]

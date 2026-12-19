@@ -269,7 +269,8 @@ promoted (`scripts/diagnostics.py`).
   slow drift. The large Amendment 8 saving comes from a classic reject rule, not from the controller,
   and on weak heads it nears reviewing everything; retraining on reviewed items (Amendment 9)
   beat it only under strong shifts, significantly only on KSDD2; over longer deployments (Amendment
-  10) it beat the rule on VisA and KSDD2 only, and the rule without bought labels was cheapest. No production
+  10) it beat the rule on VisA and KSDD2 only, and the rule without bought labels was cheapest; buying
+  fewer labels did not change that on tuning seeds (post hoc break-even label price at most 0.034). No production
   stream with real label costs is public. `sg_review` was designed after earlier results and
   tested only on fresh seeds; its DINOv2 advantage depends on the price of review.
 - The release gate checks the shipped model on the golden-gate half of validation (never fitted):

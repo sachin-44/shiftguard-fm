@@ -686,7 +686,9 @@ M2AD, where retraining barely changed the mistakes. \textbf{The bigger finding:}
 checking labels makes exactly the same decisions and was 32.7\% to 53.5\% cheaper on every
 combination, because the labels cost 90.0 to 90.4 per run, more than any retrain saved. So retraining
 earns its place only on long runs with models that can learn the change; otherwise, do not buy labels
-and do not retrain.
+and do not retrain. A follow-up try that bought far fewer labels still lost on the practice seeds,
+so we stopped it before any new-seed test: retraining would only pay if a label cost at most 0.034
+instead of 0.1 (VisA, CLIP), and never on the real-change datasets.
 
 %======================================================================
 \section{What this means}
