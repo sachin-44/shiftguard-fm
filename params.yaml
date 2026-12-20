@@ -333,3 +333,16 @@ amendment14:
   test_length: 216
   seeds: [1700, 1701, 1702, 1703, 1704, 1705, 1706, 1707, 1708, 1709]   # never used before, every part
   parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
+
+amendment15:
+  # docs/AMENDMENT_15.md: an early-warning predictor, per deployment, of whether labels and retraining
+  # will pay. Each long run's first `early_length` batches are re-run (the runs are causal, so these
+  # are exact prefixes). Fitted only on seeds already used by Amendments 12-14 (fit_pool: seed -> the
+  # long length it was run at); tested on fresh seeds at test_length.
+  early_length: 24
+  fit_pool:
+    144: [110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509]
+    216: [1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609, 1700, 1701, 1702, 1703, 1704, 1705, 1706, 1707, 1708, 1709]
+  test_length: 288
+  seeds: [1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1809]   # never used before, every part
+  parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]

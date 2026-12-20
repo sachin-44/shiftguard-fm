@@ -95,6 +95,7 @@ def main() -> None:
         + p.get("amendment13", {}).get("fit_seeds", [])
         + p.get("amendment13", {}).get("seeds", [])
         + p.get("amendment14", {}).get("seeds", [])
+        + p.get("amendment15", {}).get("seeds", [])
     )
     splits = make_splits(man, p["data"]["fractions"], seeds, groups)
     proc = path(k["processed_dir"], "x").parent
