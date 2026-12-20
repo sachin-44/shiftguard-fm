@@ -1,0 +1,122 @@
+{
+ "mvtec2/110/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:110:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/110/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:110:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/111/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:111:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/111/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:111:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/112/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:112:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/112/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:112:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/113/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:113:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/113/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:113:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/114/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:114:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/114/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:114:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/115/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:115:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/115/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:115:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/116/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:116:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/116/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:116:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/117/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:117:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/117/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:117:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/118/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:118:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/118/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:118:72",
+  "run_id": "50643826700"
+ },
+ "mvtec2/119/24": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:119:24",
+  "run_id": "50643826700"
+ },
+ "mvtec2/119/72": {
+  "commit": "adcec43fcad32be7aa59319ff7409c09e69f5952",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:119:72",
+  "run_id": "50643826700"
+ }
+}
