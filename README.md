@@ -34,7 +34,9 @@ cost-aware review rule, seeds 1200–1209 on eight dataset and backbone combinat
 ([`docs/AMENDMENT_9.md`](docs/AMENDMENT_9.md): retraining on the items the rule sends to people, with a
 cost trigger and a cost gate, seeds 1300–1309 on the same eight combinations); and Amendment 10
 ([`docs/AMENDMENT_10.md`](docs/AMENDMENT_10.md): a three-times-longer deployment, retraining only on
-cost evidence, and the rule without bought labels, seeds 1400–1409).
+cost evidence, and the rule without bought labels, seeds 1400–1409); and Amendment 12
+([`docs/AMENDMENT_12.md`](docs/AMENDMENT_12.md): a model of when retraining and labels pay, fitted on
+tuning seeds and tested on fresh seeds 1500–1509 at 144 batches).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -104,6 +106,19 @@ A follow-up attempt to retrain on far fewer labels lost to the rule without labe
 and was stopped before any fresh-seed run (`docs/AMENDMENT_11_DESIGN.md`); post hoc, retraining
 would break even with that rule only if a label cost at most 0.034 instead of 0.1 (VisA, CLIP), and
 never on the real-shift datasets.
+Amendment 12 turned these results into a model an operator can check in advance. The cost difference
+between two policies is modelled as linear in the batches after the change, D(L) = a + b(L − 8):
+retraining beats the rule with labels beyond L* = 8 − a/b batches when b < 0, and can beat the rule
+without labels only if it saves more per batch than the labels it buys (0.1 × 0.5 × 25 = 1.25).
+Fitted on tuning seeds 100–102 at 24 and 72 batches, it gave break-even lengths of 19.0 to 31.6
+batches on VisA and KSDD2 and per-batch savings of at most 0.54, so it predicted that `sg_cost`
+never beats `static_free`. Its predictions for 144 batches were declared with 95% intervals and a
+criterion (at least 13 of 16 inside, no wrong sign where an interval excludes zero). On fresh seeds
+1500–1509, 15 of 16 fell inside; the miss was M2AD camera, predicted exactly zero because no tuning
+seed retrained there. The model is supported. At 144 batches `sg_cost` cost 7.7% to 16.8% less than
+the rule with labels on VisA with all three backbones and on KSDD2 (Holm p ≤ 0.029), and stayed far
+dearer than the rule without labels. The intervals, fitted on three seeds, were wide, so this checks
+direction and size, not precision. Tables: [`docs/RESULTS_AMENDMENT_12.md`](docs/RESULTS_AMENDMENT_12.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -625,6 +640,7 @@ src/shiftguard/
   amendment8.py                Amendment 8 runs and analysis (slow/partial changes, cost-aware review)
   amendment9.py                Amendment 9 runs and analysis (retraining on reviewed items)
   amendment10.py               Amendment 10 runs and analysis (long deployment, label-free rule)
+  amendment12.py               Amendment 12 model of when retraining pays: fit and fresh-seed test
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

@@ -250,7 +250,19 @@ promoted (`scripts/diagnostics.py`).
    inconclusive on Real-IAD and M2AD, where retraining barely changed the decision errors. And the
    rule that buys no monitoring labels (`static_free`) was cheaper than every policy that buys them,
    by 32.7% to 53.5% against the rule with labels: the labels cost 90.0 to 90.4 per run, more than
-   any retrain saved.
+   any retrain saved. Amendment 12 turned these results into a model an operator can check in advance. The cost
+   difference between two policies is modelled as linear in the batches after the change, D(L) = a +
+   b(L − 8): retraining beats the rule with labels beyond L* = 8 − a/b batches when b < 0, and can
+   beat the rule without labels only if it saves more per batch than the labels it buys (0.1 × 0.5 ×
+   25 = 1.25). Fitted on tuning seeds 100–102 at 24 and 72 batches, it gave break-even lengths of
+   19.0 to 31.6 batches on VisA and KSDD2 and per-batch savings of at most 0.54, so it predicted
+   that `sg_cost` never beats `static_free`. Its predictions for 144 batches were declared with 95%
+   intervals and a criterion (at least 13 of 16 inside, no wrong sign where an interval excludes
+   zero). On fresh seeds 1500–1509, 15 of 16 fell inside; the miss was M2AD camera, predicted
+   exactly zero because no tuning seed retrained there. The model is supported. At 144 batches
+   `sg_cost` cost 7.7% to 16.8% less than the rule with labels on VisA with all three backbones and
+   on KSDD2 (Holm p ≤ 0.029), and stayed far dearer than the rule without labels. The intervals,
+   fitted on three seeds, were wide, so this checks direction and size, not precision.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

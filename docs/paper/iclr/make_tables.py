@@ -20,6 +20,10 @@ _A9 = Path("results/amendment9/analysis.json")
 A9 = json.loads(_A9.read_text()) if _A9.exists() else None
 _A10 = Path("results/amendment10/analysis.json")
 A10 = json.loads(_A10.read_text()) if _A10.exists() else None
+_A12 = Path("results/amendment12/analysis.json")
+A12 = json.loads(_A12.read_text()) if _A12.exists() else None
+_P12 = Path("results/amendment12/predictions.json")
+P12 = json.loads(_P12.read_text()) if _P12.exists() else None
 A8_PART = {
     "visa_dinov2": "VisA, DINOv2",
     "visa_clip": "VisA, CLIP",
@@ -398,6 +402,31 @@ def a10() -> None:
     (OUT / "tab_a10.tex").write_text("\n".join(L) + "\n")
 
 
+def a12() -> None:
+    """Amendment 12: the model's declared predictions at 144 batches against fresh-seed means, and family L."""
+    L = [
+        r"\begin{tabular}{lrrrrrrrr}",
+        r"\toprule",
+        r" & & \multicolumn{3}{c}{\pol{sg\_cost} $-$ \pol{static\_chow}, per run} & \multicolumn{2}{c}{\pol{sg\_cost} $-$ \pol{static\_free}} & \multicolumn{2}{c}{Family L} \\",
+        r"\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}",
+        r"Part & Break-even & Predicted [95\% interval] & Observed & In & Predicted & Observed & Saving & $p$ (Holm) \\",
+        r"\midrule",
+    ]
+    fam = {r["part"]: r for r in A12["family_L"]}
+    for part, b in A12["parts"].items():
+        pc, pf = b["prediction_checks"]["sg_cost-static_chow"], b["prediction_checks"]["sg_cost-static_free"]
+        pr = P12["parts"][part]["sg_cost-static_chow"]
+        be = f"{pr['break_even_batches']:.1f}" if pr["slope_per_batch"] < 0 else "never"
+        lo, hi = pc["interval"]
+        L.append(
+            f"{A8_PART[part]} & {be} & {num(pc['predicted'])} [{num(lo)}, {num(hi)}] & {num(pc['observed_mean'])} & "
+            f"{'yes' if pc['inside_interval'] else 'no'} & {num(pf['predicted'])} & {num(pf['observed_mean'])} & "
+            f"{pct(b['saving_share_sg_cost_vs_static_chow'])} & {p3(fam[part]['p_holm'])} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a12.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -433,3 +462,5 @@ if __name__ == "__main__":
         a9()
     if A10:
         a10()
+    if A12 and P12:
+        a12()

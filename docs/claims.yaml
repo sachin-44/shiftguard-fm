@@ -1450,3 +1450,45 @@
   fmt: '{:.3f}'
   text: '0.034'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RESULTS_AMENDMENT_10.md]
+- id: a12_save_min
+  file: results/amendment12/analysis.json
+  path: parts.visa_dinov2.saving_share_sg_cost_vs_static_chow
+  fmt: '{:.1%}'
+  text: '7.7%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a12_save_max
+  file: results/amendment12/analysis.json
+  path: parts.visa_clip.saving_share_sg_cost_vs_static_chow
+  fmt: '{:.1%}'
+  text: '16.8%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a12_holm_max
+  file: results/amendment12/analysis.json
+  path: family_L[part=ksdd2].p_holm
+  fmt: 'p0'
+  text: '0.029'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a12_inside
+  file: results/amendment12/analysis.json
+  path: summary.inside_interval
+  fmt: '{:d}'
+  text: '15'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a12_break_even_min
+  file: results/amendment12/predictions.json
+  path: parts.visa_clip.sg_cost-static_chow.break_even_batches
+  fmt: '{:.1f}'
+  text: '19.0'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a12_break_even_max
+  file: results/amendment12/predictions.json
+  path: parts.ksdd2.sg_cost-static_chow.break_even_batches
+  fmt: '{:.1f}'
+  text: '31.6'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a12_slope_max
+  file: results/amendment12/predictions.json
+  path: parts.visa_clip.sg_cost-static_chow.slope_per_batch
+  fmt: 'abs:{:.2f}'
+  text: '0.54'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]

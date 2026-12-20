@@ -690,6 +690,24 @@ and do not retrain. A follow-up try that bought far fewer labels still lost on t
 so we stopped it before any new-seed test: retraining would only pay if a label cost at most 0.034
 instead of 0.1 (VisA, CLIP), and never on the real-change datasets.
 
+\subsection{Twelfth round: a rule for when retraining and labels pay (Amendment 12)}
+\begin{plainbox}{In plain words}
+Instead of testing one setting at a time, we wrote down a simple rule for the extra cost of one
+policy over another: a fixed part, plus a part that grows with every batch after the change. From
+practice seeds at two run lengths we worked out both parts, wrote down in advance what the rule
+predicts for a run twice as long as any we had fitted, published the predictions, and then checked
+them on ten new seeds.
+\end{plainbox}
+
+\textbf{What came out.} The rule said retraining should beat the review rule (with labels) once a run
+lasts longer than 19.0 to 31.6 batches on VisA and KSDD2, and that it would never beat the rule that
+buys no labels, because it saves at most 0.54 per batch while its labels cost 1.25 per batch. On the new
+seeds, 15 of the 16 predictions fell inside their ranges; the one miss was M2AD camera, predicted
+exactly zero because retraining never happened there on the practice seeds. At 144 batches the
+controller was 7.7\% to 16.8\% cheaper than the rule with labels on VisA and KSDD2 (Holm $p\leq0.029$),
+and still far dearer than the rule without labels, just as predicted. The ranges were wide, because
+they came from three practice seeds, so this confirms the direction and size, not fine detail.
+
 %======================================================================
 \section{What this means}
 \begin{itemize}

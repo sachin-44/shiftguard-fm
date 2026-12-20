@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{\pol{sg\_cost} $-$ \pol{static\_chow}, per run} & \multicolumn{2}{c}{\pol{sg\_cost} $-$ \pol{static\_free}} & \multicolumn{2}{c}{Family L} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Part & Break-even & Predicted [95\% interval] & Observed & In & Predicted & Observed & Saving & $p$ (Holm) \\
+\midrule
+VisA, DINOv2 & 24.4 & $-9.9$ [$-38.6$, $+18.8$] & $-27.0$ & yes & $+170.9$ & $+152.8$ & 7.7\% & .016 \\
+VisA, CLIP & 19.0 & $-67.7$ [$-330.1$, $+194.8$] & $-77.7$ & yes & $+113.2$ & $+102.0$ & 16.8\% & .016 \\
+VisA, SigLIP & 31.2 & $-28.9$ [$-102.2$, $+44.4$] & $-49.1$ & yes & $+151.9$ & $+130.6$ & 11.3\% & .016 \\
+KSDD2, DINOv2 & 31.6 & $-10.9$ [$-37.4$, $+15.6$] & $-27.1$ & yes & $+169.0$ & $+153.1$ & 8.0\% & .029 \\
+MVTec AD 2 & 68.2 & $-4.6$ [$-35.6$, $+26.4$] & $-5.5$ & yes & $+174.7$ & $+174.4$ & 1.1\% & .383 \\
+Real-IAD & 24.0 & $-0.4$ [$-4.4$, $+3.6$] & $-0.2$ & yes & $+180.2$ & $+180.2$ & 0.1\% & .863 \\
+M2AD camera & never & $0.0$ [$0.0$, $0.0$] & $+0.8$ & no & $+179.8$ & $+179.8$ & -0.1\% & .375 \\
+M2AD lighting & never & $+1.4$ [$-5.4$, $+8.2$] & $+1.2$ & yes & $+181.2$ & $+180.5$ & -0.2\% & .125 \\
+\bottomrule
+\end{tabular}

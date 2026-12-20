@@ -531,6 +531,28 @@ never on the real-shift datasets.
 All earlier results are kept as reported. Full tables:
 [`RESULTS_AMENDMENT_10.md`](RESULTS_AMENDMENT_10.md).
 
+## 5l. Amendment 12: a tested model of when retraining and labels pay (pre-registered)
+
+Model fitted on tuning seeds only (tooling in commit b797910; design runs and predictions committed in
+5cfdce5, 20 Dec 2026) before any run on seeds 1500–1509. Family L: cost, `sg_cost` − `static_chow`, at 144
+batches, two-sided, Holm (8 tests); the declared prediction criterion is given below.
+
+Result, stated plainly. Amendment 12 turned these results into a model an operator can check in
+advance. The cost difference between two policies is modelled as linear in the batches after the
+change, D(L) = a + b(L − 8): retraining beats the rule with labels beyond L* = 8 − a/b batches when
+b < 0, and can beat the rule without labels only if it saves more per batch than the labels it buys
+(0.1 × 0.5 × 25 = 1.25). Fitted on tuning seeds 100–102 at 24 and 72 batches, it gave break-even
+lengths of 19.0 to 31.6 batches on VisA and KSDD2 and per-batch savings of at most 0.54, so it
+predicted that `sg_cost` never beats `static_free`. Its predictions for 144 batches were declared
+with 95% intervals and a criterion (at least 13 of 16 inside, no wrong sign where an interval
+excludes zero). On fresh seeds 1500–1509, 15 of 16 fell inside; the miss was M2AD camera, predicted
+exactly zero because no tuning seed retrained there. The model is supported. At 144 batches
+`sg_cost` cost 7.7% to 16.8% less than the rule with labels on VisA with all three backbones and on
+KSDD2 (Holm p ≤ 0.029), and stayed far dearer than the rule without labels. The intervals, fitted on
+three seeds, were wide, so this checks direction and size, not precision.
+
+Full tables: [`RESULTS_AMENDMENT_12.md`](RESULTS_AMENDMENT_12.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
