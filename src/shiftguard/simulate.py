@@ -925,6 +925,7 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
         "splits_amendment10.csv",
         "splits_amendment12.csv",
         "splits_amendment13.csv",
+        "splits_amendment14.csv",
     ):  # later seeds
         if col not in splits and (proc / extra).exists():
             splits = pd.read_csv(proc / extra)
