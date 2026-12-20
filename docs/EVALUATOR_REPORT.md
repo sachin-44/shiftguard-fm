@@ -553,6 +553,23 @@ three seeds, were wide, so this checks direction and size, not precision.
 
 Full tables: [`RESULTS_AMENDMENT_12.md`](RESULTS_AMENDMENT_12.md).
 
+## 5m. Amendment 13: the model refitted on ten practice seeds (pre-registered)
+
+Declared in [`AMENDMENT_13.md`](AMENDMENT_13.md) (commit 385d880, 20 Dec 2026) with the fitted predictions,
+before any run on seeds 1600–1609. Family M: cost, `sg_cost` − `static_chow`, at 216 batches, two-sided,
+Holm (8 tests); the same prediction criterion as Amendment 12.
+
+Result, stated plainly. Amendment 13 refitted the same model on ten practice seeds (110–119, never
+used before), added a declared interval floor of one chance retrain (the fix for the M2AD camera
+miss), and tested it at 216 batches, three times the longest fitted length, on fresh seeds
+1600–1609. 14 of 16 observed means fell inside their 95% intervals and all 12 signed predictions
+were right, so the declared criterion was met. Both misses were VisA with CLIP, where retraining
+saved more than the linear model predicted. `sg_cost` cost 6.8% to 16.9% less than the rule with
+labels on VisA with all three backbones and on KSDD2 (Holm p ≤ 0.020), was inconclusive elsewhere,
+and was far dearer than the rule without labels everywhere.
+
+Full tables: [`RESULTS_AMENDMENT_13.md`](RESULTS_AMENDMENT_13.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

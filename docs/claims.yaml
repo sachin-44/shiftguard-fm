@@ -1492,3 +1492,33 @@
   fmt: 'abs:{:.2f}'
   text: '0.54'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a13_inside
+  file: results/amendment13/analysis.json
+  path: summary.inside_interval
+  fmt: '{:d}'
+  text: '14'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a13_signed
+  file: results/amendment13/analysis.json
+  path: summary.sign_predictions
+  fmt: '{:d}'
+  text: '12'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a13_save_min
+  file: results/amendment13/analysis.json
+  path: parts.visa_dinov2.saving_share_sg_cost_vs_static_chow
+  fmt: '{:.1%}'
+  text: '6.8%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a13_save_max
+  file: results/amendment13/analysis.json
+  path: parts.visa_siglip.saving_share_sg_cost_vs_static_chow
+  fmt: '{:.1%}'
+  text: '16.9%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a13_holm_max
+  file: results/amendment13/analysis.json
+  path: family_M[part=ksdd2].p_holm
+  fmt: 'p0'
+  text: '0.020'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]

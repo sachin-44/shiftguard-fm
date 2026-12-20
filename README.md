@@ -36,7 +36,9 @@ cost trigger and a cost gate, seeds 1300–1309 on the same eight combinations);
 ([`docs/AMENDMENT_10.md`](docs/AMENDMENT_10.md): a three-times-longer deployment, retraining only on
 cost evidence, and the rule without bought labels, seeds 1400–1409); and Amendment 12
 ([`docs/AMENDMENT_12.md`](docs/AMENDMENT_12.md): a model of when retraining and labels pay, fitted on
-tuning seeds and tested on fresh seeds 1500–1509 at 144 batches).
+tuning seeds and tested on fresh seeds 1500–1509 at 144 batches); and Amendment 13
+([`docs/AMENDMENT_13.md`](docs/AMENDMENT_13.md): the model refitted on ten practice seeds and tested on
+fresh seeds 1600–1609 at 216 batches).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -119,6 +121,14 @@ seed retrained there. The model is supported. At 144 batches `sg_cost` cost 7.7%
 the rule with labels on VisA with all three backbones and on KSDD2 (Holm p ≤ 0.029), and stayed far
 dearer than the rule without labels. The intervals, fitted on three seeds, were wide, so this checks
 direction and size, not precision. Tables: [`docs/RESULTS_AMENDMENT_12.md`](docs/RESULTS_AMENDMENT_12.md).
+Amendment 13 refitted the same model on ten practice seeds (110–119, never used before), added a
+declared interval floor of one chance retrain (the fix for the M2AD camera miss), and tested it at
+216 batches, three times the longest fitted length, on fresh seeds 1600–1609. 14 of 16 observed
+means fell inside their 95% intervals and all 12 signed predictions were right, so the declared
+criterion was met. Both misses were VisA with CLIP, where retraining saved more than the linear
+model predicted. `sg_cost` cost 6.8% to 16.9% less than the rule with labels on VisA with all three
+backbones and on KSDD2 (Holm p ≤ 0.020), was inconclusive elsewhere, and was far dearer than the
+rule without labels everywhere. Tables: [`docs/RESULTS_AMENDMENT_13.md`](docs/RESULTS_AMENDMENT_13.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -641,6 +651,7 @@ src/shiftguard/
   amendment9.py                Amendment 9 runs and analysis (retraining on reviewed items)
   amendment10.py               Amendment 10 runs and analysis (long deployment, label-free rule)
   amendment12.py               Amendment 12 model of when retraining pays: fit and fresh-seed test
+  amendment13.py               Amendment 13: the model refitted on ten practice seeds, tested at 216 batches
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

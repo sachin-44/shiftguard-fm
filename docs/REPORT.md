@@ -262,7 +262,14 @@ promoted (`scripts/diagnostics.py`).
    exactly zero because no tuning seed retrained there. The model is supported. At 144 batches
    `sg_cost` cost 7.7% to 16.8% less than the rule with labels on VisA with all three backbones and
    on KSDD2 (Holm p ≤ 0.029), and stayed far dearer than the rule without labels. The intervals,
-   fitted on three seeds, were wide, so this checks direction and size, not precision.
+   fitted on three seeds, were wide, so this checks direction and size, not precision. Amendment 13 refitted the same model on ten practice seeds (110–119, never used before), added a
+   declared interval floor of one chance retrain (the fix for the M2AD camera miss), and tested it
+   at 216 batches, three times the longest fitted length, on fresh seeds 1600–1609. 14 of 16
+   observed means fell inside their 95% intervals and all 12 signed predictions were right, so the
+   declared criterion was met. Both misses were VisA with CLIP, where retraining saved more than the
+   linear model predicted. `sg_cost` cost 6.8% to 16.9% less than the rule with labels on VisA with
+   all three backbones and on KSDD2 (Holm p ≤ 0.020), was inconclusive elsewhere, and was far dearer
+   than the rule without labels everywhere.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
