@@ -1,0 +1,38 @@
+{
+ "visa_clip/100/24": {
+  "commit": "b797910adede583c6fefce4235efc5308ac51417",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:100:24",
+  "run_id": "50599055470"
+ },
+ "visa_clip/100/72": {
+  "commit": "b797910adede583c6fefce4235efc5308ac51417",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:100:72",
+  "run_id": "50599055470"
+ },
+ "visa_clip/101/24": {
+  "commit": "b797910adede583c6fefce4235efc5308ac51417",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:101:24",
+  "run_id": "50599055470"
+ },
+ "visa_clip/101/72": {
+  "commit": "b797910adede583c6fefce4235efc5308ac51417",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:101:72",
+  "run_id": "50599055470"
+ },
+ "visa_clip/102/24": {
+  "commit": "b797910adede583c6fefce4235efc5308ac51417",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:102:24",
+  "run_id": "50599055470"
+ },
+ "visa_clip/102/72": {
+  "commit": "b797910adede583c6fefce4235efc5308ac51417",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:102:72",
+  "run_id": "50599055470"
+ }
+}
