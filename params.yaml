@@ -317,3 +317,11 @@ amendment12:
   test_length: 144           # batches; the change still at batch 8
   seeds: [1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509]   # never used before, every part
   parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
+amendment13:
+  # docs/AMENDMENT_13.md: the Amendment 12 model refitted on ten practice seeds (110-119, never used
+  # before, fitting only) and tested on fresh seeds at a longer stream
+  fit_seeds: [110, 111, 112, 113, 114, 115, 116, 117, 118, 119]
+  design_lengths: [24, 72]
+  test_length: 216           # batches; three times the longest fitted length
+  seeds: [1600, 1601, 1602, 1603, 1604, 1605, 1606, 1607, 1608, 1609]   # never used before, every part
+  parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
