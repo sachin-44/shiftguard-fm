@@ -28,6 +28,8 @@ _A13 = Path("results/amendment13/analysis.json")
 A13 = json.loads(_A13.read_text()) if _A13.exists() else None
 _P13 = Path("results/amendment13/predictions.json")
 P13 = json.loads(_P13.read_text()) if _P13.exists() else None
+_A14 = Path("results/amendment14/analysis.json")
+A14 = json.loads(_A14.read_text()) if _A14.exists() else None
 A8_PART = {
     "visa_dinov2": "VisA, DINOv2",
     "visa_clip": "VisA, CLIP",
@@ -455,6 +457,30 @@ def a13() -> None:
     (OUT / "tab_a13.tex").write_text("\n".join(L) + "\n")
 
 
+def a14() -> None:
+    """Amendment 14: learning-curve and linear predictions at 216 batches against fresh-seed means, and family N."""
+    L = [
+        r"\begin{tabular}{lrrrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{5}{c}{\pol{sg\_cost} $-$ \pol{static\_chow}, per run} & \multicolumn{2}{c}{Family N} \\",
+        r"\cmidrule(lr){2-6}\cmidrule(lr){7-8}",
+        r"Part & Observed & Learning curve [95\% interval] & In & Linear & In & Saving & $p$ (Holm) \\",
+        r"\midrule",
+    ]
+    fam = {r["part"]: r for r in A14["family_N"]}
+    for part, b in A14["parts"].items():
+        c = b["prediction_checks"]["sg_cost-static_chow"]
+        lc, li = c["learning_curve"], c["linear"]
+        lo, hi = lc["interval"]
+        L.append(
+            f"{A8_PART[part]} & {num(c['observed_mean'])} & {num(lc['predicted'])} [{num(lo)}, {num(hi)}] & "
+            f"{'yes' if lc['inside_interval'] else 'no'} & {num(li['predicted'])} & {'yes' if li['inside_interval'] else 'no'} & "
+            f"{pct(b['saving_share_sg_cost_vs_static_chow'])} & {p3(fam[part]['p_holm'])} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a14.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -494,3 +520,5 @@ if __name__ == "__main__":
         a12()
     if A13 and P13 and P12:
         a13()
+    if A14:
+        a14()

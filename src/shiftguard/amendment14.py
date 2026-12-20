@@ -159,6 +159,12 @@ def main() -> None:
             < b["prediction_checks"]["sg_cost-static_chow"]["linear"]["abs_error"]
             for b in res["parts"].values()
         )
+        clip = res["parts"].get("visa_clip", {}).get("prediction_checks", {}).get("sg_cost-static_chow", {})
+        summ["fix_helps"] = bool(
+            summ["learning_curve"]["mean_abs_error_sg_cost_static_chow"]
+            < summ["linear"]["mean_abs_error_sg_cost_static_chow"]
+            and clip.get("learning_curve", {}).get("inside_interval", False)
+        )
         res["summary"] = summ
     res["complete"] = set(res["parts"]) == set(a14["parts"])
     path("results", "amendment14", "analysis.json").write_text(
@@ -199,6 +205,10 @@ def report(res: dict, pred: dict) -> str:
             ]
         L.append(
             f"\nThe learning-curve model was closer on {res['summary']['learning_curve_closer_parts']} of 8 parts."
+        )
+        L.append(
+            "Declared test that the fix helps (smaller mean error AND VisA CLIP inside its interval): "
+            f"{res['summary']['fix_helps']}."
         )
     L += [
         "",

@@ -570,6 +570,24 @@ and was far dearer than the rule without labels everywhere.
 
 Full tables: [`RESULTS_AMENDMENT_13.md`](RESULTS_AMENDMENT_13.md).
 
+## 5n. Amendment 14: a learning-curve variant of the model (pre-registered)
+
+Declared in [`AMENDMENT_14.md`](AMENDMENT_14.md) (commit 84de4f6, 20 Dec 2026) with the fitted predictions,
+before any run on seeds 1700–1709. Family N: cost, `sg_cost` − `static_chow`, at 216 batches, two-sided,
+Holm (8 tests); the same prediction criterion; and a declared test that the fix helps (lower mean error
+AND VisA CLIP inside its interval).
+
+Result, stated plainly. Amendment 14 tried to fix that miss with a learning-curve term: on the
+practice seeds, run also at 144 batches, the saving per batch kept growing after 72 batches on every
+part, so the model took the saving per batch from the latest fitted segment (72 to 144 batches). On
+fresh seeds 1700–1709 at 216 batches it met the same criterion (13 of 16 inside, 0 of 13 signed
+predictions wrong) with a lower mean error than the linear model (18.5 against 24.8 per run), and it
+correctly predicted that retraining would now also pay on MVTec AD 2's real lighting change (4.8%
+cheaper, Holm p = 0.016). But it still under-predicted VisA with CLIP (−145.9 observed, −52.4
+predicted), so its declared test of fixing that miss failed.
+
+Full tables: [`RESULTS_AMENDMENT_14.md`](RESULTS_AMENDMENT_14.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

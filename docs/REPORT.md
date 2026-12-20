@@ -269,7 +269,14 @@ promoted (`scripts/diagnostics.py`).
    declared criterion was met. Both misses were VisA with CLIP, where retraining saved more than the
    linear model predicted. `sg_cost` cost 6.8% to 16.9% less than the rule with labels on VisA with
    all three backbones and on KSDD2 (Holm p ≤ 0.020), was inconclusive elsewhere, and was far dearer
-   than the rule without labels everywhere.
+   than the rule without labels everywhere. Amendment 14 tried to fix that miss with a learning-curve term: on the practice seeds, run also
+   at 144 batches, the saving per batch kept growing after 72 batches on every part, so the model
+   took the saving per batch from the latest fitted segment (72 to 144 batches). On fresh seeds
+   1700–1709 at 216 batches it met the same criterion (13 of 16 inside, 0 of 13 signed predictions
+   wrong) with a lower mean error than the linear model (18.5 against 24.8 per run), and it
+   correctly predicted that retraining would now also pay on MVTec AD 2's real lighting change (4.8%
+   cheaper, Holm p = 0.016). But it still under-predicted VisA with CLIP (−145.9 observed, −52.4
+   predicted), so its declared test of fixing that miss failed.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

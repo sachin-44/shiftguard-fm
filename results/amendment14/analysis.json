@@ -610,7 +610,8 @@
       "mean_abs_error_sg_cost_static_chow": 24.775,
       "supported": true
     },
-    "learning_curve_closer_parts": 5
+    "learning_curve_closer_parts": 5,
+    "fix_helps": false
   },
   "complete": true
 }

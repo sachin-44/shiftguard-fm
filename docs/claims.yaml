@@ -1522,3 +1522,39 @@
   fmt: 'p0'
   text: '0.020'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a14_mae_lc
+  file: results/amendment14/analysis.json
+  path: summary.learning_curve.mean_abs_error_sg_cost_static_chow
+  fmt: '{:.1f}'
+  text: '18.5'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a14_mae_linear
+  file: results/amendment14/analysis.json
+  path: summary.linear.mean_abs_error_sg_cost_static_chow
+  fmt: '{:.1f}'
+  text: '24.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a14_mvtec_save
+  file: results/amendment14/analysis.json
+  path: parts.mvtec2.saving_share_sg_cost_vs_static_chow
+  fmt: '{:.1%}'
+  text: '4.8%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a14_mvtec_holm
+  file: results/amendment14/analysis.json
+  path: family_N[part=mvtec2].p_holm
+  fmt: 'p0'
+  text: '0.016'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a14_clip_observed
+  file: results/amendment14/analysis.json
+  path: parts.visa_clip.prediction_checks.sg_cost-static_chow.observed_mean
+  fmt: '{:.1f}'
+  text: '-145.9'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a14_clip_predicted
+  file: results/amendment14/analysis.json
+  path: parts.visa_clip.prediction_checks.sg_cost-static_chow.learning_curve.predicted
+  fmt: '{:.1f}'
+  text: '-52.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]

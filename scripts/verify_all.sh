@@ -16,13 +16,15 @@ if [ -f results/amendment9/visa_dinov2/runs.csv ]; then python -m shiftguard.ame
 if [ -f results/amendment10/visa_dinov2/runs.csv ]; then python -m shiftguard.amendment10 >/dev/null; fi
 if [ -f results/amendment12/visa_dinov2/runs.csv ]; then python -m shiftguard.amendment12 >/dev/null; fi
 if [ -f results/amendment13/visa_dinov2/runs.csv ]; then python -m shiftguard.amendment13 >/dev/null; fi
+if [ -f results/amendment14/visa_dinov2/runs.csv ]; then python -m shiftguard.amendment14 >/dev/null; fi
 git diff --exit-code -- results/amendment1/analysis.json results/amendment2/analysis.json \
   results/amendment3/analysis.json results/amendment4/analysis.json results/amendment5/analysis.json \
   results/amendment6/analysis.json results/amendment7/analysis.json results/amendment8/analysis.json results/amendment9/analysis.json \
   results/amendment10/analysis.json results/amendment12/analysis.json \
-  results/amendment13/analysis.json
+  results/amendment13/analysis.json \
+  results/amendment14/analysis.json
 echo "analyses reproduce from the committed runs"
 python docs/paper/iclr/make_tables.py >/dev/null
-git diff --exit-code -- docs/paper/iclr/tab_tests_a34.tex docs/paper/iclr/tab_totals_a34.tex docs/paper/iclr/tab_sens_a34.tex docs/paper/iclr/tab_ablations_a34.tex docs/paper/iclr/fig_cost_a34.tex docs/paper/iclr/tab_a6.tex docs/paper/iclr/tab_a7.tex docs/paper/iclr/tab_a8.tex docs/paper/iclr/tab_a9.tex docs/paper/iclr/tab_a10.tex docs/paper/iclr/tab_a12.tex docs/paper/iclr/tab_a13.tex docs/paper/iclr/tab_nn_design.tex
+git diff --exit-code -- docs/paper/iclr/tab_tests_a34.tex docs/paper/iclr/tab_totals_a34.tex docs/paper/iclr/tab_sens_a34.tex docs/paper/iclr/tab_ablations_a34.tex docs/paper/iclr/fig_cost_a34.tex docs/paper/iclr/tab_a6.tex docs/paper/iclr/tab_a7.tex docs/paper/iclr/tab_a8.tex docs/paper/iclr/tab_a9.tex docs/paper/iclr/tab_a10.tex docs/paper/iclr/tab_a12.tex docs/paper/iclr/tab_a13.tex docs/paper/iclr/tab_a14.tex docs/paper/iclr/tab_nn_design.tex
 echo "paper tables and figure regenerate unchanged"
 python scripts/verify_claims.py

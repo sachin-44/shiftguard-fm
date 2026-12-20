@@ -28,6 +28,7 @@ learning_curve: inside 13 of 16; signed predictions wrong 0 of 13; mean absolute
 linear: inside 13 of 16; signed predictions wrong 0 of 12; mean absolute error (sg_cost - static_chow) 24.77; declared criterion met: True.
 
 The learning-curve model was closer on 5 of 8 parts.
+Declared test that the fix helps (smaller mean error AND VisA CLIP inside its interval): False.
 
 ## Family N: cost, sg_cost - static_chow, at the test length, two-sided
 

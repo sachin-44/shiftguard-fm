@@ -716,6 +716,15 @@ the 12 predicted directions was right. Both misses were VisA with CLIP, where re
 the straight-line rule expected. The controller was 6.8\% to 16.9\% cheaper than the review rule with
 labels on VisA and KSDD2 (Holm $p\leq0.020$), and still far dearer than the rule without labels.
 
+\subsection{Fourteenth round: a learning curve (Amendment 14)}
+On the practice seeds, run also at 144 batches, the saving per batch kept growing after 72 batches on
+every combination, so we let the rule take its slope from the latest stretch (72 to 144 batches). On ten
+new seeds it again met its bar (13 of 16 inside, no wrong direction) and its average error fell from 24.8
+to 18.5 per run. It also correctly predicted a new result: on MVTec AD 2's real lighting change,
+retraining now paid, 4.8\% cheaper than the review rule (Holm $p=0.016$). \textbf{Against us:} VisA with
+CLIP was still under-predicted ($-145.9$ observed, $-52.4$ predicted), so the declared test of fixing that
+miss failed. Something about CLIP keeps improving faster than either version of the rule expects.
+
 %======================================================================
 \section{What this means}
 \begin{itemize}
