@@ -1,0 +1,38 @@
+{
+ "mvtec2/24/job_1500": {
+  "commit": "7356ad81547abbd4d293d49783c6d8b9efb8c889",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:1500,1501,1502,1503,1504:24",
+  "run_id": "50666852088"
+ },
+ "mvtec2/24/job_1505": {
+  "commit": "7356ad81547abbd4d293d49783c6d8b9efb8c889",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:1505,1506,1507,1508,1509:24",
+  "run_id": "50666852088"
+ },
+ "mvtec2/24/job_1600": {
+  "commit": "7356ad81547abbd4d293d49783c6d8b9efb8c889",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:1600,1601,1602,1603,1604:24",
+  "run_id": "50666852088"
+ },
+ "mvtec2/24/job_1605": {
+  "commit": "7356ad81547abbd4d293d49783c6d8b9efb8c889",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:1605,1606,1607,1608,1609:24",
+  "run_id": "50666852088"
+ },
+ "mvtec2/24/job_1700": {
+  "commit": "7356ad81547abbd4d293d49783c6d8b9efb8c889",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:1700,1701,1702,1703,1704:24",
+  "run_id": "50666852088"
+ },
+ "mvtec2/24/job_1705": {
+  "commit": "7356ad81547abbd4d293d49783c6d8b9efb8c889",
+  "detector": "ks_or_nn",
+  "item": "mvtec2:1705,1706,1707,1708,1709:24",
+  "run_id": "50666852088"
+ }
+}
