@@ -923,6 +923,7 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
         "splits_amendment8.csv",
         "splits_amendment9.csv",
         "splits_amendment10.csv",
+        "splits_amendment12.csv",
     ):  # later seeds
         if col not in splits and (proc / extra).exists():
             splits = pd.read_csv(proc / extra)
@@ -993,6 +994,8 @@ def run_seed(
         stream = make_stream(world, scenario, seed)
         # shiftguard first: the label-budget-matched baselines get the label rate it ended up using
         order = ["shiftguard"] + [q for q in policies if q != "shiftguard"]
+        if "shiftguard" not in policies and not MATCHED.intersection(policies):
+            order = list(policies)  # Amendment 12: shiftguard only sets the matched label rate; skip it when unused
         matched_rate = None
         for policy in order:
             rate = None

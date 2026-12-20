@@ -309,3 +309,11 @@ amendment10:
 amendment11:
   # docs/AMENDMENT_11_DESIGN.md: design attempt only (tuning seeds 100-102); no stage runs sg_lean
   label_rate: 0.1
+amendment12:
+  # docs/AMENDMENT_12.md: a model of when labels and retraining pay, fitted on the tuning seeds at
+  # two deployment lengths and tested on fresh seeds at a third
+  tuning_seeds: [100, 101, 102]
+  design_lengths: [24, 72]   # batches; fitted on the tuning seeds only
+  test_length: 144           # batches; the change still at batch 8
+  seeds: [1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509]   # never used before, every part
+  parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
