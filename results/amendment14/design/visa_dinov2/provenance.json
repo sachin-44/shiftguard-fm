@@ -1,0 +1,62 @@
+{
+ "visa_dinov2/110/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:110:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/111/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:111:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/112/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:112:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/113/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:113:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/114/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:114:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/115/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:115:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/116/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:116:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/117/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:117:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/118/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:118:144",
+  "run_id": "50656047335"
+ },
+ "visa_dinov2/119/144": {
+  "commit": "e80d996f71524d72dfd4e9461ef1d031ecaab844",
+  "detector": "ks_or_nn",
+  "item": "visa_dinov2:119:144",
+  "run_id": "50656047335"
+ }
+}

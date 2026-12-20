@@ -1,0 +1,390 @@
+{
+  "fitted_on": [
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ],
+  "lengths": [
+    24,
+    72,
+    144
+  ],
+  "test_length": 216,
+  "parts": {
+    "visa_dinov2": {
+      "sg_cost-static_chow": {
+        "slope_early": -0.1225,
+        "slope_late": -0.1903,
+        "learning_curve": {
+          "predicted_at_test_length": -33.228,
+          "prediction_interval_95": [
+            -55.023,
+            -11.432
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": -1
+        },
+        "linear": {
+          "predicted_at_test_length": -23.469,
+          "prediction_interval_95": [
+            -44.697,
+            -2.241
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": -1
+        }
+      },
+      "sg_cost-static_free": {
+        "slope_early": 1.1245,
+        "slope_late": 1.0577,
+        "learning_curve": {
+          "predicted_at_test_length": 236.322,
+          "prediction_interval_95": [
+            215.015,
+            257.629
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 245.938,
+          "prediction_interval_95": [
+            224.67,
+            267.205
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      }
+    },
+    "visa_clip": {
+      "sg_cost-static_chow": {
+        "slope_early": -0.2075,
+        "slope_late": -0.2919,
+        "learning_curve": {
+          "predicted_at_test_length": -52.448,
+          "prediction_interval_95": [
+            -90.611,
+            -14.284
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": -1
+        },
+        "linear": {
+          "predicted_at_test_length": -40.294,
+          "prediction_interval_95": [
+            -70.866,
+            -9.722
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": -1
+        }
+      },
+      "sg_cost-static_free": {
+        "slope_early": 1.0395,
+        "slope_late": 0.9561,
+        "learning_curve": {
+          "predicted_at_test_length": 217.102,
+          "prediction_interval_95": [
+            179.05,
+            255.153
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 229.113,
+          "prediction_interval_95": [
+            198.324,
+            259.902
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      }
+    },
+    "visa_siglip": {
+      "sg_cost-static_chow": {
+        "slope_early": -0.57,
+        "slope_late": -0.6814,
+        "learning_curve": {
+          "predicted_at_test_length": -128.908,
+          "prediction_interval_95": [
+            -198.363,
+            -59.454
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": -1
+        },
+        "linear": {
+          "predicted_at_test_length": -112.867,
+          "prediction_interval_95": [
+            -180.567,
+            -45.168
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": -1
+        }
+      },
+      "sg_cost-static_free": {
+        "slope_early": 0.677,
+        "slope_late": 0.5666,
+        "learning_curve": {
+          "predicted_at_test_length": 140.641,
+          "prediction_interval_95": [
+            70.842,
+            210.441
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 156.539,
+          "prediction_interval_95": [
+            88.605,
+            224.474
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      }
+    },
+    "ksdd2": {
+      "sg_cost-static_chow": {
+        "slope_early": -0.1961,
+        "slope_late": -0.2535,
+        "learning_curve": {
+          "predicted_at_test_length": -46.627,
+          "prediction_interval_95": [
+            -97.651,
+            4.398
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 0
+        },
+        "linear": {
+          "predicted_at_test_length": -38.366,
+          "prediction_interval_95": [
+            -92.66,
+            15.929
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 0
+        }
+      },
+      "sg_cost-static_free": {
+        "slope_early": 1.054,
+        "slope_late": 0.9938,
+        "learning_curve": {
+          "predicted_at_test_length": 222.884,
+          "prediction_interval_95": [
+            172.009,
+            273.76
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 231.557,
+          "prediction_interval_95": [
+            176.697,
+            286.416
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      }
+    },
+    "mvtec2": {
+      "sg_cost-static_chow": {
+        "slope_early": -0.0664,
+        "slope_late": -0.2151,
+        "learning_curve": {
+          "predicted_at_test_length": -29.733,
+          "prediction_interval_95": [
+            -53.851,
+            -5.616
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": -1
+        },
+        "linear": {
+          "predicted_at_test_length": -8.308,
+          "prediction_interval_95": [
+            -37.528,
+            20.911
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 0
+        }
+      },
+      "sg_cost-static_free": {
+        "slope_early": 1.1864,
+        "slope_late": 1.0322,
+        "learning_curve": {
+          "predicted_at_test_length": 240.177,
+          "prediction_interval_95": [
+            216.546,
+            263.807
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 262.382,
+          "prediction_interval_95": [
+            231.775,
+            292.988
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      }
+    },
+    "realiad": {
+      "sg_cost-static_chow": {
+        "slope_early": -0.0015,
+        "slope_late": -0.0082,
+        "learning_curve": {
+          "predicted_at_test_length": -1.28,
+          "prediction_interval_95": [
+            -3.097,
+            0.537
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 0
+        },
+        "linear": {
+          "predicted_at_test_length": -0.32,
+          "prediction_interval_95": [
+            -1.987,
+            1.347
+          ],
+          "half_width_floor_used": true,
+          "predicted_sign": 0
+        }
+      },
+      "sg_cost-static_free": {
+        "slope_early": 1.2515,
+        "slope_late": 1.2436,
+        "learning_curve": {
+          "predicted_at_test_length": 269.197,
+          "prediction_interval_95": [
+            266.215,
+            272.178
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 270.327,
+          "prediction_interval_95": [
+            268.027,
+            272.627
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      }
+    },
+    "m2ad_view": {
+      "sg_cost-static_chow": {
+        "slope_early": -0.001,
+        "slope_late": -0.0075,
+        "learning_curve": {
+          "predicted_at_test_length": -0.988,
+          "prediction_interval_95": [
+            -4.78,
+            2.803
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 0
+        },
+        "linear": {
+          "predicted_at_test_length": -0.052,
+          "prediction_interval_95": [
+            -1.718,
+            1.615
+          ],
+          "half_width_floor_used": true,
+          "predicted_sign": 0
+        }
+      },
+      "sg_cost-static_free": {
+        "slope_early": 1.2491,
+        "slope_late": 1.2424,
+        "learning_curve": {
+          "predicted_at_test_length": 268.935,
+          "prediction_interval_95": [
+            264.43,
+            273.44
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 269.903,
+          "prediction_interval_95": [
+            268.131,
+            271.675
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      }
+    },
+    "m2ad_light": {
+      "sg_cost-static_chow": {
+        "slope_early": 0.0174,
+        "slope_late": 0.0093,
+        "learning_curve": {
+          "predicted_at_test_length": 2.5,
+          "prediction_interval_95": [
+            0.083,
+            4.917
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 3.667,
+          "prediction_interval_95": [
+            0.042,
+            7.292
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      },
+      "sg_cost-static_free": {
+        "slope_early": 1.2669,
+        "slope_late": 1.2568,
+        "learning_curve": {
+          "predicted_at_test_length": 272.223,
+          "prediction_interval_95": [
+            269.936,
+            274.511
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        },
+        "linear": {
+          "predicted_at_test_length": 273.682,
+          "prediction_interval_95": [
+            269.928,
+            277.435
+          ],
+          "half_width_floor_used": false,
+          "predicted_sign": 1
+        }
+      }
+    }
+  }
+}
