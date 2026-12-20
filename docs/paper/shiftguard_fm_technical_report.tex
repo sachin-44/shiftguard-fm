@@ -725,6 +725,21 @@ retraining now paid, 4.8\% cheaper than the review rule (Holm $p=0.016$). \textb
 CLIP was still under-predicted ($-145.9$ observed, $-52.4$ predicted), so the declared test of fixing that
 miss failed. Something about CLIP keeps improving faster than either version of the rule expects.
 
+\subsection{Fifteenth round: predicting each line from its own start (Amendment 15)}
+The CLIP miss came from a few seeds where the never-retrain model was hit hard by JPEG and heavy blur,
+which no average over seeds can see coming. A line can see it in its own first 24 batches, because the
+checked labels also score the old model. So the rule became: take the cost difference after 24 batches,
+$D(24)$, and extend it with a slope that depends on it, $D(L)=D(24)+(\alpha+\beta\,D(24)/16)(L-24)$, fitted
+on 40 seeds we had already used. Declared before any run on ten new seeds at 288 batches, it met all three
+of its bars: 8 of 8 averages inside their ranges (CLIP $-272.1$ seen, $-272.8$ predicted), 73 of 80
+single lines inside their own ranges, and a rank correlation of at least 0.5 on 4 of the 5 combinations
+where retraining pays. The controller was 4.6\% to 25.9\% cheaper than the review rule with labels on
+VisA, KSDD2 and MVTec AD 2 (Holm $p\leq0.023$) and 0.3\% dearer under M2AD lighting, as predicted.
+\textbf{Against us:} on MVTec AD 2 it ranked the lines no better than chance (rank correlation $-0.02$);
+the form of the rule was chosen after seeing Amendment 14's miss, and its fitting seeds include that
+round's test seeds (the test seeds were new); and the controller is still dearer than the review rule
+without labels everywhere.
+
 %======================================================================
 \section{What this means}
 \begin{itemize}

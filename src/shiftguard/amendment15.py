@@ -227,8 +227,11 @@ def main() -> None:
         tot = totals(g, every)
         fam.append({"part": part, **compare(tot, "operational_cost", *PAIR)})
         big = np.abs(dl.to_numpy()) > floor
+        cpr = tot.groupby("policy").operational_cost.mean() / len(every)
         res["parts"][part] = {
             "n_seeds": len(seeds),
+            "cost_per_run": cpr.round(3).to_dict(),
+            "saving_share_sg_cost_vs_static_chow": round(float(1 - cpr["sg_cost"] / cpr["static_chow"]), 4),
             "observed_mean": round(om, 3),
             "predicted_mean": round(pr["mean"], 3),
             "interval": [round(pr["mean"] - pr["mean_half"], 3), round(pr["mean"] + pr["mean_half"], 3)],

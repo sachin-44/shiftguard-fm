@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{\pol{sg\_cost} $-$ \pol{static\_chow}, per run} & & Family O \\
+\cmidrule(lr){2-5}
+Part & Observed & Predicted [95\% interval] & In & Deployments in & Spearman & $p$ (Holm) \\
+\midrule
+VisA, DINOv2 & $-53.7$ & $-47.3$ [$-67.3$, $-27.2$] & yes & 9/10 & $0.76$ & .016 \\
+VisA, CLIP & $-272.1$ & $-272.8$ [$-325.2$, $-220.3$] & yes & 10/10 & $0.94$ & .016 \\
+VisA, SigLIP & $-167.0$ & $-139.6$ [$-173.2$, $-106.0$] & yes & 9/10 & $0.64$ & .016 \\
+KSDD2, DINOv2 & $-48.9$ & $-52.4$ [$-77.9$, $-27.0$] & yes & 10/10 & $0.61$ & .016 \\
+MVTec AD 2 & $-44.8$ & $-28.4$ [$-51.2$, $-5.7$] & yes & 9/10 & $-0.02$ & .023 \\
+Real-IAD & $-2.2$ & $-1.0$ [$-3.0$, $+1.0$] & yes & 8/10 & $-0.39$ & .227 \\
+M2AD camera & $+0.8$ & $+0.8$ [$-1.5$, $+3.2$] & yes & 9/10 & $0.53$ & .531 \\
+M2AD lighting & $+3.4$ & $+2.6$ [$+0.6$, $+4.5$] & yes & 9/10 & $0.61$ & .016 \\
+\bottomrule
+\end{tabular}

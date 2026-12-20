@@ -30,6 +30,8 @@ _P13 = Path("results/amendment13/predictions.json")
 P13 = json.loads(_P13.read_text()) if _P13.exists() else None
 _A14 = Path("results/amendment14/analysis.json")
 A14 = json.loads(_A14.read_text()) if _A14.exists() else None
+_A15 = Path("results/amendment15/analysis.json")
+A15 = json.loads(_A15.read_text()) if _A15.exists() else None
 A8_PART = {
     "visa_dinov2": "VisA, DINOv2",
     "visa_clip": "VisA, CLIP",
@@ -299,7 +301,9 @@ def a8() -> None:
         t = b["trigger"]["mean_over_seeds"]
         c = [m[x] / n_sc for x in ("static", "sg_review", "static_chow", "sg_chow")]
         L.append(
-            f"{A8_PART[part]} & " + " & ".join(f"{x:.1f}" for x in c) + f" & {pct(b['saving_share_sg_chow_vs_static'])} & "
+            f"{A8_PART[part]} & "
+            + " & ".join(f"{x:.1f}" for x in c)
+            + f" & {pct(b['saving_share_sg_chow_vs_static'])} & "
             f"{h['drift_only_chow']:.1f} & {h['sg_chow']:.1f} & "
             f"{pct(t['post_gradual_flagged_share'])} / {pct(t['post_partial_flagged_share'])} \\\\"
         )
@@ -481,6 +485,28 @@ def a14() -> None:
     (OUT / "tab_a14.tex").write_text("\n".join(L) + "\n")
 
 
+def a15() -> None:
+    """Amendment 15: per-deployment early-warning predictions at 288 batches, part means and family O."""
+    L = [
+        r"\begin{tabular}{lrrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{4}{c}{\pol{sg\_cost} $-$ \pol{static\_chow}, per run} & & Family O \\",
+        r"\cmidrule(lr){2-5}",
+        r"Part & Observed & Predicted [95\% interval] & In & Deployments in & Spearman & $p$ (Holm) \\",
+        r"\midrule",
+    ]
+    fam = {r["part"]: r for r in A15["family_O"]}
+    for part, b in A15["parts"].items():
+        lo, hi = b["interval"]
+        rho = "--" if b["spearman_per_seed"] is None else f"${b['spearman_per_seed']:+.2f}$".replace("+", "")
+        L.append(
+            f"{A8_PART[part]} & {num(b['observed_mean'])} & {num(b['predicted_mean'])} [{num(lo)}, {num(hi)}] & "
+            f"{'yes' if b['inside_interval'] else 'no'} & {b['per_seed_inside']}/{b['n_seeds']} & {rho} & {p3(fam[part]['p_holm'])} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a15.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -522,3 +548,5 @@ if __name__ == "__main__":
         a13()
     if A14:
         a14()
+    if A15:
+        a15()

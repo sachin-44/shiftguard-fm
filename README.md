@@ -40,7 +40,8 @@ tuning seeds and tested on fresh seeds 1500–1509 at 144 batches); and Amendmen
 ([`docs/AMENDMENT_13.md`](docs/AMENDMENT_13.md): the model refitted on ten practice seeds and tested on
 fresh seeds 1600–1609 at 216 batches); and Amendment 14
 ([`docs/AMENDMENT_14.md`](docs/AMENDMENT_14.md): a learning-curve variant of the model, fresh seeds
-1700–1709).
+1700–1709); and Amendment 15 ([`docs/AMENDMENT_15.md`](docs/AMENDMENT_15.md): a per-deployment
+early-warning model, fresh seeds 1800–1809 at 288 batches).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -139,6 +140,18 @@ mean error than the linear model (18.5 against 24.8 per run), and it correctly p
 retraining would now also pay on MVTec AD 2's real lighting change (4.8% cheaper, Holm p = 0.016).
 But it still under-predicted VisA with CLIP (−145.9 observed, −52.4 predicted), so its declared test
 of fixing that miss failed. Tables: [`docs/RESULTS_AMENDMENT_14.md`](docs/RESULTS_AMENDMENT_14.md).
+Amendment 15 predicted each deployment from its own first 24 batches instead of from a population
+mean, because the CLIP miss came from a few seeds where the never-retrain model was hit hard by JPEG
+and heavy blur. The verified labels also score the old model, so the early cost difference is
+observable; the model D(L) = D(24) + (α + β·D(24)/16)(L − 24) was fitted per part on 40 seeds
+already used and declared before any run on fresh seeds 1800–1809 at 288 batches. All three declared
+criteria were met: 8 of 8 part means inside their 95% intervals (VisA with CLIP −272.1 observed,
+−272.8 predicted), 73 of 80 deployments inside their own intervals, and a Spearman correlation of at
+least 0.5 on 4 of the 5 parts where retraining pays (MVTec AD 2: −0.02, no better than chance).
+`sg_cost` cost 4.6% to 25.9% less than the rule with labels on VisA, KSDD2 and MVTec AD 2 (Holm p ≤
+0.023), 0.3% more under M2AD lighting (as predicted), and more than the rule without labels
+everywhere. The fitting seeds include Amendment 14's test seeds and the model form was chosen after
+seeing that miss; the test seeds were new. Tables: [`docs/RESULTS_AMENDMENT_15.md`](docs/RESULTS_AMENDMENT_15.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -663,6 +676,7 @@ src/shiftguard/
   amendment12.py               Amendment 12 model of when retraining pays: fit and fresh-seed test
   amendment13.py               Amendment 13: the model refitted on ten practice seeds, tested at 216 batches
   amendment14.py               Amendment 14: the learning-curve variant of the model
+  amendment15.py               Amendment 15: the per-deployment early-warning model
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

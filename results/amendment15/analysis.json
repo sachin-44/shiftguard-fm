@@ -17,6 +17,12 @@
   "parts": {
     "visa_dinov2": {
       "n_seeds": 10,
+      "cost_per_run": {
+        "sg_cost": 642.652,
+        "static_chow": 696.314,
+        "static_free": 336.426
+      },
+      "saving_share_sg_cost_vs_static_chow": 0.0771,
       "observed_mean": -53.662,
       "predicted_mean": -47.271,
       "interval": [
@@ -104,6 +110,12 @@
     },
     "visa_clip": {
       "n_seeds": 10,
+      "cost_per_run": {
+        "sg_cost": 779.708,
+        "static_chow": 1051.849,
+        "static_free": 691.96
+      },
+      "saving_share_sg_cost_vs_static_chow": 0.2587,
       "observed_mean": -272.141,
       "predicted_mean": -272.787,
       "interval": [
@@ -191,6 +203,12 @@
     },
     "visa_siglip": {
       "n_seeds": 10,
+      "cost_per_run": {
+        "sg_cost": 729.251,
+        "static_chow": 896.268,
+        "static_free": 536.379
+      },
+      "saving_share_sg_cost_vs_static_chow": 0.1863,
       "observed_mean": -167.017,
       "predicted_mean": -139.601,
       "interval": [
@@ -278,6 +296,12 @@
     },
     "ksdd2": {
       "n_seeds": 10,
+      "cost_per_run": {
+        "sg_cost": 602.531,
+        "static_chow": 651.479,
+        "static_free": 291.605
+      },
+      "saving_share_sg_cost_vs_static_chow": 0.0751,
       "observed_mean": -48.949,
       "predicted_mean": -52.441,
       "interval": [
@@ -365,6 +389,12 @@
     },
     "mvtec2": {
       "n_seeds": 10,
+      "cost_per_run": {
+        "sg_cost": 932.523,
+        "static_chow": 977.288,
+        "static_free": 617.04
+      },
+      "saving_share_sg_cost_vs_static_chow": 0.0458,
       "observed_mean": -44.765,
       "predicted_mean": -28.439,
       "interval": [
@@ -452,6 +482,12 @@
     },
     "realiad": {
       "n_seeds": 10,
+      "cost_per_run": {
+        "sg_cost": 1026.495,
+        "static_chow": 1028.655,
+        "static_free": 668.392
+      },
+      "saving_share_sg_cost_vs_static_chow": 0.0021,
       "observed_mean": -2.16,
       "predicted_mean": -1.013,
       "interval": [
@@ -539,6 +575,12 @@
     },
     "m2ad_view": {
       "n_seeds": 10,
+      "cost_per_run": {
+        "sg_cost": 1112.037,
+        "static_chow": 1111.272,
+        "static_free": 750.87
+      },
+      "saving_share_sg_cost_vs_static_chow": -0.0007,
       "observed_mean": 0.765,
       "predicted_mean": 0.848,
       "interval": [
@@ -626,6 +668,12 @@
     },
     "m2ad_light": {
       "n_seeds": 10,
+      "cost_per_run": {
+        "sg_cost": 1093.253,
+        "static_chow": 1089.895,
+        "static_free": 729.602
+      },
+      "saving_share_sg_cost_vs_static_chow": -0.0031,
       "observed_mean": 3.358,
       "predicted_mean": 2.565,
       "interval": [
