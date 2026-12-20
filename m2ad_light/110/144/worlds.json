@@ -1,0 +1,1 @@
+{"m2ad_view": {"by": "view", "before": ["A000", "A030", "A060", "A090", "A120", "A150"], "after": ["A180", "A210", "A240", "A270", "A300", "A330"]}, "m2ad_light": {"by": "illumination", "before": ["I01", "I02", "I03", "I04", "I05"], "after": ["I06", "I07", "I08", "I09", "I10"]}}
