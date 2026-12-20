@@ -1,0 +1,62 @@
+{
+ "m2ad_view/1700/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1700:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1701/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1701:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1702/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1702:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1703/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1703:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1704/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1704:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1705/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1705:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1706/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1706:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1707/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1707:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1708/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1708:216",
+  "run_id": "50659911984"
+ },
+ "m2ad_view/1709/216": {
+  "commit": "84de4f615e240fdf363a92a7a3aa5e3061bed3a7",
+  "detector": "ks_or_nn",
+  "item": "m2ad_view:1709:216",
+  "run_id": "50659911984"
+ }
+}
