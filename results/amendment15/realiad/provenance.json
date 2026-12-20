@@ -1,0 +1,68 @@
+{
+ "realiad/24/job_1800": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1800,1801,1802,1803,1804,1805,1806,1807,1808,1809:24",
+  "run_id": "50672782319"
+ },
+ "realiad/288/job_1800": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1800:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1801": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1801:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1802": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1802:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1803": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1803:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1804": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1804:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1805": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1805:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1806": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1806:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1807": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1807:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1808": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1808:288",
+  "run_id": "50673345467"
+ },
+ "realiad/288/job_1809": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "realiad:1809:288",
+  "run_id": "50673345467"
+ }
+}

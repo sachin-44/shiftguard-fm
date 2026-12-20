@@ -1,0 +1,68 @@
+{
+ "visa_clip/24/job_1800": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1800,1801,1802,1803,1804,1805,1806,1807,1808,1809:24",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1800": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1800:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1801": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1801:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1802": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1802:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1803": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1803:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1804": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1804:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1805": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1805:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1806": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1806:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1807": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1807:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1808": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1808:288",
+  "run_id": "50672782319"
+ },
+ "visa_clip/288/job_1809": {
+  "commit": "8c97ece1b02c99a6cbaa459e555860aec240fda4",
+  "detector": "ks_or_nn",
+  "item": "visa_clip:1809:288",
+  "run_id": "50672782319"
+ }
+}
