@@ -1,0 +1,87 @@
+{
+  "declared_in": "docs/AMENDMENT_17.md",
+  "seeds": [
+    1905,
+    1906,
+    1907,
+    1908,
+    1909
+  ],
+  "chosen": {
+    "lora": "g4",
+    "full": "g3"
+  },
+  "n_units": 10,
+  "by_method": {
+    "full": {
+      "ba_clean": 0.88,
+      "ba_shifted": 0.7543,
+      "auroc_shifted": 0.8841,
+      "cpu_seconds": 4766.2915,
+      "infer_ms_per_image": 69.542,
+      "trainable_params": 22058114.0,
+      "artifact_mb": 88.232
+    },
+    "lora": {
+      "ba_clean": 0.9077,
+      "ba_shifted": 0.7935,
+      "auroc_shifted": 0.9213,
+      "cpu_seconds": 7488.3865,
+      "infer_ms_per_image": 74.826,
+      "trainable_params": 148994.0,
+      "artifact_mb": 0.596
+    },
+    "refit": {
+      "ba_clean": 0.8978,
+      "ba_shifted": 0.7675,
+      "auroc_shifted": 0.8836,
+      "cpu_seconds": 10.7859,
+      "infer_ms_per_image": 78.567,
+      "trainable_params": 769.0,
+      "artifact_mb": 0.018
+    },
+    "static": {
+      "ba_clean": 0.8929,
+      "ba_shifted": 0.646,
+      "auroc_shifted": 0.7571,
+      "cpu_seconds": 8.227,
+      "infer_ms_per_image": 78.567,
+      "trainable_params": 769.0,
+      "artifact_mb": 0.018
+    }
+  },
+  "family_Q": [
+    {
+      "a": "lora",
+      "b": "refit",
+      "mean_diff_ba_shifted": 0.026,
+      "ci95": [
+        0.0078,
+        0.0458
+      ],
+      "units_a_better": 8,
+      "n_units": 10,
+      "p_value": 0.048828125,
+      "p_holm": 0.09765625
+    },
+    {
+      "a": "full",
+      "b": "refit",
+      "mean_diff_ba_shifted": -0.0132,
+      "ci95": [
+        -0.0508,
+        0.0208
+      ],
+      "units_a_better": 4,
+      "n_units": 10,
+      "p_value": 0.556640625,
+      "p_holm": 0.556640625
+    }
+  ],
+  "refit_enough": false,
+  "compute_ratio_vs_refit": {
+    "lora": 694.3,
+    "full": 441.9
+  },
+  "complete": true
+}

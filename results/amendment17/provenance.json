@@ -78,5 +78,55 @@
   "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
   "item": "101:jpeg:g4",
   "run_id": "50771037787"
+ },
+ "1905_heavy_blur_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1905:heavy_blur:chosen",
+  "run_id": "50795086594"
+ },
+ "1905_jpeg_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1905:jpeg:chosen",
+  "run_id": "50795086594"
+ },
+ "1906_heavy_blur_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1906:heavy_blur:chosen",
+  "run_id": "50795086594"
+ },
+ "1906_jpeg_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1906:jpeg:chosen",
+  "run_id": "50795086594"
+ },
+ "1907_heavy_blur_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1907:heavy_blur:chosen",
+  "run_id": "50795086594"
+ },
+ "1907_jpeg_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1907:jpeg:chosen",
+  "run_id": "50795086594"
+ },
+ "1908_heavy_blur_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1908:heavy_blur:chosen",
+  "run_id": "50795086594"
+ },
+ "1908_jpeg_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1908:jpeg:chosen",
+  "run_id": "50795086594"
+ },
+ "1909_heavy_blur_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1909:heavy_blur:chosen",
+  "run_id": "50795086594"
+ },
+ "1909_jpeg_chosen": {
+  "commit": "7dbeac8c23e3472843136f67ac9013fafd432cdc",
+  "item": "1909:jpeg:chosen",
+  "run_id": "50795086594"
  }
 }
