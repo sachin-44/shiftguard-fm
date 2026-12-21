@@ -1,0 +1,82 @@
+{
+ "100_heavy_blur_g1": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "100:heavy_blur:g1",
+  "run_id": "50771037787"
+ },
+ "100_heavy_blur_g2": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "100:heavy_blur:g2",
+  "run_id": "50771037787"
+ },
+ "100_heavy_blur_g3": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "100:heavy_blur:g3",
+  "run_id": "50771037787"
+ },
+ "100_heavy_blur_g4": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "100:heavy_blur:g4",
+  "run_id": "50771037787"
+ },
+ "100_jpeg_g1": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "100:jpeg:g1",
+  "run_id": "50771037787"
+ },
+ "100_jpeg_g2": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "100:jpeg:g2",
+  "run_id": "50771037787"
+ },
+ "100_jpeg_g3": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "100:jpeg:g3",
+  "run_id": "50771037787"
+ },
+ "100_jpeg_g4": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "100:jpeg:g4",
+  "run_id": "50771037787"
+ },
+ "101_heavy_blur_g1": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "101:heavy_blur:g1",
+  "run_id": "50771037787"
+ },
+ "101_heavy_blur_g2": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "101:heavy_blur:g2",
+  "run_id": "50771037787"
+ },
+ "101_heavy_blur_g3": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "101:heavy_blur:g3",
+  "run_id": "50771037787"
+ },
+ "101_heavy_blur_g4": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "101:heavy_blur:g4",
+  "run_id": "50771037787"
+ },
+ "101_jpeg_g1": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "101:jpeg:g1",
+  "run_id": "50771037787"
+ },
+ "101_jpeg_g2": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "101:jpeg:g2",
+  "run_id": "50771037787"
+ },
+ "101_jpeg_g3": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "101:jpeg:g3",
+  "run_id": "50771037787"
+ },
+ "101_jpeg_g4": {
+  "commit": "789e2ba87eb03c53599d0442fd61c8ea5953316f",
+  "item": "101:jpeg:g4",
+  "run_id": "50771037787"
+ }
+}

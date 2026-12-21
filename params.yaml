@@ -374,3 +374,4 @@ amendment17:
     g2: {lora_init: kaiming, lora_lr: 0.0003, full_lr: 0.00003, epochs: 3}
     g3: {lora_init: kaiming, lora_lr: 0.001, full_lr: 0.000003, epochs: 3}
     g4: {lora_init: kaiming, lora_lr: 0.0003, full_lr: 0.00001, epochs: 6}
+  chosen: {lora: g4, full: g3}           # highest mean shifted BA on the practice seeds (results/amendment17/design.json)
