@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Response & BA shifted & Recall shifted & Harmful updates & Labels & Cost \\
+\midrule
+No update & 0.707 & 0.719 & 0 (0.0\%) & 0 & 483.0 \\
+Label-free self-training & 0.695 & 0.591 & 112 (46.7\%) & 0 & 376.0 \\
+Label-free, gated (120 verified) & 0.710 & 0.699 & 6 (2.5\%) & 120 & 463.0 \\
+Verified refit, ungated & 0.782 & 0.692 & 16 (6.7\%) & 200 & 262.3 \\
+Verified refit, gated (ShiftGuard) & 0.771 & 0.706 & 7 (2.9\%) & 320 & 322.1 \\
+\bottomrule
+\end{tabular}

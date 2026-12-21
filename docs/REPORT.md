@@ -299,6 +299,15 @@ promoted (`scripts/diagnostics.py`).
    compute and a 33 times larger registry artifact, so the declared rule that the refit is enough
    was not met; full fine-tuning did not beat the refit. The refit stays ShiftGuard's default; a
    LoRA candidate can go through the same gate where compute is cheap.
+   Amendment 18 tested label-free adaptation, the alternative to buying evidence: self-training on
+   the deployed model's own confident predictions (88% of them right). Over 240 units (fresh seeds
+   2000–2009, DINOv2, CLIP and SigLIP, eight shifts) it was harmful in 46.7% of them, lowered defect
+   recall from 0.719 to 0.591 and pushed shifted balanced accuracy below no update in 9 of 10 seeds.
+   Gating the same label-free candidates on 120 verified images cut harmful updates to 2.5%, and the
+   verified refit through ShiftGuard's gate cost 160.8 less per seed than no update; all five
+   declared predictions held (Holm p = 0.010). Against us, the same verified refit without the gate
+   was cheaper still, so the gate earns its labels on label-free, contaminated or faulty candidates,
+   not on clean verified ones.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

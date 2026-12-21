@@ -633,6 +633,24 @@ Full tables: [`RESULTS_AMENDMENT_16.md`](RESULTS_AMENDMENT_16.md), [`RESULTS_AME
 Course material: [`PROPOSAL.md`](PROPOSAL.md), [`RELATED_WORK.md`](RELATED_WORK.md),
 [`COURSE_RUBRIC_MAP.md`](COURSE_RUBRIC_MAP.md); lifecycle audit log: `make lifecycle`.
 
+## 5q. Amendment 18: label-free adaptation, gated and ungated (pre-registered)
+
+Declared in [`AMENDMENT_18.md`](AMENDMENT_18.md) (commit 11bc658), with the label-free gate setting chosen
+on practice seeds 100–102, before any run on seeds 2000–2009. Family R: five per-seed tests, Wilcoxon,
+two-sided, Holm.
+
+Result, stated plainly. Amendment 18 tested label-free adaptation, the alternative to buying evidence: self-training on the
+deployed model's own confident predictions (88% of them right). Over 240 units (fresh seeds
+2000–2009, DINOv2, CLIP and SigLIP, eight shifts) it was harmful in 46.7% of them, lowered defect
+recall from 0.719 to 0.591 and pushed shifted balanced accuracy below no update in 9 of 10 seeds.
+Gating the same label-free candidates on 120 verified images cut harmful updates to 2.5%, and the
+verified refit through ShiftGuard's gate cost 160.8 less per seed than no update; all five declared
+predictions held (Holm p = 0.010). Against us, the same verified refit without the gate was cheaper
+still, so the gate earns its labels on label-free, contaminated or faulty candidates, not on clean
+verified ones.
+
+Full tables: [`RESULTS_AMENDMENT_18.md`](RESULTS_AMENDMENT_18.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

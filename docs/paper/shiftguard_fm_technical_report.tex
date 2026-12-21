@@ -751,6 +751,18 @@ $p=0.098$), so our declared claim that the refit is enough did not hold. LoRA ne
 training compute and a version 33 times larger in the registry. The refit stays the default; a LoRA model
 can be a candidate through the same gate where compute is cheap.
 
+\subsection{Eighteenth round: adapting without labels (Amendment 18)}
+Another way to keep a model current needs no checked labels at all: let the model label the new images
+itself, keep only the labels it is confident about, and retrain on those. That is cheap, and it is close
+to what label-free adaptation methods do. Across 240 runs (ten new seeds, three foundation models, eight
+kinds of change) this self-training made things worse in 46.7\% of runs: it missed more defects (recall
+fell from 0.719 to 0.591) and was less accurate than doing nothing in 9 of 10 seeds, even though 88\% of
+its own labels were right. Putting the same candidates through our gate with 120 checked images cut
+harmful updates to 2.5\%, and the checked refit through the gate cost 160.8 less per seed than doing
+nothing. All five predictions we declared held. \textbf{Against us:} the checked refit without the gate
+was cheaper still; the gate earns its labels on unchecked, contaminated or faulty candidates, not on
+clean checked ones.
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

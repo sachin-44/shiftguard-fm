@@ -1666,3 +1666,45 @@
   fmt: '{:.0f}'
   text: '694'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]
+- id: a18_selftrain_harmful
+  file: results/amendment18/analysis.json
+  path: by_policy.selftrain.harmful_share
+  fmt: '{:.1%}'
+  text: '46.7%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RELATED_WORK.md, docs/PROPOSAL.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a18_gated_harmful
+  file: results/amendment18/analysis.json
+  path: by_policy.selftrain_gated.harmful_share
+  fmt: '{:.1%}'
+  text: '2.5%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/RELATED_WORK.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a18_recall_noupdate
+  file: results/amendment18/analysis.json
+  path: by_policy.no_update.recall_shifted
+  fmt: '{:.3f}'
+  text: '0.719'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/RELATED_WORK.md]
+- id: a18_recall_selftrain
+  file: results/amendment18/analysis.json
+  path: by_policy.selftrain.recall_shifted
+  fmt: '{:.3f}'
+  text: '0.591'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/RELATED_WORK.md]
+- id: a18_pseudo_acc
+  file: results/amendment18/analysis.json
+  path: pseudo_accuracy_mean
+  fmt: '{:.0%}'
+  text: '88%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a18_cost_vs_noupdate
+  file: results/amendment18/analysis.json
+  path: family_R[metric=cost,a=refit_gated,b=no_update].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '160.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a18_holm
+  file: results/amendment18/analysis.json
+  path: family_R[metric=harmful,a=selftrain,b=no_update].p_holm
+  fmt: 'p0'
+  text: '0.010'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]

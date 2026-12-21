@@ -34,6 +34,8 @@ _A16 = Path("results/amendment16/analysis.json")
 A16 = json.loads(_A16.read_text()) if _A16.exists() else None
 _A17 = Path("results/amendment17/analysis.json")
 A17 = json.loads(_A17.read_text()) if _A17.exists() else None
+_A18 = Path("results/amendment18/analysis.json")
+A18 = json.loads(_A18.read_text()) if _A18.exists() else None
 _A15 = Path("results/amendment15/analysis.json")
 A15 = json.loads(_A15.read_text()) if _A15.exists() else None
 A8_PART = {
@@ -539,6 +541,31 @@ def a1617() -> None:
     (OUT / "tab_a16.tex").write_text("\n".join(L) + "\n")
 
 
+def a18() -> None:
+    """Amendment 18: label-free self-training, gated and ungated, against verified refits (240 units)."""
+    names = {
+        "no_update": "No update",
+        "selftrain": "Label-free self-training",
+        "selftrain_gated": "Label-free, gated (120 verified)",
+        "refit": "Verified refit, ungated",
+        "refit_gated": "Verified refit, gated (ShiftGuard)",
+    }
+    L = [
+        r"\begin{tabular}{lrrrrr}",
+        r"\toprule",
+        r"Response & BA shifted & Recall shifted & Harmful updates & Labels & Cost \\",
+        r"\midrule",
+    ]
+    for k in ("no_update", "selftrain", "selftrain_gated", "refit", "refit_gated"):
+        v = A18["by_policy"][k]
+        L.append(
+            f"{names[k]} & {v['ba_shifted']:.3f} & {v['recall_shifted']:.3f} & {v['harmful_n']} ({100 * v['harmful_share']:.1f}\\%) & "
+            f"{v['labels']:.0f} & {v['cost']:.1f} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a18.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -584,3 +611,5 @@ if __name__ == "__main__":
         a15()
     if A16:
         a1617()
+    if A18:
+        a18()

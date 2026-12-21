@@ -20,7 +20,8 @@ Work on *when to retrain* (Žliobaitė et al. 2015; CARA, Mahadevan and Mathioud
 al. ICML 2025) trades retraining cost against staleness and assumes a paid-for retrain helps. Work on
 *safe updates* (Bansal et al. 2019; Yan et al. CVPR 2021) reduces regressions in how a model is
 trained, not whether it should be deployed. Label-free test-time adaptation (Tent, ICLR 2021) can drift
-silently on long streams (RDumb, NeurIPS 2023). No prior work we found prices labels, human review,
+silently on long streams (RDumb, NeurIPS 2023); on our data label-free self-training was harmful in 46.7%
+of 240 fresh-seed cases (Amendment 18). No prior work we found prices labels, human review,
 retrains and harmful updates together for foundation-model visual inspection and tests, before running
 it, when retraining will pay. See [`RELATED_WORK.md`](RELATED_WORK.md) (14 works).
 
@@ -79,7 +80,7 @@ Every test is two-sided with Holm correction and declared before its fresh-seed 
 
 ## 9. Deliverables
 
-Public repository with code, 17 pre-registrations and their results; ICLR-format paper and a plain
+Public repository with code, 18 pre-registrations and their results; ICLR-format paper and a plain
 technical report; one-command reproduction (`make repro`, `make verify`, `make lifecycle`); Docker image
 serving the model; Streamlit operator console; evaluator report and a reviewer-objections log.
 

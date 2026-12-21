@@ -49,7 +49,9 @@ fresh seeds 1600–1609 at 216 batches); and Amendment 14
 1700–1709); and Amendment 15 ([`docs/AMENDMENT_15.md`](docs/AMENDMENT_15.md): a per-deployment
 early-warning model, fresh seeds 1800–1809 at 288 batches); and Amendments 16 and 17
 ([`docs/AMENDMENT_16.md`](docs/AMENDMENT_16.md), [`docs/AMENDMENT_17.md`](docs/AMENDMENT_17.md): frozen
-head refit against LoRA, full fine-tuning and CLIP prompts, with compute, seeds 1900–1909).
+head refit against LoRA, full fine-tuning and CLIP prompts, with compute, seeds 1900–1909); and
+Amendment 18 ([`docs/AMENDMENT_18.md`](docs/AMENDMENT_18.md): label-free self-training, gated and
+ungated, against verified refits, seeds 2000–2009).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -170,6 +172,15 @@ CI 0.008 to 0.046, 8 of 10 units, Holm p = 0.098) at 694 times the training comp
 larger registry artifact, so the declared rule that the refit is enough was not met; full fine-
 tuning did not beat the refit. The refit stays ShiftGuard's default; a LoRA candidate can go through
 the same gate where compute is cheap. Tables: [`docs/RESULTS_AMENDMENT_16.md`](docs/RESULTS_AMENDMENT_16.md), [`docs/RESULTS_AMENDMENT_17.md`](docs/RESULTS_AMENDMENT_17.md).
+Amendment 18 tested label-free adaptation, the alternative to buying evidence: self-training on the
+deployed model's own confident predictions (88% of them right). Over 240 units (fresh seeds
+2000–2009, DINOv2, CLIP and SigLIP, eight shifts) it was harmful in 46.7% of them, lowered defect
+recall from 0.719 to 0.591 and pushed shifted balanced accuracy below no update in 9 of 10 seeds.
+Gating the same label-free candidates on 120 verified images cut harmful updates to 2.5%, and the
+verified refit through ShiftGuard's gate cost 160.8 less per seed than no update; all five declared
+predictions held (Holm p = 0.010). Against us, the same verified refit without the gate was cheaper
+still, so the gate earns its labels on label-free, contaminated or faulty candidates, not on clean
+verified ones. Tables: [`docs/RESULTS_AMENDMENT_18.md`](docs/RESULTS_AMENDMENT_18.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -697,6 +708,7 @@ src/shiftguard/
   amendment15.py               Amendment 15: the per-deployment early-warning model
   adaptation.py                Amendments 16-17: frozen refit vs LoRA vs full fine-tuning vs CLIP prompts
   lifecycle.py                 one-command lifecycle demo with a hash-chained audit log
+  selfadapt.py                 Amendment 18: label-free self-training, gated and ungated
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)
