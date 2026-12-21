@@ -52,7 +52,8 @@ early-warning model, fresh seeds 1800–1809 at 288 batches); and Amendments 16 
 head refit against LoRA, full fine-tuning and CLIP prompts, with compute, seeds 1900–1909); and
 Amendment 18 ([`docs/AMENDMENT_18.md`](docs/AMENDMENT_18.md): label-free self-training, gated and
 ungated, against verified refits, seeds 2000–2009); and Amendment 19
-([`docs/AMENDMENT_19.md`](docs/AMENDMENT_19.md): a risk-tiered gate, seeds 2100–2109).
+([`docs/AMENDMENT_19.md`](docs/AMENDMENT_19.md): a risk-tiered gate, seeds 2100–2109); and Amendment 20
+([`docs/AMENDMENT_20.md`](docs/AMENDMENT_20.md): a three-tier gate, on simulated and real shifts, seeds 2200–2209).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -191,6 +192,15 @@ against 44.2% ungated; all three declared predictions held in 10 of 10 seeds (Ho
 us: 0.6 points more harmful updates than gating every candidate (3.1% against 2.5%), and gating a
 mislabelled candidate cost more than not updating at all (470.7 against 438.7).
 Tables: [`docs/RESULTS_AMENDMENT_19.md`](docs/RESULTS_AMENDMENT_19.md).
+Amendment 20 added a third tier: a verified candidate whose labels' noise estimate is at least 0.25
+(chosen on practice seeds) is refused without buying gate labels. On fresh seeds 2200–2209 it saved 4.0
+per seed against the tiered gate on simulated VisA shifts and 6.8 on real shifts (MVTec AD 2 lighting,
+M2AD views and illuminations, Real-IAD camera positions), and on real shifts it cut harmful updates from
+20.8% (deploying every candidate) to 1.7%; all four declared predictions held in 10 of 10 seeds (Holm p =
+0.008). Against us: on real shifts no policy raised shifted balanced accuracy, not updating was cheaper
+than any update (596.5 against 613.6), and the noise estimate, which reads hard data as noisy, refused
+95% of correctly labelled candidates; the tiered gate never used its direct tier there.
+Tables: [`docs/RESULTS_AMENDMENT_20.md`](docs/RESULTS_AMENDMENT_20.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -720,6 +730,7 @@ src/shiftguard/
   lifecycle.py                 one-command lifecycle demo with a hash-chained audit log
   selfadapt.py                 Amendment 18: label-free self-training, gated and ungated
   tiered.py                    Amendment 19: risk-tiered gate (gate only risky candidates)
+  tiered3.py                   Amendment 20: three-tier gate, simulated and real shifts
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

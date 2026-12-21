@@ -668,6 +668,24 @@ mislabelled candidate cost more than not updating at all (470.7 against 438.7).
 
 Full tables: [`RESULTS_AMENDMENT_19.md`](RESULTS_AMENDMENT_19.md).
 
+## 5s. Amendment 20: a three-tier gate, on simulated and real shifts (pre-registered)
+
+Declared in [`AMENDMENT_20.md`](AMENDMENT_20.md) (commit 01971c2), with r = 0.25 chosen on VisA practice
+seeds 100–102, before any run on seeds 2200–2209. A code check on MVTec AD 2 practice seeds changed the
+declared real-shift comparisons, which the declaration discloses. Family T: four per-seed tests,
+Wilcoxon, two-sided, Holm.
+
+Result, stated plainly. Amendment 20 added a third tier: a verified candidate whose labels' noise estimate is at least 0.25
+(chosen on practice seeds) is refused without buying gate labels. On fresh seeds 2200–2209 it saved 4.0
+per seed against the tiered gate on simulated VisA shifts and 6.8 on real shifts (MVTec AD 2 lighting,
+M2AD views and illuminations, Real-IAD camera positions), and on real shifts it cut harmful updates from
+20.8% (deploying every candidate) to 1.7%; all four declared predictions held in 10 of 10 seeds (Holm p =
+0.008). Against us: on real shifts no policy raised shifted balanced accuracy, not updating was cheaper
+than any update (596.5 against 613.6), and the noise estimate, which reads hard data as noisy, refused
+95% of correctly labelled candidates; the tiered gate never used its direct tier there.
+
+Full tables: [`RESULTS_AMENDMENT_20.md`](RESULTS_AMENDMENT_20.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

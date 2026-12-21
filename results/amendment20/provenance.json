@@ -1,0 +1,82 @@
+{
+ "m2ad_light_2200-2204": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "m2ad_light:2200-2204",
+  "run_id": "50891289221"
+ },
+ "m2ad_light_2205-2209": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "m2ad_light:2205-2209",
+  "run_id": "50891289221"
+ },
+ "m2ad_view_2200-2204": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "m2ad_view:2200-2204",
+  "run_id": "50891289221"
+ },
+ "m2ad_view_2205-2209": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "m2ad_view:2205-2209",
+  "run_id": "50891289221"
+ },
+ "mvtec2_2200-2209": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "mvtec2:2200-2209",
+  "run_id": "50891289221"
+ },
+ "realiad_2200-2201": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "realiad:2200-2201",
+  "run_id": "50891289221"
+ },
+ "realiad_2202-2203": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "realiad:2202-2203",
+  "run_id": "50891289221"
+ },
+ "realiad_2204-2205": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "realiad:2204-2205",
+  "run_id": "50891289221"
+ },
+ "realiad_2206-2207": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "realiad:2206-2207",
+  "run_id": "50891289221"
+ },
+ "realiad_2208-2209": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "realiad:2208-2209",
+  "run_id": "50891289221"
+ },
+ "visa_clip_2200-2204": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "visa_clip:2200-2204",
+  "run_id": "50891289221"
+ },
+ "visa_clip_2205-2209": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "visa_clip:2205-2209",
+  "run_id": "50891289221"
+ },
+ "visa_dinov2_2200-2204": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "visa_dinov2:2200-2204",
+  "run_id": "50891289221"
+ },
+ "visa_dinov2_2205-2209": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "visa_dinov2:2205-2209",
+  "run_id": "50891289221"
+ },
+ "visa_siglip_2200-2204": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "visa_siglip:2200-2204",
+  "run_id": "50891289221"
+ },
+ "visa_siglip_2205-2209": {
+  "commit": "01971c2c59e18ef3065995a1dda2bfcedc7b8464",
+  "item": "visa_siglip:2205-2209",
+  "run_id": "50891289221"
+ }
+}

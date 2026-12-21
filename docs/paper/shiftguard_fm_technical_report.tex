@@ -775,6 +775,17 @@ updates harmful against 44.2\% unchecked. All three predictions we declared held
 against 2.5\%), and checking a model trained on wrong labels cost more than not updating at all (470.7
 against 438.7), so rejecting such a model outright would be cheaper still; we did not test that.
 
+\subsection{Twentieth round: refuse bad evidence, and real changes (Amendment 20)}
+So we tested it. A model whose own labels look clearly wrong (estimated error rate at least 0.25, chosen on
+practice seeds) is now refused without buying any more labels. We also ran the smarter gate on real
+changes for the first time: MVTec AD~2 lighting, M2AD views and illuminations, and Real-IAD camera
+positions. On ten new seeds the refusal saved 4.0 per seed on the simulated changes and 6.8 on the real
+ones, and on the real changes it cut harmful updates from 20.8\% (updating every time) to 1.7\%. All four
+predictions we declared held, in 10 of 10 seeds. \textbf{Against us:} on the real changes no update
+helped accuracy, and not updating at all was cheaper than any update (596.5 against 613.6). Our
+estimate of label error also read difficult images as wrong labels, so it refused 95\% of models trained
+on correct labels; the smarter gate never used its shortcut there.
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

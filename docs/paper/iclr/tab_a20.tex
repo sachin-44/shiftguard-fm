@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Simulated shifts (VisA)} & \multicolumn{3}{c}{Real shifts} \\
+Policy & Harmful & Labels & Cost & Harmful & Labels & Cost \\
+\midrule
+No update & 0.0\% & 0 & 432.5 & 0.0\% & 0 & 596.5 \\
+Deploy every candidate & 42.9\% & 133 & 486.2 & 20.8\% & 133 & 616.5 \\
+Gate every candidate & 2.1\% & 253 & 423.7 & 1.7\% & 238 & 620.5 \\
+Tiered gate (Amendment~19) & 3.2\% & 213 & 383.9 & 1.7\% & 238 & 620.5 \\
+Three-tier gate ($r=0.25$) & 3.2\% & 174 & 379.9 & 1.7\% & 170 & 613.6 \\
+\bottomrule
+\end{tabular}

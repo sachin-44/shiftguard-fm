@@ -30,7 +30,7 @@ it, when retraining will pay. See [`RELATED_WORK.md`](RELATED_WORK.md) (14 works
 1. A controller that monitors drift on frozen embeddings, decides among review, investigation, retrain
    and rollback, and promotes a candidate only through a gate that spends labels only on risky
    candidates (O1). Result: 42.1 less cost per seed than gating every candidate, 3.1% harmful updates
-   against 44.2% ungated (Amendment 19).
+   against 44.2% ungated (Amendment 19); on real shifts, 1.7% against 20.8% (Amendment 20).
 2. A declared operational cost (errors, labels, review, unnecessary retrains, harmful updates) and a
    price-set reject rule for human review (O2).
 3. A model of deployment length that predicts, per deployment and from its first 24 batches, whether
@@ -82,7 +82,7 @@ Every test is two-sided with Holm correction and declared before its fresh-seed 
 
 ## 9. Deliverables
 
-Public repository with code, 19 pre-registrations and their results; ICLR-format paper and a plain
+Public repository with code, 20 pre-registrations and their results; ICLR-format paper and a plain
 technical report; one-command reproduction (`make repro`, `make verify`, `make lifecycle`); Docker image
 serving the model; Streamlit operator console; evaluator report and a reviewer-objections log.
 

@@ -1756,3 +1756,51 @@
   fmt: '{:.3f}'
   text: '0.006'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a20_visa_saving
+  file: results/amendment20/analysis.json
+  path: family_T[setting=visa,metric=cost,a=three_tier,b=tiered].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '4.0'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a20_real_saving
+  file: results/amendment20/analysis.json
+  path: family_T[setting=real,metric=cost,a=three_tier,b=tiered].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '6.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a20_real_never_harmful
+  file: results/amendment20/analysis.json
+  path: by_setting.real.never_gate.harmful_share
+  fmt: '{:.1%}'
+  text: '20.8%'
+  in: [docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/RELATED_WORK.md, docs/PROPOSAL.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a20_real_three_harmful
+  file: results/amendment20/analysis.json
+  path: by_setting.real.three_tier.harmful_share
+  fmt: '{:.1%}'
+  text: '1.7%'
+  in: [docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/RELATED_WORK.md, docs/PROPOSAL.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a20_real_noupdate_cost
+  file: results/amendment20/analysis.json
+  path: by_setting.real.no_update.cost
+  fmt: '{:.1f}'
+  text: '596.5'
+  in: [docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a20_real_three_cost
+  file: results/amendment20/analysis.json
+  path: by_setting.real.three_tier.cost
+  fmt: '{:.1f}'
+  text: '613.6'
+  in: [docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a20_real_clean_refused
+  file: results/amendment20/analysis.json
+  path: three_tier_refused_share.real/clean
+  fmt: '{:.0%}'
+  text: '95%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a20_holm
+  file: results/amendment20/analysis.json
+  path: family_T[setting=real,metric=cost,a=three_tier,b=always_gate].p_holm
+  fmt: '{:.3f}'
+  text: '0.008'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]

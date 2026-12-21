@@ -316,6 +316,15 @@ promoted (`scripts/diagnostics.py`).
    updates against 44.2% ungated; all three declared predictions held in 10 of 10 seeds (Holm p = 0.006).
    Against us: 0.6 points more harmful updates than gating every candidate (3.1% against 2.5%), and
    gating a mislabelled candidate cost more than not updating at all (470.7 against 438.7).
+   Amendment 20 added a third tier: a verified candidate whose labels' noise estimate is at least 0.25
+   (chosen on practice seeds) is refused without buying gate labels. On fresh seeds 2200–2209 it saved
+   4.0 per seed against the tiered gate on simulated VisA shifts and 6.8 on real shifts (MVTec AD 2
+   lighting, M2AD views and illuminations, Real-IAD camera positions), and on real shifts it cut harmful
+   updates from 20.8% (deploying every candidate) to 1.7%; all four declared predictions held in 10 of 10
+   seeds (Holm p = 0.008). Against us: on real shifts no policy raised shifted balanced accuracy, not
+   updating was cheaper than any update (596.5 against 613.6), and the noise estimate, which reads hard
+   data as noisy, refused 95% of correctly labelled candidates; the tiered gate never used its direct
+   tier there.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
