@@ -83,7 +83,11 @@ def _tensor(torch, imgs: np.ndarray, mean, std):
     return torch.from_numpy(x).permute(0, 3, 1, 2).contiguous()
 
 
-def _lora(torch, model, rank: int, alpha: float):
+def _lora(torch, model, rank: int, alpha: float, init: str = "rank"):
+    """init "rank": A ~ N(0, 1/rank^2) (Amendment 16 as declared); "kaiming": the PEFT library's
+    default, kaiming-uniform A (a = sqrt 5) and zero B (Amendment 17)."""
+    import math
+
     nn = torch.nn
 
     class LoRALinear(nn.Module):
@@ -91,6 +95,8 @@ def _lora(torch, model, rank: int, alpha: float):
             super().__init__()
             self.base = base
             self.a = nn.Parameter(torch.randn(rank, base.in_features) * (1.0 / rank))
+            if init == "kaiming":
+                nn.init.kaiming_uniform_(self.a, a=math.sqrt(5))
             self.b = nn.Parameter(torch.zeros(base.out_features, rank))
             self.scale = alpha / rank
 
@@ -120,7 +126,7 @@ def train_backbone(kind: str, X: np.ndarray, y: np.ndarray, cfg: dict, seed: int
     torch.manual_seed(seed)
     model = load_backbone("dinov2_vits14").train()
     if kind == "lora":
-        model = _lora(torch, model, cfg["lora_rank"], cfg["lora_alpha"])
+        model = _lora(torch, model, cfg["lora_rank"], cfg["lora_alpha"], cfg.get("lora_init", "rank"))
     head = torch.nn.Linear(768, 2)
     groups = [{"params": list(head.parameters()), "lr": cfg["head_lr"]}]
     bb = [p_ for p_ in model.parameters() if p_.requires_grad]
@@ -220,7 +226,10 @@ def _infer_ms(predict, imgs: np.ndarray) -> float:
 # ---------------------------------------------------------------- one job
 
 
-def run(seed: int, shift: str, smoke: bool = False) -> dict:
+def run(seed: int, shift: str, smoke: bool = False, config: str | None = None) -> dict:
+    """One seed and shift. config None: Amendment 16 as declared. config "<name>": Amendment 17, the
+    recipe from params amendment17.grid[name] for LoRA and full fine-tuning (no zero-shot); config
+    "chosen": LoRA and full fine-tuning each with the grid entry chosen on the practice seeds."""
     import torch
 
     from .features import shifted_images
@@ -228,8 +237,18 @@ def run(seed: int, shift: str, smoke: bool = False) -> dict:
     torch.set_num_threads(os.cpu_count() or 2)
     p = load_params()
     cfg = dict(p["amendment16"])
+    a17 = p.get("amendment17", {})
+    recipes = {"lora": dict(cfg), "full": dict(cfg)}
+    if config == "chosen":
+        for kind in recipes:
+            recipes[kind].update(a17["grid"][a17["chosen"][kind]])
+    elif config:
+        for kind in recipes:
+            recipes[kind].update(a17["grid"][config])
     if smoke:
         cfg.update({"epochs": 1, "n_adapt": 40})
+        for r in recipes.values():
+            r.update({"epochs": 1})
     man = pd.read_csv(path(p["data"]["processed_dir"], "manifest.csv"))
     y = man["label"].to_numpy().astype(int)
     ids = man["id"].astype(str).tolist()
@@ -250,7 +269,16 @@ def run(seed: int, shift: str, smoke: bool = False) -> dict:
     X_adapt = np.concatenate([I_tr, I_ad])
     y_adapt = np.concatenate([y[tr], y[ad]])
     yt = y[te]
-    res: dict = {"seed": seed, "shift": shift, "n_train": len(tr), "n_adapt": len(ad), "n_test": len(te), "methods": {}}
+    res: dict = {
+        "seed": seed,
+        "shift": shift,
+        "config": config,
+        "recipes": None if config is None else recipes,
+        "n_train": len(tr),
+        "n_adapt": len(ad),
+        "n_test": len(te),
+        "methods": {},
+    }
 
     def score(name, prob_fn, n_params, train_secs, infer_ms, artifact_mb):
         r = {
@@ -282,10 +310,13 @@ def run(seed: int, shift: str, smoke: bool = False) -> dict:
             (lr.coef_.size + lr.intercept_.size + 2 * Fx.shape[1]) * 8 / 1e6,
         )
     for kind in ("lora", "full"):
-        pred, n_params, secs = train_backbone(kind, X_adapt, y_adapt, cfg, seed)
+        pred, n_params, secs = train_backbone(kind, X_adapt, y_adapt, recipes[kind], seed)
         cache = {k: pred(v) for k, v in I_te.items()}
         mb = n_params * 4 / 1e6  # what a new version adds to the registry
         score(kind, lambda k, _I, cache=cache: cache[k], n_params, secs, _infer_ms(pred, I_te["clean"][:64]), mb)
+    if config is not None:
+        res["runner"] = {"cpus": os.cpu_count(), "torch": torch.__version__}
+        return res
     zs = {}
     zms = 0.0
     for k, v in I_te.items():
@@ -417,10 +448,13 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int)
     ap.add_argument("--shift")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--config")
     a = ap.parse_args()
     if a.cmd == "run":
-        out = run(a.seed, a.shift, a.smoke)
-        d = Path(path("results", "amendment16", "runs", "x")).parent
-        (d / f"{a.seed}_{a.shift}{'_smoke' if a.smoke else ''}.json").write_text(json.dumps(out, indent=2))
+        out = run(a.seed, a.shift, a.smoke, a.config)
+        sub = "amendment16" if a.config is None else "amendment17"
+        d = Path(path("results", sub, "runs", "x")).parent
+        tag = f"_{a.config}" if a.config else ""
+        (d / f"{a.seed}_{a.shift}{tag}{'_smoke' if a.smoke else ''}.json").write_text(json.dumps(out, indent=2))
     else:
         main()

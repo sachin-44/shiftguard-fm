@@ -362,3 +362,15 @@ amendment16:
   head_lr: 0.001
   weight_decay: 0.01
   enough_margin: 0.02                       # BA: refit is "enough" if fine-tuning's upper 95% CI gain is at most this
+
+amendment17:
+  # docs/AMENDMENT_17.md: a fair fine-tuning baseline. Amendment 16's untuned LoRA and full fine-tuning
+  # recipes are re-chosen on practice seeds 100-101 only, then tested on fresh seeds 1905-1909.
+  design_seeds: [100, 101]
+  seeds: [1905, 1906, 1907, 1908, 1909]   # never used before
+  shifts: [heavy_blur, jpeg]
+  grid:
+    g1: {lora_init: kaiming, lora_lr: 0.0001, full_lr: 0.00001, epochs: 3}
+    g2: {lora_init: kaiming, lora_lr: 0.0003, full_lr: 0.00003, epochs: 3}
+    g3: {lora_init: kaiming, lora_lr: 0.001, full_lr: 0.000003, epochs: 3}
+    g4: {lora_init: kaiming, lora_lr: 0.0003, full_lr: 0.00001, epochs: 6}
