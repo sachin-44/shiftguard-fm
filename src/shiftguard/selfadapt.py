@@ -288,8 +288,19 @@ def report(res: dict) -> str:
     ]
     for r in res["family_R"]:
         L.append(
-            f"| {r['metric']} | {r['a']} - {r['b']} | {r['mean_diff_per_seed']:+.4f} | {r['seeds_a_lower']}/{r['n_seeds']} | {r['p_holm']:.3f} |"
+            f"| {r['metric']} | {r['a']} - {r['b']} | {'higher' if r['predicted_sign'] > 0 else 'lower'} | "
+            f"{r['mean_diff_per_seed']:+.4f} | {r['seeds_a_lower']}/{r['n_seeds']} | {r['p_holm']:.3f} | "
+            f"{'yes' if r['as_predicted'] else 'no'} |"
         )
+    L += [
+        "",
+        f"**Declared hypothesis {'supported' if res['supported'] else 'NOT supported'}** (all five as predicted, Holm p < 0.05).",
+        "",
+        "Against us (not a declared test): the verified refit WITHOUT the gate had higher shifted BA and lower cost",
+        "than ShiftGuard's gated refit; the gate's 120 extra labels and its blocked good candidates cost more here",
+        "than the harmful updates it prevented. Ungated self-training cost less than no update, because it cut",
+        "false alarms, while it missed more defects (lower recall).",
+    ]
     return "\n".join(L) + "\n"
 
 

@@ -1,0 +1,17 @@
+{
+ "visa_clip": {
+  "commit": "11bc6585cbb25034fe1ec3b1153c3949ba25f8a2",
+  "item": "visa_clip",
+  "run_id": "50849741009"
+ },
+ "visa_dinov2": {
+  "commit": "11bc6585cbb25034fe1ec3b1153c3949ba25f8a2",
+  "item": "visa_dinov2",
+  "run_id": "50849741009"
+ },
+ "visa_siglip": {
+  "commit": "11bc6585cbb25034fe1ec3b1153c3949ba25f8a2",
+  "item": "visa_siglip",
+  "run_id": "50849741009"
+ }
+}
