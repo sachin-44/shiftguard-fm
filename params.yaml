@@ -346,3 +346,19 @@ amendment15:
   test_length: 288
   seeds: [1800, 1801, 1802, 1803, 1804, 1805, 1806, 1807, 1808, 1809]   # never used before, every part
   parts: [visa_dinov2, visa_clip, visa_siglip, ksdd2, mvtec2, realiad, m2ad_view, m2ad_light]
+
+amendment16:
+  # docs/AMENDMENT_16.md: frozen head refit (ShiftGuard) vs LoRA vs full fine-tuning vs CLIP zero-shot
+  # prompts after a confirmed shift; standard defaults, NOT tuned. CPU runners only.
+  seeds: [1900, 1901, 1902, 1903, 1904]     # never used before
+  shifts: [heavy_blur, jpeg]                # the two pre-registered shifts that hurt the frozen head most
+  n_adapt: 200                              # labelled shifted images from the stream pool, same for every method
+  epochs: 3
+  batch_size: 32
+  lora_rank: 8
+  lora_alpha: 16
+  lora_lr: 0.001
+  full_lr: 0.00001
+  head_lr: 0.001
+  weight_decay: 0.01
+  enough_margin: 0.02                       # BA: refit is "enough" if fine-tuning's upper 95% CI gain is at most this
