@@ -1612,3 +1612,57 @@
   fmt: 'abs:{:.1%}'
   text: '0.3%'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a16_static_shifted
+  file: results/amendment16/analysis.json
+  path: by_method.static.ba_shifted
+  fmt: '{:.3f}'
+  text: '0.666'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a16_refit_shifted
+  file: results/amendment16/analysis.json
+  path: by_method.refit.ba_shifted
+  fmt: '{:.3f}'
+  text: '0.782'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a16_lora_shifted
+  file: results/amendment16/analysis.json
+  path: by_method.lora.ba_shifted
+  fmt: '{:.3f}'
+  text: '0.568'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a16_full_shifted
+  file: results/amendment16/analysis.json
+  path: by_method.full.ba_shifted
+  fmt: '{:.3f}'
+  text: '0.717'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a16_zeroshot_shifted
+  file: results/amendment16/analysis.json
+  path: by_method.zeroshot.ba_shifted
+  fmt: '{:.3f}'
+  text: '0.587'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a16_refit_holm
+  file: results/amendment16/analysis.json
+  path: family_P[a=refit,b=static].p_holm
+  fmt: 'p0'
+  text: '0.008'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a17_lora_gain
+  file: results/amendment17/analysis.json
+  path: family_Q[a=lora].mean_diff_ba_shifted
+  fmt: '{:.3f}'
+  text: '0.026'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a17_lora_holm
+  file: results/amendment17/analysis.json
+  path: family_Q[a=lora].p_holm
+  fmt: 'p0'
+  text: '0.098'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a17_lora_compute
+  file: results/amendment17/analysis.json
+  path: compute_ratio_vs_refit.lora
+  fmt: '{:.0f}'
+  text: '694'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]

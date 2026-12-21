@@ -611,6 +611,28 @@ seeing that miss; the test seeds were new.
 
 Full tables: [`RESULTS_AMENDMENT_15.md`](RESULTS_AMENDMENT_15.md).
 
+## 5p. Amendments 16 and 17: how to adapt (pre-registered)
+
+Declared in [`AMENDMENT_16.md`](AMENDMENT_16.md) (commit c55d3bf) and [`AMENDMENT_17.md`](AMENDMENT_17.md)
+(commit 7dbeac8, recipes chosen on practice seeds 100–101 only) before any run on seeds 1900–1904 and
+1905–1909. Families P and Q: shifted-split balanced accuracy, paired over seed-shift units, Wilcoxon,
+two-sided, Holm.
+
+Result, stated plainly. Amendments 16 and 17 asked how the model should adapt once a shift is confirmed. With the same 200
+labelled shifted images for every method (VisA, heavy blur and JPEG), refitting the head on frozen
+DINOv2 features raised shifted balanced accuracy from 0.666 to 0.782 (10 of 10 units, Holm p =
+0.008); default-recipe LoRA (0.568), full fine-tuning (0.717) and CLIP zero-shot prompts (0.587) did
+worse. Because the default LoRA recipe failed to learn on several units, Amendment 17 chose recipes
+on practice seeds and tested them on fresh seeds 1905–1909: tuned LoRA beat the refit by 0.026 (95%
+CI 0.008 to 0.046, 8 of 10 units, Holm p = 0.098) at 694 times the training compute and a 33 times
+larger registry artifact, so the declared rule that the refit is enough was not met; full fine-
+tuning did not beat the refit. The refit stays ShiftGuard's default; a LoRA candidate can go through
+the same gate where compute is cheap.
+
+Full tables: [`RESULTS_AMENDMENT_16.md`](RESULTS_AMENDMENT_16.md), [`RESULTS_AMENDMENT_17.md`](RESULTS_AMENDMENT_17.md).
+Course material: [`PROPOSAL.md`](PROPOSAL.md), [`RELATED_WORK.md`](RELATED_WORK.md),
+[`COURSE_RUBRIC_MAP.md`](COURSE_RUBRIC_MAP.md); lifecycle audit log: `make lifecycle`.
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

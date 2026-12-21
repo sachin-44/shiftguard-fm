@@ -30,6 +30,10 @@ _P13 = Path("results/amendment13/predictions.json")
 P13 = json.loads(_P13.read_text()) if _P13.exists() else None
 _A14 = Path("results/amendment14/analysis.json")
 A14 = json.loads(_A14.read_text()) if _A14.exists() else None
+_A16 = Path("results/amendment16/analysis.json")
+A16 = json.loads(_A16.read_text()) if _A16.exists() else None
+_A17 = Path("results/amendment17/analysis.json")
+A17 = json.loads(_A17.read_text()) if _A17.exists() else None
 _A15 = Path("results/amendment15/analysis.json")
 A15 = json.loads(_A15.read_text()) if _A15.exists() else None
 A8_PART = {
@@ -507,6 +511,34 @@ def a15() -> None:
     (OUT / "tab_a15.tex").write_text("\n".join(L) + "\n")
 
 
+def a1617() -> None:
+    """Amendments 16 and 17: how to adapt after a confirmed shift, with compute and registry cost."""
+    names = {
+        "static": "Frozen head, no adaptation",
+        "refit": "Frozen head refitted (ShiftGuard)",
+        "lora": "LoRA rank 8",
+        "full": "Full fine-tuning",
+        "zeroshot": "CLIP zero-shot prompts",
+    }
+    L = [
+        r"\begin{tabular}{lrrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{3}{c}{A16: default recipes, seeds 1900--1904} & \multicolumn{1}{c}{A17: tuned, 1905--1909} & & \\",
+        r"\cmidrule(lr){2-4}\cmidrule(lr){5-5}",
+        r"Method & BA clean & BA shifted & CPU s & BA shifted & Params & MB/version \\",
+        r"\midrule",
+    ]
+    b17 = (A17 or {}).get("by_method", {})
+    for m, v in A16["by_method"].items():
+        t = f"{b17[m]['ba_shifted']:.3f}" if m in b17 else "--"
+        L.append(
+            f"{names[m]} & {v['ba_clean']:.3f} & {v['ba_shifted']:.3f} & {v['cpu_seconds']:,.0f} & {t} & "
+            f"{int(v['trainable_params']):,} & {v['artifact_mb']:.3f} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a16.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -550,3 +582,5 @@ if __name__ == "__main__":
         a14()
     if A15:
         a15()
+    if A16:
+        a1617()

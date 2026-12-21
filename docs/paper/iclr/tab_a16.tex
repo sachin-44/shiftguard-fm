@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{A16: default recipes, seeds 1900--1904} & \multicolumn{1}{c}{A17: tuned, 1905--1909} & & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}
+Method & BA clean & BA shifted & CPU s & BA shifted & Params & MB/version \\
+\midrule
+Frozen head, no adaptation & 0.886 & 0.666 & 9 & 0.646 & 769 & 0.018 \\
+Frozen head refitted (ShiftGuard) & 0.891 & 0.782 & 10 & 0.767 & 769 & 0.018 \\
+LoRA rank 8 & 0.593 & 0.568 & 3,291 & 0.793 & 148,994 & 0.596 \\
+Full fine-tuning & 0.806 & 0.717 & 4,221 & 0.754 & 22,058,114 & 88.232 \\
+CLIP zero-shot prompts & 0.556 & 0.587 & 0 & -- & 0 & 0.000 \\
+\bottomrule
+\end{tabular}

@@ -76,7 +76,7 @@ Every test is two-sided with Holm correction and declared before its fresh-seed 
 
 ## 9. Deliverables
 
-Public repository with code, 16 pre-registrations and their results; ICLR-format paper and a plain
+Public repository with code, 17 pre-registrations and their results; ICLR-format paper and a plain
 technical report; one-command reproduction (`make repro`, `make verify`, `make lifecycle`); Docker image
 serving the model; Streamlit operator console; evaluator report and a reviewer-objections log.
 

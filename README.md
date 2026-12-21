@@ -7,6 +7,12 @@ MLOps loop (DVC, MLflow, Evidently, FastAPI, Streamlit, Docker, GitHub Actions, 
 
 > The inputs changed. Should we retrain, alert, look closer, roll back, or do nothing?
 
+**For the course:** [project proposal](docs/PROPOSAL.md) · [related work and how we differ](docs/RELATED_WORK.md)
+· [the marking criteria mapped to evidence](docs/COURSE_RUBRIC_MAP.md) · lifecycle demo with rollback and
+a tamper-evident audit log: `make lifecycle` · adaptation baselines (frozen refit, LoRA, full fine-tuning,
+CLIP prompts, with compute): [`docs/RESULTS_AMENDMENT_16.md`](docs/RESULTS_AMENDMENT_16.md),
+[`docs/RESULTS_AMENDMENT_17.md`](docs/RESULTS_AMENDMENT_17.md).
+
 Retraining on every drift alarm wastes effort when the change is harmless (a dimmer lamp) and can
 make things worse when the new labels are bad or the new model ships broken. ShiftGuard-FM uses a
 fixed, readable decision table, a promotion gate (golden set, gain, label noise, packaged-artifact
@@ -41,7 +47,9 @@ tuning seeds and tested on fresh seeds 1500–1509 at 144 batches); and Amendmen
 fresh seeds 1600–1609 at 216 batches); and Amendment 14
 ([`docs/AMENDMENT_14.md`](docs/AMENDMENT_14.md): a learning-curve variant of the model, fresh seeds
 1700–1709); and Amendment 15 ([`docs/AMENDMENT_15.md`](docs/AMENDMENT_15.md): a per-deployment
-early-warning model, fresh seeds 1800–1809 at 288 batches).
+early-warning model, fresh seeds 1800–1809 at 288 batches); and Amendments 16 and 17
+([`docs/AMENDMENT_16.md`](docs/AMENDMENT_16.md), [`docs/AMENDMENT_17.md`](docs/AMENDMENT_17.md): frozen
+head refit against LoRA, full fine-tuning and CLIP prompts, with compute, seeds 1900–1909).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -152,6 +160,16 @@ least 0.5 on 4 of the 5 parts where retraining pays (MVTec AD 2: −0.02, no bet
 0.023), 0.3% more under M2AD lighting (as predicted), and more than the rule without labels
 everywhere. The fitting seeds include Amendment 14's test seeds and the model form was chosen after
 seeing that miss; the test seeds were new. Tables: [`docs/RESULTS_AMENDMENT_15.md`](docs/RESULTS_AMENDMENT_15.md).
+Amendments 16 and 17 asked how the model should adapt once a shift is confirmed. With the same 200
+labelled shifted images for every method (VisA, heavy blur and JPEG), refitting the head on frozen
+DINOv2 features raised shifted balanced accuracy from 0.666 to 0.782 (10 of 10 units, Holm p =
+0.008); default-recipe LoRA (0.568), full fine-tuning (0.717) and CLIP zero-shot prompts (0.587) did
+worse. Because the default LoRA recipe failed to learn on several units, Amendment 17 chose recipes
+on practice seeds and tested them on fresh seeds 1905–1909: tuned LoRA beat the refit by 0.026 (95%
+CI 0.008 to 0.046, 8 of 10 units, Holm p = 0.098) at 694 times the training compute and a 33 times
+larger registry artifact, so the declared rule that the refit is enough was not met; full fine-
+tuning did not beat the refit. The refit stays ShiftGuard's default; a LoRA candidate can go through
+the same gate where compute is cheap. Tables: [`docs/RESULTS_AMENDMENT_16.md`](docs/RESULTS_AMENDMENT_16.md), [`docs/RESULTS_AMENDMENT_17.md`](docs/RESULTS_AMENDMENT_17.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -677,6 +695,8 @@ src/shiftguard/
   amendment13.py               Amendment 13: the model refitted on ten practice seeds, tested at 216 batches
   amendment14.py               Amendment 14: the learning-curve variant of the model
   amendment15.py               Amendment 15: the per-deployment early-warning model
+  adaptation.py                Amendments 16-17: frozen refit vs LoRA vs full fine-tuning vs CLIP prompts
+  lifecycle.py                 one-command lifecycle demo with a hash-chained audit log
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

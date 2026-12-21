@@ -289,6 +289,16 @@ promoted (`scripts/diagnostics.py`).
    and MVTec AD 2 (Holm p ≤ 0.023), 0.3% more under M2AD lighting (as predicted), and more than the
    rule without labels everywhere. The fitting seeds include Amendment 14's test seeds and the model
    form was chosen after seeing that miss; the test seeds were new.
+   Amendments 16 and 17 asked how the model should adapt once a shift is confirmed. With the same
+   200 labelled shifted images for every method (VisA, heavy blur and JPEG), refitting the head on
+   frozen DINOv2 features raised shifted balanced accuracy from 0.666 to 0.782 (10 of 10 units, Holm
+   p = 0.008); default-recipe LoRA (0.568), full fine-tuning (0.717) and CLIP zero-shot prompts
+   (0.587) did worse. Because the default LoRA recipe failed to learn on several units, Amendment 17
+   chose recipes on practice seeds and tested them on fresh seeds 1905–1909: tuned LoRA beat the
+   refit by 0.026 (95% CI 0.008 to 0.046, 8 of 10 units, Holm p = 0.098) at 694 times the training
+   compute and a 33 times larger registry artifact, so the declared rule that the refit is enough
+   was not met; full fine-tuning did not beat the refit. The refit stays ShiftGuard's default; a
+   LoRA candidate can go through the same gate where compute is cheap.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

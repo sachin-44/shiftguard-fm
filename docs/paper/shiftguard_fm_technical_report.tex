@@ -740,6 +740,23 @@ the form of the rule was chosen after seeing Amendment 14's miss, and its fittin
 round's test seeds (the test seeds were new); and the controller is still dearer than the review rule
 without labels everywhere.
 
+\subsection{Sixteenth and seventeenth rounds: how to adapt (Amendments 16 and 17)}
+Once a change is confirmed, should only the small head be refitted, or should the foundation model
+itself be adapted? We gave every method the same 200 checked images of the changed camera. Refitting the
+head lifted balanced accuracy on changed images from 0.666 to 0.782 (better on 10 of 10 runs). With
+off-the-shelf settings, LoRA (0.568), full fine-tuning (0.717) and CLIP prompts with no training (0.587)
+all did worse. \textbf{Against us:} once we chose the fine-tuning settings properly on practice seeds,
+LoRA beat the refit by 0.026 on new seeds (8 of 10 runs, but not significant after correction, Holm
+$p=0.098$), so our declared claim that the refit is enough did not hold. LoRA needed 694 times the
+training compute and a version 33 times larger in the registry. The refit stays the default; a LoRA model
+can be a candidate through the same gate where compute is cheap.
+
+\subsection{Lifecycle demonstration}
+\texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
+and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step
+to an audit log in which each record carries the fingerprint of the one before; changing any record is
+detected.
+
 %======================================================================
 \section{What this means}
 \begin{itemize}
