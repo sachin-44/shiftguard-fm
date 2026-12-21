@@ -45,15 +45,22 @@ def _draw(rng, pool, n):
     return np.sort(rng.choice(pool, min(n, len(pool)), replace=False))
 
 
-def units(p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus) -> list[dict]:
+def units(p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus, rejects=()) -> list[dict]:
+    """One unit per candidate source. `rejects` (Amendment 20) adds three-tier policies: a verified
+    candidate whose noise estimate is at least the reject threshold is refused without gate labels.
+    On an external world with a real shift (Amendment 20), `shift` is "shifted": the candidate is
+    trained and tested on the photographs taken under the changed condition."""
     idx, F, y = world.idx, world.F, world.y
     champ = world.champion
     tr, cal, te, pool = idx["train"], idx["val_cal"], idx["test"], idx["stream"]
-    rng = np.random.default_rng([1919, seed, list(p["shifts"]["variants"]).index(shift)])
+    variants = list(p["shifts"]["variants"])
+    if world.external:
+        pool, te = world.pools["shifted"], world.oracle_rows["shifted"][1]
+    rng = np.random.default_rng([1919, seed, variants.index(shift) if shift in variants else 99])
     lab = _draw(rng, pool, cfg["n_labels"])
     hold = _draw(rng, np.setdiff1d(pool, lab), cfg["m_gate"])
     flip = rng.random(len(lab)) < cfg["contamination"]
-    Xs = F[shift]
+    Xs = F["clean"] if world.external else F[shift]
     Xte, yte = Xs[te], y[te]
     mcfg = p["model"]
 
@@ -142,6 +149,17 @@ def units(p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus)
             key = "tiered" if len(taus) == 1 else f"tiered_{tau}"
             row["policies"][key] = outcome(cand, n_lab) if direct else outcome(gated, n_lab + len(hold))
             row["policies"][key]["direct"] = bool(direct)
+        for th in rejects:
+            direct = verified and nz <= taus[0]
+            refused = verified and nz >= th
+            key = "three_tier" if len(rejects) == 1 else f"three_tier_{th}"
+            if refused:
+                row["policies"][key] = outcome(champ, n_lab)
+            elif direct:
+                row["policies"][key] = outcome(cand, n_lab)
+            else:
+                row["policies"][key] = outcome(gated, n_lab + len(hold))
+            row["policies"][key]["refused"] = bool(refused)
         out.append(row)
     return out
 

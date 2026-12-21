@@ -407,3 +407,12 @@ amendment19:
   horizon_items: 1600
   tau_grid: [0.05, 0.10, 0.15, 0.20, 0.25]
   tau: 0.20               # chosen on practice seeds 100-102: lowest mean cost (results/amendment19/design/)
+amendment20:
+  # docs/AMENDMENT_20.md: a three-tier gate (refuse verified candidates whose labels look wrong) and the
+  # tiered gate on real shifts. Everything else as amendment19 (tau 0.20 frozen there).
+  design_seeds: [100, 101, 102]
+  seeds: [2200, 2201, 2202, 2203, 2204, 2205, 2206, 2207, 2208, 2209]   # never used before
+  reject_grid: [0.25, 0.30, 0.35, 0.40]
+  # rule fixed before the design run: the HIGHEST threshold among those with the lowest mean cost on the
+  # VisA practice seeds (refuses least); MVTec AD 2 practice seeds only check that the code runs on real shifts
+  reject: 0.25            # chosen on VisA practice seeds 100-102: the only lowest-cost value (results/amendment20/design/)

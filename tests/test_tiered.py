@@ -23,3 +23,11 @@ def test_flatten_and_summarise():
     out = tiered.summarise(tiered.flatten(rows))
     assert set(out) == set(tiered.POLICIES)
     assert out["tiered"]["cost"] == 1.0
+
+
+def test_amendment20_family():
+    from shiftguard import tiered3
+
+    assert len(tiered3.DECLARED) == 4
+    assert {d[0] for d in tiered3.DECLARED} == {"visa", "real"}
+    assert set(tiered3.PARTS) >= {"mvtec2", "m2ad_view", "m2ad_light", "realiad"}
