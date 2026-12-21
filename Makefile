@@ -1,5 +1,5 @@
 # Common tasks. Run `pip install -r requirements.txt && pip install -e .` first.
-.PHONY: repro test lint serve console docker gate mlflow bench verify
+.PHONY: repro test lint serve console docker gate mlflow bench verify lifecycle
 
 repro:            ## run the full DVC pipeline (download -> features -> experiments -> registry -> monitoring)
 	dvc repro
@@ -30,3 +30,6 @@ bench:            ## CPU latency per image (handcrafted, head, DINOv2-S), then r
 
 verify:           ## recompute every pre-registered analysis and check every paper/report number against it
 	bash scripts/verify_all.sh
+
+lifecycle:        ## one-command lifecycle demo: monitor, decide, validate, deploy, roll back, with a hash-chained audit log
+	PYTHONPATH=src python -m shiftguard.lifecycle && PYTHONPATH=src python -m shiftguard.lifecycle verify
