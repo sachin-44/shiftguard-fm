@@ -1,0 +1,32 @@
+{
+ "visa_clip_2100-2104": {
+  "commit": "8cebfc25087d5d484253fa6bcb84e57fcf7e6612",
+  "item": "visa_clip:2100-2104",
+  "run_id": "50878856865"
+ },
+ "visa_clip_2105-2109": {
+  "commit": "8cebfc25087d5d484253fa6bcb84e57fcf7e6612",
+  "item": "visa_clip:2105-2109",
+  "run_id": "50878856865"
+ },
+ "visa_dinov2_2100-2104": {
+  "commit": "8cebfc25087d5d484253fa6bcb84e57fcf7e6612",
+  "item": "visa_dinov2:2100-2104",
+  "run_id": "50878856865"
+ },
+ "visa_dinov2_2105-2109": {
+  "commit": "8cebfc25087d5d484253fa6bcb84e57fcf7e6612",
+  "item": "visa_dinov2:2105-2109",
+  "run_id": "50878856865"
+ },
+ "visa_siglip_2100-2104": {
+  "commit": "8cebfc25087d5d484253fa6bcb84e57fcf7e6612",
+  "item": "visa_siglip:2100-2104",
+  "run_id": "50878856865"
+ },
+ "visa_siglip_2105-2109": {
+  "commit": "8cebfc25087d5d484253fa6bcb84e57fcf7e6612",
+  "item": "visa_siglip:2105-2109",
+  "run_id": "50878856865"
+ }
+}

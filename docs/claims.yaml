@@ -1708,3 +1708,51 @@
   fmt: 'p0'
   text: '0.010'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a19_cost_vs_always
+  file: results/amendment19/analysis.json
+  path: family_S[metric=cost,a=tiered,b=always_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '42.1'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/REVIEWER_OBJECTIONS.md, docs/RELATED_WORK.md, docs/PROPOSAL.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a19_cost_vs_never
+  file: results/amendment19/analysis.json
+  path: family_S[metric=cost,a=tiered,b=never_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '104.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a19_tiered_harmful
+  file: results/amendment19/analysis.json
+  path: by_policy.tiered.harmful_share
+  fmt: '{:.1%}'
+  text: '3.1%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/RELATED_WORK.md, docs/PROPOSAL.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a19_never_harmful
+  file: results/amendment19/analysis.json
+  path: by_policy.never_gate.harmful_share
+  fmt: '{:.1%}'
+  text: '44.2%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/RELATED_WORK.md, docs/PROPOSAL.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a19_always_harmful
+  file: results/amendment19/analysis.json
+  path: by_policy.always_gate.harmful_share
+  fmt: '{:.1%}'
+  text: '2.5%'
+  in: [docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a19_noisy_gated_cost
+  file: results/amendment19/analysis.json
+  path: by_source.noisy.tiered.cost
+  fmt: '{:.1f}'
+  text: '470.7'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a19_noupdate_cost
+  file: results/amendment19/analysis.json
+  path: by_policy.no_update.cost
+  fmt: '{:.1f}'
+  text: '438.7'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a19_holm
+  file: results/amendment19/analysis.json
+  path: family_S[metric=cost,a=tiered,b=always_gate].p_holm
+  fmt: '{:.3f}'
+  text: '0.006'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]

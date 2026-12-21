@@ -51,7 +51,8 @@ early-warning model, fresh seeds 1800–1809 at 288 batches); and Amendments 16 
 ([`docs/AMENDMENT_16.md`](docs/AMENDMENT_16.md), [`docs/AMENDMENT_17.md`](docs/AMENDMENT_17.md): frozen
 head refit against LoRA, full fine-tuning and CLIP prompts, with compute, seeds 1900–1909); and
 Amendment 18 ([`docs/AMENDMENT_18.md`](docs/AMENDMENT_18.md): label-free self-training, gated and
-ungated, against verified refits, seeds 2000–2009).
+ungated, against verified refits, seeds 2000–2009); and Amendment 19
+([`docs/AMENDMENT_19.md`](docs/AMENDMENT_19.md): a risk-tiered gate, seeds 2100–2109).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -181,6 +182,15 @@ verified refit through ShiftGuard's gate cost 160.8 less per seed than no update
 predictions held (Holm p = 0.010). Against us, the same verified refit without the gate was cheaper
 still, so the gate earns its labels on label-free, contaminated or faulty candidates, not on clean
 verified ones. Tables: [`docs/RESULTS_AMENDMENT_18.md`](docs/RESULTS_AMENDMENT_18.md).
+Amendment 19 answered that result: a risk-tiered gate deploys a candidate trained on verified labels
+directly when the cross-validated noise estimate of its own labels is at most 0.20 (chosen on practice
+seeds), and sends mislabelled and label-free candidates through the full gate. Over 720 units (fresh
+seeds 2100–2109, three backbones, eight shifts; clean, 25%-mislabelled and label-free candidates) it cost
+42.1 less per seed than gating every candidate and 104.4 less than gating none, with 3.1% harmful updates
+against 44.2% ungated; all three declared predictions held in 10 of 10 seeds (Holm p = 0.006). Against
+us: 0.6 points more harmful updates than gating every candidate (3.1% against 2.5%), and gating a
+mislabelled candidate cost more than not updating at all (470.7 against 438.7).
+Tables: [`docs/RESULTS_AMENDMENT_19.md`](docs/RESULTS_AMENDMENT_19.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -709,6 +719,7 @@ src/shiftguard/
   adaptation.py                Amendments 16-17: frozen refit vs LoRA vs full fine-tuning vs CLIP prompts
   lifecycle.py                 one-command lifecycle demo with a hash-chained audit log
   selfadapt.py                 Amendment 18: label-free self-training, gated and ungated
+  tiered.py                    Amendment 19: risk-tiered gate (gate only risky candidates)
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

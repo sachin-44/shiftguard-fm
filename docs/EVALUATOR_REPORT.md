@@ -651,6 +651,23 @@ verified ones.
 
 Full tables: [`RESULTS_AMENDMENT_18.md`](RESULTS_AMENDMENT_18.md).
 
+## 5r. Amendment 19: a risk-tiered gate (pre-registered)
+
+Declared in [`AMENDMENT_19.md`](AMENDMENT_19.md) (commit 8cebfc2), with tau = 0.20 chosen on practice
+seeds 100–102, before any run on seeds 2100–2109. Family S: three per-seed tests, Wilcoxon, two-sided,
+Holm.
+
+Result, stated plainly. Amendment 19 answered that result: a risk-tiered gate deploys a candidate trained on verified labels
+directly when the cross-validated noise estimate of its own labels is at most 0.20 (chosen on practice
+seeds), and sends mislabelled and label-free candidates through the full gate. Over 720 units (fresh
+seeds 2100–2109, three backbones, eight shifts; clean, 25%-mislabelled and label-free candidates) it cost
+42.1 less per seed than gating every candidate and 104.4 less than gating none, with 3.1% harmful updates
+against 44.2% ungated; all three declared predictions held in 10 of 10 seeds (Holm p = 0.006). Against
+us: 0.6 points more harmful updates than gating every candidate (3.1% against 2.5%), and gating a
+mislabelled candidate cost more than not updating at all (470.7 against 438.7).
+
+Full tables: [`RESULTS_AMENDMENT_19.md`](RESULTS_AMENDMENT_19.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

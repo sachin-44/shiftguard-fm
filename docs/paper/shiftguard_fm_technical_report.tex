@@ -763,6 +763,18 @@ nothing. All five predictions we declared held. \textbf{Against us:} the checked
 was cheaper still; the gate earns its labels on unchecked, contaminated or faulty candidates, not on
 clean checked ones.
 
+\subsection{Nineteenth round: check only the risky updates (Amendment 19)}
+So we made the gate spend its checks only where the risk is. A model retrained on checked labels is
+deployed straight away if those labels look clean (we estimate their error rate from the labels themselves,
+with no extra checking; the cut-off, 0.20, was chosen on practice seeds); a model trained on doubtful or
+self-made labels still goes through the full gate. Across 720 runs (ten new seeds, three foundation models,
+eight kinds of change, and three kinds of candidate: clean labels, a quarter of labels wrong, no labels)
+this cost 42.1 less per seed than checking everything and 104.4 less than checking nothing, with 3.1\% of
+updates harmful against 44.2\% unchecked. All three predictions we declared held, in 10 of 10 seeds.
+\textbf{Against us:} it let through 0.6 points more harmful updates than checking everything (3.1\%
+against 2.5\%), and checking a model trained on wrong labels cost more than not updating at all (470.7
+against 438.7), so rejecting such a model outright would be cheaper still; we did not test that.
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

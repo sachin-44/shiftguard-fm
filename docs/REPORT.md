@@ -308,6 +308,14 @@ promoted (`scripts/diagnostics.py`).
    declared predictions held (Holm p = 0.010). Against us, the same verified refit without the gate
    was cheaper still, so the gate earns its labels on label-free, contaminated or faulty candidates,
    not on clean verified ones.
+   Amendment 19 answered that result: a risk-tiered gate deploys a candidate trained on verified labels
+   directly when the cross-validated noise estimate of its own labels is at most 0.20 (chosen on practice
+   seeds), and sends mislabelled and label-free candidates through the full gate. Over 720 units (fresh
+   seeds 2100–2109, three backbones, eight shifts; clean, 25%-mislabelled and label-free candidates) it
+   cost 42.1 less per seed than gating every candidate and 104.4 less than gating none, with 3.1% harmful
+   updates against 44.2% ungated; all three declared predictions held in 10 of 10 seeds (Holm p = 0.006).
+   Against us: 0.6 points more harmful updates than gating every candidate (3.1% against 2.5%), and
+   gating a mislabelled candidate cost more than not updating at all (470.7 against 438.7).
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

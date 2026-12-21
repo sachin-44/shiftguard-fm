@@ -566,6 +566,32 @@ def a18() -> None:
     (OUT / "tab_a18.tex").write_text("\n".join(L) + "\n")
 
 
+def a19() -> None:
+    """Amendment 19: the risk-tiered gate against no gate and the full gate (fresh seeds 2100-2109)."""
+    A19 = json.loads(Path("results/amendment19/analysis.json").read_text())
+    names = {
+        "no_update": "No update",
+        "never_gate": "Deploy every candidate",
+        "always_gate": "Gate every candidate",
+        "tiered": r"Risk-tiered gate ($\tau=0.20$)",
+    }
+    L = [
+        r"\begin{tabular}{lrrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{3}{c}{Cost by candidate source} & & & \\",
+        r"Policy & Clean & Noisy & Label-free & Harmful & Labels & Cost \\",
+        r"\midrule",
+    ]
+    for k in ("no_update", "never_gate", "always_gate", "tiered"):
+        v, s = A19["by_policy"][k], A19["by_source"]
+        L.append(
+            f"{names[k]} & {s['clean'][k]['cost']:.1f} & {s['noisy'][k]['cost']:.1f} & {s['selftrain'][k]['cost']:.1f} & "
+            f"{v['harmful_n']} ({100 * v['harmful_share']:.1f}\\%) & {v['labels']:.0f} & {v['cost']:.1f} \\\\"
+        )
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a19.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -613,3 +639,5 @@ if __name__ == "__main__":
         a1617()
     if A18:
         a18()
+    if Path("results/amendment19/analysis.json").exists():
+        a19()
