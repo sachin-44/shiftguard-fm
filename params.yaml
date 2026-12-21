@@ -390,3 +390,20 @@ amendment18:
   verified_weight: 3.0     # verified images weigh 3, as in every ShiftGuard retrain
   harm_margin: 0.01        # harmful: shifted BA more than this below the old model's
   horizon_items: 1600      # items scored after the update (64 batches of 25)
+
+amendment19:
+  # docs/AMENDMENT_19.md: a risk-tiered gate (gate only candidates whose evidence is risky)
+  design_seeds: [100, 101, 102]
+  seeds: [2100, 2101, 2102, 2103, 2104, 2105, 2106, 2107, 2108, 2109]   # never used before
+  shifts: [lighting, blur, noise, lighting_blur, heavy_blur, camera_shift, jpeg, lens_dirt]
+  n_labels: 200
+  m_gate: 120
+  contamination: 0.25      # share of flipped labels in the `noisy` source (the stream's contamination rate)
+  pseudo_hi: 0.9
+  pseudo_lo: 0.1
+  labelfree_min_gain: 0.04 # Amendment 18's label-free gate
+  verified_weight: 3.0
+  harm_margin: 0.01
+  horizon_items: 1600
+  tau_grid: [0.05, 0.10, 0.15, 0.20, 0.25]
+  tau: 0.20               # chosen on practice seeds 100-102: lowest mean cost (results/amendment19/design/)
