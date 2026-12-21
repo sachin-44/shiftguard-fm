@@ -1,0 +1,68 @@
+{
+  "seed": 1901,
+  "shift": "jpeg",
+  "n_train": 1884,
+  "n_adapt": 200,
+  "n_test": 706,
+  "methods": {
+    "static": {
+      "trainable_params": 769,
+      "cpu_seconds": 9.084669055999939,
+      "wall_seconds": 9.084669055999939,
+      "infer_ms_per_image": 42.93,
+      "artifact_mb": 0.018,
+      "ba_clean": 0.8789,
+      "auroc_clean": 0.9531,
+      "ba_shifted": 0.5812,
+      "auroc_shifted": 0.6748
+    },
+    "refit": {
+      "trainable_params": 769,
+      "cpu_seconds": 9.455846790999999,
+      "wall_seconds": 9.455846790999999,
+      "infer_ms_per_image": 42.93,
+      "artifact_mb": 0.018,
+      "ba_clean": 0.8789,
+      "auroc_clean": 0.9478,
+      "ba_shifted": 0.7854,
+      "auroc_shifted": 0.865
+    },
+    "lora": {
+      "trainable_params": 148994,
+      "cpu_seconds": 2209.513116386,
+      "wall_seconds": 560.5668669910001,
+      "infer_ms_per_image": 40.36,
+      "artifact_mb": 0.596,
+      "ba_clean": 0.7487,
+      "auroc_clean": 0.9058,
+      "ba_shifted": 0.6674,
+      "auroc_shifted": 0.8537
+    },
+    "full": {
+      "trainable_params": 22058114,
+      "cpu_seconds": 3063.820759464,
+      "wall_seconds": 778.6063716030001,
+      "infer_ms_per_image": 37.98,
+      "artifact_mb": 88.232,
+      "ba_clean": 0.798,
+      "auroc_clean": 0.9188,
+      "ba_shifted": 0.7068,
+      "auroc_shifted": 0.8598
+    },
+    "zeroshot": {
+      "trainable_params": 0,
+      "cpu_seconds": 0.0,
+      "wall_seconds": 0.0,
+      "infer_ms_per_image": 99.82,
+      "artifact_mb": 0.0,
+      "ba_clean": 0.5663,
+      "auroc_clean": 0.6479,
+      "ba_shifted": 0.5656,
+      "auroc_shifted": 0.609
+    }
+  },
+  "runner": {
+    "cpus": 4,
+    "torch": "2.15.0+cpu"
+  }
+}
