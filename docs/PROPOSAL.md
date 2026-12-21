@@ -1,8 +1,10 @@
 # Project proposal: ShiftGuard-FM
 
 **ShiftGuard-FM: Safe Model Updating for Foundation-Model Visual Inspection under Distribution Shift**
-Foundation Models course project, MTech in Artificial Intelligence. Repository: this one. All numbers
-below are checked against the result files by `make verify`.
+
+Foundation Models course project, MTech in Artificial Intelligence. Code and results:
+github.com/sachin-44/shiftguard-fm. All numbers below are checked against the result files by
+`make verify`.
 
 ## 1. Problem
 
@@ -31,7 +33,8 @@ it, when retraining will pay. See [`RELATED_WORK.md`](RELATED_WORK.md) (14 works
 3. A model of deployment length that predicts, per deployment and from its first 24 batches, whether
    retraining will pay, tested on fresh seeds (O3).
 4. A measured answer to *how* to adapt: frozen-head refit against LoRA, full fine-tuning and zero-shot
-   prompting, with compute and inference cost (O4).
+   prompting, with compute and inference cost (O4). Result: the refit recovers most of what a shift costs;
+   tuned LoRA adds 0.026 balanced accuracy at 694 times the training compute.
 5. A complete, reproducible MLOps lifecycle: DVC pipeline, MLflow registry, FastAPI service, Streamlit
    console, Evidently monitoring, Docker, CI release gate, rollback and a tamper-evident audit log (O5).
 
