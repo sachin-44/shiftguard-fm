@@ -375,3 +375,18 @@ amendment17:
     g3: {lora_init: kaiming, lora_lr: 0.001, full_lr: 0.000003, epochs: 3}
     g4: {lora_init: kaiming, lora_lr: 0.0003, full_lr: 0.00001, epochs: 6}
   chosen: {lora: g4, full: g3}           # highest mean shifted BA on the practice seeds (results/amendment17/design.json)
+
+amendment18:
+  # docs/AMENDMENT_18.md: label-free self-training (gated and ungated) against verified refits.
+  design_seeds: [100, 101, 102]
+  seeds: [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009]   # never used before
+  backbones: [dinov2_vits14, clip_vitb16, siglip_vitb16]
+  shifts: [lighting, blur, noise, lighting_blur, heavy_blur, camera_shift, jpeg, lens_dirt]
+  n_labels: 200            # verified shifted images for the refit (as in Amendments 16-17)
+  m_gate: 120              # verified shifted images for the gate (drawn at random); chosen on practice seeds
+  labelfree_min_gain: 0.04 # gate for label-free candidates: chosen on practice seeds (results/amendment18/design/grid.csv)
+  pseudo_hi: 0.9           # confident pseudo-label thresholds on the deployed model's calibrated score
+  pseudo_lo: 0.1
+  verified_weight: 3.0     # verified images weigh 3, as in every ShiftGuard retrain
+  harm_margin: 0.01        # harmful: shifted BA more than this below the old model's
+  horizon_items: 1600      # items scored after the update (64 batches of 25)
