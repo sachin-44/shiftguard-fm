@@ -162,14 +162,15 @@ def run(classes, seeds, sub: str) -> None:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment26"]}
     man, X = load_data()
-    rows = []
+    d = path("results", "amendment26", sub, "x").parent
+    d.mkdir(parents=True, exist_ok=True)
     for seed in seeds:
-        for target in classes:
+        for target in classes:  # one file per class and seed, written as soon as it is done
+            rows = []
             for noisy in (False, True):
                 rows += unit(p, man, X, target, seed, noisy, cfg)
                 print(seed, target, noisy, flush=True)
-    d = path("results", "amendment26", sub, "x").parent
-    pd.DataFrame(rows).to_csv(d / f"{'_'.join(classes)}_{seeds[0]}_{seeds[-1]}.csv", index=False)
+            pd.DataFrame(rows).to_csv(d / f"{target}_{seed}.csv", index=False)
 
 
 def load(sub: str) -> pd.DataFrame:
