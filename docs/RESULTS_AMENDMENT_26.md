@@ -51,4 +51,4 @@ Declared in docs/AMENDMENT_26.md before any run on seeds 2800-2809; classes ['co
 | small/noisy | harmful | tuned_gate - always_update | lower | -2.8571 | 0/10 | 0.008 | yes |
 | full/noisy | harmful | tuned_gate - always_update | lower | -2.8429 | 0/10 | 0.008 | yes |
 
-**Declared hypothesis not supported** (all four as predicted with Holm p < 0.05 needed).
+**Declared hypothesis not supported** (every test as predicted with Holm p < 0.05 needed).

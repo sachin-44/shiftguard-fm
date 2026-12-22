@@ -33,6 +33,8 @@ from .simulate import frozen_params
 from .stats import holm
 
 POLICIES = ("no_update", "always_update", "tuned_gate", "calibrated_gate", "certified_gate")
+# Amendment 27: buy labels only when the nearest-neighbour drift test fires on the new period's images
+TRIGGERED = ("drift_only", "drift_gate")
 GATED = POLICIES[2:]
 # Declared in docs/AMENDMENT_26.md: (condition, metric, a, b, predicted sign of a - b), per-seed means
 DECLARED = (
@@ -105,8 +107,19 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
         return float(v) if np.isfinite(v) else float("inf")
 
     champ0 = build(np.array([], int), np.array([], int), "v1")
-    deployed = dict.fromkeys(POLICIES, champ0)
+    triggered = bool(cfg.get("triggered"))
+    policies = POLICIES + (TRIGGERED if triggered else ())
+    deployed = dict.fromkeys(policies, champ0)
     rows, labels_all = np.array([], int), np.array([], int)
+    if triggered:  # Amendment 27: reference = the first labelled training images, null from its calibration images
+        from .drift import NNDriftMonitor
+
+        mon = NNDriftMonitor(alpha=cfg["nn_alpha"], n_boot=cfg["nn_boot"], window_sizes=(cfg["nn_window"],), seed=seed)
+        mon.fit(X[base["fit"]], X[base["cal"]])
+        rng_d = np.random.default_rng(
+            [2727, seed, sorted(man.label.unique()).index(target), int(noisy), int(start == "small")]
+        )
+        trows, tlabels = np.array([], int), np.array([], int)
     out = []
     for t in range(first + 1, cfg["last_bucket"] + 1):
         test = np.nonzero((b == t) & (sp == "test"))[0]
@@ -125,10 +138,23 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             cand = build(rows, labels_all, f"cand-{t}")  # refit on the training images plus every label so far
             nz = noise(lab, labels)
             nz_ref = noise(hold, y[hold])
-        for k in POLICIES:
+        fired, tcand = False, None
+        if triggered and cand is not None:  # unlabelled images of the new period only
+            win = rng_d.choice(pool, cfg["nn_window"], replace=False)
+            fired = bool(mon.check(X[win])["drift"])
+            if fired:
+                trows, tlabels = np.r_[trows, lab], np.r_[tlabels, labels]
+                tcand = build(trows, tlabels, f"tcand-{t}")
+        for k in policies:
             prev = deployed[k]
             bought, changed = 0, False
-            if cand is not None and k != "no_update":
+            if k in TRIGGERED:
+                if tcand is not None:
+                    bought = cfg["n_labels"] + (cfg["m_gate"] if k == "drift_gate" else 0)
+                    ok = k == "drift_only" or C.gate(prev, tcand, golden, holdout, nz, gcfg)["passed"]
+                    if ok:
+                        deployed[k], changed = tcand, True
+            elif cand is not None and k != "no_update":
                 bought = cfg["n_labels"]
                 if k == "always_update":
                     ok = True
@@ -168,16 +194,17 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
                     "updated": changed,
                     "harmful": harmful,
                     "cost": round(cost, 2),
+                    **({"fired": fired} if triggered else {}),
                 }
             )
     return out
 
 
-def run(classes, seeds, sub: str) -> None:
+def run(classes, seeds, sub: str, amendment: str = "amendment26") -> None:
     p = frozen_params(load_params())
-    cfg = {**p["amendment19"], **p["amendment26"]}
+    cfg = {**p["amendment19"], **p["amendment26"], **p.get(amendment, {})}
     man, X = load_data()
-    d = path("results", "amendment26", sub, "x").parent
+    d = path("results", amendment, sub, "x").parent
     d.mkdir(parents=True, exist_ok=True)
     for seed in seeds:
         for target in classes:  # one file per class and seed, written as soon as it is done
@@ -189,8 +216,8 @@ def run(classes, seeds, sub: str) -> None:
             pd.DataFrame(rows).to_csv(d / f"{target}_{seed}.csv", index=False)
 
 
-def load(sub: str) -> pd.DataFrame:
-    fs = sorted(path("results", "amendment26", sub, "x").parent.glob("*.csv"))
+def load(sub: str, amendment: str = "amendment26") -> pd.DataFrame:
+    fs = sorted(path("results", amendment, sub, "x").parent.glob("*.csv"))
     return pd.concat([pd.read_csv(f) for f in fs], ignore_index=True) if fs else pd.DataFrame()
 
 
@@ -212,14 +239,17 @@ def summarise(df: pd.DataFrame) -> dict:
     }
 
 
-def main(sub: str = "runs") -> None:
+def main(sub: str = "runs", amendment: str = "amendment26", declared=None, family: str = "family_Y") -> None:
     from scipy import stats
 
-    a = load_params()["amendment26"]
+    declared = DECLARED if declared is None else declared
+    P = load_params()
+    a = {**P["amendment26"], **P.get(amendment, {})}
     seeds = a["seeds"] if sub == "runs" else a["design_seeds"]
     classes = a["test_classes"] if sub == "runs" else a["design_classes"]
-    df = load(sub)
-    res: dict = {"declared_in": "docs/AMENDMENT_26.md", "seeds": seeds, "classes": classes, "n_rows": 0}
+    df = load(sub, amendment)
+    n = amendment.removeprefix("amendment")
+    res: dict = {"declared_in": f"docs/AMENDMENT_{n}.md", "seeds": seeds, "classes": classes, "n_rows": 0}
     if len(df):
         df = df[df.seed.isin(seeds) & df.target.isin(classes)]
         res["n_rows"] = int(len(df))
@@ -232,8 +262,19 @@ def main(sub: str = "runs") -> None:
             }
             for c, g in df.groupby("cond")
         }
+        if "fired" in df:
+            res["fired_share"] = {
+                c: round(
+                    float(
+                        g[g.policy == "drift_gate"].fired.astype(bool).sum()
+                        / g[g.policy == "drift_gate"].period.ge(3).sum()
+                    ),
+                    4,
+                )
+                for c, g in df.groupby("cond")
+            }
         fam = []
-        for cond, metric, a_, b_, sign in DECLARED:
+        for cond, metric, a_, b_, sign in declared:
             g = df[df.cond == cond]
             agg = {"cost": "sum", "ba": "mean", "harmful": "sum"}[metric]
             per = (
@@ -261,13 +302,13 @@ def main(sub: str = "runs") -> None:
         for r, pa in zip(fam, holm([r["p_value"] for r in fam]), strict=True):
             r["p_holm"] = pa
             r["as_predicted"] = bool(pa < 0.05 and np.sign(r["mean_diff_per_seed"]) == r["predicted_sign"])
-        res["family_Y"] = fam
+        res[family] = fam
         res["supported"] = all(r["as_predicted"] for r in fam) if fam else None
     name = "analysis.json" if sub == "runs" else "design.json"
-    path("results", "amendment26", name).write_text(json.dumps(res, indent=2))
+    path("results", amendment, name).write_text(json.dumps(res, indent=2))
     if len(df) and sub == "runs":
-        path("docs", "RESULTS_AMENDMENT_26.md").write_text(report(res))
-    print(json.dumps({k: res.get(k) for k in ("n_rows", "clean", "noisy", "family_Y", "supported")}, indent=1))
+        path("docs", f"RESULTS_AMENDMENT_{n}.md").write_text(report(res, family, n))
+    print(json.dumps({k: res.get(k) for k in ("n_rows", "fired_share", family, "supported")}, indent=1))
 
 
 NAMES = {
@@ -276,40 +317,42 @@ NAMES = {
     "tuned_gate": "ShiftGuard gate (tuned)",
     "calibrated_gate": "Calibrated gate (A21)",
     "certified_gate": "Certified gate (A23)",
+    "drift_only": "Update when drift fires, no gate",
+    "drift_gate": "ShiftGuard: update when drift fires, gated",
 }
 
 
-def report(res: dict) -> str:
+def report(res: dict, family: str = "family_Y", n: str = "26") -> str:
     L = [
-        "# Amendment 26 results (generated by `python -m shiftguard.clearstream`)",
+        f"# Amendment {n} results (generated by `python -m shiftguard.clearstream{'' if n == '26' else n}`)",
         "",
-        f"Declared in docs/AMENDMENT_26.md before any run on seeds {res['seeds'][0]}-{res['seeds'][-1]}; "
+        f"Declared in docs/AMENDMENT_{n}.md before any run on seeds {res['seeds'][0]}-{res['seeds'][-1]}; "
         f"classes {res['classes']}; {res['n_rows']} policy-period rows. Per stream (nine periods, 2005-2014 test "
         "images): total declared cost, mean balanced accuracy, harmful updates, updates and labels bought.",
         "",
     ]
     for c, v in res["by_condition"].items():
         L += [f"## {c}", "", "| Policy | Cost | BA | Harmful | Updates | Labels |", "|---|---|---|---|---|---|"]
-        for k in POLICIES:
+        for k in [k for k in NAMES if k in v]:
             m = v[k]
             L.append(
                 f"| {NAMES[k]} | {m['cost']:.1f} | {m['ba']:.4f} | {m['harmful']:.2f} | {m['updates']:.2f} | {m['labels']:.0f} |"
             )
         L.append("")
     L += [
-        "## Family Y (per-seed means over classes, Wilcoxon, two-sided, Holm)",
+        f"## Family {family[-1]} (per-seed means over classes, Wilcoxon, two-sided, Holm)",
         "",
         "| Condition | Metric | Comparison | Predicted | Mean difference per seed | Seeds first higher | Holm p | As predicted |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    for r in res["family_Y"]:
+    for r in res[family]:
         pred = "higher" if r["predicted_sign"] > 0 else "lower"
         L.append(
             f"| {r['condition']} | {r['metric']} | {r['a']} - {r['b']} | {pred} | {r['mean_diff_per_seed']:.4f} | "
             f"{r['seeds_a_higher']}/{r['n_seeds']} | {r['p_holm']:.3f} | {'yes' if r['as_predicted'] else 'no'} |"
         )
     ok = "supported" if res["supported"] else "not supported"
-    L += ["", f"**Declared hypothesis {ok}** (all four as predicted with Holm p < 0.05 needed)."]
+    L += ["", f"**Declared hypothesis {ok}** (every test as predicted with Holm p < 0.05 needed)."]
     return "\n".join(L) + "\n"
 
 
