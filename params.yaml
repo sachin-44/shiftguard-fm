@@ -432,3 +432,12 @@ amendment22:
   # (ties: the higher refusal threshold, then the lower direct threshold)
   t_direct: 0.10          # chosen on practice seeds 100-102 (results/amendment22/design.json)
   t_refuse: 0.15
+amendment23:
+  # docs/AMENDMENT_23.md: a certified promotion rule (lower confidence bound on the holdout BA gain)
+  design_seeds: [100, 101, 102]
+  seeds: [2500, 2501, 2502, 2503, 2504, 2505, 2506, 2507, 2508, 2509]   # never used before
+  budgets: [200]
+  alpha: 0.05              # fixed before any run; not tuned
+  # rule fixed before the design run: use the bootstrap bound if, on practice seeds, its promotion rate
+  # among non-improving candidates is at most alpha in both settings; otherwise the exact bound
+  rule: null

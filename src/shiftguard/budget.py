@@ -40,7 +40,7 @@ DECLARED = (
 )
 
 
-def run(part: str, seeds: list[int], sub: str, budgets, amendment: str = "amendment21") -> list[dict]:
+def run(part: str, seeds: list[int], sub: str, budgets, amendment: str = "amendment21", certified=None) -> list[dict]:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment20"]}
     rows = []
@@ -70,6 +70,7 @@ def run(part: str, seeds: list[int], sub: str, budgets, amendment: str = "amendm
                     [cfg["reject"]],
                     gain_gate=True,
                     difficulty=amendment != "amendment21",
+                    certified=certified,
                 ):
                     rows.append({**r, "part": part, "budget": int(n), "n_pool": n_pool})
     d = path("results", amendment, sub, "x").parent

@@ -46,7 +46,17 @@ def _draw(rng, pool, n):
 
 
 def units(
-    p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus, rejects=(), gain_gate=False, difficulty=False
+    p: dict,
+    world,
+    backbone: str,
+    seed: int,
+    shift: str,
+    cfg: dict,
+    taus,
+    rejects=(),
+    gain_gate=False,
+    difficulty=False,
+    certified=None,
 ) -> list[dict]:
     """One unit per candidate source. `rejects` (Amendment 20) adds three-tier policies: a verified
     candidate whose noise estimate is at least the reject threshold is refused without gate labels.
@@ -175,6 +185,14 @@ def units(
             row["policies"]["gain_gate"] = outcome(gated2, n_lab + len(hold))
             row["policies"]["calibrated_gate"] = outcome(gated3, n_lab + len(hold))
             row["noise_ref"] = round(noise_ref, 4)
+        if certified is not None:  # Amendment 23: lower confidence bound on the holdout BA gain, level alpha
+            from .certify import certify
+
+            gc = C.gate(champ, cand, world.golden, holdout, 0.0, {**gcfg, "min_gain": -1.0})
+            ct = certify(champ, cand, holdout, gc["checks"]["golden_ok"], certified, seed)
+            row["certify"] = ct
+            for m in ("exact", "bootstrap"):
+                row["policies"][f"certified_{m}"] = outcome(cand if ct[m] else champ, n_lab + len(hold))
         if difficulty:
             row.update(diff)
         for th in rejects:
