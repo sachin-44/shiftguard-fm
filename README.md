@@ -61,7 +61,8 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_25.md`](docs/AMENDMENT_25.md): showing the 5% promise with a sign-flip test, seeds 2700–2719); and Amendment 26
 ([`docs/AMENDMENT_26.md`](docs/AMENDMENT_26.md): a real ten-year stream, CLEAR-10, seeds 2800–2809; not supported); and Amendment 27
 ([`docs/AMENDMENT_27.md`](docs/AMENDMENT_27.md): on CLEAR-10, update only when the drift test fires, seeds 2900–2909); and Amendment 28
-([`docs/AMENDMENT_28.md`](docs/AMENDMENT_28.md): the same test with CLIP features, seeds 3000–3009).
+([`docs/AMENDMENT_28.md`](docs/AMENDMENT_28.md): the same test with CLIP features, seeds 3000–3009); and Amendment 29
+([`docs/AMENDMENT_29.md`](docs/AMENDMENT_29.md): buy labels only when the predicted saving covers their price, seeds 3100–3109).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -286,6 +287,16 @@ Against us: not updating was cheaper still, by a wider margin than with DINOv2 (
 example 183.8 against 109.5 with the full start), because the drift test fires more often on CLIP
 features and the labels it then buys are not repaid.
 Tables: [`docs/RESULTS_AMENDMENT_28.md`](docs/RESULTS_AMENDMENT_28.md).
+Amendment 29 added a price check to Amendment 27's rule: when the drift test fires, a label-free estimate
+of the rise in errors (average thresholded confidence on 500 unlabelled images) must cover the labels'
+declared price over one period (a rise of 0.02), a threshold set by the declared prices. On the seven
+unseen CLEAR-10 classes and fresh seeds 3100–3109 it bought labels in 9 of the 159 periods where the
+drift test fired, cost within 1% of not updating (313.99 against 313.19 per stream, ratio 1.0025), and
+both declared tests held (Holm p = 0.004): it cost 17.8 less per stream than Amendment 27's rule and
+698.9 less than updating every period. Against us: it was still not cheaper than not updating, it made no
+model more accurate, and on this stream it reduces to almost never updating; whether it buys labels when
+a change does raise errors is not tested here, and label-free signals missed heavy blur in Amendment 10.
+Tables: [`docs/RESULTS_AMENDMENT_29.md`](docs/RESULTS_AMENDMENT_29.md).
 Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
@@ -825,6 +836,7 @@ src/shiftguard/
   clear10.py, clearstream.py   Amendment 26: CLEAR-10 features and its ten-year stream
   clearstream27.py             Amendment 27: update only when the drift test fires, on CLEAR-10
   clearstream28.py             Amendment 28: the same test with CLIP features
+  clearstream29.py             Amendment 29: the cost-aware trigger
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{full/clean} & \multicolumn{2}{c}{full/noisy} & \multicolumn{2}{c}{small/clean} & \multicolumn{2}{c}{small/noisy} \\
+Policy & Cost & Harm & Cost & Harm & Cost & Harm & Cost & Harm \\
+\midrule
+No update & 223 & 0.00 & 292 & 0.00 & 371 & 0.00 & 368 & 0.00 \\
+Update every period & 424 & 0.63 & 1141 & 2.59 & 496 & 1.13 & 1990 & 3.07 \\
+Gate every period & 514 & 0.47 & 548 & 0.00 & 562 & 0.64 & 624 & 0.00 \\
+Drift fires, no gate & 245 & 0.03 & 466 & 0.43 & 386 & 0.10 & 619 & 0.36 \\
+ShiftGuard (drift fires, gated) & 248 & 0.03 & 308 & 0.00 & 385 & 0.04 & 386 & 0.00 \\
+ShiftGuard, cost-aware & 223 & 0.00 & 292 & 0.00 & 371 & 0.01 & 371 & 0.00 \\
+\bottomrule
+\end{tabular}

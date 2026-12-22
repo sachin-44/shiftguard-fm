@@ -398,6 +398,16 @@ promoted (`scripts/diagnostics.py`).
    per stream. Against us: not updating was cheaper still, by a wider margin than with DINOv2 (1.2 to 1.7
    times; for example 183.8 against 109.5 with the full start), because the drift test fires more often
    on CLIP features and the labels it then buys are not repaid.
+   Amendment 29 added a price check to Amendment 27's rule: when the drift test fires, a label-free
+   estimate of the rise in errors (average thresholded confidence on 500 unlabelled images) must cover
+   the labels' declared price over one period (a rise of 0.02), a threshold set by the declared prices.
+   On the seven unseen CLEAR-10 classes and fresh seeds 3100–3109 it bought labels in 9 of the 159
+   periods where the drift test fired, cost within 1% of not updating (313.99 against 313.19 per stream,
+   ratio 1.0025), and both declared tests held (Holm p = 0.004): it cost 17.8 less per stream than
+   Amendment 27's rule and 698.9 less than updating every period. Against us: it was still not cheaper
+   than not updating, it made no model more accurate, and on this stream it reduces to almost never
+   updating; whether it buys labels when a change does raise errors is not tested here, and label-free
+   signals missed heavy blur in Amendment 10.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

@@ -869,6 +869,16 @@ and all four predictions held again: \SG{} cost 603.8 less per stream than retra
 \textbf{Against us:} never updating was cheaper still, by more than with DINOv2 (for example 183.8
 against 109.5), because the check fired more often and the labels it bought were not repaid.
 
+\subsection{Twenty-ninth round: pay for labels only when it is worth it (Amendment 29)}
+In rounds 27 and 28 the drift check sometimes fired on changes too small to repay the labels. This round
+added a price check: when the check fires, \SG{} estimates from unlabelled photos how much its error rate
+will rise, and buys labels only if those extra errors would cost more than the labels. On seven objects
+and ten new seeds it bought labels in 9 of the 159 years where the check fired, cost within 1\% of never
+updating (313.99 against 313.19), and was cheaper than round 27's rule (by 17.8) and than retraining
+every year (by 698.9). \textbf{Against us:} it was still not cheaper than never updating, it made no model
+more accurate, and here it almost never updates; we have not shown that it buys labels when a change
+really does raise errors.
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

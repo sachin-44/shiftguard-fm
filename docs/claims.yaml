@@ -2212,3 +2212,39 @@
   fmt: '{:.2f}'
   text: '0.97'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a29_ca
+  file: results/amendment29/analysis.json
+  path: point_prediction.cost_aware
+  fmt: '{:.2f}'
+  text: '313.99'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a29_nu
+  file: results/amendment29/analysis.json
+  path: point_prediction.no_update
+  fmt: '{:.2f}'
+  text: '313.19'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a29_ratio
+  file: results/amendment29/analysis.json
+  path: point_prediction.ratio
+  fmt: '{:.4f}'
+  text: '1.0025'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a29_vs_a27
+  file: results/amendment29/analysis.json
+  path: family_ZC[b=drift_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '17.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a29_vs_always
+  file: results/amendment29/analysis.json
+  path: family_ZC[b=always_update].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '698.9'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a29_holm
+  file: results/amendment29/analysis.json
+  path: family_ZC[b=always_update].p_holm
+  fmt: '{:.3f}'
+  text: '0.004'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]

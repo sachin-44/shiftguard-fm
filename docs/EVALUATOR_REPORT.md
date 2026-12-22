@@ -781,6 +781,14 @@ Result, stated plainly. Amendment 28 repeated Amendment 27 with frozen CLIP ViT-
 
 Full tables: [`RESULTS_AMENDMENT_28.md`](RESULTS_AMENDMENT_28.md).
 
+## 5zb. Amendment 29: buy labels only when the predicted saving covers their price (pre-registered)
+
+Declared in [`AMENDMENT_29.md`](AMENDMENT_29.md) (commit 2667214), designed on three practice classes and seeds 100–102 only, before any run on the seven other classes and seeds 3100–3109. A point prediction (within 1% of not updating) and family ZC (two per-seed tests, Wilcoxon, two-sided, Holm).
+
+Result, stated plainly. Amendment 29 added a price check to Amendment 27's rule: when the drift test fires, a label-free estimate of the rise in errors (average thresholded confidence on 500 unlabelled images) must cover the labels' declared price over one period (a rise of 0.02), a threshold set by the declared prices. On the seven unseen CLEAR-10 classes and fresh seeds 3100–3109 it bought labels in 9 of the 159 periods where the drift test fired, cost within 1% of not updating (313.99 against 313.19 per stream, ratio 1.0025), and both declared tests held (Holm p = 0.004): it cost 17.8 less per stream than Amendment 27's rule and 698.9 less than updating every period. Against us: it was still not cheaper than not updating, it made no model more accurate, and on this stream it reduces to almost never updating; whether it buys labels when a change does raise errors is not tested here, and label-free signals missed heavy blur in Amendment 10.
+
+Full tables: [`RESULTS_AMENDMENT_29.md`](RESULTS_AMENDMENT_29.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
