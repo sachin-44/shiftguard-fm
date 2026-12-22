@@ -1,0 +1,491 @@
+{
+  "model": {
+    "coef": {
+      "intercept": 0.01643,
+      "uncert_shift": 0.03046,
+      "uncert_ref": 1.36836,
+      "noise_cal": -0.44786
+    },
+    "r2": 0.8499
+  },
+  "grid": [
+    {
+      "t_direct": 0.0,
+      "t_refuse": 0.15,
+      "cost_visa": 362.16,
+      "cost_real": 587.44,
+      "cost_mean": 474.8,
+      "harmful": 0.0292
+    },
+    {
+      "t_direct": 0.0,
+      "t_refuse": 0.2,
+      "cost_visa": 362.66,
+      "cost_real": 588.77,
+      "cost_mean": 475.71,
+      "harmful": 0.0292
+    },
+    {
+      "t_direct": 0.0,
+      "t_refuse": 0.25,
+      "cost_visa": 364.16,
+      "cost_real": 588.77,
+      "cost_mean": 476.46,
+      "harmful": 0.0292
+    },
+    {
+      "t_direct": 0.0,
+      "t_refuse": 0.3,
+      "cost_visa": 365.41,
+      "cost_real": 588.77,
+      "cost_mean": 477.09,
+      "harmful": 0.0292
+    },
+    {
+      "t_direct": 0.05,
+      "t_refuse": 0.15,
+      "cost_visa": 357.8,
+      "cost_real": 582.52,
+      "cost_mean": 470.16,
+      "harmful": 0.0351
+    },
+    {
+      "t_direct": 0.05,
+      "t_refuse": 0.2,
+      "cost_visa": 358.3,
+      "cost_real": 583.86,
+      "cost_mean": 471.08,
+      "harmful": 0.0351
+    },
+    {
+      "t_direct": 0.05,
+      "t_refuse": 0.25,
+      "cost_visa": 359.8,
+      "cost_real": 583.86,
+      "cost_mean": 471.83,
+      "harmful": 0.0351
+    },
+    {
+      "t_direct": 0.05,
+      "t_refuse": 0.3,
+      "cost_visa": 361.05,
+      "cost_real": 583.86,
+      "cost_mean": 472.46,
+      "harmful": 0.0351
+    },
+    {
+      "t_direct": 0.1,
+      "t_refuse": 0.15,
+      "cost_visa": 357.72,
+      "cost_real": 580.38,
+      "cost_mean": 469.05,
+      "harmful": 0.0351
+    },
+    {
+      "t_direct": 0.1,
+      "t_refuse": 0.2,
+      "cost_visa": 358.22,
+      "cost_real": 581.71,
+      "cost_mean": 469.96,
+      "harmful": 0.0351
+    },
+    {
+      "t_direct": 0.1,
+      "t_refuse": 0.25,
+      "cost_visa": 359.72,
+      "cost_real": 581.71,
+      "cost_mean": 470.71,
+      "harmful": 0.0351
+    },
+    {
+      "t_direct": 0.1,
+      "t_refuse": 0.3,
+      "cost_visa": 360.97,
+      "cost_real": 581.71,
+      "cost_mean": 471.34,
+      "harmful": 0.0351
+    }
+  ],
+  "chosen": {
+    "t_direct": 0.1,
+    "t_refuse": 0.15
+  },
+  "by_setting": {
+    "real": {
+      "always_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 253.3,
+        "cost": 593.98
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.6503,
+        "harmful_share": 0.0,
+        "labels": 253.3,
+        "cost": 588.77
+      },
+      "never_gate": {
+        "ba_shifted": 0.649,
+        "harmful_share": 0.0741,
+        "labels": 133.3,
+        "cost": 576.13
+      },
+      "no_update": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 568.65
+      },
+      "three_tier": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 177.8,
+        "cost": 586.42
+      },
+      "tiered": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 253.3,
+        "cost": 593.98
+      },
+      "unified": {
+        "ba_shifted": 0.6506,
+        "harmful_share": 0.0,
+        "labels": 177.8,
+        "cost": 580.38
+      }
+    },
+    "visa": {
+      "always_gate": {
+        "ba_shifted": 0.7207,
+        "harmful_share": 0.0208,
+        "labels": 253.3,
+        "cost": 382.42
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.7278,
+        "harmful_share": 0.0278,
+        "labels": 253.3,
+        "cost": 368.44
+      },
+      "never_gate": {
+        "ba_shifted": 0.7078,
+        "harmful_share": 0.4861,
+        "labels": 133.3,
+        "cost": 471.36
+      },
+      "no_update": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 394.57
+      },
+      "three_tier": {
+        "ba_shifted": 0.7283,
+        "harmful_share": 0.0417,
+        "labels": 173.3,
+        "cost": 357.72
+      },
+      "tiered": {
+        "ba_shifted": 0.7283,
+        "harmful_share": 0.0417,
+        "labels": 213.3,
+        "cost": 361.72
+      },
+      "unified": {
+        "ba_shifted": 0.7283,
+        "harmful_share": 0.0417,
+        "labels": 173.3,
+        "cost": 357.72
+      }
+    }
+  },
+  "by_setting_source": {
+    "real/clean": {
+      "always_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.65
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.652,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 590.77
+      },
+      "never_gate": {
+        "ba_shifted": 0.6531,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 573.55
+      },
+      "no_update": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 568.65
+      },
+      "three_tier": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 213.3,
+        "cost": 589.98
+      },
+      "tiered": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.65
+      },
+      "unified": {
+        "ba_shifted": 0.6531,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 573.55
+      }
+    },
+    "real/noisy": {
+      "always_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.65
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.6503,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 594.89
+      },
+      "never_gate": {
+        "ba_shifted": 0.6503,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 585.02
+      },
+      "no_update": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 568.65
+      },
+      "three_tier": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 588.65
+      },
+      "tiered": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.65
+      },
+      "unified": {
+        "ba_shifted": 0.6501,
+        "harmful_share": 0.0,
+        "labels": 213.3,
+        "cost": 586.93
+      }
+    },
+    "real/selftrain": {
+      "always_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.65
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.65
+      },
+      "never_gate": {
+        "ba_shifted": 0.6437,
+        "harmful_share": 0.2222,
+        "labels": 0.0,
+        "cost": 569.83
+      },
+      "no_update": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 568.65
+      },
+      "three_tier": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.65
+      },
+      "tiered": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.65
+      },
+      "unified": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.65
+      }
+    },
+    "visa/clean": {
+      "always_gate": {
+        "ba_shifted": 0.7544,
+        "harmful_share": 0.0417,
+        "labels": 320.0,
+        "cost": 340.93
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.7757,
+        "harmful_share": 0.0625,
+        "labels": 320.0,
+        "cost": 299.0
+      },
+      "never_gate": {
+        "ba_shifted": 0.7772,
+        "harmful_share": 0.1042,
+        "labels": 200.0,
+        "cost": 278.84
+      },
+      "no_update": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 394.57
+      },
+      "three_tier": {
+        "ba_shifted": 0.7772,
+        "harmful_share": 0.1042,
+        "labels": 200.0,
+        "cost": 278.84
+      },
+      "tiered": {
+        "ba_shifted": 0.7772,
+        "harmful_share": 0.1042,
+        "labels": 200.0,
+        "cost": 278.84
+      },
+      "unified": {
+        "ba_shifted": 0.7772,
+        "harmful_share": 0.1042,
+        "labels": 200.0,
+        "cost": 278.84
+      }
+    },
+    "visa/noisy": {
+      "always_gate": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 426.57
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 426.57
+      },
+      "never_gate": {
+        "ba_shifted": 0.6722,
+        "harmful_share": 0.625,
+        "labels": 200.0,
+        "cost": 813.2
+      },
+      "no_update": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 394.57
+      },
+      "three_tier": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 414.57
+      },
+      "tiered": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 426.57
+      },
+      "unified": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 414.57
+      }
+    },
+    "visa/selftrain": {
+      "always_gate": {
+        "ba_shifted": 0.7064,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 379.75
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.7064,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 379.75
+      },
+      "never_gate": {
+        "ba_shifted": 0.674,
+        "harmful_share": 0.7292,
+        "labels": 0.0,
+        "cost": 322.05
+      },
+      "no_update": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 394.57
+      },
+      "three_tier": {
+        "ba_shifted": 0.7064,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 379.75
+      },
+      "tiered": {
+        "ba_shifted": 0.7064,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 379.75
+      },
+      "unified": {
+        "ba_shifted": 0.7064,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 379.75
+      }
+    }
+  },
+  "tiers": {
+    "real/clean": {
+      "direct": 1.0
+    },
+    "real/noisy": {
+      "direct": 0.556,
+      "refuse": 0.333,
+      "gate": 0.111
+    },
+    "real/selftrain": {
+      "gate": 1.0
+    },
+    "visa/clean": {
+      "direct": 1.0
+    },
+    "visa/noisy": {
+      "refuse": 1.0
+    },
+    "visa/selftrain": {
+      "gate": 1.0
+    }
+  }
+}

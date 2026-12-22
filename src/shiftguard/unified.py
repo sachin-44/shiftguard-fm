@@ -30,7 +30,12 @@ from .stats import holm
 FEATURES = ("uncert_shift", "uncert_ref", "noise_cal")
 BASELINES = ("no_update", "never_gate", "always_gate", "tiered", "three_tier", "calibrated_gate")
 # Declared in docs/AMENDMENT_22.md: (setting, source, metric, a, b, predicted sign of a - b), per-seed means
-DECLARED: tuple = ()
+DECLARED = (
+    ("visa", "all", "cost", "unified", "calibrated_gate", -1),
+    ("real", "all", "cost", "unified", "calibrated_gate", -1),
+    ("real", "all", "cost", "unified", "three_tier", -1),
+    ("visa", "all", "harmful", "unified", "never_gate", -1),
+)
 
 
 def load(sub: str) -> list[dict]:

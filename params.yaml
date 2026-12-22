@@ -430,5 +430,5 @@ amendment22:
   refuse_grid: [0.15, 0.20, 0.25, 0.30]
   # rule fixed before the design run: lowest mean of the VisA and real mean costs on practice seeds
   # (ties: the higher refusal threshold, then the lower direct threshold)
-  t_direct: null
-  t_refuse: null
+  t_direct: 0.10          # chosen on practice seeds 100-102 (results/amendment22/design.json)
+  t_refuse: 0.15
