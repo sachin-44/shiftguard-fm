@@ -1,0 +1,70 @@
+name: clear10-features
+
+# Frozen DINOv2-S/14 features for CLEAR-10 (CC BY 4.0, public on Hugging Face, pinned revision), one job
+# per time bucket, on free CPU runners. Only features and a manifest (bucket, split, class, file name) are
+# published, to the `clear10-features` branch; the images are not redistributed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      buckets:
+        description: JSON list of time buckets
+        default: '[0,1,2,3,4,5,6,7,8,9,10]'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        bucket: ${{ fromJSON(inputs.buckets) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install (pinned, CPU torch)
+        run: |
+          pip install -r requirements-torch.txt
+          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests huggingface_hub
+      - name: Pin the DINOv2 revision
+        run: |
+          REF=$(grep -E '^\s+dinov2_ref:' params.yaml | awk '{print $2}')
+          if [ "$REF" = "main" ]; then REF=$(git ls-remote https://github.com/facebookresearch/dinov2 refs/heads/main | cut -f1); fi
+          echo "DINOV2_REF=$REF" >> "$GITHUB_ENV"
+      - name: Fetch and extract
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m shiftguard.clear10 fetch
+          python -m shiftguard.clear10 features --bucket ${{ matrix.bucket }}
+          sha256sum data/external/clear10/*.zip > /tmp/clear10_archives.sha256
+      - name: Publish to the clear10-features branch
+        run: |
+          B=$(printf '%02d' ${{ matrix.bucket }})
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -rf /tmp/pub
+            if git fetch -q origin clear10-features; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B clear10-features
+            else
+              git worktree add -q --orphan -b clear10-features /tmp/pub
+            fi
+            cp data/external/clear10/features/dinov2_vits14_b$B.* /tmp/pub/
+            cp /tmp/clear10_archives.sha256 /tmp/pub/archives.sha256
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "CLEAR-10 DINOv2 features, bucket $B (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin clear10-features; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D clear10-features || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

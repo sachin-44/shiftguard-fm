@@ -454,3 +454,7 @@ amendment25:
   alpha_nominal: 0.025     # the bootstrap quantile used, fixed before any run (margin for the approximation)
   rule: bootstrap
   signflip: true           # also run a paired sign-flip randomisation test at alpha_nominal (practice seeds decide)
+clear10:
+  # CLEAR-10 (CC BY 4.0), public on Hugging Face, pinned revision; features only are kept (src/shiftguard/clear10.py)
+  revision: b518a845a98f1c913497ab98a19727cb65b74e65
+  dir: data/external/clear10
