@@ -416,3 +416,8 @@ amendment20:
   # rule fixed before the design run: the HIGHEST threshold among those with the lowest mean cost on the
   # VisA practice seeds (refuses least); MVTec AD 2 practice seeds only check that the code runs on real shifts
   reject: 0.25            # chosen on VisA practice seeds 100-102: the only lowest-cost value (results/amendment20/design/)
+amendment21:
+  # docs/AMENDMENT_21.md: label budget on real shifts (Amendment 20's policies, frozen)
+  design_seeds: [100, 101, 102]
+  seeds: [2300, 2301, 2302, 2303, 2304, 2305, 2306, 2307, 2308, 2309]   # never used before
+  budgets: [200, 1000, 4000]
