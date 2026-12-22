@@ -354,6 +354,14 @@ promoted (`scripts/diagnostics.py`).
    the tuned gate promoted a similar share (4.7%) and was cheaper on VisA (429.0 against 437.9) with
    fewer harmful updates (1.2% against 2.1%); and the exact-bound variant almost never promoted, costing
    more than not updating (471.6 against 447.7).
+   Amendment 24 put the certified rule into the full streaming controller as an option (the default is
+   unchanged) and ran every Amendment 8 scenario on fresh seeds 2600–2609 (eight parts, 7,040 policy
+   runs). All three declared tests held (Holm p ≤ 0.016): the certified rule cut harmful updates per run
+   from 0.099 to 0.047 for retraining on alarm through a gate, and from 0.017 to 0.006 for ShiftGuard
+   (retraining on every alarm without a gate made 0.531), at about the same cost (69.3 against 69.2 per
+   run for ShiftGuard). Against us: never retraining with the review rule stayed cheapest (68.6 per run),
+   and the certified rule blocked more candidates (0.21 against 0.12 per run), some of which would have
+   helped.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

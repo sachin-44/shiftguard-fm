@@ -1,0 +1,661 @@
+{
+  "declared_in": "docs/AMENDMENT_24.md",
+  "seeds": [
+    2600,
+    2601,
+    2602,
+    2603,
+    2604,
+    2605,
+    2606,
+    2607,
+    2608,
+    2609
+  ],
+  "n_rows": 7040,
+  "parts": [
+    "ksdd2",
+    "m2ad_light",
+    "m2ad_view",
+    "mvtec2",
+    "realiad",
+    "visa_clip",
+    "visa_dinov2",
+    "visa_siglip"
+  ],
+  "by_policy": {
+    "ddm_gate_chow": {
+      "operational_cost": 72.403,
+      "harmful_updates": 0.031,
+      "promotions": 0.185,
+      "blocked": 0.456,
+      "rollbacks": 0.0,
+      "decision_errors": 14.043
+    },
+    "ddm_gate_chow_cert": {
+      "operational_cost": 72.335,
+      "harmful_updates": 0.015,
+      "promotions": 0.043,
+      "blocked": 0.594,
+      "rollbacks": 0.0,
+      "decision_errors": 14.185
+    },
+    "drift_gate_chow": {
+      "operational_cost": 85.988,
+      "harmful_updates": 0.099,
+      "promotions": 0.86,
+      "blocked": 2.324,
+      "rollbacks": 0.0,
+      "decision_errors": 13.468
+    },
+    "drift_gate_chow_cert": {
+      "operational_cost": 85.225,
+      "harmful_updates": 0.047,
+      "promotions": 0.226,
+      "blocked": 2.958,
+      "rollbacks": 0.0,
+      "decision_errors": 13.784
+    },
+    "drift_only_chow": {
+      "operational_cost": 97.449,
+      "harmful_updates": 0.531,
+      "promotions": 3.184,
+      "blocked": 0.0,
+      "rollbacks": 0.0,
+      "decision_errors": 14.707
+    },
+    "sg_chow": {
+      "operational_cost": 69.174,
+      "harmful_updates": 0.017,
+      "promotions": 0.125,
+      "blocked": 0.124,
+      "rollbacks": 0.02,
+      "decision_errors": 12.576
+    },
+    "sg_chow_cert": {
+      "operational_cost": 69.283,
+      "harmful_updates": 0.006,
+      "promotions": 0.041,
+      "blocked": 0.21,
+      "rollbacks": 0.009,
+      "decision_errors": 12.895
+    },
+    "static_chow": {
+      "operational_cost": 68.597,
+      "harmful_updates": 0.0,
+      "promotions": 0.0,
+      "blocked": 0.0,
+      "rollbacks": 0.0,
+      "decision_errors": 14.334
+    }
+  },
+  "by_part": {
+    "ksdd2": {
+      "ddm_gate_chow": {
+        "operational_cost": 59.217,
+        "harmful_updates": 0.044,
+        "promotions": 0.294,
+        "blocked": 0.388,
+        "rollbacks": 0.0,
+        "decision_errors": 12.637
+      },
+      "ddm_gate_chow_cert": {
+        "operational_cost": 58.929,
+        "harmful_updates": 0.031,
+        "promotions": 0.05,
+        "blocked": 0.606,
+        "rollbacks": 0.0,
+        "decision_errors": 12.694
+      },
+      "drift_gate_chow": {
+        "operational_cost": 77.224,
+        "harmful_updates": 0.169,
+        "promotions": 1.194,
+        "blocked": 1.931,
+        "rollbacks": 0.0,
+        "decision_errors": 11.35
+      },
+      "drift_gate_chow_cert": {
+        "operational_cost": 74.579,
+        "harmful_updates": 0.062,
+        "promotions": 0.2,
+        "blocked": 2.925,
+        "rollbacks": 0.0,
+        "decision_errors": 11.869
+      },
+      "drift_only_chow": {
+        "operational_cost": 90.599,
+        "harmful_updates": 0.625,
+        "promotions": 3.125,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 12.675
+      },
+      "sg_chow": {
+        "operational_cost": 53.851,
+        "harmful_updates": 0.013,
+        "promotions": 0.106,
+        "blocked": 0.075,
+        "rollbacks": 0.006,
+        "decision_errors": 10.056
+      },
+      "sg_chow_cert": {
+        "operational_cost": 53.707,
+        "harmful_updates": 0.006,
+        "promotions": 0.025,
+        "blocked": 0.156,
+        "rollbacks": 0.0,
+        "decision_errors": 10.081
+      },
+      "static_chow": {
+        "operational_cost": 53.036,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 12.706
+      }
+    },
+    "m2ad_light": {
+      "ddm_gate_chow": {
+        "operational_cost": 94.318,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.4,
+        "rollbacks": 0.0,
+        "decision_errors": 3.75
+      },
+      "ddm_gate_chow_cert": {
+        "operational_cost": 94.305,
+        "harmful_updates": 0.0,
+        "promotions": 0.05,
+        "blocked": 0.35,
+        "rollbacks": 0.0,
+        "decision_errors": 3.75
+      },
+      "drift_gate_chow": {
+        "operational_cost": 122.318,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 3.2,
+        "rollbacks": 0.0,
+        "decision_errors": 3.75
+      },
+      "drift_gate_chow_cert": {
+        "operational_cost": 122.248,
+        "harmful_updates": 0.0,
+        "promotions": 0.233,
+        "blocked": 2.967,
+        "rollbacks": 0.0,
+        "decision_errors": 3.7
+      },
+      "drift_only_chow": {
+        "operational_cost": 123.508,
+        "harmful_updates": 0.167,
+        "promotions": 3.2,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 4.167
+      },
+      "sg_chow": {
+        "operational_cost": 90.318,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 3.75
+      },
+      "sg_chow_cert": {
+        "operational_cost": 90.318,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 3.75
+      },
+      "static_chow": {
+        "operational_cost": 90.318,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 3.75
+      }
+    },
+    "m2ad_view": {
+      "ddm_gate_chow": {
+        "operational_cost": 92.147,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.25,
+        "rollbacks": 0.0,
+        "decision_errors": 3.383
+      },
+      "ddm_gate_chow_cert": {
+        "operational_cost": 92.147,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.25,
+        "rollbacks": 0.0,
+        "decision_errors": 3.383
+      },
+      "drift_gate_chow": {
+        "operational_cost": 111.147,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 3.05,
+        "rollbacks": 0.0,
+        "decision_errors": 3.383
+      },
+      "drift_gate_chow_cert": {
+        "operational_cost": 111.295,
+        "harmful_updates": 0.0,
+        "promotions": 0.083,
+        "blocked": 2.967,
+        "rollbacks": 0.0,
+        "decision_errors": 3.367
+      },
+      "drift_only_chow": {
+        "operational_cost": 114.56,
+        "harmful_updates": 0.167,
+        "promotions": 3.05,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 3.583
+      },
+      "sg_chow": {
+        "operational_cost": 90.313,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 3.383
+      },
+      "sg_chow_cert": {
+        "operational_cost": 90.313,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 3.383
+      },
+      "static_chow": {
+        "operational_cost": 90.313,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 3.383
+      }
+    },
+    "mvtec2": {
+      "ddm_gate_chow": {
+        "operational_cost": 82.398,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.3,
+        "rollbacks": 0.0,
+        "decision_errors": 23.883
+      },
+      "ddm_gate_chow_cert": {
+        "operational_cost": 82.217,
+        "harmful_updates": 0.0,
+        "promotions": 0.017,
+        "blocked": 0.283,
+        "rollbacks": 0.0,
+        "decision_errors": 23.783
+      },
+      "drift_gate_chow": {
+        "operational_cost": 103.655,
+        "harmful_updates": 0.083,
+        "promotions": 0.217,
+        "blocked": 2.683,
+        "rollbacks": 0.0,
+        "decision_errors": 23.767
+      },
+      "drift_gate_chow_cert": {
+        "operational_cost": 103.345,
+        "harmful_updates": 0.117,
+        "promotions": 0.233,
+        "blocked": 2.667,
+        "rollbacks": 0.0,
+        "decision_errors": 24.033
+      },
+      "drift_only_chow": {
+        "operational_cost": 124.188,
+        "harmful_updates": 1.2,
+        "promotions": 2.9,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 21.217
+      },
+      "sg_chow": {
+        "operational_cost": 81.302,
+        "harmful_updates": 0.017,
+        "promotions": 0.033,
+        "blocked": 0.083,
+        "rollbacks": 0.0,
+        "decision_errors": 22.5
+      },
+      "sg_chow_cert": {
+        "operational_cost": 80.905,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.117,
+        "rollbacks": 0.0,
+        "decision_errors": 22.583
+      },
+      "static_chow": {
+        "operational_cost": 80.065,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 23.883
+      }
+    },
+    "realiad": {
+      "ddm_gate_chow": {
+        "operational_cost": 83.29,
+        "harmful_updates": 0.0,
+        "promotions": 0.033,
+        "blocked": 0.467,
+        "rollbacks": 0.0,
+        "decision_errors": 10.7
+      },
+      "ddm_gate_chow_cert": {
+        "operational_cost": 83.287,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.5,
+        "rollbacks": 0.0,
+        "decision_errors": 10.7
+      },
+      "drift_gate_chow": {
+        "operational_cost": 87.468,
+        "harmful_updates": 0.0,
+        "promotions": 0.067,
+        "blocked": 2.85,
+        "rollbacks": 0.0,
+        "decision_errors": 10.717
+      },
+      "drift_gate_chow_cert": {
+        "operational_cost": 87.453,
+        "harmful_updates": 0.0,
+        "promotions": 0.017,
+        "blocked": 2.9,
+        "rollbacks": 0.0,
+        "decision_errors": 10.7
+      },
+      "drift_only_chow": {
+        "operational_cost": 98.278,
+        "harmful_updates": 0.167,
+        "promotions": 2.917,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 17.75
+      },
+      "sg_chow": {
+        "operational_cost": 81.953,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 10.7
+      },
+      "sg_chow_cert": {
+        "operational_cost": 81.953,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 10.7
+      },
+      "static_chow": {
+        "operational_cost": 81.953,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 10.7
+      }
+    },
+    "visa_clip": {
+      "ddm_gate_chow": {
+        "operational_cost": 73.525,
+        "harmful_updates": 0.062,
+        "promotions": 0.219,
+        "blocked": 0.65,
+        "rollbacks": 0.0,
+        "decision_errors": 19.619
+      },
+      "ddm_gate_chow_cert": {
+        "operational_cost": 73.419,
+        "harmful_updates": 0.037,
+        "promotions": 0.069,
+        "blocked": 0.812,
+        "rollbacks": 0.0,
+        "decision_errors": 19.712
+      },
+      "drift_gate_chow": {
+        "operational_cost": 81.516,
+        "harmful_updates": 0.138,
+        "promotions": 1.081,
+        "blocked": 2.5,
+        "rollbacks": 0.0,
+        "decision_errors": 19.125
+      },
+      "drift_gate_chow_cert": {
+        "operational_cost": 80.691,
+        "harmful_updates": 0.081,
+        "promotions": 0.35,
+        "blocked": 3.231,
+        "rollbacks": 0.0,
+        "decision_errors": 18.869
+      },
+      "drift_only_chow": {
+        "operational_cost": 92.023,
+        "harmful_updates": 0.588,
+        "promotions": 3.581,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 18.512
+      },
+      "sg_chow": {
+        "operational_cost": 70.045,
+        "harmful_updates": 0.037,
+        "promotions": 0.175,
+        "blocked": 0.181,
+        "rollbacks": 0.05,
+        "decision_errors": 18.044
+      },
+      "sg_chow_cert": {
+        "operational_cost": 70.322,
+        "harmful_updates": 0.019,
+        "promotions": 0.081,
+        "blocked": 0.287,
+        "rollbacks": 0.031,
+        "decision_errors": 18.613
+      },
+      "static_chow": {
+        "operational_cost": 69.656,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 20.056
+      }
+    },
+    "visa_dinov2": {
+      "ddm_gate_chow": {
+        "operational_cost": 60.455,
+        "harmful_updates": 0.037,
+        "promotions": 0.219,
+        "blocked": 0.45,
+        "rollbacks": 0.0,
+        "decision_errors": 11.206
+      },
+      "ddm_gate_chow_cert": {
+        "operational_cost": 59.958,
+        "harmful_updates": 0.0,
+        "promotions": 0.031,
+        "blocked": 0.631,
+        "rollbacks": 0.0,
+        "decision_errors": 11.438
+      },
+      "drift_gate_chow": {
+        "operational_cost": 69.011,
+        "harmful_updates": 0.075,
+        "promotions": 1.006,
+        "blocked": 1.844,
+        "rollbacks": 0.0,
+        "decision_errors": 11.081
+      },
+      "drift_gate_chow_cert": {
+        "operational_cost": 68.159,
+        "harmful_updates": 0.025,
+        "promotions": 0.169,
+        "blocked": 2.681,
+        "rollbacks": 0.0,
+        "decision_errors": 10.981
+      },
+      "drift_only_chow": {
+        "operational_cost": 82.821,
+        "harmful_updates": 0.494,
+        "promotions": 2.85,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 14.081
+      },
+      "sg_chow": {
+        "operational_cost": 56.473,
+        "harmful_updates": 0.013,
+        "promotions": 0.1,
+        "blocked": 0.05,
+        "rollbacks": 0.013,
+        "decision_errors": 9.912
+      },
+      "sg_chow_cert": {
+        "operational_cost": 56.486,
+        "harmful_updates": 0.006,
+        "promotions": 0.031,
+        "blocked": 0.119,
+        "rollbacks": 0.006,
+        "decision_errors": 10.05
+      },
+      "static_chow": {
+        "operational_cost": 55.638,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 11.444
+      }
+    },
+    "visa_siglip": {
+      "ddm_gate_chow": {
+        "operational_cost": 72.961,
+        "harmful_updates": 0.025,
+        "promotions": 0.275,
+        "blocked": 0.487,
+        "rollbacks": 0.0,
+        "decision_errors": 18.131
+      },
+      "ddm_gate_chow_cert": {
+        "operational_cost": 73.552,
+        "harmful_updates": 0.013,
+        "promotions": 0.062,
+        "blocked": 0.7,
+        "rollbacks": 0.0,
+        "decision_errors": 18.569
+      },
+      "drift_gate_chow": {
+        "operational_cost": 85.961,
+        "harmful_updates": 0.131,
+        "promotions": 1.344,
+        "blocked": 2.087,
+        "rollbacks": 0.0,
+        "decision_errors": 16.913
+      },
+      "drift_gate_chow_cert": {
+        "operational_cost": 86.179,
+        "harmful_updates": 0.044,
+        "promotions": 0.312,
+        "blocked": 3.119,
+        "rollbacks": 0.0,
+        "decision_errors": 18.419
+      },
+      "drift_only_chow": {
+        "operational_cost": 97.825,
+        "harmful_updates": 0.575,
+        "promotions": 3.431,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 18.1
+      },
+      "sg_chow": {
+        "operational_cost": 71.132,
+        "harmful_updates": 0.025,
+        "promotions": 0.294,
+        "blocked": 0.344,
+        "rollbacks": 0.044,
+        "decision_errors": 16.031
+      },
+      "sg_chow_cert": {
+        "operational_cost": 71.73,
+        "harmful_updates": 0.0,
+        "promotions": 0.087,
+        "blocked": 0.55,
+        "rollbacks": 0.013,
+        "decision_errors": 17.025
+      },
+      "static_chow": {
+        "operational_cost": 70.459,
+        "harmful_updates": 0.0,
+        "promotions": 0.0,
+        "blocked": 0.0,
+        "rollbacks": 0.0,
+        "decision_errors": 18.988
+      }
+    }
+  },
+  "family_X": [
+    {
+      "metric": "harmful_updates",
+      "a": "drift_gate_chow_cert",
+      "b": "drift_gate_chow",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -0.0523,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.005859375,
+      "as_predicted": true
+    },
+    {
+      "metric": "harmful_updates",
+      "a": "sg_chow_cert",
+      "b": "drift_only_chow",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -0.525,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.005859375,
+      "as_predicted": true
+    },
+    {
+      "metric": "harmful_updates",
+      "a": "sg_chow_cert",
+      "b": "sg_chow",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -0.0114,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.015625,
+      "p_holm": 0.015625,
+      "as_predicted": true
+    }
+  ],
+  "supported": true
+}

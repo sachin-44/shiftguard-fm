@@ -820,6 +820,15 @@ and both other predictions held. \textbf{Against us:} the uncertainty range reac
 proven; our tuned gate approved a similar share (4.7\%) and was cheaper (429.0 against 437.9) with fewer
 harmful updates (1.2\% against 2.1\%); and a stricter exact version almost never approved anything.
 
+\subsection{Twenty-fourth round: the promised error rate inside the full update loop (Amendment 24)}
+Round 23's gate was tested on single update decisions. This round put it inside the whole system, where
+drift alarms trigger retraining, the gate decides and bad models are rolled back, and replayed every
+stream scenario on ten new seeds across all eight data sources. All three predictions held: harmful
+updates fell from 0.099 to 0.047 per run when retraining on every alarm through a gate, and from 0.017 to
+0.006 for \SG{} (retraining on every alarm with no gate made 0.531), at about the same cost (69.3 against
+69.2 per run for \SG{}). \textbf{Against us:} never retraining, with the review rule, was still cheapest
+(68.6 per run), and the stricter gate blocked more new models, including some that would have helped.
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

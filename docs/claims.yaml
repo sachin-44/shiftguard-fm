@@ -1930,3 +1930,57 @@
   fmt: '{:.3f}'
   text: '0.004'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a24_sg_harm
+  file: results/amendment24/analysis.json
+  path: by_policy.sg_chow.harmful_updates
+  fmt: '{:.3f}'
+  text: '0.017'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a24_sgc_harm
+  file: results/amendment24/analysis.json
+  path: by_policy.sg_chow_cert.harmful_updates
+  fmt: '{:.3f}'
+  text: '0.006'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REVIEWER_OBJECTIONS.md]
+- id: a24_dg_harm
+  file: results/amendment24/analysis.json
+  path: by_policy.drift_gate_chow.harmful_updates
+  fmt: '{:.3f}'
+  text: '0.099'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a24_dgc_harm
+  file: results/amendment24/analysis.json
+  path: by_policy.drift_gate_chow_cert.harmful_updates
+  fmt: '{:.3f}'
+  text: '0.047'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a24_only_harm
+  file: results/amendment24/analysis.json
+  path: by_policy.drift_only_chow.harmful_updates
+  fmt: '{:.3f}'
+  text: '0.531'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a24_sgc_cost
+  file: results/amendment24/analysis.json
+  path: by_policy.sg_chow_cert.operational_cost
+  fmt: '{:.1f}'
+  text: '69.3'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a24_sg_cost
+  file: results/amendment24/analysis.json
+  path: by_policy.sg_chow.operational_cost
+  fmt: '{:.1f}'
+  text: '69.2'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a24_static_cost
+  file: results/amendment24/analysis.json
+  path: by_policy.static_chow.operational_cost
+  fmt: '{:.1f}'
+  text: '68.6'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a24_holm
+  file: results/amendment24/analysis.json
+  path: family_X[a=sg_chow_cert,b=sg_chow].p_holm
+  fmt: '{:.3f}'
+  text: '0.016'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]

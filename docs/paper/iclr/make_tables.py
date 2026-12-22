@@ -704,6 +704,25 @@ def a23() -> None:
     (OUT / "tab_a23.tex").write_text("\n".join(L) + "\n")
 
 
+def a24() -> None:
+    """Amendment 24: the certified gate inside the streaming controller (fresh seeds 2600-2609)."""
+    A24 = json.loads(Path("results/amendment24/analysis.json").read_text())
+    names = {
+        "static_chow": "Never retrain (review rule)",
+        "drift_only_chow": "Retrain on every alarm, no gate",
+        "drift_gate_chow": "Retrain on alarm, tuned gate",
+        "drift_gate_chow_cert": "Retrain on alarm, certified gate",
+        "sg_chow": "ShiftGuard, tuned gate",
+        "sg_chow_cert": "ShiftGuard, certified gate",
+    }
+    L = [r"\begin{tabular}{lrrrr}", r"\toprule", r"Policy & Cost & Harmful & Promotions & Blocked \\", r"\midrule"]
+    for k, nm in names.items():
+        v = A24["by_policy"][k]
+        L.append(f"{nm} & {v['operational_cost']:.1f} & {v['harmful_updates']:.3f} & {v['promotions']:.2f} & {v['blocked']:.2f} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a24.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -761,3 +780,5 @@ if __name__ == "__main__":
         a22()
     if Path("results/amendment23/analysis.json").exists():
         a23()
+    if Path("results/amendment24/analysis.json").exists():
+        a24()

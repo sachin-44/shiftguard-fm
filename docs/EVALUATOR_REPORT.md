@@ -741,6 +741,14 @@ promoted a similar share (4.7%) and was cheaper on VisA (429.0 against 437.9) wi
 
 Full tables: [`RESULTS_AMENDMENT_23.md`](RESULTS_AMENDMENT_23.md).
 
+## 5w. Amendment 24: the certified gate inside the streaming controller (pre-registered)
+
+Declared in [`AMENDMENT_24.md`](AMENDMENT_24.md) (commit 18ae791), designed on practice seeds 100–102 only, before any run on seeds 2600–2609. Family X (three per-seed tests, Wilcoxon, two-sided, Holm).
+
+Result, stated plainly. Amendment 24 put the certified rule into the full streaming controller as an option (the default is unchanged) and ran every Amendment 8 scenario on fresh seeds 2600–2609 (eight parts, 7,040 policy runs). All three declared tests held (Holm p ≤ 0.016): the certified rule cut harmful updates per run from 0.099 to 0.047 for retraining on alarm through a gate, and from 0.017 to 0.006 for ShiftGuard (retraining on every alarm without a gate made 0.531), at about the same cost (69.3 against 69.2 per run for ShiftGuard). Against us: never retraining with the review rule stayed cheapest (68.6 per run), and the certified rule blocked more candidates (0.21 against 0.12 per run), some of which would have helped.
+
+Full tables: [`RESULTS_AMENDMENT_24.md`](RESULTS_AMENDMENT_24.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
