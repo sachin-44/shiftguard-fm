@@ -42,3 +42,26 @@ def test_amendment23_bounds():
     old[:30] = False
     old[100:110] = False
     assert lower_bound_bootstrap(old, better, y, 0.05, 0) > 0
+
+
+def test_amendment24_certified_mode_in_gate():
+    import numpy as np
+
+    from shiftguard import controller as C
+    from shiftguard import streamgate
+
+    class M:
+        def __init__(self, flip):
+            self.flip, self.threshold = flip, 0.5
+
+        def proba(self, X):
+            return np.where(self.flip, 1 - X[:, 0], X[:, 0])
+
+    rng = np.random.default_rng(0)
+    y = (rng.random(200) < 0.3).astype(int)
+    X = np.c_[y.astype(float)]
+    good, bad = M(False), M(True)
+    cfg = {"mode": "certified", "alpha": 0.05, "golden_tolerance": 0.03, "min_holdout_defects": 4}
+    assert C.gate(bad, good, (X, y), (X, y), 0.0, cfg)["passed"]
+    assert not C.gate(good, bad, (X, y), (X, y), 0.0, cfg)["passed"]
+    assert len(streamgate.DECLARED) == 3

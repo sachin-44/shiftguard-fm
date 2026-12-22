@@ -31,7 +31,11 @@ GATED = ["drift_gate_chow", "ddm_gate_chow", "sg_chow"]
 POLICIES = ["static_chow", "drift_only_chow", *GATED]
 # Declared in docs/AMENDMENT_24.md: (metric, a, b, predicted sign of a - b), per-seed means over every
 # part and scenario
-DECLARED: tuple = ()
+DECLARED = (
+    ("harmful_updates", "drift_gate_chow_cert", "drift_gate_chow", -1),
+    ("harmful_updates", "sg_chow_cert", "drift_only_chow", -1),
+    ("harmful_updates", "sg_chow_cert", "sg_chow", -1),
+)
 
 
 def _one(p: dict, part: str, seed: int, scenario: str, mode: str) -> list:
