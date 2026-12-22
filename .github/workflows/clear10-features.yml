@@ -32,7 +32,7 @@ jobs:
       - name: Install (pinned, CPU torch)
         run: |
           pip install -r requirements-torch.txt
-          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests huggingface_hub
+          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests huggingface_hub
       - name: Pin the DINOv2 revision
         run: |
           REF=$(grep -E '^\s+dinov2_ref:' params.yaml | awk '{print $2}')
