@@ -43,6 +43,13 @@
     "labels": 320,
     "cost": 531.78
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6931,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 531.78
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -52,6 +59,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.2417,
   "part": "realiad",
   "budget": 200,
   "n_pool": 18082
@@ -100,6 +108,13 @@
     "labels": 320,
     "cost": 531.78
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6931,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 531.78
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -109,6 +124,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.2417,
   "part": "realiad",
   "budget": 200,
   "n_pool": 18082
@@ -157,6 +173,13 @@
     "labels": 120,
     "cost": 511.78
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6931,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 511.78
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -166,6 +189,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.2417,
   "part": "realiad",
   "budget": 200,
   "n_pool": 18082
@@ -214,6 +238,13 @@
     "labels": 1120,
     "cost": 593.24
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6979,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 593.24
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -223,6 +254,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3167,
   "part": "realiad",
   "budget": 1000,
   "n_pool": 18082
@@ -271,6 +303,13 @@
     "labels": 1120,
     "cost": 613.9
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6942,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 613.9
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -280,6 +319,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3167,
   "part": "realiad",
   "budget": 1000,
   "n_pool": 18082
@@ -328,6 +368,13 @@
     "labels": 120,
     "cost": 511.78
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6931,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 511.78
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -337,6 +384,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.3167,
   "part": "realiad",
   "budget": 1000,
   "n_pool": 18082
@@ -385,6 +433,13 @@
     "labels": 4120,
     "cost": 865.51
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.7074,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 865.51
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -394,6 +449,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3417,
   "part": "realiad",
   "budget": 4000,
   "n_pool": 18082
@@ -442,6 +498,13 @@
     "labels": 4120,
     "cost": 878.58
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.711,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 878.58
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -451,6 +514,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3417,
   "part": "realiad",
   "budget": 4000,
   "n_pool": 18082
@@ -499,6 +563,13 @@
     "labels": 120,
     "cost": 511.78
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6931,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 511.78
+   },
    "three_tier": {
     "ba_shifted": 0.6931,
     "updated": false,
@@ -508,6 +579,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.3417,
   "part": "realiad",
   "budget": 4000,
   "n_pool": 18082
