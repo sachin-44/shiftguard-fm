@@ -173,6 +173,21 @@ def gate(champion, candidate, golden: tuple, holdout: tuple, noise: float, cfg: 
     }
     v["holdout_defects"] = int(np.sum(yh))
     enough = v["holdout_defects"] >= cfg.get("min_holdout_defects", 1) and v["holdout_defects"] < len(yh)
+    if cfg.get("mode") == "certified":
+        # Amendment 24: the certified rule of Amendment 23 inside the streaming controller. Promote only if
+        # the golden check passes and the alpha-quantile of the paired, class-stratified bootstrap
+        # holdout BA gain is above zero; no tuned gain threshold and no label-noise check.
+        from .certify import lower_bound_bootstrap
+
+        right_old = (champion.proba(Xh) >= champion.threshold) == yh
+        right_new = (candidate.proba(Xh) >= candidate.threshold) == yh
+        lb = lower_bound_bootstrap(right_old, right_new, yh, cfg.get("alpha", 0.05), cfg.get("seed", 0))
+        v["gain_lower_bound"] = round(lb, 4)
+        checks = {
+            "golden_ok": v["golden_candidate"] >= v["golden_champion"] - cfg["golden_tolerance"],
+            "gain_ok": bool(enough and lb > 0),
+        }
+        return {"passed": all(checks.values()), "checks": checks, "values": v}
     checks = {
         "golden_ok": v["golden_candidate"] >= v["golden_champion"] - cfg["golden_tolerance"],
         "gain_ok": bool(enough and v["holdout_candidate"] - v["holdout_champion"] >= cfg["min_gain"]),

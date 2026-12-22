@@ -1,0 +1,240 @@
+# Amendment 24 runs (docs/AMENDMENT_24.md): the certified gate inside the full streaming controller,
+# every Amendment 8 part and scenario, tuned and certified gates on the same streams.
+#   items: ["visa_dinov2:2600", "realiad:2600", "m2ad_view:100:design", ...]  (part:seed[:design])
+# Free GitHub CPU runners only. Only aggregates are published, to the `amendment24-results` branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      items:
+        description: JSON list of part:seed for the matrix
+        default: '["mvtec2:100:design"]'
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.lock
+      - name: Restore Real-IAD features, shard 0
+        if: startsWith(matrix.item, 'realiad:')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-0-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 1
+        if: startsWith(matrix.item, 'realiad:')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-1-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 2
+        if: startsWith(matrix.item, 'realiad:')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-2-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 3
+        if: startsWith(matrix.item, 'realiad:')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-3-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 4
+        if: startsWith(matrix.item, 'realiad:')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-4-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 0
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-0
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 1
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-1
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 2
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-2
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 3
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-3
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 4
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-4
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 5
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-5
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 6
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-6
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 7
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-7
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 8
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-8
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 9
+        if: startsWith(matrix.item, 'm2ad_')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-9
+          fail-on-cache-miss: true
+      - name: Data
+        env:
+          PYTHONPATH: src
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          ITEM: ${{ matrix.item }}
+        run: |
+          PART="${ITEM%%:*}"
+          mkdir -p /tmp/out data/features
+          assemble () {  # $1 branch, $2 dir prefix, $3 backbone, $4 output dir
+            git fetch -q origin "$1"
+            rm -rf /tmp/bb && mkdir -p /tmp/bb "$4"
+            for v in $(python -c "import yaml; print(' '.join(yaml.safe_load(open('params.yaml'))['shifts']['variants']))"); do
+              git show "origin/$1:$2/$v/$3_$v.npz" > "/tmp/bb/$v.npz"
+            done
+            python - "$3" "$4" <<'PY'
+          import glob, os, sys, numpy as np
+          out, ms = {}, []
+          for f in sorted(glob.glob("/tmp/bb/*.npz")):
+              z = np.load(f)
+              v = os.path.basename(f)[:-4]
+              out[v] = z[v]
+              ms.append(float(z["ms_per_image"][0]))
+          out["ms_per_image"] = np.array([np.mean(ms)])
+          np.savez_compressed(f"{sys.argv[2]}/{sys.argv[1]}.npz", **out)
+          print({k: v.shape for k, v in out.items()})
+          PY
+          }
+          case "$PART" in
+            visa_*)
+              python -m shiftguard.data
+              sha256sum -c .github/data_hashes.sha256
+              sha256sum data/processed/splits_amendment24.csv > /tmp/out/splits_amendment24.sha256
+              cp results/leakage_audit_amendment24.json /tmp/out/
+              case "$PART" in
+                visa_dinov2) python -m shiftguard.fetch_features ;;
+                visa_clip)   assemble amendment2-results clip_features clip_vitb16 data/features ;;
+                visa_siglip) assemble amendment3-results siglip_features siglip_vitb16 data/features ;;
+              esac ;;
+            ksdd2)
+              export SHIFTGUARD_DATASET=ksdd2
+              python -m shiftguard.ksdd2
+              sha256sum data/ksdd2/manifest.csv data/ksdd2/splits.csv data/ksdd2/groups.csv > /tmp/out/ksdd2_data.sha256
+              cp results/leakage_audit_ksdd2.json /tmp/out/
+              assemble amendment4-results features dinov2_vits14 data/features_ksdd2 ;;
+            mvtec2)
+              python -m shiftguard.data
+              sha256sum -c .github/data_hashes.sha256
+              python -m shiftguard.mvtec2 fetch ;;
+            realiad)
+              if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+              mkdir -p data/external/realiad
+              for f in /tmp/a5cache/shard_*.enc; do
+                openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external/realiad -xzf -
+              done
+              python -m shiftguard.realiad combine
+              sha256sum data/external/realiad/manifest.csv data/external/realiad/dinov2_vits14.npz \
+                | sed 's#data/external/realiad/##' > /tmp/out/realiad_data.sha256 ;;
+            m2ad_*)
+              mkdir -p data/external/m2ad
+              for f in /tmp/a7cache/shard_*.tgz; do tar -C data/external/m2ad -xzf "$f"; done
+              python -m shiftguard.m2ad combine
+              python -m shiftguard.m2ad worlds > /tmp/out/worlds.json
+              sha256sum data/external/m2ad/manifest.csv data/external/m2ad/dinov2_vits14.npz \
+                | sed 's#data/external/m2ad/##' > /tmp/out/m2ad_data.sha256 ;;
+          esac
+      - name: Run one part and seed
+        env:
+          PYTHONPATH: src
+          PYTHONWARNINGS: ignore
+          ITEM: ${{ matrix.item }}
+        run: |
+          IFS=: read -r PART SEED MODE <<< "$ITEM"
+          SUB=runs; if [ "$MODE" = "design" ]; then SUB=design; fi
+          if [ "$PART" = "ksdd2" ]; then export SHIFTGUARD_DATASET=ksdd2; fi
+          python -m shiftguard.streamgate run --part "$PART" --seed "$SEED" --sub "$SUB"
+          cp results/amendment24/$SUB/*.csv /tmp/out/
+      - name: Publish aggregates to the amendment24-results branch
+        env:
+          ITEM: ${{ matrix.item }}
+        run: |
+          DEST="$(echo "$ITEM" | tr ':' '_')"
+          printf '{"commit": "%s", "run_id": "%s", "item": "%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$ITEM" > /tmp/out/provenance.json
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -rf /tmp/pub
+            if git fetch -q origin amendment24-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B amendment24-results
+            else
+              git worktree add -q --orphan -b amendment24-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp -r /tmp/out/. "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "Amendment 24 results: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin amendment24-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D amendment24-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

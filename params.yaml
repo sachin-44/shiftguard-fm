@@ -441,3 +441,7 @@ amendment23:
   # rule fixed before the design run: use the bootstrap bound if, on practice seeds, its promotion rate
   # among non-improving candidates is at most alpha in both settings; otherwise the exact bound
   rule: bootstrap         # practice rate among non-improving candidates: VisA 0.039, real 0.000 (results/amendment23/design.json)
+amendment24:
+  # docs/AMENDMENT_24.md: the certified gate (Amendment 23, alpha 0.05) inside the full streaming controller
+  design_seeds: [100, 101, 102]
+  seeds: [2600, 2601, 2602, 2603, 2604, 2605, 2606, 2607, 2608, 2609]   # never used before
