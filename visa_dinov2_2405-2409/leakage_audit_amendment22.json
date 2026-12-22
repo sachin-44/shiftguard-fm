@@ -1,0 +1,185 @@
+{
+  "n_images": 4709,
+  "near_duplicate_rule": "32x32 grey MAE < 2.0",
+  "seeds": {
+    "seed_2400": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2401": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2402": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2403": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2404": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2405": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2406": {
+      "split_sizes": {
+        "train": 1885,
+        "val": 705,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2407": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2408": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    },
+    "seed_2409": {
+      "split_sizes": {
+        "train": 1884,
+        "val": 706,
+        "test": 706,
+        "stream": 1413
+      },
+      "defects_per_split": {
+        "train": 240,
+        "val": 90,
+        "test": 90,
+        "stream": 180
+      },
+      "cross_split_exact_duplicates": 0,
+      "cross_split_near_duplicates": 0,
+      "near_duplicate_examples": []
+    }
+  },
+  "nearest_neighbour_mae_percentiles": {
+    "0": 0.2509765625,
+    "1": 2.2451953887939453,
+    "5": 2.6812500953674316,
+    "50": 4.291015625
+  },
+  "exact_duplicate_groups": 0,
+  "near_duplicate_pairs": 12,
+  "passed": true
+}
