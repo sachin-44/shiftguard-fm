@@ -1852,3 +1852,39 @@
   fmt: '{:.1f}'
   text: '402.4'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a22_visa_vs_calibrated
+  file: results/amendment22/analysis.json
+  path: family_V[setting=visa,metric=cost,b=calibrated_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '14.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a22_real_vs_calibrated
+  file: results/amendment22/analysis.json
+  path: family_V[setting=real,metric=cost,b=calibrated_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '6.1'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a22_real_vs_three_tier_p
+  file: results/amendment22/analysis.json
+  path: family_V[setting=real,metric=cost,b=three_tier].p_holm
+  fmt: '{:.3f}'
+  text: '0.322'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a22_real_harmful
+  file: results/amendment22/analysis.json
+  path: by_setting.real.unified.harmful_share
+  fmt: '{:.1%}'
+  text: '1.1%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a22_real_noupdate
+  file: results/amendment22/analysis.json
+  path: by_setting.real.no_update.cost
+  fmt: '{:.1f}'
+  text: '573.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a22_real_unified
+  file: results/amendment22/analysis.json
+  path: by_setting.real.unified.cost
+  fmt: '{:.1f}'
+  text: '589.2'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]

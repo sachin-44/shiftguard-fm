@@ -800,6 +800,16 @@ with no harmful update against 12.2\% when updating every time. All five predict
 check cannot tell correct from wrong labels after a real change; and on the simulated changes the
 three-tier gate of round 20 was cheaper still (386.3 against 402.4).
 
+\subsection{Twenty-second round: one gate for both? (Amendment 22, not supported)}
+Round 20's gate is cheapest on simulated changes and round 21's fixes real ones, but round 21's needs 120
+extra checked images every time. So we tried to guess, without any extra labels, how hard correct labels
+would be to fit after the change, from how unsure the current model is, and used the guess to decide
+whether to deploy, refuse or check. On ten new seeds it cost 14.8 less per seed than round 21's gate on
+the simulated changes and 6.1 less on the real ones, but it was not clearly cheaper than round 20's gate
+on the real changes (4 of 10 seeds went the other way), so our declared claim failed. \textbf{Against us:}
+on the simulated changes it made exactly the same choices as round 20's gate; on the real changes it let
+one harmful update through (1.1\%), and not updating at all was still cheapest there (573.8 against 589.2).
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

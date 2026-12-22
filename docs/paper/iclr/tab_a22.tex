@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Simulated shifts (VisA)} & \multicolumn{3}{c}{Real shifts} \\
+Policy & Harmful & Labels & Cost & Harmful & Labels & Cost \\
+\midrule
+No update & 0.0\% & 0 & 436.5 & 0.0\% & 0 & 573.8 \\
+Deploy every candidate & 43.9\% & 133 & 482.8 & 11.1\% & 133 & 584.8 \\
+Gate, absolute noise check & 1.5\% & 253 & 423.3 & 0.0\% & 253 & 599.1 \\
+Three-tier gate (A20) & 2.4\% & 174 & 381.8 & 0.0\% & 175 & 591.2 \\
+Calibrated gate (A21) & 1.5\% & 253 & 396.7 & 0.0\% & 253 & 595.3 \\
+Unified gate (A22) & 2.4\% & 174 & 381.8 & 1.1\% & 185 & 589.2 \\
+\bottomrule
+\end{tabular}

@@ -336,6 +336,15 @@ promoted (`scripts/diagnostics.py`).
    only after about 15,000 later items, beyond the declared 1,600-item horizon, so not updating stayed
    cheapest there; the calibrated check cannot tell correct from mislabelled labels on real shifts; and
    on VisA Amendment 20's three-tier gate was cheaper still (386.3 against 402.4).
+   Amendment 22 tried to combine the two: predict the calibrated check's reference from signals that need
+   no new labels (the deployed model's uncertainty on shifted and clean images, and the noise estimate on
+   its clean calibration labels), then deploy, refuse or gate on the predicted excess. On fresh seeds
+   2400–2409 it cost 14.8 less per seed than the calibrated gate on VisA and 6.1 less on real shifts
+   (Holm p = 0.008), but it was not clearly cheaper than the three-tier gate on real shifts (−2.0 per
+   seed, 4 of 10 seeds higher, Holm p = 0.322), so the declared hypothesis was not supported. Also
+   against us: on VisA it equalled the three-tier gate, on real shifts it made one harmful update (1.1%)
+   by sending mislabelled candidates straight to deployment, and not updating stayed cheapest there
+   (573.8 against 589.2).
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

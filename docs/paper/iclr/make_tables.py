@@ -648,6 +648,34 @@ def a21() -> None:
     (OUT / "tab_a21.tex").write_text("\n".join(L) + "\n")
 
 
+def a22() -> None:
+    """Amendment 22: the unified gate against earlier gates, simulated and real shifts (fresh seeds 2400-2409)."""
+    A22 = json.loads(Path("results/amendment22/analysis.json").read_text())
+    names = {
+        "no_update": "No update",
+        "never_gate": "Deploy every candidate",
+        "always_gate": "Gate, absolute noise check",
+        "three_tier": "Three-tier gate (A20)",
+        "calibrated_gate": "Calibrated gate (A21)",
+        "unified": "Unified gate (A22)",
+    }
+    L = [
+        r"\begin{tabular}{lrrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{3}{c}{Simulated shifts (VisA)} & \multicolumn{3}{c}{Real shifts} \\",
+        r"Policy & Harmful & Labels & Cost & Harmful & Labels & Cost \\",
+        r"\midrule",
+    ]
+    for k in names:
+        cells = []
+        for st in ("visa", "real"):
+            v = A22["by_setting"][st][k]
+            cells += [f"{100 * v['harmful_share']:.1f}\\%", f"{v['labels']:.0f}", f"{v['cost']:.1f}"]
+        L.append(names[k] + " & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a22.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -701,3 +729,5 @@ if __name__ == "__main__":
         a20()
     if Path("results/amendment21/analysis.json").exists():
         a21()
+    if Path("results/amendment22/analysis.json").exists():
+        a22()

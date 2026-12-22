@@ -706,6 +706,23 @@ Amendment 20's three-tier gate was cheaper still (386.3 against 402.4).
 
 Full tables: [`RESULTS_AMENDMENT_21.md`](RESULTS_AMENDMENT_21.md).
 
+## 5u. Amendment 22: a unified gate (pre-registered; not supported)
+
+Declared in [`AMENDMENT_22.md`](AMENDMENT_22.md) (commit cc7de63), with the reference model and both
+thresholds chosen on practice seeds, before any run on seeds 2400–2409. Family V: four per-seed tests,
+Wilcoxon, two-sided, Holm.
+
+Result, stated plainly. Amendment 22 tried to combine the two: predict the calibrated check's reference from signals that need no
+new labels (the deployed model's uncertainty on shifted and clean images, and the noise estimate on its
+clean calibration labels), then deploy, refuse or gate on the predicted excess. On fresh seeds 2400–2409
+it cost 14.8 less per seed than the calibrated gate on VisA and 6.1 less on real shifts (Holm p = 0.008),
+but it was not clearly cheaper than the three-tier gate on real shifts (−2.0 per seed, 4 of 10 seeds
+higher, Holm p = 0.322), so the declared hypothesis was not supported. Also against us: on VisA it
+equalled the three-tier gate, on real shifts it made one harmful update (1.1%) by sending mislabelled
+candidates straight to deployment, and not updating stayed cheapest there (573.8 against 589.2).
+
+Full tables: [`RESULTS_AMENDMENT_22.md`](RESULTS_AMENDMENT_22.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
