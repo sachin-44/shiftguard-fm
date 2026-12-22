@@ -55,12 +55,21 @@ def _split(rng, idx, y, fracs):
     return {k: np.sort(np.concatenate(v)) for k, v in out.items()}
 
 
-def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict) -> list[dict]:
+def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str = "full") -> list[dict]:
     y = (man.label.to_numpy() == target).astype(int)
     b, sp = man.bucket.to_numpy(), man.split.to_numpy()
-    rng = np.random.default_rng([2626, seed, sorted(man.label.unique()).index(target), int(noisy)])
+    rng = np.random.default_rng(
+        [2626, seed, sorted(man.label.unique()).index(target), int(noisy), int(start == "small")]
+    )
     first = cfg["first_bucket"]
     base = _split(rng, np.nonzero((b == first) & (sp == "train"))[0], y, {"fit": 0.6, "cal": 0.2, "golden": 0.2})
+    if start == "small":  # a small first labelled set: keep a stratified subsample of each part
+        for k, n in cfg["small_start"].items():
+            ii = base[k]
+            keep = np.concatenate(
+                [rng.choice(ii[y[ii] == c], int(round(n * np.mean(y[ii] == c))), replace=False) for c in (0, 1)]
+            )
+            base[k] = np.sort(keep)
     mcfg, gcfg, costs = p["model"], p["controller"]["gate"], p["costs"]
     golden = (X[base["golden"]], y[base["golden"]])
 
@@ -145,6 +154,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict) -> list[dict
                     "seed": seed,
                     "target": target,
                     "noisy": noisy,
+                    "start": start,
                     "period": t,
                     "policy": k,
                     "ba": round(ba, 4),
@@ -167,9 +177,10 @@ def run(classes, seeds, sub: str) -> None:
     for seed in seeds:
         for target in classes:  # one file per class and seed, written as soon as it is done
             rows = []
-            for noisy in (False, True):
-                rows += unit(p, man, X, target, seed, noisy, cfg)
-                print(seed, target, noisy, flush=True)
+            for start in cfg["starts"]:
+                for noisy in (False, True):
+                    rows += unit(p, man, X, target, seed, noisy, cfg, start)
+                    print(seed, target, start, noisy, flush=True)
             pd.DataFrame(rows).to_csv(d / f"{target}_{seed}.csv", index=False)
 
 
@@ -180,7 +191,7 @@ def load(sub: str) -> pd.DataFrame:
 
 def summarise(df: pd.DataFrame) -> dict:
     g = (
-        df.groupby(["seed", "target", "noisy", "policy"])
+        df.groupby(["seed", "target", "policy"])
         .agg(
             cost=("cost", "sum"),
             ba=("ba", "mean"),
@@ -207,15 +218,18 @@ def main(sub: str = "runs") -> None:
     if len(df):
         df = df[df.seed.isin(seeds) & df.target.isin(classes)]
         res["n_rows"] = int(len(df))
-        res["clean"] = summarise(df[~df.noisy])
-        res["noisy"] = summarise(df[df.noisy])
-        res["ba_by_period_clean"] = {
-            int(t): {k: round(float(v.ba.mean()), 4) for k, v in g.groupby("policy")}
-            for t, g in df[~df.noisy].groupby("period")
+        df["cond"] = df.start + "/" + np.where(df.noisy, "noisy", "clean")
+        res["by_condition"] = {c: summarise(g) for c, g in df.groupby("cond")}
+        res["ba_by_period"] = {
+            c: {
+                int(t): {k: round(float(v.ba.mean()), 4) for k, v in h.groupby("policy")}
+                for t, h in g.groupby("period")
+            }
+            for c, g in df.groupby("cond")
         }
         fam = []
         for cond, metric, a_, b_, sign in DECLARED:
-            g = df[df.noisy == (cond == "noisy")]
+            g = df[df.cond == cond]
             agg = {"cost": "sum", "ba": "mean", "harmful": "sum"}[metric]
             per = (
                 g.groupby(["seed", "target", "policy"])[metric]

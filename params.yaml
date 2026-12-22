@@ -473,3 +473,5 @@ amendment26:
   harm_margin: 0.01
   horizon_items: 1600     # items served per period (nine periods)
   alpha: 0.05
+  starts: [full, small]   # full: 60/20/20% of period-1 training images; small: a first labelled set of 400
+  small_start: {fit: 200, cal: 100, golden: 100}
