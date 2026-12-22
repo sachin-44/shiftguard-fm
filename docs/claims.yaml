@@ -1804,3 +1804,51 @@
   fmt: '{:.3f}'
   text: '0.008'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a21_visa_cost_saving
+  file: results/amendment21/analysis.json
+  path: family_U[setting=visa,source=all,metric=cost].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '28.4'
+  in: [docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a21_gain_gate_noisy_harmful
+  file: results/amendment21/analysis.json
+  path: by_setting_source.visa/noisy.gain_gate@200.harmful_share
+  fmt: '{:.1%}'
+  text: '10.4%'
+  in: [README.md, docs/EVALUATOR_REPORT.md]
+- id: a21_real_ba_gain_4000
+  file: results/amendment21/analysis.json
+  path: by_setting_source.real/clean.calibrated_gate@4000.ba_gain_vs_no_update
+  fmt: '{:+.3f}'
+  text: '+0.021'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a21_real_never_harmful
+  file: results/amendment21/analysis.json
+  path: by_setting.real.never_gate@4000.harmful_share
+  fmt: '{:.1%}'
+  text: '12.2%'
+  in: [docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a21_breakeven
+  file: results/amendment21/analysis.json
+  path: by_setting_source.real/clean.calibrated_gate@4000.breakeven_items
+  fmt: '{:.0f}'
+  text: '14888'
+  in: [docs/RESULTS_AMENDMENT_21.md]
+- id: a21_holm
+  file: results/amendment21/analysis.json
+  path: family_U[setting=visa,source=all,metric=cost].p_holm
+  fmt: '{:.3f}'
+  text: '0.010'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a21_three_tier_visa
+  file: results/amendment21/analysis.json
+  path: by_setting.visa.three_tier@200.cost
+  fmt: '{:.1f}'
+  text: '386.3'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a21_calibrated_visa
+  file: results/amendment21/analysis.json
+  path: by_setting.visa.calibrated_gate@200.cost
+  fmt: '{:.1f}'
+  text: '402.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]

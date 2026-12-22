@@ -619,6 +619,35 @@ def a20() -> None:
     (OUT / "tab_a20.tex").write_text("\n".join(L) + "\n")
 
 
+def a21() -> None:
+    """Amendment 21: label budgets on real shifts and the calibrated label-noise check (fresh seeds 2300-2309)."""
+    A21 = json.loads(Path("results/amendment21/analysis.json").read_text())
+    rc, vs = A21["by_setting_source"]["real/clean"], A21["by_setting"]["visa"]
+    names = {
+        "no_update": "No update",
+        "never_gate": "Deploy every candidate",
+        "always_gate": "Gate, absolute noise check",
+        "gain_gate": "Gate, no noise check",
+        "calibrated_gate": "Gate, calibrated noise check",
+    }
+    L = [
+        r"\begin{tabular}{lrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{2}{c}{VisA, all sources} & \multicolumn{3}{c}{Real, correct labels: BA gain (cost)} \\",
+        r"Policy & Harmful & Cost & 200 & 1{,}000 & 4{,}000 \\",
+        r"\midrule",
+    ]
+    for k in ("no_update", "never_gate", "always_gate", "gain_gate", "calibrated_gate"):
+        v = vs[f"{k}@200"]
+        cells = [f"{100 * v['harmful_share']:.1f}\\%", f"{v['cost']:.1f}"]
+        for n in (200, 1000, 4000):
+            r = rc[f"{k}@{n}"]
+            cells.append(f"{r['ba_gain_vs_no_update']:+.3f} ({r['cost']:.0f})")
+        L.append(names[k] + " & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a21.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -670,3 +699,5 @@ if __name__ == "__main__":
         a19()
     if Path("results/amendment20/analysis.json").exists():
         a20()
+    if Path("results/amendment21/analysis.json").exists():
+        a21()

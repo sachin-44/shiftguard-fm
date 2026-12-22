@@ -1,0 +1,2118 @@
+{
+  "declared_in": "docs/AMENDMENT_21.md",
+  "seeds": [
+    2300,
+    2301,
+    2302,
+    2303,
+    2304,
+    2305,
+    2306,
+    2307,
+    2308,
+    2309
+  ],
+  "budgets": [
+    200,
+    1000,
+    4000
+  ],
+  "n_units": 990,
+  "n_units_by_setting": {
+    "real": 270,
+    "visa": 720
+  },
+  "by_setting": {
+    "real": {
+      "always_gate@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 253.3,
+        "cost": 595.87,
+        "error_rate_removed": 0.00013,
+        "breakeven_items": 196235,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.6509,
+        "ba_gain_vs_no_update": 0.0008,
+        "harmful_share": 0.0,
+        "labels": 253.3,
+        "cost": 594.29,
+        "error_rate_removed": 0.00112,
+        "breakeven_items": 22711,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.651,
+        "ba_gain_vs_no_update": 0.001,
+        "harmful_share": 0.0,
+        "labels": 253.3,
+        "cost": 593.71,
+        "error_rate_removed": 0.00148,
+        "breakeven_items": 17152,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.6491,
+        "ba_gain_vs_no_update": -0.001,
+        "harmful_share": 0.1222,
+        "labels": 133.3,
+        "cost": 584.41,
+        "error_rate_removed": 0.0017,
+        "breakeven_items": 7848,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 177.3,
+        "cost": 588.27,
+        "error_rate_removed": 0.00013,
+        "breakeven_items": 137364,
+        "refused_share": 0.6333
+      },
+      "tiered@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 253.3,
+        "cost": 595.87,
+        "error_rate_removed": 0.00013,
+        "breakeven_items": 196235,
+        "refused_share": null
+      },
+      "always_gate@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 786.7,
+        "cost": 649.08,
+        "error_rate_removed": 0.00021,
+        "breakeven_items": 379370,
+        "refused_share": null
+      },
+      "calibrated_gate@1000": {
+        "ba_shifted": 0.6541,
+        "ba_gain_vs_no_update": 0.004,
+        "harmful_share": 0.0,
+        "labels": 786.7,
+        "cost": 641.51,
+        "error_rate_removed": 0.00494,
+        "breakeven_items": 15937,
+        "refused_share": null
+      },
+      "gain_gate@1000": {
+        "ba_shifted": 0.6549,
+        "ba_gain_vs_no_update": 0.0049,
+        "harmful_share": 0.0,
+        "labels": 786.7,
+        "cost": 640.11,
+        "error_rate_removed": 0.00581,
+        "breakeven_items": 13539,
+        "refused_share": null
+      },
+      "never_gate@1000": {
+        "ba_shifted": 0.6529,
+        "ba_gain_vs_no_update": 0.0028,
+        "harmful_share": 0.1222,
+        "labels": 666.7,
+        "cost": 631.81,
+        "error_rate_removed": 0.00541,
+        "breakeven_items": 12330,
+        "refused_share": null
+      },
+      "no_update@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 708.0,
+        "cost": 641.21,
+        "error_rate_removed": 0.00021,
+        "breakeven_items": 341433,
+        "refused_share": 0.6556
+      },
+      "tiered@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 786.7,
+        "cost": 649.08,
+        "error_rate_removed": 0.00021,
+        "breakeven_items": 379370,
+        "refused_share": null
+      },
+      "always_gate@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 2786.7,
+        "cost": 849.04,
+        "error_rate_removed": 0.00023,
+        "breakeven_items": 1193575,
+        "refused_share": null
+      },
+      "calibrated_gate@4000": {
+        "ba_shifted": 0.6589,
+        "ba_gain_vs_no_update": 0.0088,
+        "harmful_share": 0.0,
+        "labels": 2786.7,
+        "cost": 831.75,
+        "error_rate_removed": 0.01104,
+        "breakeven_items": 25248,
+        "refused_share": null
+      },
+      "gain_gate@4000": {
+        "ba_shifted": 0.6605,
+        "ba_gain_vs_no_update": 0.0104,
+        "harmful_share": 0.0,
+        "labels": 2786.7,
+        "cost": 830.82,
+        "error_rate_removed": 0.01162,
+        "breakeven_items": 23982,
+        "refused_share": null
+      },
+      "never_gate@4000": {
+        "ba_shifted": 0.6591,
+        "ba_gain_vs_no_update": 0.009,
+        "harmful_share": 0.1222,
+        "labels": 2666.7,
+        "cost": 821.64,
+        "error_rate_removed": 0.01177,
+        "breakeven_items": 22661,
+        "refused_share": null
+      },
+      "no_update@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 2706.7,
+        "cost": 841.04,
+        "error_rate_removed": 0.00023,
+        "breakeven_items": 1159310,
+        "refused_share": 0.6667
+      },
+      "tiered@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 2786.7,
+        "cost": 849.04,
+        "error_rate_removed": 0.00023,
+        "breakeven_items": 1193575,
+        "refused_share": null
+      }
+    },
+    "visa": {
+      "always_gate@200": {
+        "ba_shifted": 0.7146,
+        "ba_gain_vs_no_update": 0.0089,
+        "harmful_share": 0.0139,
+        "labels": 253.3,
+        "cost": 430.8,
+        "error_rate_removed": 0.02003,
+        "breakeven_items": 1265,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.7259,
+        "ba_gain_vs_no_update": 0.0202,
+        "harmful_share": 0.0153,
+        "labels": 253.3,
+        "cost": 402.44,
+        "error_rate_removed": 0.03778,
+        "breakeven_items": 671,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.7263,
+        "ba_gain_vs_no_update": 0.0206,
+        "harmful_share": 0.05,
+        "labels": 253.3,
+        "cost": 422.21,
+        "error_rate_removed": 0.02597,
+        "breakeven_items": 975,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.7054,
+        "ba_gain_vs_no_update": -0.0003,
+        "harmful_share": 0.4444,
+        "labels": 133.3,
+        "cost": 502.08,
+        "error_rate_removed": -0.02529,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.7057,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 437.18,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.729,
+        "ba_gain_vs_no_update": 0.0233,
+        "harmful_share": 0.0292,
+        "labels": 173.3,
+        "cost": 386.28,
+        "error_rate_removed": 0.0431,
+        "breakeven_items": 402,
+        "refused_share": 0.3333
+      },
+      "tiered@200": {
+        "ba_shifted": 0.729,
+        "ba_gain_vs_no_update": 0.0233,
+        "harmful_share": 0.0292,
+        "labels": 213.3,
+        "cost": 390.28,
+        "error_rate_removed": 0.0431,
+        "breakeven_items": 495,
+        "refused_share": null
+      }
+    }
+  },
+  "by_setting_source": {
+    "real/clean": {
+      "always_gate@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 602.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.6519,
+        "ba_gain_vs_no_update": 0.0018,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 598.57,
+        "error_rate_removed": 0.00261,
+        "breakeven_items": 12275,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.652,
+        "ba_gain_vs_no_update": 0.0019,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 598.13,
+        "error_rate_removed": 0.00288,
+        "breakeven_items": 11109,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.6521,
+        "ba_gain_vs_no_update": 0.0021,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 585.08,
+        "error_rate_removed": 0.00354,
+        "breakeven_items": 5654,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 212.0,
+        "cost": 591.94,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 0.9
+      },
+      "tiered@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 602.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 682.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@1000": {
+        "ba_shifted": 0.6591,
+        "ba_gain_vs_no_update": 0.0091,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 665.61,
+        "error_rate_removed": 0.01071,
+        "breakeven_items": 10458,
+        "refused_share": null
+      },
+      "gain_gate@1000": {
+        "ba_shifted": 0.6591,
+        "ba_gain_vs_no_update": 0.0091,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 665.61,
+        "error_rate_removed": 0.01071,
+        "breakeven_items": 10458,
+        "refused_share": null
+      },
+      "never_gate@1000": {
+        "ba_shifted": 0.6594,
+        "ba_gain_vs_no_update": 0.0093,
+        "harmful_share": 0.0,
+        "labels": 1000.0,
+        "cost": 653.03,
+        "error_rate_removed": 0.01107,
+        "breakeven_items": 9031,
+        "refused_share": null
+      },
+      "no_update@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1004.0,
+        "cost": 671.14,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 0.9667
+      },
+      "tiered@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 682.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 982.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@4000": {
+        "ba_shifted": 0.6707,
+        "ba_gain_vs_no_update": 0.0206,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 938.46,
+        "error_rate_removed": 0.02767,
+        "breakeven_items": 14888,
+        "refused_share": null
+      },
+      "gain_gate@4000": {
+        "ba_shifted": 0.6707,
+        "ba_gain_vs_no_update": 0.0206,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 938.46,
+        "error_rate_removed": 0.02767,
+        "breakeven_items": 14888,
+        "refused_share": null
+      },
+      "never_gate@4000": {
+        "ba_shifted": 0.6725,
+        "ba_gain_vs_no_update": 0.0225,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 923.25,
+        "error_rate_removed": 0.02969,
+        "breakeven_items": 13475,
+        "refused_share": null
+      },
+      "no_update@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 970.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 982.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      }
+    },
+    "real/noisy": {
+      "always_gate@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 602.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.6507,
+        "ba_gain_vs_no_update": 0.0006,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 602.18,
+        "error_rate_removed": 0.00035,
+        "breakeven_items": 90834,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.6511,
+        "ba_gain_vs_no_update": 0.0011,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.88,
+        "error_rate_removed": 0.00116,
+        "breakeven_items": 27512,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.6516,
+        "ba_gain_vs_no_update": 0.0015,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 587.84,
+        "error_rate_removed": 0.00181,
+        "breakeven_items": 11034,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 590.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 602.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 682.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@1000": {
+        "ba_shifted": 0.6531,
+        "ba_gain_vs_no_update": 0.003,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 677.18,
+        "error_rate_removed": 0.00348,
+        "breakeven_items": 32213,
+        "refused_share": null
+      },
+      "gain_gate@1000": {
+        "ba_shifted": 0.6556,
+        "ba_gain_vs_no_update": 0.0055,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 672.98,
+        "error_rate_removed": 0.0061,
+        "breakeven_items": 18361,
+        "refused_share": null
+      },
+      "never_gate@1000": {
+        "ba_shifted": 0.6558,
+        "ba_gain_vs_no_update": 0.0057,
+        "harmful_share": 0.0,
+        "labels": 1000.0,
+        "cost": 662.1,
+        "error_rate_removed": 0.0054,
+        "breakeven_items": 18519,
+        "refused_share": null
+      },
+      "no_update@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1000.0,
+        "cost": 670.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 682.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 982.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@4000": {
+        "ba_shifted": 0.6558,
+        "ba_gain_vs_no_update": 0.0058,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 975.16,
+        "error_rate_removed": 0.00474,
+        "breakeven_items": 86981,
+        "refused_share": null
+      },
+      "gain_gate@4000": {
+        "ba_shifted": 0.6607,
+        "ba_gain_vs_no_update": 0.0106,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 972.37,
+        "error_rate_removed": 0.00648,
+        "breakeven_items": 63537,
+        "refused_share": null
+      },
+      "never_gate@4000": {
+        "ba_shifted": 0.6614,
+        "ba_gain_vs_no_update": 0.0113,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 961.35,
+        "error_rate_removed": 0.00587,
+        "breakeven_items": 68143,
+        "refused_share": null
+      },
+      "no_update@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 970.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 982.74,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      }
+    },
+    "real/selftrain": {
+      "always_gate@200": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 582.12,
+        "error_rate_removed": 0.00039,
+        "breakeven_items": 30984,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 582.12,
+        "error_rate_removed": 0.00039,
+        "breakeven_items": 30984,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 582.12,
+        "error_rate_removed": 0.00039,
+        "breakeven_items": 30984,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.6434,
+        "ba_gain_vs_no_update": -0.0066,
+        "harmful_share": 0.3667,
+        "labels": 0.0,
+        "cost": 580.31,
+        "error_rate_removed": -0.00025,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 582.12,
+        "error_rate_removed": 0.00039,
+        "breakeven_items": 30984,
+        "refused_share": 0.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 582.12,
+        "error_rate_removed": 0.00039,
+        "breakeven_items": 30984,
+        "refused_share": null
+      },
+      "always_gate@1000": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.75,
+        "error_rate_removed": 0.00062,
+        "breakeven_items": 19290,
+        "refused_share": null
+      },
+      "calibrated_gate@1000": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.75,
+        "error_rate_removed": 0.00062,
+        "breakeven_items": 19290,
+        "refused_share": null
+      },
+      "gain_gate@1000": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.75,
+        "error_rate_removed": 0.00062,
+        "breakeven_items": 19290,
+        "refused_share": null
+      },
+      "never_gate@1000": {
+        "ba_shifted": 0.6434,
+        "ba_gain_vs_no_update": -0.0066,
+        "harmful_share": 0.3667,
+        "labels": 0.0,
+        "cost": 580.31,
+        "error_rate_removed": -0.00025,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "no_update@1000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@1000": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.75,
+        "error_rate_removed": 0.00062,
+        "breakeven_items": 19290,
+        "refused_share": 0.0
+      },
+      "tiered@1000": {
+        "ba_shifted": 0.65,
+        "ba_gain_vs_no_update": -0.0,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.75,
+        "error_rate_removed": 0.00062,
+        "breakeven_items": 19290,
+        "refused_share": null
+      },
+      "always_gate@4000": {
+        "ba_shifted": 0.6502,
+        "ba_gain_vs_no_update": 0.0001,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.62,
+        "error_rate_removed": 0.0007,
+        "breakeven_items": 17133,
+        "refused_share": null
+      },
+      "calibrated_gate@4000": {
+        "ba_shifted": 0.6502,
+        "ba_gain_vs_no_update": 0.0001,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.62,
+        "error_rate_removed": 0.0007,
+        "breakeven_items": 17133,
+        "refused_share": null
+      },
+      "gain_gate@4000": {
+        "ba_shifted": 0.6502,
+        "ba_gain_vs_no_update": 0.0001,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.62,
+        "error_rate_removed": 0.0007,
+        "breakeven_items": 17133,
+        "refused_share": null
+      },
+      "never_gate@4000": {
+        "ba_shifted": 0.6434,
+        "ba_gain_vs_no_update": -0.0066,
+        "harmful_share": 0.3667,
+        "labels": 0.0,
+        "cost": 580.31,
+        "error_rate_removed": -0.00025,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "no_update@4000": {
+        "ba_shifted": 0.6501,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 570.74,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@4000": {
+        "ba_shifted": 0.6502,
+        "ba_gain_vs_no_update": 0.0001,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.62,
+        "error_rate_removed": 0.0007,
+        "breakeven_items": 17133,
+        "refused_share": 0.0
+      },
+      "tiered@4000": {
+        "ba_shifted": 0.6502,
+        "ba_gain_vs_no_update": 0.0001,
+        "harmful_share": 0.0,
+        "labels": 120.0,
+        "cost": 581.62,
+        "error_rate_removed": 0.0007,
+        "breakeven_items": 17133,
+        "refused_share": null
+      }
+    },
+    "visa/clean": {
+      "always_gate@200": {
+        "ba_shifted": 0.7302,
+        "ba_gain_vs_no_update": 0.0246,
+        "harmful_share": 0.0208,
+        "labels": 320.0,
+        "cost": 397.17,
+        "error_rate_removed": 0.04533,
+        "breakeven_items": 706,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.764,
+        "ba_gain_vs_no_update": 0.0583,
+        "harmful_share": 0.025,
+        "labels": 320.0,
+        "cost": 312.08,
+        "error_rate_removed": 0.09858,
+        "breakeven_items": 325,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.764,
+        "ba_gain_vs_no_update": 0.0583,
+        "harmful_share": 0.025,
+        "labels": 320.0,
+        "cost": 312.08,
+        "error_rate_removed": 0.09858,
+        "breakeven_items": 325,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.7734,
+        "ba_gain_vs_no_update": 0.0678,
+        "harmful_share": 0.0667,
+        "labels": 200.0,
+        "cost": 275.59,
+        "error_rate_removed": 0.11454,
+        "breakeven_items": 175,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.7057,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 437.18,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.7734,
+        "ba_gain_vs_no_update": 0.0678,
+        "harmful_share": 0.0667,
+        "labels": 200.0,
+        "cost": 275.59,
+        "error_rate_removed": 0.11454,
+        "breakeven_items": 175,
+        "refused_share": 0.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.7734,
+        "ba_gain_vs_no_update": 0.0678,
+        "harmful_share": 0.0667,
+        "labels": 200.0,
+        "cost": 275.59,
+        "error_rate_removed": 0.11454,
+        "breakeven_items": 175,
+        "refused_share": null
+      }
+    },
+    "visa/noisy": {
+      "always_gate@200": {
+        "ba_shifted": 0.7057,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 469.18,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.7057,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 469.18,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.707,
+        "ba_gain_vs_no_update": 0.0013,
+        "harmful_share": 0.1042,
+        "labels": 320.0,
+        "cost": 528.47,
+        "error_rate_removed": -0.03543,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.6548,
+        "ba_gain_vs_no_update": -0.0509,
+        "harmful_share": 0.7417,
+        "labels": 200.0,
+        "cost": 878.84,
+        "error_rate_removed": -0.25195,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.7057,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 437.18,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.7057,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 457.18,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.7057,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 469.18,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      }
+    },
+    "visa/selftrain": {
+      "always_gate@200": {
+        "ba_shifted": 0.7079,
+        "ba_gain_vs_no_update": 0.0023,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 426.07,
+        "error_rate_removed": 0.01477,
+        "breakeven_items": 813,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.7079,
+        "ba_gain_vs_no_update": 0.0023,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 426.07,
+        "error_rate_removed": 0.01477,
+        "breakeven_items": 813,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.7079,
+        "ba_gain_vs_no_update": 0.0023,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 426.07,
+        "error_rate_removed": 0.01477,
+        "breakeven_items": 813,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.6878,
+        "ba_gain_vs_no_update": -0.0179,
+        "harmful_share": 0.525,
+        "labels": 0.0,
+        "cost": 351.8,
+        "error_rate_removed": 0.06156,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.7057,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 437.18,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.7079,
+        "ba_gain_vs_no_update": 0.0023,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 426.07,
+        "error_rate_removed": 0.01477,
+        "breakeven_items": 813,
+        "refused_share": 0.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.7079,
+        "ba_gain_vs_no_update": 0.0023,
+        "harmful_share": 0.0208,
+        "labels": 120.0,
+        "cost": 426.07,
+        "error_rate_removed": 0.01477,
+        "breakeven_items": 813,
+        "refused_share": null
+      }
+    }
+  },
+  "by_part_clean": {
+    "m2ad_light": {
+      "always_gate@200": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 628.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.638,
+        "ba_gain_vs_no_update": 0.002,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 622.69,
+        "error_rate_removed": 0.00384,
+        "breakeven_items": 8339,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.6383,
+        "ba_gain_vs_no_update": 0.0023,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 621.37,
+        "error_rate_removed": 0.00466,
+        "breakeven_items": 6869,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.6383,
+        "ba_gain_vs_no_update": 0.0023,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 606.53,
+        "error_rate_removed": 0.00643,
+        "breakeven_items": 3110,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 596.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 616.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 628.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@1000": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 708.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@1000": {
+        "ba_shifted": 0.6454,
+        "ba_gain_vs_no_update": 0.0094,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 689.75,
+        "error_rate_removed": 0.01192,
+        "breakeven_items": 9393,
+        "refused_share": null
+      },
+      "gain_gate@1000": {
+        "ba_shifted": 0.6454,
+        "ba_gain_vs_no_update": 0.0094,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 689.75,
+        "error_rate_removed": 0.01192,
+        "breakeven_items": 9393,
+        "refused_share": null
+      },
+      "never_gate@1000": {
+        "ba_shifted": 0.6454,
+        "ba_gain_vs_no_update": 0.0094,
+        "harmful_share": 0.0,
+        "labels": 1000.0,
+        "cost": 677.75,
+        "error_rate_removed": 0.01192,
+        "breakeven_items": 8387,
+        "refused_share": null
+      },
+      "no_update@1000": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 596.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@1000": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1000.0,
+        "cost": 696.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@1000": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 708.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@4000": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 1008.83,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@4000": {
+        "ba_shifted": 0.6582,
+        "ba_gain_vs_no_update": 0.0222,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 962.29,
+        "error_rate_removed": 0.02909,
+        "breakeven_items": 14165,
+        "refused_share": null
+      },
+      "gain_gate@4000": {
+        "ba_shifted": 0.6582,
+        "ba_gain_vs_no_update": 0.0222,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 962.29,
+        "error_rate_removed": 0.02909,
+        "breakeven_items": 14165,
+        "refused_share": null
+      },
+      "never_gate@4000": {
+        "ba_shifted": 0.6582,
+        "ba_gain_vs_no_update": 0.0222,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 950.29,
+        "error_rate_removed": 0.02909,
+        "breakeven_items": 13752,
+        "refused_share": null
+      },
+      "no_update@4000": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 596.83,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@4000": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 996.83,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@4000": {
+        "ba_shifted": 0.636,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 1008.83,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      }
+    },
+    "m2ad_view": {
+      "always_gate@200": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 651.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.6227,
+        "ba_gain_vs_no_update": 0.0019,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 646.21,
+        "error_rate_removed": 0.00313,
+        "breakeven_items": 10209,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.6227,
+        "ba_gain_vs_no_update": 0.0019,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 646.21,
+        "error_rate_removed": 0.00313,
+        "breakeven_items": 10209,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.623,
+        "ba_gain_vs_no_update": 0.0023,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 634.57,
+        "error_rate_removed": 0.00291,
+        "breakeven_items": 6870,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 619.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 639.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 651.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@1000": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 731.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@1000": {
+        "ba_shifted": 0.6325,
+        "ba_gain_vs_no_update": 0.0117,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 704.68,
+        "error_rate_removed": 0.0166,
+        "breakeven_items": 6749,
+        "refused_share": null
+      },
+      "gain_gate@1000": {
+        "ba_shifted": 0.6325,
+        "ba_gain_vs_no_update": 0.0117,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 704.68,
+        "error_rate_removed": 0.0166,
+        "breakeven_items": 6749,
+        "refused_share": null
+      },
+      "never_gate@1000": {
+        "ba_shifted": 0.6325,
+        "ba_gain_vs_no_update": 0.0117,
+        "harmful_share": 0.0,
+        "labels": 1000.0,
+        "cost": 692.68,
+        "error_rate_removed": 0.0166,
+        "breakeven_items": 6026,
+        "refused_share": null
+      },
+      "no_update@1000": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 619.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@1000": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1000.0,
+        "cost": 719.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@1000": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 731.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@4000": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 1031.23,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@4000": {
+        "ba_shifted": 0.6432,
+        "ba_gain_vs_no_update": 0.0224,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 983.0,
+        "error_rate_removed": 0.03014,
+        "breakeven_items": 13669,
+        "refused_share": null
+      },
+      "gain_gate@4000": {
+        "ba_shifted": 0.6432,
+        "ba_gain_vs_no_update": 0.0224,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 983.0,
+        "error_rate_removed": 0.03014,
+        "breakeven_items": 13669,
+        "refused_share": null
+      },
+      "never_gate@4000": {
+        "ba_shifted": 0.6488,
+        "ba_gain_vs_no_update": 0.0281,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 961.35,
+        "error_rate_removed": 0.03617,
+        "breakeven_items": 11058,
+        "refused_share": null
+      },
+      "no_update@4000": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 619.23,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@4000": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 1019.23,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@4000": {
+        "ba_shifted": 0.6208,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 1031.23,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      }
+    },
+    "realiad": {
+      "always_gate@200": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 528.17,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.6949,
+        "ba_gain_vs_no_update": 0.0014,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 526.82,
+        "error_rate_removed": 0.00085,
+        "breakeven_items": 37703,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.6949,
+        "ba_gain_vs_no_update": 0.0014,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 526.82,
+        "error_rate_removed": 0.00085,
+        "breakeven_items": 37703,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.695,
+        "ba_gain_vs_no_update": 0.0016,
+        "harmful_share": 0.0,
+        "labels": 200.0,
+        "cost": 514.15,
+        "error_rate_removed": 0.00127,
+        "breakeven_items": 15771,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 496.18,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 236.0,
+        "cost": 519.77,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 0.7
+      },
+      "tiered@200": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 528.17,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@1000": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 608.17,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@1000": {
+        "ba_shifted": 0.6995,
+        "ba_gain_vs_no_update": 0.0061,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 602.4,
+        "error_rate_removed": 0.00361,
+        "breakeven_items": 31041,
+        "refused_share": null
+      },
+      "gain_gate@1000": {
+        "ba_shifted": 0.6995,
+        "ba_gain_vs_no_update": 0.0061,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 602.4,
+        "error_rate_removed": 0.00361,
+        "breakeven_items": 31041,
+        "refused_share": null
+      },
+      "never_gate@1000": {
+        "ba_shifted": 0.7003,
+        "ba_gain_vs_no_update": 0.0068,
+        "harmful_share": 0.0,
+        "labels": 1000.0,
+        "cost": 588.65,
+        "error_rate_removed": 0.0047,
+        "breakeven_items": 21274,
+        "refused_share": null
+      },
+      "no_update@1000": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 496.18,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@1000": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1012.0,
+        "cost": 597.38,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 0.9
+      },
+      "tiered@1000": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 1120.0,
+        "cost": 608.17,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "always_gate@4000": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 908.17,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "calibrated_gate@4000": {
+        "ba_shifted": 0.7106,
+        "ba_gain_vs_no_update": 0.0172,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 870.1,
+        "error_rate_removed": 0.0238,
+        "breakeven_items": 17314,
+        "refused_share": null
+      },
+      "gain_gate@4000": {
+        "ba_shifted": 0.7106,
+        "ba_gain_vs_no_update": 0.0172,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 870.1,
+        "error_rate_removed": 0.0238,
+        "breakeven_items": 17314,
+        "refused_share": null
+      },
+      "never_gate@4000": {
+        "ba_shifted": 0.7106,
+        "ba_gain_vs_no_update": 0.0172,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 858.1,
+        "error_rate_removed": 0.0238,
+        "breakeven_items": 16809,
+        "refused_share": null
+      },
+      "no_update@4000": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 496.18,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@4000": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4000.0,
+        "cost": 896.17,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": 1.0
+      },
+      "tiered@4000": {
+        "ba_shifted": 0.6935,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 4120.0,
+        "cost": 908.17,
+        "error_rate_removed": -0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      }
+    },
+    "visa_clip": {
+      "always_gate@200": {
+        "ba_shifted": 0.6962,
+        "ba_gain_vs_no_update": 0.0259,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 454.66,
+        "error_rate_removed": 0.05267,
+        "breakeven_items": 608,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.7438,
+        "ba_gain_vs_no_update": 0.0735,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 317.44,
+        "error_rate_removed": 0.13844,
+        "breakeven_items": 231,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.7438,
+        "ba_gain_vs_no_update": 0.0735,
+        "harmful_share": 0.0,
+        "labels": 320.0,
+        "cost": 317.44,
+        "error_rate_removed": 0.13844,
+        "breakeven_items": 231,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.7544,
+        "ba_gain_vs_no_update": 0.0841,
+        "harmful_share": 0.0125,
+        "labels": 200.0,
+        "cost": 288.98,
+        "error_rate_removed": 0.14892,
+        "breakeven_items": 134,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.6703,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 506.94,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.7544,
+        "ba_gain_vs_no_update": 0.0841,
+        "harmful_share": 0.0125,
+        "labels": 200.0,
+        "cost": 288.98,
+        "error_rate_removed": 0.14892,
+        "breakeven_items": 134,
+        "refused_share": 0.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.7544,
+        "ba_gain_vs_no_update": 0.0841,
+        "harmful_share": 0.0125,
+        "labels": 200.0,
+        "cost": 288.98,
+        "error_rate_removed": 0.14892,
+        "breakeven_items": 134,
+        "refused_share": null
+      }
+    },
+    "visa_dinov2": {
+      "always_gate@200": {
+        "ba_shifted": 0.7779,
+        "ba_gain_vs_no_update": 0.0222,
+        "harmful_share": 0.025,
+        "labels": 320.0,
+        "cost": 268.38,
+        "error_rate_removed": 0.02925,
+        "breakeven_items": 1094,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.7951,
+        "ba_gain_vs_no_update": 0.0394,
+        "harmful_share": 0.025,
+        "labels": 320.0,
+        "cost": 271.18,
+        "error_rate_removed": 0.0275,
+        "breakeven_items": 1164,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.7951,
+        "ba_gain_vs_no_update": 0.0394,
+        "harmful_share": 0.025,
+        "labels": 320.0,
+        "cost": 271.18,
+        "error_rate_removed": 0.0275,
+        "breakeven_items": 1164,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.8091,
+        "ba_gain_vs_no_update": 0.0533,
+        "harmful_share": 0.075,
+        "labels": 200.0,
+        "cost": 234.23,
+        "error_rate_removed": 0.04387,
+        "breakeven_items": 456,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.7558,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 282.55,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.8091,
+        "ba_gain_vs_no_update": 0.0533,
+        "harmful_share": 0.075,
+        "labels": 200.0,
+        "cost": 234.23,
+        "error_rate_removed": 0.04387,
+        "breakeven_items": 456,
+        "refused_share": 0.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.8091,
+        "ba_gain_vs_no_update": 0.0533,
+        "harmful_share": 0.075,
+        "labels": 200.0,
+        "cost": 234.23,
+        "error_rate_removed": 0.04387,
+        "breakeven_items": 456,
+        "refused_share": null
+      }
+    },
+    "visa_siglip": {
+      "always_gate@200": {
+        "ba_shifted": 0.7166,
+        "ba_gain_vs_no_update": 0.0256,
+        "harmful_share": 0.0375,
+        "labels": 320.0,
+        "cost": 468.46,
+        "error_rate_removed": 0.05407,
+        "breakeven_items": 592,
+        "refused_share": null
+      },
+      "calibrated_gate@200": {
+        "ba_shifted": 0.753,
+        "ba_gain_vs_no_update": 0.0621,
+        "harmful_share": 0.05,
+        "labels": 320.0,
+        "cost": 347.61,
+        "error_rate_removed": 0.1298,
+        "breakeven_items": 247,
+        "refused_share": null
+      },
+      "gain_gate@200": {
+        "ba_shifted": 0.753,
+        "ba_gain_vs_no_update": 0.0621,
+        "harmful_share": 0.05,
+        "labels": 320.0,
+        "cost": 347.61,
+        "error_rate_removed": 0.1298,
+        "breakeven_items": 247,
+        "refused_share": null
+      },
+      "never_gate@200": {
+        "ba_shifted": 0.7568,
+        "ba_gain_vs_no_update": 0.0659,
+        "harmful_share": 0.1125,
+        "labels": 200.0,
+        "cost": 303.55,
+        "error_rate_removed": 0.15081,
+        "breakeven_items": 133,
+        "refused_share": null
+      },
+      "no_update@200": {
+        "ba_shifted": 0.691,
+        "ba_gain_vs_no_update": 0.0,
+        "harmful_share": 0.0,
+        "labels": 0.0,
+        "cost": 522.04,
+        "error_rate_removed": 0.0,
+        "breakeven_items": null,
+        "refused_share": null
+      },
+      "three_tier@200": {
+        "ba_shifted": 0.7568,
+        "ba_gain_vs_no_update": 0.0659,
+        "harmful_share": 0.1125,
+        "labels": 200.0,
+        "cost": 303.55,
+        "error_rate_removed": 0.15081,
+        "breakeven_items": 133,
+        "refused_share": 0.0
+      },
+      "tiered@200": {
+        "ba_shifted": 0.7568,
+        "ba_gain_vs_no_update": 0.0659,
+        "harmful_share": 0.1125,
+        "labels": 200.0,
+        "cost": 303.55,
+        "error_rate_removed": 0.15081,
+        "breakeven_items": 133,
+        "refused_share": null
+      }
+    }
+  },
+  "noise": {
+    "visa/clean": {
+      "noise": 0.0967,
+      "excess_over_holdout": -0.0049,
+      "excess_min": -0.1117,
+      "excess_max": 0.085
+    },
+    "visa/noisy": {
+      "noise": 0.3499,
+      "excess_over_holdout": 0.2483,
+      "excess_min": 0.1083,
+      "excess_max": 0.38
+    },
+    "real/clean": {
+      "noise": 0.3193,
+      "excess_over_holdout": -0.0075,
+      "excess_min": -0.1483,
+      "excess_max": 0.1267
+    },
+    "real/noisy": {
+      "noise": 0.4134,
+      "excess_over_holdout": 0.0866,
+      "excess_min": -0.095,
+      "excess_max": 0.2233
+    }
+  },
+  "family_U": [
+    {
+      "setting": "visa",
+      "source": "all",
+      "metric": "cost",
+      "a": "calibrated_gate@200",
+      "b": "always_gate@200",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -28.3631,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.009765625,
+      "as_predicted": true
+    },
+    {
+      "setting": "visa",
+      "source": "noisy",
+      "metric": "harmful",
+      "a": "calibrated_gate@200",
+      "b": "gain_gate@200",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -0.1042,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.009765625,
+      "as_predicted": true
+    },
+    {
+      "setting": "real",
+      "source": "clean",
+      "metric": "ba_shifted",
+      "a": "calibrated_gate@4000",
+      "b": "always_gate@4000",
+      "predicted_sign": 1,
+      "mean_diff_per_seed": 0.0206,
+      "seeds_a_higher": 10,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.009765625,
+      "as_predicted": true
+    },
+    {
+      "setting": "real",
+      "source": "clean",
+      "metric": "ba_shifted",
+      "a": "never_gate@4000",
+      "b": "never_gate@200",
+      "predicted_sign": 1,
+      "mean_diff_per_seed": 0.0204,
+      "seeds_a_higher": 10,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.009765625,
+      "as_predicted": true
+    },
+    {
+      "setting": "real",
+      "source": "all",
+      "metric": "harmful",
+      "a": "calibrated_gate@4000",
+      "b": "never_gate@4000",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -0.1222,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.0078125,
+      "p_holm": 0.009765625,
+      "as_predicted": true
+    }
+  ],
+  "supported": true
+}

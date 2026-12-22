@@ -325,6 +325,17 @@ promoted (`scripts/diagnostics.py`).
    updating was cheaper than any update (596.5 against 613.6), and the noise estimate, which reads hard
    data as noisy, refused 95% of correctly labelled candidates; the tiered gate never used its direct
    tier there.
+   Amendment 21 found why the gate blocked every real-shift update: its label-noise check read hard data
+   as wrong labels (correct labels scored 0.32 under real shifts, against a 0.1 limit). Checking instead
+   the excess over the same estimate on the gate's own 120 verified holdout labels needs no new labels or
+   thresholds. On fresh seeds 2300–2309 it cost 28.4 less per seed than the absolute check on VisA, still
+   stopped every mislabelled VisA candidate that the gate without a noise check let through (10.4%), and
+   on M2AD and Real-IAD let correctly labelled updates through: shifted balanced accuracy +0.021 with
+   4,000 labels, with no harmful update against 12.2% when deploying every candidate; all five declared
+   predictions held in 10 of 10 seeds (Holm p = 0.010). Against us: on real shifts the labels paid back
+   only after about 15,000 later items, beyond the declared 1,600-item horizon, so not updating stayed
+   cheapest there; the calibrated check cannot tell correct from mislabelled labels on real shifts; and
+   on VisA Amendment 20's three-tier gate was cheaper still (386.3 against 402.4).
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

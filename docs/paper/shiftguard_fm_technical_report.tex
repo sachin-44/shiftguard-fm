@@ -786,6 +786,20 @@ helped accuracy, and not updating at all was cheaper than any update (596.5 agai
 estimate of label error also read difficult images as wrong labels, so it refused 95\% of models trained
 on correct labels; the smarter gate never used its shortcut there.
 
+\subsection{Twenty-first round: a fairer label check, and how many labels a real change needs (Amendment 21)}
+Why did our gate block every update after a real change? Its check for wrong labels measures how hard the
+labels are to fit, and after a real lighting or camera change even correct labels are hard to fit, so the
+check always said ``wrong labels''. We now compare that measure with the same measure on the gate's own
+120 checked images, which says how hard correct labels are to fit after this change, and only the
+difference counts. This needs no extra labels and no new setting. On ten new seeds it cost 28.4 less per
+seed than the old check on the simulated changes, still stopped every model trained on wrong labels
+there, and on M2AD and Real-IAD let helpful updates through: accuracy +0.021 with 4{,}000 checked images,
+with no harmful update against 12.2\% when updating every time. All five predictions we declared held, in
+10 of 10 seeds. \textbf{Against us:} after a real change the labels paid for themselves only after about
+15{,}000 later items, much longer than the 1{,}600 we price, so not updating stayed cheapest; the fairer
+check cannot tell correct from wrong labels after a real change; and on the simulated changes the
+three-tier gate of round 20 was cheaper still (386.3 against 402.4).
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

@@ -1,0 +1,1172 @@
+[
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "clean",
+  "noise": 0.26,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.6977,
+    "updated": true,
+    "harmful": false,
+    "labels": 200,
+    "cost": 527.55
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 535.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 535.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6977,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 539.55
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6977,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 539.55
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 200,
+    "cost": 523.49,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.3,
+  "part": "realiad",
+  "budget": 200,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "noisy",
+  "noise": 0.37,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.7001,
+    "updated": true,
+    "harmful": false,
+    "labels": 200,
+    "cost": 510.6
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 535.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 535.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.7001,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 522.6
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.7001,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 522.6
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 200,
+    "cost": 523.49,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.3,
+  "part": "realiad",
+  "budget": 200,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "selftrain",
+  "noise": null,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.6869,
+    "updated": true,
+    "harmful": true,
+    "labels": 0,
+    "cost": 521.25
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49,
+    "refused": false
+   }
+  },
+  "noise_ref": 0.3,
+  "part": "realiad",
+  "budget": 200,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "clean",
+  "noise": 0.28,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.7079,
+    "updated": true,
+    "harmful": false,
+    "labels": 1000,
+    "cost": 573.47
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 615.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 615.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.7079,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 585.47
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.7079,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 585.47
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 1000,
+    "cost": 603.49,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.325,
+  "part": "realiad",
+  "budget": 1000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "noisy",
+  "noise": 0.364,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.7037,
+    "updated": true,
+    "harmful": false,
+    "labels": 1000,
+    "cost": 592.19
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 615.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 615.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.7037,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 604.19
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.7037,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 604.19
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 1000,
+    "cost": 603.49,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.325,
+  "part": "realiad",
+  "budget": 1000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "selftrain",
+  "noise": null,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.6869,
+    "updated": true,
+    "harmful": true,
+    "labels": 0,
+    "cost": 521.25
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49,
+    "refused": false
+   }
+  },
+  "noise_ref": 0.325,
+  "part": "realiad",
+  "budget": 1000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "clean",
+  "noise": 0.2687,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.7157,
+    "updated": true,
+    "harmful": false,
+    "labels": 4000,
+    "cost": 862.34
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 915.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 915.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.7157,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 874.34
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.7157,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 874.34
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 4000,
+    "cost": 903.49,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.3083,
+  "part": "realiad",
+  "budget": 4000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "noisy",
+  "noise": 0.3735,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.7059,
+    "updated": true,
+    "harmful": false,
+    "labels": 4000,
+    "cost": 906.14
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 915.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 915.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.7059,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 918.14
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.7059,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 918.14
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 4000,
+    "cost": 903.49,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.3083,
+  "part": "realiad",
+  "budget": 4000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2304,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "selftrain",
+  "noise": null,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 503.49
+   },
+   "never_gate": {
+    "ba_shifted": 0.6869,
+    "updated": true,
+    "harmful": true,
+    "labels": 0,
+    "cost": 521.25
+   },
+   "always_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "tiered": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49
+   },
+   "three_tier": {
+    "ba_shifted": 0.6973,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 515.49,
+    "refused": false
+   }
+  },
+  "noise_ref": 0.3083,
+  "part": "realiad",
+  "budget": 4000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "clean",
+  "noise": 0.275,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.6863,
+    "updated": true,
+    "harmful": false,
+    "labels": 200,
+    "cost": 484.11
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 510.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 510.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6863,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 496.11
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6863,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 496.11
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 200,
+    "cost": 498.23,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.2333,
+  "part": "realiad",
+  "budget": 200,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "noisy",
+  "noise": 0.37,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.6887,
+    "updated": true,
+    "harmful": false,
+    "labels": 200,
+    "cost": 493.29
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 510.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 510.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6887,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 505.29
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 510.23
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 200,
+    "cost": 498.23,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.2333,
+  "part": "realiad",
+  "budget": 200,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "selftrain",
+  "noise": null,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.6762,
+    "updated": true,
+    "harmful": true,
+    "labels": 0,
+    "cost": 524.43
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23,
+    "refused": false
+   }
+  },
+  "noise_ref": 0.2333,
+  "part": "realiad",
+  "budget": 200,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "clean",
+  "noise": 0.319,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.6966,
+    "updated": true,
+    "harmful": false,
+    "labels": 1000,
+    "cost": 596.42
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 590.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 590.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6966,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 608.42
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6966,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 608.42
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 1000,
+    "cost": 578.23,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.2417,
+  "part": "realiad",
+  "budget": 1000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "noisy",
+  "noise": 0.421,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.6927,
+    "updated": true,
+    "harmful": false,
+    "labels": 1000,
+    "cost": 594.13
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 590.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 590.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6927,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 606.13
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 590.23
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 1000,
+    "cost": 578.23,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.2417,
+  "part": "realiad",
+  "budget": 1000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "selftrain",
+  "noise": null,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.6762,
+    "updated": true,
+    "harmful": true,
+    "labels": 0,
+    "cost": 524.43
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23,
+    "refused": false
+   }
+  },
+  "noise_ref": 0.2417,
+  "part": "realiad",
+  "budget": 1000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "clean",
+  "noise": 0.2752,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.706,
+    "updated": true,
+    "harmful": false,
+    "labels": 4000,
+    "cost": 857.57
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 890.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 890.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.706,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 869.57
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.706,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 869.57
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 4000,
+    "cost": 878.23,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.275,
+  "part": "realiad",
+  "budget": 4000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "noisy",
+  "noise": 0.3862,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.7022,
+    "updated": true,
+    "harmful": false,
+    "labels": 4000,
+    "cost": 870.99
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 890.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 890.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.7022,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 882.99
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 890.23
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 4000,
+    "cost": 878.23,
+    "refused": true
+   }
+  },
+  "noise_ref": 0.275,
+  "part": "realiad",
+  "budget": 4000,
+  "n_pool": 18082
+ },
+ {
+  "seed": 2305,
+  "backbone": "dinov2_vits14",
+  "shift": "shifted",
+  "source": "selftrain",
+  "noise": null,
+  "gate_passed": false,
+  "policies": {
+   "no_update": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 0,
+    "cost": 478.23
+   },
+   "never_gate": {
+    "ba_shifted": 0.6762,
+    "updated": true,
+    "harmful": true,
+    "labels": 0,
+    "cost": 524.43
+   },
+   "always_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "tiered": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23,
+    "direct": false
+   },
+   "gain_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "calibrated_gate": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23
+   },
+   "three_tier": {
+    "ba_shifted": 0.6878,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 490.23,
+    "refused": false
+   }
+  },
+  "noise_ref": 0.275,
+  "part": "realiad",
+  "budget": 4000,
+  "n_pool": 18082
+ }
+]

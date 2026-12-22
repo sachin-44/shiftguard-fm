@@ -53,7 +53,8 @@ head refit against LoRA, full fine-tuning and CLIP prompts, with compute, seeds 
 Amendment 18 ([`docs/AMENDMENT_18.md`](docs/AMENDMENT_18.md): label-free self-training, gated and
 ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_19.md`](docs/AMENDMENT_19.md): a risk-tiered gate, seeds 2100–2109); and Amendment 20
-([`docs/AMENDMENT_20.md`](docs/AMENDMENT_20.md): a three-tier gate, on simulated and real shifts, seeds 2200–2209).
+([`docs/AMENDMENT_20.md`](docs/AMENDMENT_20.md): a three-tier gate, on simulated and real shifts, seeds 2200–2209); and Amendment 21
+([`docs/AMENDMENT_21.md`](docs/AMENDMENT_21.md): label budgets on real shifts and a calibrated label-noise check, seeds 2300–2309).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -201,6 +202,18 @@ M2AD views and illuminations, Real-IAD camera positions), and on real shifts it 
 than any update (596.5 against 613.6), and the noise estimate, which reads hard data as noisy, refused
 95% of correctly labelled candidates; the tiered gate never used its direct tier there.
 Tables: [`docs/RESULTS_AMENDMENT_20.md`](docs/RESULTS_AMENDMENT_20.md).
+Amendment 21 found why the gate blocked every real-shift update: its label-noise check read hard data as
+wrong labels (correct labels scored 0.32 under real shifts, against a 0.1 limit). Checking instead the
+excess over the same estimate on the gate's own 120 verified holdout labels needs no new labels or
+thresholds. On fresh seeds 2300–2309 it cost 28.4 less per seed than the absolute check on VisA, still
+stopped every mislabelled VisA candidate that the gate without a noise check let through (10.4%), and on
+M2AD and Real-IAD let correctly labelled updates through: shifted balanced accuracy +0.021 with 4,000
+labels, with no harmful update against 12.2% when deploying every candidate; all five declared
+predictions held in 10 of 10 seeds (Holm p = 0.010). Against us: on real shifts the labels paid back only
+after about 15,000 later items, beyond the declared 1,600-item horizon, so not updating stayed cheapest
+there; the calibrated check cannot tell correct from mislabelled labels on real shifts; and on VisA
+Amendment 20's three-tier gate was cheaper still (386.3 against 402.4).
+Tables: [`docs/RESULTS_AMENDMENT_21.md`](docs/RESULTS_AMENDMENT_21.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -731,6 +744,7 @@ src/shiftguard/
   selfadapt.py                 Amendment 18: label-free self-training, gated and ungated
   tiered.py                    Amendment 19: risk-tiered gate (gate only risky candidates)
   tiered3.py                   Amendment 20: three-tier gate, simulated and real shifts
+  budget.py                    Amendment 21: label budgets on real shifts, calibrated label-noise check
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)
