@@ -29,8 +29,15 @@ from .tiered import flatten, units
 PARTS = ("m2ad_view", "m2ad_light", "realiad")
 VISA = {"visa_dinov2": "dinov2_vits14", "visa_clip": "clip_vitb16", "visa_siglip": "siglip_vitb16"}
 POLICIES = ("no_update", "never_gate", "always_gate", "gain_gate", "calibrated_gate", "tiered", "three_tier")
-# Declared in docs/AMENDMENT_21.md: (source, metric, (policy, n) a, (policy, n) b, predicted sign of a - b)
-DECLARED: tuple = ()
+# Declared in docs/AMENDMENT_21.md: (setting, source, metric, (policy, budget) a, (policy, budget) b, predicted
+# sign of a - b); per-seed means over the setting's units of that source ("all" = every source)
+DECLARED = (
+    ("visa", "all", "cost", ("calibrated_gate", 200), ("always_gate", 200), -1),
+    ("visa", "noisy", "harmful", ("calibrated_gate", 200), ("gain_gate", 200), -1),
+    ("real", "clean", "ba_shifted", ("calibrated_gate", 4000), ("always_gate", 4000), 1),
+    ("real", "clean", "ba_shifted", ("never_gate", 4000), ("never_gate", 200), 1),
+    ("real", "all", "harmful", ("calibrated_gate", 4000), ("never_gate", 4000), -1),
+)
 
 
 def run(part: str, seeds: list[int], sub: str, budgets) -> list[dict]:
@@ -63,6 +70,7 @@ def frame(rows) -> pd.DataFrame:
     df = flatten(rows)
     for k in ("part", "budget"):
         df[k] = [r[k] for r in rows for _ in r["policies"]]
+    df["setting"] = np.where(df.part.isin(list(VISA)), "visa", "real")
     return df
 
 
@@ -105,22 +113,34 @@ def main() -> None:
         hz = p["amendment19"]["horizon_items"]
         args = (hz, costs["verified_label"], costs["harmful_update"])
         res["n_units"] = len(rows)
-        res["clean"] = summarise(df[df.source == "clean"], *args)
+        res["n_units_by_setting"] = {s: int(len(g) / len(POLICIES)) for s, g in df.groupby("setting")}
+        res["by_setting"] = {st: summarise(g, *args) for st, g in df.groupby("setting")}
+        res["by_setting_source"] = {
+            f"{st}/{src}": summarise(g, *args) for (st, src), g in df.groupby(["setting", "source"])
+        }
         res["by_part_clean"] = {k: summarise(g, *args) for k, g in df[df.source == "clean"].groupby("part")}
-        res["all_sources"] = summarise(df, *args)
-        res["noise_clean_by_budget"] = {
-            int(n): round(float(np.mean([r["noise"] for r in rows if r["source"] == "clean" and r["budget"] == n])), 4)
-            for n in a["budgets"]
+        res["noise"] = {
+            f"{st}/{src}": {
+                "noise": round(float(np.mean([r["noise"] for r in rr])), 4),
+                "excess_over_holdout": round(float(np.mean([r["noise"] - r["noise_ref"] for r in rr])), 4),
+                "excess_min": round(float(np.min([r["noise"] - r["noise_ref"] for r in rr])), 4),
+                "excess_max": round(float(np.max([r["noise"] - r["noise_ref"] for r in rr])), 4),
+            }
+            for st in ("visa", "real")
+            for src in ("clean", "noisy")
+            if (rr := [r for r in rows if r["source"] == src and (r["part"] in VISA) == (st == "visa")])
         }
         fam = []
-        for source, metric, (pa, na), (pb, nb), sign in DECLARED:
-            g = df if source == "all" else df[df.source == source]
+        for setting, source, metric, (pa, na), (pb, nb), sign in DECLARED:
+            g = df[df.setting == setting]
+            g = g if source == "all" else g[g.source == source]
             A = g[(g.policy == pa) & (g.budget == na)].groupby("seed")[metric].mean()
             B = g[(g.policy == pb) & (g.budget == nb)].groupby("seed")[metric].mean()
             d = (A - B.reindex(A.index)).to_numpy()
             pv = float(stats.wilcoxon(d).pvalue) if np.any(d != 0) else 1.0
             fam.append(
                 {
+                    "setting": setting,
                     "source": source,
                     "metric": metric,
                     "a": f"{pa}@{na}",
@@ -140,7 +160,32 @@ def main() -> None:
     path("results", "amendment21", "analysis.json").write_text(json.dumps(res, indent=2))
     if rows:
         path("docs", "RESULTS_AMENDMENT_21.md").write_text(report(res))
-    print(json.dumps({k: res.get(k) for k in ("n_units", "clean", "family_U", "supported")}, indent=1))
+    print(json.dumps({k: res.get(k) for k in ("n_units", "by_setting", "family_U", "supported")}, indent=1))
+
+
+NAMES = {
+    "no_update": "No update",
+    "never_gate": "Deploy every candidate",
+    "always_gate": "Gate (absolute label-noise check)",
+    "gain_gate": "Gate without label-noise check",
+    "calibrated_gate": "Gate (calibrated label-noise check)",
+    "tiered": "Tiered gate (Amendment 19)",
+    "three_tier": "Three-tier gate (Amendment 20)",
+}
+
+
+def _table(d: dict) -> list[str]:
+    L = [
+        "| Policy @ labels | BA shifted | BA gain vs no update | Harmful | Labels | Cost | Break-even items |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for k, v in d.items():
+        pol, n = k.split("@")
+        L.append(
+            f"| {NAMES[pol]} @ {n} | {v['ba_shifted']:.3f} | {v['ba_gain_vs_no_update']:+.4f} | {v['harmful_share']:.1%} | "
+            f"{v['labels']:.0f} | {v['cost']:.1f} | {v['breakeven_items'] or '-'} |"
+        )
+    return L
 
 
 def report(res: dict) -> str:
@@ -148,47 +193,41 @@ def report(res: dict) -> str:
         "# Amendment 21 results (generated by `python -m shiftguard.budget`)",
         "",
         f"Declared in docs/AMENDMENT_21.md before any run on seeds {res['seeds'][0]}-{res['seeds'][-1]}; {res['n_units']} units "
-        "(seed x real dataset x candidate source x label budget; DINOv2).",
+        f"({res['n_units_by_setting']}; real shifts: M2AD views, M2AD illuminations, Real-IAD camera positions, DINOv2, "
+        f"label budgets {res['budgets']}; simulated: VisA, three backbones, eight shifts, 200 labels).",
         "",
-        "## Correctly labelled candidates, by label budget",
-        "",
-        "| Policy @ budget | BA shifted | BA gain vs no update | Harmful | Labels | Cost | Refused | Break-even items |",
-        "|---|---|---|---|---|---|---|---|",
     ]
-    for k, v in res["clean"].items():
-        L.append(
-            f"| {k} | {v['ba_shifted']:.3f} | {v['ba_gain_vs_no_update']:+.3f} | {v['harmful_share']:.1%} | {v['labels']:.0f} | "
-            f"{v['cost']:.1f} | {'' if v['refused_share'] is None else format(v['refused_share'], '.0%')} | {v['breakeven_items'] or 'never'} |"
+    for st, title in (
+        ("visa", "Simulated shifts (VisA), all candidate sources"),
+        ("real", "Real shifts, all candidate sources"),
+    ):
+        if st in res["by_setting"]:
+            L += [f"## {title}", ""] + _table(res["by_setting"][st]) + [""]
+    if "real/clean" in res["by_setting_source"]:
+        L += (
+            ["## Real shifts, correctly labelled candidates", ""]
+            + _table(res["by_setting_source"]["real/clean"])
+            + [""]
         )
-    L += ["", f"Mean noise estimate of correctly labelled candidates, by budget: {res['noise_clean_by_budget']}.", ""]
     L += [
-        "## By dataset (correct labels, deploy every candidate)",
+        f"Label-noise estimates (mean; excess over the gate holdout's own estimate, with min and max): {res['noise']}.",
         "",
-        "| Dataset | " + " | ".join(f"n={n}" for n in res["budgets"]) + " |",
     ]
-    L.append("|---" * (len(res["budgets"]) + 1) + "|")
-    for part, v in res["by_part_clean"].items():
-        L.append(
-            f"| {part} | "
-            + " | ".join(f"{v[f'never_gate@{n}']['ba_gain_vs_no_update']:+.3f} BA" for n in res["budgets"])
-            + " |"
-        )
     if res.get("family_U"):
         L += [
-            "",
             "## Family U (per-seed means, Wilcoxon, two-sided, Holm)",
             "",
-            "| Source | Metric | Comparison | Predicted | Mean difference per seed | Seeds first higher | Holm p | As predicted |",
-            "|---|---|---|---|---|---|---|---|",
+            "| Setting | Source | Metric | Comparison | Predicted | Mean difference per seed | Seeds first higher | Holm p | As predicted |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
         for r in res["family_U"]:
             L.append(
-                f"| {r['source']} | {r['metric']} | {r['a']} - {r['b']} | {'higher' if r['predicted_sign'] > 0 else 'lower'} | "
+                f"| {r['setting']} | {r['source']} | {r['metric']} | {r['a']} - {r['b']} | {'higher' if r['predicted_sign'] > 0 else 'lower'} | "
                 f"{r['mean_diff_per_seed']:+.4f} | {r['seeds_a_higher']}/{r['n_seeds']} | {r['p_holm']:.3f} | {'yes' if r['as_predicted'] else 'no'} |"
             )
         L += [
             "",
-            f"**Declared hypothesis {'supported' if res['supported'] else 'NOT supported'}** (all as predicted, Holm p < 0.05).",
+            f"**Declared hypothesis {'supported' if res['supported'] else 'NOT supported'}** (all five as predicted, Holm p < 0.05).",
         ]
     return "\n".join(L) + "\n"
 
