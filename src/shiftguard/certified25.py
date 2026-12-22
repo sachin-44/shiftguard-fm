@@ -40,10 +40,10 @@ POLICIES = (
     "certified_signflip",
 )
 # Declared in docs/AMENDMENT_25.md. Guarantee tests: (setting, rule); comparison tests as in earlier amendments.
-RULE = "bootstrap"  # as chosen in Amendment 23
+RULE = "signflip"  # chosen on practice seeds 100-102 (docs/AMENDMENT_25.md)
 DECLARED = (
-    ("visa", "harmful", "certified_bootstrap", "never_gate", -1),
-    ("visa", "ba_shifted", "certified_bootstrap", "no_update", 1),
+    ("visa", "harmful", "certified_signflip", "never_gate", -1),
+    ("visa", "ba_shifted", "certified_signflip", "no_update", 1),
 )
 
 

@@ -452,9 +452,24 @@ amendment25:
   budgets: [200]
   alpha: 0.05              # the promised error rate (target)
   alpha_nominal: 0.025     # the bootstrap quantile used, fixed before any run (margin for the approximation)
-  rule: bootstrap
-  signflip: true           # also run a paired sign-flip randomisation test at alpha_nominal (practice seeds decide)
+  rule: signflip           # chosen on practice seeds 100-102: paired, class-balanced sign-flip test at alpha_nominal
+  signflip: true
 clear10:
   # CLEAR-10 (CC BY 4.0), public on Hugging Face, pinned revision; features only are kept (src/shiftguard/clear10.py)
   revision: b518a845a98f1c913497ab98a19727cb65b74e65
   dir: data/external/clear10
+amendment26:
+  # docs/AMENDMENT_26.md: ShiftGuard on CLEAR-10's real time-ordered stream (one-vs-rest per class)
+  design_seeds: [100, 101, 102]
+  design_classes: [baseball, bus, camera]          # practice classes; never used in the test
+  seeds: [2800, 2801, 2802, 2803, 2804, 2805, 2806, 2807, 2808, 2809]   # never used before
+  test_classes: [cosplay, dress, hockey, laptop, racing, soccer, sweater]
+  first_bucket: 1
+  last_bucket: 10
+  n_labels: 200
+  m_gate: 120
+  contamination: 0.25
+  verified_weight: 3.0
+  harm_margin: 0.01
+  horizon_items: 1600     # items served per period (nine periods)
+  alpha: 0.05
