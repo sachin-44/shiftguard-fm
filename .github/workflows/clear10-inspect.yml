@@ -1,8 +1,8 @@
 name: clear10-inspect
 
 # Lists the files of the public CLEAR-10 benchmark on Hugging Face (CC BY 4.0) and counts images per
-# time bucket and class in the test archive. No features, no results. Used once to write the
-# Amendment 26 plan before any feature or result exists.
+# folder (time bucket and class) in the image archives. No features, no results. Used once to write
+# the Amendment 26 plan before any feature or result exists.
 
 on:
   workflow_dispatch:
@@ -14,16 +14,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: List and count
+      - name: Count images per folder
         run: |
-          pip install -q huggingface_hub
+          pip install -q huggingface_hub pillow
           python - <<'PY'
-          from huggingface_hub import HfApi
-          api = HfApi()
-          repo = "elvishelvis6/CLEAR-Continual_Learning_Benchmark"
-          info = api.dataset_info(repo, files_metadata=True)
-          print("sha", info.sha, "gated", info.gated, "private", info.private)
-          print("card license", (info.card_data or {}).get("license") if info.card_data else None)
-          for s in info.siblings:
-              print(f"{s.size or 0:>14,d}  {s.rfilename}")
+          import collections, zipfile, io
+          from huggingface_hub import hf_hub_download
+          from PIL import Image
+          repo, rev = "elvishelvis6/CLEAR-Continual_Learning_Benchmark", "b518a845a98f1c913497ab98a19727cb65b74e65"
+          for f in ("clear10-test.zip", "clear10-train-image-only.zip"):
+              p = hf_hub_download(repo, f, repo_type="dataset", revision=rev, local_dir="/tmp/clear")
+              z = zipfile.ZipFile(p)
+              names = [n for n in z.namelist() if not n.endswith("/")]
+              print("==", f, len(names), "files")
+              c = collections.Counter("/".join(n.split("/")[:-1]) for n in names)
+              for k, v in sorted(c.items()):
+                  print(f"{v:>7}  {k}")
+              other = [n for n in names if not n.lower().endswith((".jpg", ".jpeg", ".png"))]
+              print("non-image files:", other[:20])
+              img = next(n for n in names if n.lower().endswith((".jpg", ".jpeg", ".png")))
+              im = Image.open(io.BytesIO(z.read(img)))
+              print("example", img, im.size, im.mode)
           PY
