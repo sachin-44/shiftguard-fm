@@ -484,3 +484,12 @@ amendment27:
   nn_alpha: 0.01          # Amendment 6's frozen level
   nn_boot: 20000
   nn_window: 100          # Amendment 6's window (four batches of 25)
+amendment28:
+  # docs/AMENDMENT_28.md: Amendment 27's test repeated with CLIP ViT-B/16 features on CLEAR-10
+  design_seeds: [100, 101, 102]
+  seeds: [3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3008, 3009]   # never used before
+  backbone: clip_vitb16
+  triggered: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100

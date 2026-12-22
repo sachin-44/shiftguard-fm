@@ -45,10 +45,10 @@ DECLARED = (
 )
 
 
-def load_data():
+def load_data(backbone: str = "dinov2_vits14"):
     c = load_params()["clear10"]
     man = pd.read_csv(path(c["dir"], "manifest.csv"))
-    X = np.load(path(c["dir"], "dinov2_vits14.npz"))["features"]
+    X = np.load(path(c["dir"], f"{backbone}.npz"))["features"]
     return man, X
 
 
@@ -89,7 +89,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             ytr,
             X[base["cal"]],
             y[base["cal"]],
-            "dinov2_vits14",
+            cfg.get("backbone", "dinov2_vits14"),
             mcfg,
             seed,
             version,
@@ -203,7 +203,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
 def run(classes, seeds, sub: str, amendment: str = "amendment26") -> None:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment26"], **p.get(amendment, {})}
-    man, X = load_data()
+    man, X = load_data(cfg.get("backbone", "dinov2_vits14"))
     d = path("results", amendment, sub, "x").parent
     d.mkdir(parents=True, exist_ok=True)
     for seed in seeds:
