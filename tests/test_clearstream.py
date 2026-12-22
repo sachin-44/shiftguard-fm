@@ -1,0 +1,38 @@
+import numpy as np
+import pandas as pd
+
+from shiftguard import clearstream as cs
+from shiftguard.config import load_params
+from shiftguard.simulate import frozen_params
+
+
+def _toy(rng):
+    rows, X = [], []
+    for b in range(1, 5):
+        for split, n in (("train", 240), ("test", 120)):
+            lab = rng.choice(["a", "b", "c"], n, p=[0.2, 0.4, 0.4])
+            for c in lab:
+                rows.append({"bucket": b, "split": split, "label": c, "file": "x"})
+                v = rng.normal(0, 1, 16)
+                v[0] += 2.5 * (c == "a") + 0.3 * b  # the class signal, plus a slow drift over time
+                X.append(v)
+    return pd.DataFrame(rows), np.array(X)
+
+
+def test_unit_runs_and_accounts():
+    rng = np.random.default_rng(0)
+    man, X = _toy(rng)
+    p = frozen_params(load_params())
+    p["model"] = {**p["model"], "pca_components": 8}
+    cfg = {**p["amendment19"], **p["amendment26"], "last_bucket": 4, "n_labels": 60, "m_gate": 60}
+    out = pd.DataFrame(cs.unit(p, man, X, "a", 1, True, cfg))
+    assert set(out.policy) == set(cs.POLICIES)
+    assert sorted(out.period.unique()) == [2, 3, 4]
+    nu = out[out.policy == "no_update"]
+    assert not nu.updated.any() and (nu.labels == 0).all()
+    # updates only from period 3 (period 2 has no new labelled data), gated policies buy the holdout too
+    assert (out[(out.period == 2)].labels == 0).all()
+    assert (out[(out.period == 3) & (out.policy == "always_update")].labels == 60).all()
+    assert (out[(out.period == 3) & (out.policy == "tuned_gate")].labels == 120).all()
+    assert out[out.policy == "always_update"].updated.sum() == 2
+    assert not out[~out.updated].harmful.any()
