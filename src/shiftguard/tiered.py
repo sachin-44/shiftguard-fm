@@ -189,9 +189,10 @@ def units(
             from .certify import certify
 
             gc = C.gate(champ, cand, world.golden, holdout, 0.0, {**gcfg, "min_gain": -1.0})
-            ct = certify(champ, cand, holdout, gc["checks"]["golden_ok"], certified, seed)
+            sf = cfg.get("signflip", False)
+            ct = certify(champ, cand, holdout, gc["checks"]["golden_ok"], certified, seed, signflip=sf)
             row["certify"] = ct
-            for m in ("exact", "bootstrap"):
+            for m in ("exact", "bootstrap", "signflip") if sf else ("exact", "bootstrap"):
                 row["policies"][f"certified_{m}"] = outcome(cand if ct[m] else champ, n_lab + len(hold))
         if difficulty:
             row.update(diff)

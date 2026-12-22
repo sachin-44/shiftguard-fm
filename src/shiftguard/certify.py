@@ -59,15 +59,42 @@ def lower_bound_bootstrap(
     return float(np.quantile(gains, alpha))
 
 
-def certify(champ, cand, holdout: tuple, golden_ok: bool, alpha: float, seed: int) -> dict:
+def p_value_signflip(right_old: np.ndarray, right_new: np.ndarray, y: np.ndarray, seed: int, b: int = 4000) -> float:
+    """Amendment 25: one-sided paired randomisation test of the BA gain. Under the null that the two models
+    are exchangeable on every holdout image, each image's paired difference is equally likely to have
+    either sign; the BA gain (mean over classes of the mean paired difference) is recomputed under
+    random sign flips. Exact up to Monte Carlo error."""
+    rng = np.random.default_rng(seed)
+    d = right_new.astype(float) - right_old.astype(float)
+    w = np.zeros(len(y))
+    for c in (0, 1):
+        m = y == c
+        if m.sum() == 0:
+            return 1.0
+        w[m] = 0.5 / m.sum()
+    obs = float(np.sum(w * d))
+    nz = d != 0
+    if not nz.any():
+        return 1.0
+    flips = rng.choice((-1.0, 1.0), size=(b, int(nz.sum())))
+    null = flips @ (w[nz] * np.abs(d[nz]))
+    return float((1 + np.sum(null >= obs - 1e-12)) / (b + 1))
+
+
+def certify(champ, cand, holdout: tuple, golden_ok: bool, alpha: float, seed: int, signflip: bool = False) -> dict:
     X, y = holdout
     right_old = (champ.proba(X) >= champ.threshold) == y
     right_new = (cand.proba(X) >= cand.threshold) == y
     lbe = lower_bound_exact(right_old, right_new, y, alpha)
     lbb = lower_bound_bootstrap(right_old, right_new, y, alpha, seed)
-    return {
+    out = {
         "lb_exact": round(lbe, 4),
         "lb_bootstrap": round(lbb, 4),
         "exact": bool(golden_ok and lbe > 0),
         "bootstrap": bool(golden_ok and lbb > 0),
     }
+    if signflip:
+        pv = p_value_signflip(right_old, right_new, y, seed)
+        out["p_signflip"] = round(pv, 5)
+        out["signflip"] = bool(golden_ok and pv < alpha)
+    return out

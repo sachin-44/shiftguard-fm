@@ -43,6 +43,7 @@ DECLARED = (
 def run(part: str, seeds: list[int], sub: str, budgets, amendment: str = "amendment21", certified=None) -> list[dict]:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment20"]}
+    cfg["signflip"] = bool(p.get(amendment, {}).get("signflip", False))
     rows = []
     for seed in seeds:
         if part in VISA:  # simulated shifts: the declared VisA budget only

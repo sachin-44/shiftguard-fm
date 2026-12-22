@@ -445,3 +445,12 @@ amendment24:
   # docs/AMENDMENT_24.md: the certified gate (Amendment 23, alpha 0.05) inside the full streaming controller
   design_seeds: [100, 101, 102]
   seeds: [2600, 2601, 2602, 2603, 2604, 2605, 2606, 2607, 2608, 2609]   # never used before
+amendment25:
+  # docs/AMENDMENT_25.md: the certified gate at nominal alpha 0.025, claim: 95% upper bound below 0.05
+  design_seeds: [100, 101, 102]
+  seeds: [2700, 2701, 2702, 2703, 2704, 2705, 2706, 2707, 2708, 2709, 2710, 2711, 2712, 2713, 2714, 2715, 2716, 2717, 2718, 2719]   # never used before
+  budgets: [200]
+  alpha: 0.05              # the promised error rate (target)
+  alpha_nominal: 0.025     # the bootstrap quantile used, fixed before any run (margin for the approximation)
+  rule: bootstrap
+  signflip: true           # also run a paired sign-flip randomisation test at alpha_nominal (practice seeds decide)
