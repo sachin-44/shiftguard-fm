@@ -40,7 +40,7 @@ DECLARED = (
 )
 
 
-def run(part: str, seeds: list[int], sub: str, budgets) -> list[dict]:
+def run(part: str, seeds: list[int], sub: str, budgets, amendment: str = "amendment21") -> list[dict]:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment20"]}
     rows = []
@@ -59,9 +59,20 @@ def run(part: str, seeds: list[int], sub: str, budgets) -> list[dict]:
         for shift in shifts:
             for n in bud:
                 c = {**cfg, "n_labels": int(n)}
-                for r in units(p, world, backbone, seed, shift, c, [cfg["tau"]], [cfg["reject"]], gain_gate=True):
+                for r in units(
+                    p,
+                    world,
+                    backbone,
+                    seed,
+                    shift,
+                    c,
+                    [cfg["tau"]],
+                    [cfg["reject"]],
+                    gain_gate=True,
+                    difficulty=amendment != "amendment21",
+                ):
                     rows.append({**r, "part": part, "budget": int(n), "n_pool": n_pool})
-    d = path("results", "amendment21", sub, "x").parent
+    d = path("results", amendment, sub, "x").parent
     (d / f"{part}_{seeds[0]}_{seeds[-1]}.json").write_text(json.dumps(rows, indent=1))
     return rows
 

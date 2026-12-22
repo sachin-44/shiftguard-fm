@@ -46,7 +46,7 @@ def _draw(rng, pool, n):
 
 
 def units(
-    p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus, rejects=(), gain_gate=False
+    p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus, rejects=(), gain_gate=False, difficulty=False
 ) -> list[dict]:
     """One unit per candidate source. `rejects` (Amendment 20) adds three-tier policies: a verified
     candidate whose noise estimate is at least the reject threshold is refused without gate labels.
@@ -111,6 +111,14 @@ def units(
     gcfg = p["controller"]["gate"]
     holdout = (Xs[hold], y[hold])
     noise_ref = noise_at(hold, y[hold]) if gain_gate else None
+    if difficulty:  # Amendment 22: label-free signals of how hard correct labels are to fit under this shift
+        pc = champ.proba(F["clean"][cal])
+        v = C.feedback_noise(F["clean"][tr], y[tr], F["clean"][cal], y[cal], noise_fit, seed=seed)
+        diff = {
+            "uncert_shift": round(float(np.mean(np.minimum(pr, 1 - pr))), 5),
+            "uncert_ref": round(float(np.mean(np.minimum(pc, 1 - pc))), 5),
+            "noise_cal": round(float(v), 5) if np.isfinite(v) else None,
+        }
     costs = p["costs"]
 
     def ba(m):
@@ -167,6 +175,8 @@ def units(
             row["policies"]["gain_gate"] = outcome(gated2, n_lab + len(hold))
             row["policies"]["calibrated_gate"] = outcome(gated3, n_lab + len(hold))
             row["noise_ref"] = round(noise_ref, 4)
+        if difficulty:
+            row.update(diff)
         for th in rejects:
             direct = verified and nz <= taus[0]
             refused = verified and nz >= th

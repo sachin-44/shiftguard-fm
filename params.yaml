@@ -421,3 +421,14 @@ amendment21:
   design_seeds: [100, 101, 102]
   seeds: [2300, 2301, 2302, 2303, 2304, 2305, 2306, 2307, 2308, 2309]   # never used before
   budgets: [200, 1000, 4000]
+amendment22:
+  # docs/AMENDMENT_22.md: one gate that predicts the label-noise reference from label-free signals
+  design_seeds: [100, 101, 102]
+  seeds: [2400, 2401, 2402, 2403, 2404, 2405, 2406, 2407, 2408, 2409]   # never used before
+  budgets: [200]
+  direct_grid: [0.0, 0.05, 0.10]
+  refuse_grid: [0.15, 0.20, 0.25, 0.30]
+  # rule fixed before the design run: lowest mean of the VisA and real mean costs on practice seeds
+  # (ties: the higher refusal threshold, then the lower direct threshold)
+  t_direct: null
+  t_refuse: null
