@@ -43,6 +43,13 @@
     "labels": 320,
     "cost": 607.02
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6408,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 607.02
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -52,6 +59,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3167,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -100,6 +108,13 @@
     "labels": 320,
     "cost": 607.02
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6408,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 607.02
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -109,6 +124,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3167,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -157,6 +173,13 @@
     "labels": 120,
     "cost": 587.02
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6408,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 587.02
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -166,6 +189,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.3167,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -214,6 +238,13 @@
     "labels": 1120,
     "cost": 687.02
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6408,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 687.02
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -223,6 +254,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3167,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -271,6 +303,13 @@
     "labels": 1120,
     "cost": 659.98
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6408,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 687.02
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -280,6 +319,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3167,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -328,6 +368,13 @@
     "labels": 120,
     "cost": 587.02
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6408,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 587.02
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -337,6 +384,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.3167,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -385,6 +433,13 @@
     "labels": 4120,
     "cost": 951.72
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6564,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 951.72
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -394,6 +449,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.35,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
@@ -442,6 +498,13 @@
     "labels": 4120,
     "cost": 975.94
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6547,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 975.94
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -451,6 +514,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.35,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
@@ -499,6 +563,13 @@
     "labels": 120,
     "cost": 587.02
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6408,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 587.02
+   },
    "three_tier": {
     "ba_shifted": 0.6408,
     "updated": false,
@@ -508,6 +579,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.35,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
@@ -556,6 +628,13 @@
     "labels": 320,
     "cost": 602.89
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6309,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 618.67
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -565,6 +644,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.2667,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -613,6 +693,13 @@
     "labels": 320,
     "cost": 618.67
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6309,
+    "updated": false,
+    "harmful": false,
+    "labels": 320,
+    "cost": 618.67
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -622,6 +709,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.2667,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -670,6 +758,13 @@
     "labels": 120,
     "cost": 598.67
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6309,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 598.67
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -679,6 +774,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.2667,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -727,6 +823,13 @@
     "labels": 1120,
     "cost": 691.34
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6379,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 691.34
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -736,6 +839,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.275,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -784,6 +888,13 @@
     "labels": 1120,
     "cost": 726.08
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6309,
+    "updated": false,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 698.67
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -793,6 +904,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.275,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -841,6 +953,13 @@
     "labels": 120,
     "cost": 598.67
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6309,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 598.67
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -850,6 +969,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.275,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -898,6 +1018,13 @@
     "labels": 4120,
     "cost": 954.54
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6511,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 954.54
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -907,6 +1034,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.35,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
@@ -955,6 +1083,13 @@
     "labels": 4120,
     "cost": 963.74
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6429,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 963.74
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -964,6 +1099,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.35,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
@@ -1012,6 +1148,13 @@
     "labels": 120,
     "cost": 598.67
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6309,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 598.67
+   },
    "three_tier": {
     "ba_shifted": 0.6309,
     "updated": false,
@@ -1021,6 +1164,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.35,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
@@ -1069,6 +1213,13 @@
     "labels": 320,
     "cost": 627.68
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6394,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 627.68
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1078,6 +1229,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.375,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -1126,6 +1278,13 @@
     "labels": 320,
     "cost": 659.98
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6309,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 659.98
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1135,6 +1294,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.375,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -1183,6 +1343,13 @@
     "labels": 120,
     "cost": 671.72
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6191,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 671.72
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1192,6 +1359,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.375,
   "part": "m2ad_light",
   "budget": 200,
   "n_pool": 17880
@@ -1240,6 +1408,13 @@
     "labels": 1120,
     "cost": 696.41
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6425,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 696.41
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1249,6 +1424,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3417,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -1297,6 +1473,13 @@
     "labels": 1120,
     "cost": 732.28
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6339,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 732.28
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1306,6 +1489,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.3417,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -1354,6 +1538,13 @@
     "labels": 120,
     "cost": 671.72
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6191,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 671.72
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1363,6 +1554,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.3417,
   "part": "m2ad_light",
   "budget": 1000,
   "n_pool": 17880
@@ -1411,6 +1603,13 @@
     "labels": 4120,
     "cost": 986.65
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6458,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 986.65
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1420,6 +1619,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.4583,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
@@ -1468,6 +1668,13 @@
     "labels": 4120,
     "cost": 1024.21
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6379,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 1024.21
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1477,6 +1684,7 @@
     "refused": true
    }
   },
+  "noise_ref": 0.4583,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
@@ -1525,6 +1733,13 @@
     "labels": 120,
     "cost": 671.72
    },
+   "calibrated_gate": {
+    "ba_shifted": 0.6191,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 671.72
+   },
    "three_tier": {
     "ba_shifted": 0.6191,
     "updated": false,
@@ -1534,6 +1749,7 @@
     "refused": false
    }
   },
+  "noise_ref": 0.4583,
   "part": "m2ad_light",
   "budget": 4000,
   "n_pool": 17880
