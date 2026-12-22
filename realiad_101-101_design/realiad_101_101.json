@@ -8,11 +8,11 @@
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
     "ba_shifted": 0.6871,
@@ -22,26 +22,33 @@
     "cost": 534.79
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 320,
-    "cost": 528.42
+    "cost": 528.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 320,
-    "cost": 528.42,
+    "cost": 528.25,
     "direct": false
    },
+   "gain_gate": {
+    "ba_shifted": 0.6871,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 546.79
+   },
    "three_tier": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 320,
-    "cost": 528.42,
+    "cost": 528.25,
     "refused": false
    }
   },
@@ -58,11 +65,11 @@
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
     "ba_shifted": 0.689,
@@ -72,26 +79,33 @@
     "cost": 530.38
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 320,
-    "cost": 528.42
+    "cost": 528.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 320,
-    "cost": 528.42,
+    "cost": 528.25,
     "direct": false
    },
+   "gain_gate": {
+    "ba_shifted": 0.689,
+    "updated": true,
+    "harmful": false,
+    "labels": 320,
+    "cost": 542.38
+   },
    "three_tier": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 200,
-    "cost": 516.42,
+    "cost": 516.25,
     "refused": true
    }
   },
@@ -108,40 +122,47 @@
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
-    "ba_shifted": 0.6808,
+    "ba_shifted": 0.6805,
     "updated": true,
     "harmful": true,
     "labels": 0,
-    "cost": 529.19
+    "cost": 527.6
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42
+    "cost": 508.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42,
+    "cost": 508.25,
     "direct": false
    },
-   "three_tier": {
-    "ba_shifted": 0.6909,
+   "gain_gate": {
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42,
+    "cost": 508.25
+   },
+   "three_tier": {
+    "ba_shifted": 0.691,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 508.25,
     "refused": false
    }
   },
@@ -158,11 +179,11 @@
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
     "ba_shifted": 0.6902,
@@ -172,26 +193,33 @@
     "cost": 610.2
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 1120,
-    "cost": 608.42
+    "cost": 608.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 1120,
-    "cost": 608.42,
+    "cost": 608.25,
     "direct": false
    },
+   "gain_gate": {
+    "ba_shifted": 0.6902,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 622.2
+   },
    "three_tier": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 1000,
-    "cost": 596.42,
+    "cost": 596.25,
     "refused": true
    }
   },
@@ -208,40 +236,47 @@
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
-    "ba_shifted": 0.6922,
+    "ba_shifted": 0.6925,
     "updated": true,
     "harmful": false,
     "labels": 1000,
-    "cost": 600.13
+    "cost": 600.31
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 1120,
-    "cost": 608.42
+    "cost": 608.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 1120,
-    "cost": 608.42,
+    "cost": 608.25,
     "direct": false
    },
+   "gain_gate": {
+    "ba_shifted": 0.6925,
+    "updated": true,
+    "harmful": false,
+    "labels": 1120,
+    "cost": 612.31
+   },
    "three_tier": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 1000,
-    "cost": 596.42,
+    "cost": 596.25,
     "refused": true
    }
   },
@@ -258,40 +293,47 @@
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
-    "ba_shifted": 0.6808,
+    "ba_shifted": 0.6805,
     "updated": true,
     "harmful": true,
     "labels": 0,
-    "cost": 529.19
+    "cost": 527.6
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42
+    "cost": 508.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42,
+    "cost": 508.25,
     "direct": false
    },
-   "three_tier": {
-    "ba_shifted": 0.6909,
+   "gain_gate": {
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42,
+    "cost": 508.25
+   },
+   "three_tier": {
+    "ba_shifted": 0.691,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 508.25,
     "refused": false
    }
   },
@@ -308,40 +350,47 @@
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
-    "ba_shifted": 0.7051,
+    "ba_shifted": 0.7049,
     "updated": true,
     "harmful": false,
     "labels": 4000,
-    "cost": 883.89
+    "cost": 884.42
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 4120,
-    "cost": 908.42
+    "cost": 908.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 4120,
-    "cost": 908.42,
+    "cost": 908.25,
     "direct": false
    },
+   "gain_gate": {
+    "ba_shifted": 0.7049,
+    "updated": true,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 896.42
+   },
    "three_tier": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 4000,
-    "cost": 896.42,
+    "cost": 896.25,
     "refused": true
    }
   },
@@ -354,44 +403,51 @@
   "backbone": "dinov2_vits14",
   "shift": "shifted",
   "source": "noisy",
-  "noise": 0.3825,
+  "noise": 0.382,
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
-    "ba_shifted": 0.6999,
+    "ba_shifted": 0.6998,
     "updated": true,
     "harmful": false,
     "labels": 4000,
     "cost": 911.26
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 4120,
-    "cost": 908.42
+    "cost": 908.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 4120,
-    "cost": 908.42,
+    "cost": 908.25,
     "direct": false
    },
+   "gain_gate": {
+    "ba_shifted": 0.691,
+    "updated": false,
+    "harmful": false,
+    "labels": 4120,
+    "cost": 908.25
+   },
    "three_tier": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 4000,
-    "cost": 896.42,
+    "cost": 896.25,
     "refused": true
    }
   },
@@ -408,40 +464,47 @@
   "gate_passed": false,
   "policies": {
    "no_update": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 0,
-    "cost": 496.42
+    "cost": 496.25
    },
    "never_gate": {
-    "ba_shifted": 0.6808,
+    "ba_shifted": 0.6805,
     "updated": true,
     "harmful": true,
     "labels": 0,
-    "cost": 529.19
+    "cost": 527.6
    },
    "always_gate": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42
+    "cost": 508.25
    },
    "tiered": {
-    "ba_shifted": 0.6909,
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42,
+    "cost": 508.25,
     "direct": false
    },
-   "three_tier": {
-    "ba_shifted": 0.6909,
+   "gain_gate": {
+    "ba_shifted": 0.691,
     "updated": false,
     "harmful": false,
     "labels": 120,
-    "cost": 508.42,
+    "cost": 508.25
+   },
+   "three_tier": {
+    "ba_shifted": 0.691,
+    "updated": false,
+    "harmful": false,
+    "labels": 120,
+    "cost": 508.25,
     "refused": false
    }
   },
