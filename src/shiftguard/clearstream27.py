@@ -15,7 +15,12 @@ from . import clearstream as cs
 
 AMENDMENT = "amendment27"
 # Declared in docs/AMENDMENT_27.md: (condition, metric, a, b, predicted sign of a - b), per-seed means
-DECLARED: tuple = ()
+DECLARED = (
+    ("all", "cost", "drift_gate", "always_update", -1),
+    ("all", "cost", "drift_gate", "tuned_gate", -1),
+    ("all", "harmful", "drift_gate", "always_update", -1),
+    ("noisy", "harmful", "drift_gate", "drift_only", -1),
+)
 
 
 def main(sub: str = "runs") -> None:

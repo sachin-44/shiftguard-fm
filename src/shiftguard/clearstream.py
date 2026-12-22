@@ -275,10 +275,10 @@ def main(sub: str = "runs", amendment: str = "amendment26", declared=None, famil
             }
         fam = []
         for cond, metric, a_, b_, sign in declared:
-            g = df[df.cond == cond]
+            g = df if cond == "all" else df[df.noisy] if cond == "noisy" else df[df.cond == cond]
             agg = {"cost": "sum", "ba": "mean", "harmful": "sum"}[metric]
             per = (
-                g.groupby(["seed", "target", "policy"])[metric]
+                g.groupby(["seed", "target", "cond", "policy"])[metric]
                 .agg(agg)
                 .groupby(["seed", "policy"])
                 .mean()
