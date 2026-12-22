@@ -35,6 +35,21 @@ from .stats import holm
 POLICIES = ("no_update", "always_update", "tuned_gate", "calibrated_gate", "certified_gate")
 # Amendment 27: buy labels only when the nearest-neighbour drift test fires on the new period's images
 TRIGGERED = ("drift_only", "drift_gate")
+# Amendment 29: also require that the predicted saving covers the labels' price
+COST_AWARE = ("cost_gate",)
+
+
+def atc_increase(model, X_src, y_src, X_new) -> float:
+    """Average-thresholded-confidence estimate (Garg et al., 2022) of how much the model's error rate rises
+    on unlabelled new images: pick the margin |p - threshold| below which the share of source images equals
+    the model's source error, then count the share of new images below it. Needs no new labels."""
+    ps, pn = model.proba(X_src), model.proba(X_new)
+    err_src = float(np.mean((ps >= model.threshold) != y_src))
+    ms, mn = np.abs(ps - model.threshold), np.abs(pn - model.threshold)
+    t = float(np.quantile(ms, err_src)) if err_src > 0 else 0.0
+    return float(np.mean(mn < t)) - err_src
+
+
 GATED = POLICIES[2:]
 # Declared in docs/AMENDMENT_26.md: (condition, metric, a, b, predicted sign of a - b), per-seed means
 DECLARED = (
@@ -108,7 +123,8 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
 
     champ0 = build(np.array([], int), np.array([], int), "v1")
     triggered = bool(cfg.get("triggered"))
-    policies = POLICIES + (TRIGGERED if triggered else ())
+    cost_aware = bool(cfg.get("cost_aware"))
+    policies = POLICIES + (TRIGGERED if triggered else ()) + (COST_AWARE if cost_aware else ())
     deployed = dict.fromkeys(policies, champ0)
     rows, labels_all = np.array([], int), np.array([], int)
     if triggered:  # Amendment 27: reference = the first labelled training images, null from its calibration images
@@ -120,6 +136,17 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             [2727, seed, sorted(man.label.unique()).index(target), int(noisy), int(start == "small")]
         )
         trows, tlabels = np.array([], int), np.array([], int)
+    if cost_aware:
+        rng_c = np.random.default_rng(
+            [2929, seed, sorted(man.label.unique()).index(target), int(noisy), int(start == "small")]
+        )
+        crows, clabels = np.array([], int), np.array([], int)
+        # the saving that pays for one purchase: labels and holdout at the declared price, over one period
+        need = (
+            (cfg["n_labels"] + cfg["m_gate"])
+            * p["costs"]["verified_label"]
+            / (cfg["horizon_items"] * p["costs"]["decision_error"])
+        )
     out = []
     for t in range(first + 1, cfg["last_bucket"] + 1):
         test = np.nonzero((b == t) & (sp == "test"))[0]
@@ -145,10 +172,22 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             if fired:
                 trows, tlabels = np.r_[trows, lab], np.r_[tlabels, labels]
                 tcand = build(trows, tlabels, f"tcand-{t}")
+        ccand, pred_rise = None, float("nan")
+        if cost_aware and fired:  # the drift test fired: is the predicted rise in errors worth the labels?
+            new = rng_c.choice(pool, cfg["atc_n"], replace=False)
+            pred_rise = atc_increase(deployed["cost_gate"], X[base["cal"]], y[base["cal"]], X[new])
+            if pred_rise >= need:
+                crows, clabels = np.r_[crows, lab], np.r_[clabels, labels]
+                ccand = build(crows, clabels, f"ccand-{t}")
         for k in policies:
             prev = deployed[k]
             bought, changed = 0, False
-            if k in TRIGGERED:
+            if k in COST_AWARE:
+                if ccand is not None:
+                    bought = cfg["n_labels"] + cfg["m_gate"]
+                    if C.gate(prev, ccand, golden, holdout, nz, gcfg)["passed"]:
+                        deployed[k], changed = ccand, True
+            elif k in TRIGGERED:
                 if tcand is not None:
                     bought = cfg["n_labels"] + (cfg["m_gate"] if k == "drift_gate" else 0)
                     ok = k == "drift_only" or C.gate(prev, tcand, golden, holdout, nz, gcfg)["passed"]
@@ -195,6 +234,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
                     "harmful": harmful,
                     "cost": round(cost, 2),
                     **({"fired": fired} if triggered else {}),
+                    **({"pred_rise": round(pred_rise, 4)} if cost_aware else {}),
                 }
             )
     return out

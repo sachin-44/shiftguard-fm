@@ -493,3 +493,14 @@ amendment28:
   nn_alpha: 0.01
   nn_boot: 20000
   nn_window: 100
+amendment29:
+  # docs/AMENDMENT_29.md: on CLEAR-10 (DINOv2), buy labels only when the drift test fires AND the
+  # label-free predicted rise in errors (ATC) over one period covers the labels' declared price
+  design_seeds: [100, 101, 102]
+  seeds: [3100, 3101, 3102, 3103, 3104, 3105, 3106, 3107, 3108, 3109]   # never used before
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500              # unlabelled images of the new period for the error estimate
