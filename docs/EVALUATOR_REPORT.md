@@ -765,6 +765,14 @@ Result, stated plainly. Amendment 26 ran ShiftGuard on a real ten-year stream: C
 
 Full tables: [`RESULTS_AMENDMENT_26.md`](RESULTS_AMENDMENT_26.md).
 
+## 5z. Amendment 27: on CLEAR-10, update only when the drift test fires (pre-registered)
+
+Declared in [`AMENDMENT_27.md`](AMENDMENT_27.md) (commit 289aaac), designed on three practice classes and seeds 100–102 only, before any run on the seven other classes and seeds 2900–2909. Family Z (four per-seed tests, Wilcoxon, two-sided, Holm).
+
+Result, stated plainly. Amendment 27 kept Amendment 26's CLEAR-10 stream and bought labels only when the frozen nearest-neighbour drift test (Amendment 6) fired on 100 unlabelled photos of the new period, then gated the candidate. On seven unseen classes and fresh seeds 2900–2909 the test fired in 4% to 8% of periods, and all four declared tests held (Holm p = 0.008): against scheduled retraining it cost 680.6 less per stream than updating every period and 242.4 less than gating every period, made fewer harmful updates, and with wrong labels it made none, while the same trigger without the gate made 0.27 to 0.43 per stream. Against us: not updating stayed cheapest in every condition, by 3.9% to 5.3% (for example 274.7 against 261.2 with the full start), and with the small start gating every period was more accurate (0.954 against 0.944).
+
+Full tables: [`RESULTS_AMENDMENT_27.md`](RESULTS_AMENDMENT_27.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

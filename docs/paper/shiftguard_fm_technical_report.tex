@@ -851,6 +851,16 @@ fourth failed: it was not clearly more accurate than updating every year (0.9579
 \textbf{Against us:} not updating was cheapest every time (for example 285.4 against 535.4), because the
 model barely drifted over ten years, so the labels cost more than they saved.
 
+\subsection{Twenty-seventh round: update only when something has changed (Amendment 27)}
+Many teams retrain on a schedule. On the same ten-year photo stream, this round let \SG{} buy labels
+only when its drift check, unchanged since round 6, found that a new year's photos looked different from
+the first year's, and then put the new model through the gate. The check fired in 4\% to 8\% of years.
+On seven objects and ten new seeds all four predictions held: \SG{} cost 680.6 less per stream than
+retraining every year and 242.4 less than retraining every year through the gate, and with wrong labels
+it made no harmful update, while the same check without the gate made some. \textbf{Against us:} never
+updating was still 3.9\% to 5.3\% cheaper (for example 274.7 against 261.2), and with a small first labelled
+set, gating every year gave more accurate models (0.954 against 0.944).
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

@@ -381,6 +381,15 @@ promoted (`scripts/diagnostics.py`).
    (for example 285.4 against 535.4 for the gate with the full start), because the frozen model barely
    drifted over ten years and the labels cost more than the errors they saved; and the gate still made
    0.83 harmful updates per stream with the small start, against 1.10 for updating every period.
+   Amendment 27 kept Amendment 26's CLEAR-10 stream and bought labels only when the frozen nearest-
+   neighbour drift test (Amendment 6) fired on 100 unlabelled photos of the new period, then gated the
+   candidate. On seven unseen classes and fresh seeds 2900–2909 the test fired in 4% to 8% of periods,
+   and all four declared tests held (Holm p = 0.008): against scheduled retraining it cost 680.6 less per
+   stream than updating every period and 242.4 less than gating every period, made fewer harmful updates,
+   and with wrong labels it made none, while the same trigger without the gate made 0.27 to 0.43 per
+   stream. Against us: not updating stayed cheapest in every condition, by 3.9% to 5.3% (for example
+   274.7 against 261.2 with the full start), and with the small start gating every period was more
+   accurate (0.954 against 0.944).
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

@@ -59,7 +59,8 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_23.md`](docs/AMENDMENT_23.md): a gate with a stated error rate, seeds 2500–2509); and Amendment 24
 ([`docs/AMENDMENT_24.md`](docs/AMENDMENT_24.md): the certified gate inside the full streaming controller, seeds 2600–2609); and Amendment 25
 ([`docs/AMENDMENT_25.md`](docs/AMENDMENT_25.md): showing the 5% promise with a sign-flip test, seeds 2700–2719); and Amendment 26
-([`docs/AMENDMENT_26.md`](docs/AMENDMENT_26.md): a real ten-year stream, CLEAR-10, seeds 2800–2809; not supported).
+([`docs/AMENDMENT_26.md`](docs/AMENDMENT_26.md): a real ten-year stream, CLEAR-10, seeds 2800–2809; not supported); and Amendment 27
+([`docs/AMENDMENT_27.md`](docs/AMENDMENT_27.md): on CLEAR-10, update only when the drift test fires, seeds 2900–2909).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -266,6 +267,15 @@ example 285.4 against 535.4 for the gate with the full start), because the froze
 over ten years and the labels cost more than the errors they saved; and the gate still made 0.83 harmful
 updates per stream with the small start, against 1.10 for updating every period.
 Tables: [`docs/RESULTS_AMENDMENT_26.md`](docs/RESULTS_AMENDMENT_26.md).
+Amendment 27 kept Amendment 26's CLEAR-10 stream and bought labels only when the frozen nearest-neighbour
+drift test (Amendment 6) fired on 100 unlabelled photos of the new period, then gated the candidate. On
+seven unseen classes and fresh seeds 2900–2909 the test fired in 4% to 8% of periods, and all four
+declared tests held (Holm p = 0.008): against scheduled retraining it cost 680.6 less per stream than
+updating every period and 242.4 less than gating every period, made fewer harmful updates, and with wrong
+labels it made none, while the same trigger without the gate made 0.27 to 0.43 per stream. Against us:
+not updating stayed cheapest in every condition, by 3.9% to 5.3% (for example 274.7 against 261.2 with
+the full start), and with the small start gating every period was more accurate (0.954 against 0.944).
+Tables: [`docs/RESULTS_AMENDMENT_27.md`](docs/RESULTS_AMENDMENT_27.md).
 Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
@@ -803,6 +813,7 @@ src/shiftguard/
   streamgate.py                Amendment 24: the certified gate inside the streaming controller
   certified25.py               Amendment 25: the sign-flip certified gate at nominal 0.025
   clear10.py, clearstream.py   Amendment 26: CLEAR-10 features and its ten-year stream
+  clearstream27.py             Amendment 27: update only when the drift test fires, on CLEAR-10
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

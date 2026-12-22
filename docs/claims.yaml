@@ -2116,3 +2116,57 @@
   fmt: '{:.3f}'
   text: '0.008'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a27_vs_always
+  file: results/amendment27/analysis.json
+  path: family_Z[a=drift_gate,b=always_update,metric=cost].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '680.6'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a27_vs_gate
+  file: results/amendment27/analysis.json
+  path: family_Z[a=drift_gate,b=tuned_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '242.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a27_holm
+  file: results/amendment27/analysis.json
+  path: family_Z[metric=harmful,b=drift_only].p_holm
+  fmt: '{:.3f}'
+  text: '0.008'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a27_sg_fc_cost
+  file: results/amendment27/analysis.json
+  path: by_condition.full/clean.drift_gate.cost
+  fmt: '{:.1f}'
+  text: '274.7'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a27_none_fc_cost
+  file: results/amendment27/analysis.json
+  path: by_condition.full/clean.no_update.cost
+  fmt: '{:.1f}'
+  text: '261.2'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a27_fn_only_harm
+  file: results/amendment27/analysis.json
+  path: by_condition.full/noisy.drift_only.harmful
+  fmt: '{:.2f}'
+  text: '0.27'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a27_sn_only_harm
+  file: results/amendment27/analysis.json
+  path: by_condition.small/noisy.drift_only.harmful
+  fmt: '{:.2f}'
+  text: '0.43'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a27_sc_gate_ba
+  file: results/amendment27/analysis.json
+  path: by_condition.small/clean.tuned_gate.ba
+  fmt: '{:.3f}'
+  text: '0.954'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a27_sc_sg_ba
+  file: results/amendment27/analysis.json
+  path: by_condition.small/clean.drift_gate.ba
+  fmt: '{:.3f}'
+  text: '0.944'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
