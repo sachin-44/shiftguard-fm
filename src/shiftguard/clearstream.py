@@ -359,6 +359,7 @@ NAMES = {
     "certified_gate": "Certified gate (A23)",
     "drift_only": "Update when drift fires, no gate",
     "drift_gate": "ShiftGuard: update when drift fires, gated",
+    "cost_gate": "ShiftGuard, cost-aware: drift fires and the saving covers the labels",
 }
 
 

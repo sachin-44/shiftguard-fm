@@ -1,0 +1,47 @@
+{
+ "baseball_100_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "baseball:100:design",
+  "run_id": "51171382425"
+ },
+ "baseball_101_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "baseball:101:design",
+  "run_id": "51171382425"
+ },
+ "baseball_102_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "baseball:102:design",
+  "run_id": "51171382425"
+ },
+ "bus_100_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "bus:100:design",
+  "run_id": "51171382425"
+ },
+ "bus_101_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "bus:101:design",
+  "run_id": "51171382425"
+ },
+ "bus_102_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "bus:102:design",
+  "run_id": "51171382425"
+ },
+ "camera_100_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "camera:100:design",
+  "run_id": "51171382425"
+ },
+ "camera_101_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "camera:101:design",
+  "run_id": "51171382425"
+ },
+ "camera_102_design": {
+  "commit": "cecee3cddb82ba4ff3db534bfb6879d0d91ed788",
+  "item": "camera:102:design",
+  "run_id": "51171382425"
+ }
+}
