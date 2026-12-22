@@ -88,9 +88,12 @@ def units(
         w = np.r_[np.ones(len(tr)), np.full(len(yy) - len(tr), cfg["verified_weight"])]
         return fit_head(X, yy, mcfg["pca_components"], mcfg["C"], seed, sample_weight=w)
 
-    def noise(labels):
-        v = C.feedback_noise(F["clean"][tr], y[tr], Xs[lab], labels, noise_fit, seed=seed)
+    def noise_at(rows, labels):
+        v = C.feedback_noise(F["clean"][tr], y[tr], Xs[rows], labels, noise_fit, seed=seed)
         return float(v) if np.isfinite(v) else float("inf")
+
+    def noise(labels):
+        return noise_at(lab, labels)
 
     pr = champ.proba(Xs[pool])
     conf = (pr >= cfg["pseudo_hi"]) | (pr <= cfg["pseudo_lo"])
@@ -107,6 +110,7 @@ def units(
     }
     gcfg = p["controller"]["gate"]
     holdout = (Xs[hold], y[hold])
+    noise_ref = noise_at(hold, y[hold]) if gain_gate else None
     costs = p["costs"]
 
     def ba(m):
@@ -124,6 +128,11 @@ def units(
         if gain_gate:  # Amendment 21: the same gate without its label-noise check (golden set and holdout gain only)
             g2 = C.gate(champ, cand, world.golden, holdout, 0.0, {**gcfg, "min_gain": min_gain})
             gated2 = cand if g2["passed"] else champ
+            # ... and with the noise check measured against the same estimator on the gate's own verified holdout
+            # labels (how hard correct labels are to fit under this shift): excess = noise - noise_ref
+            excess = (nz - noise_ref) if verified else 0.0
+            g3 = C.gate(champ, cand, world.golden, holdout, excess, {**gcfg, "min_gain": min_gain})
+            gated3 = cand if g3["passed"] else champ
 
         def outcome(m, labels):
             b = ba(m)
@@ -156,6 +165,8 @@ def units(
             row["policies"][key]["direct"] = bool(direct)
         if gain_gate:
             row["policies"]["gain_gate"] = outcome(gated2, n_lab + len(hold))
+            row["policies"]["calibrated_gate"] = outcome(gated3, n_lab + len(hold))
+            row["noise_ref"] = round(noise_ref, 4)
         for th in rejects:
             direct = verified and nz <= taus[0]
             refused = verified and nz >= th

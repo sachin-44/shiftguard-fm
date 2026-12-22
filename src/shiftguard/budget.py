@@ -28,7 +28,7 @@ from .tiered import flatten, units
 
 PARTS = ("m2ad_view", "m2ad_light", "realiad")
 VISA = {"visa_dinov2": "dinov2_vits14", "visa_clip": "clip_vitb16", "visa_siglip": "siglip_vitb16"}
-POLICIES = ("no_update", "never_gate", "always_gate", "gain_gate", "tiered", "three_tier")
+POLICIES = ("no_update", "never_gate", "always_gate", "gain_gate", "calibrated_gate", "tiered", "three_tier")
 # Declared in docs/AMENDMENT_21.md: (source, metric, (policy, n) a, (policy, n) b, predicted sign of a - b)
 DECLARED: tuple = ()
 
@@ -80,7 +80,9 @@ def summarise(df: pd.DataFrame, horizon: int, label_price: float, harm_price: fl
             "labels": round(float(v.labels.mean()), 1),
             "cost": round(float(v.cost.mean()), 2),
             "error_rate_removed": round(float(gain), 5),
-            "breakeven_items": (round(float(v.labels.mean() * label_price / gain)) if gain > 1e-9 else None),
+            "breakeven_items": (
+                round(float(v.labels.mean() * label_price / gain)) if gain > 1e-9 and v.labels.mean() > 0 else None
+            ),
             "refused_share": round(float(v["refused"].mean()), 4)
             if "refused" in v and v["refused"].notna().any()
             else None,
