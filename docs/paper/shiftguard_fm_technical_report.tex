@@ -829,6 +829,16 @@ updates fell from 0.099 to 0.047 per run when retraining on every alarm through 
 69.2 per run for \SG{}). \textbf{Against us:} never retraining, with the review rule, was still cheapest
 (68.6 per run), and the stricter gate blocked more new models, including some that would have helped.
 
+\subsection{Twenty-fifth round: showing the promised error rate (Amendment 25)}
+Round 23 kept its 5\% promise on average, but the uncertainty range reached 6.6\%, so the promise was not
+shown. This round kept the gate, halved its nominal level to 2.5\% and replaced the resampling with a
+paired test that flips the sign of each checked image's change at random, both chosen before the test.
+On 20 new seeds it approved 20 of the 760 models that were not better (2.6\%), and the uncertainty range
+ends at 3.8\%, below the promised 5\%; both other predictions held. \textbf{Against us:} on the simulated
+changes it was barely cheaper than not updating (462.4 against 464.4) and dearer than our tuned gate
+(445.4) and round 20's gate (396.0); on the real changes it approved almost nothing and not updating was
+still cheapest (571.2 against 596.6).
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

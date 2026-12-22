@@ -749,6 +749,14 @@ Result, stated plainly. Amendment 24 put the certified rule into the full stream
 
 Full tables: [`RESULTS_AMENDMENT_24.md`](RESULTS_AMENDMENT_24.md).
 
+## 5x. Amendment 25: showing the 5% promise (pre-registered)
+
+Declared in [`AMENDMENT_25.md`](AMENDMENT_25.md) (commit 4b708e7), with the nominal level fixed in advance and the test chosen on practice seeds 100–102, before any run on seeds 2700–2719. A point prediction (the 95% upper bound below 5%) and family W (two per-seed tests, Wilcoxon, two-sided, Holm).
+
+Result, stated plainly. Amendment 25 set out to show the 5% promise rather than meet it on average: the same gate at a nominal level of 0.025, using a paired, class-balanced sign-flip test chosen on practice seeds, on 20 fresh seeds 2700–2719 (1,620 units). It promoted 20 of the 760 candidates that did not improve shifted test balanced accuracy (2.6%, 95% upper bound 3.8%), so the declared bound below 5% held, and both declared tests held (Holm p < 0.001). Against us: on VisA it was barely cheaper than not updating (462.4 against 464.4) and dearer than the tuned gate (445.4) and the three-tier gate (396.0); on real shifts it approved almost nothing and not updating stayed cheapest (571.2 against 596.6); and the bootstrap bound at the same level would have missed the claim (4.3%, upper bound 5.8%).
+
+Full tables: [`RESULTS_AMENDMENT_25.md`](RESULTS_AMENDMENT_25.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

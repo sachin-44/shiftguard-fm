@@ -1984,3 +1984,69 @@
   fmt: '{:.3f}'
   text: '0.016'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a25_rate
+  file: results/amendment25/analysis.json
+  path: guarantee.all/certified_signflip.rate
+  fmt: '{:.1%}'
+  text: '2.6%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a25_n
+  file: results/amendment25/analysis.json
+  path: guarantee.all/certified_signflip.n_not_improving
+  fmt: '{}'
+  text: '760'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a25_upper
+  file: results/amendment25/analysis.json
+  path: guarantee.all/certified_signflip.upper95
+  fmt: '{:.1%}'
+  text: '3.8%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a25_boot_rate
+  file: results/amendment25/analysis.json
+  path: guarantee.all/certified_bootstrap.rate
+  fmt: '{:.1%}'
+  text: '4.3%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a25_boot_upper
+  file: results/amendment25/analysis.json
+  path: guarantee.all/certified_bootstrap.upper95
+  fmt: '{:.1%}'
+  text: '5.8%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a25_cost_sf
+  file: results/amendment25/analysis.json
+  path: by_setting.visa.certified_signflip.cost
+  fmt: '{:.1f}'
+  text: '462.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a25_cost_none
+  file: results/amendment25/analysis.json
+  path: by_setting.visa.no_update.cost
+  fmt: '{:.1f}'
+  text: '464.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a25_cost_tuned
+  file: results/amendment25/analysis.json
+  path: by_setting.visa.always_gate.cost
+  fmt: '{:.1f}'
+  text: '445.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a25_cost_three
+  file: results/amendment25/analysis.json
+  path: by_setting.visa.three_tier.cost
+  fmt: '{:.1f}'
+  text: '396.0'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a25_real_none
+  file: results/amendment25/analysis.json
+  path: by_setting.real.no_update.cost
+  fmt: '{:.1f}'
+  text: '571.2'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a25_real_sf
+  file: results/amendment25/analysis.json
+  path: by_setting.real.certified_signflip.cost
+  fmt: '{:.1f}'
+  text: '596.6'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]

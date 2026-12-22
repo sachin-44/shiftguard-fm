@@ -57,7 +57,8 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_21.md`](docs/AMENDMENT_21.md): label budgets on real shifts and a calibrated label-noise check, seeds 2300–2309); and Amendment 22
 ([`docs/AMENDMENT_22.md`](docs/AMENDMENT_22.md): a unified gate, seeds 2400–2409; not supported); and Amendment 23
 ([`docs/AMENDMENT_23.md`](docs/AMENDMENT_23.md): a gate with a stated error rate, seeds 2500–2509); and Amendment 24
-([`docs/AMENDMENT_24.md`](docs/AMENDMENT_24.md): the certified gate inside the full streaming controller, seeds 2600–2609).
+([`docs/AMENDMENT_24.md`](docs/AMENDMENT_24.md): the certified gate inside the full streaming controller, seeds 2600–2609); and Amendment 25
+([`docs/AMENDMENT_25.md`](docs/AMENDMENT_25.md): showing the 5% promise with a sign-flip test, seeds 2700–2719).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -243,6 +244,15 @@ every alarm without a gate made 0.531), at about the same cost (69.3 against 69.
 ShiftGuard). Against us: never retraining with the review rule stayed cheapest (68.6 per run), and the
 certified rule blocked more candidates (0.21 against 0.12 per run), some of which would have helped.
 Tables: [`docs/RESULTS_AMENDMENT_24.md`](docs/RESULTS_AMENDMENT_24.md).
+Amendment 25 set out to show the 5% promise rather than meet it on average: the same gate at a nominal
+level of 0.025, using a paired, class-balanced sign-flip test chosen on practice seeds, on 20 fresh seeds
+2700–2719 (1,620 units). It promoted 20 of the 760 candidates that did not improve shifted test balanced
+accuracy (2.6%, 95% upper bound 3.8%), so the declared bound below 5% held, and both declared tests held
+(Holm p < 0.001). Against us: on VisA it was barely cheaper than not updating (462.4 against 464.4) and
+dearer than the tuned gate (445.4) and the three-tier gate (396.0); on real shifts it approved almost
+nothing and not updating stayed cheapest (571.2 against 596.6); and the bootstrap bound at the same level
+would have missed the claim (4.3%, upper bound 5.8%).
+Tables: [`docs/RESULTS_AMENDMENT_25.md`](docs/RESULTS_AMENDMENT_25.md).
 Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
@@ -778,6 +788,7 @@ src/shiftguard/
   unified.py                   Amendment 22: unified gate with a predicted noise reference
   certify.py, certified.py     Amendment 23: certified gate (lower confidence bound on the gain)
   streamgate.py                Amendment 24: the certified gate inside the streaming controller
+  certified25.py               Amendment 25: the sign-flip certified gate at nominal 0.025
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

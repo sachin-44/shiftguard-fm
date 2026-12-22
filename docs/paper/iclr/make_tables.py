@@ -704,6 +704,35 @@ def a23() -> None:
     (OUT / "tab_a23.tex").write_text("\n".join(L) + "\n")
 
 
+def a25() -> None:
+    """Amendment 25: the sign-flip certified gate at nominal 0.025 (fresh seeds 2700-2719)."""
+    A25 = json.loads(Path("results/amendment25/analysis.json").read_text())
+    names = {
+        "never_gate": "Deploy every candidate",
+        "always_gate": "ShiftGuard gate (tuned)",
+        "three_tier": "Three-tier gate (A20)",
+        "calibrated_gate": "Calibrated gate (A21)",
+        "certified_exact": "Certified, exact bound",
+        "certified_bootstrap": "Certified, bootstrap bound",
+        "certified_signflip": "Certified, sign-flip test",
+    }
+    L = [
+        r"\begin{tabular}{lrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{2}{c}{Promoted when not better} & \multicolumn{3}{c}{VisA} \\",
+        r"Policy & Rate & 95\% upper & Harmful & BA & Cost \\",
+        r"\midrule",
+    ]
+    for k, nm in names.items():
+        g = A25["guarantee"].get(f"all/{k}")
+        v = A25["by_setting"]["visa"][k]
+        rate = "1.000" if g is None else f"{g['rate']:.3f}"
+        up = "--" if g is None else f"{g['upper95']:.3f}"
+        L.append(f"{nm} & {rate} & {up} & {100 * v['harmful_share']:.1f}\\% & {v['ba_shifted']:.3f} & {v['cost']:.1f} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a25.tex").write_text("\n".join(L) + "\n")
+
+
 def a24() -> None:
     """Amendment 24: the certified gate inside the streaming controller (fresh seeds 2600-2609)."""
     A24 = json.loads(Path("results/amendment24/analysis.json").read_text())
@@ -782,3 +811,5 @@ if __name__ == "__main__":
         a23()
     if Path("results/amendment24/analysis.json").exists():
         a24()
+    if Path("results/amendment25/analysis.json").exists():
+        a25()

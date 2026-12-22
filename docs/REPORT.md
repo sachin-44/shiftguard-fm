@@ -362,6 +362,14 @@ promoted (`scripts/diagnostics.py`).
    run for ShiftGuard). Against us: never retraining with the review rule stayed cheapest (68.6 per run),
    and the certified rule blocked more candidates (0.21 against 0.12 per run), some of which would have
    helped.
+   Amendment 25 set out to show the 5% promise rather than meet it on average: the same gate at a nominal
+   level of 0.025, using a paired, class-balanced sign-flip test chosen on practice seeds, on 20 fresh
+   seeds 2700–2719 (1,620 units). It promoted 20 of the 760 candidates that did not improve shifted test
+   balanced accuracy (2.6%, 95% upper bound 3.8%), so the declared bound below 5% held, and both declared
+   tests held (Holm p < 0.001). Against us: on VisA it was barely cheaper than not updating (462.4
+   against 464.4) and dearer than the tuned gate (445.4) and the three-tier gate (396.0); on real shifts
+   it approved almost nothing and not updating stayed cheapest (571.2 against 596.6); and the bootstrap
+   bound at the same level would have missed the claim (4.3%, upper bound 5.8%).
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
