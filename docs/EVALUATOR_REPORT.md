@@ -723,6 +723,24 @@ candidates straight to deployment, and not updating stayed cheapest there (573.8
 
 Full tables: [`RESULTS_AMENDMENT_22.md`](RESULTS_AMENDMENT_22.md).
 
+## 5v. Amendment 23: a gate with a stated error rate (pre-registered)
+
+Declared in [`AMENDMENT_23.md`](AMENDMENT_23.md) (commit 45c4025), with alpha fixed in advance and the
+bound chosen on practice seeds by a rule fixed in advance, before any run on seeds 2500–2509. A point
+prediction (the error rate) and family W (two per-seed tests, Wilcoxon, two-sided, Holm).
+
+Result, stated plainly. Amendment 23 gave the gate a stated error rate: promote only if the golden-set check passes and the 5%
+quantile of the candidate's balanced-accuracy gain over 2,000 paired bootstrap resamples of the 120
+verified holdout images is above zero (alpha = 0.05, fixed before any run; no label-noise estimate or
+tuned threshold). On fresh seeds 2500–2509 it promoted 18 of the 402 candidates that did not improve
+shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), meeting the declared 5%, and both declared
+tests held (Holm p = 0.004). Against us: the upper bound does not exclude a rate above 5%; the tuned gate
+promoted a similar share (4.7%) and was cheaper on VisA (429.0 against 437.9) with fewer harmful updates
+(1.2% against 2.1%); and the exact-bound variant almost never promoted, costing more than not updating
+(471.6 against 447.7).
+
+Full tables: [`RESULTS_AMENDMENT_23.md`](RESULTS_AMENDMENT_23.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

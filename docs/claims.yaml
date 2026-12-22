@@ -1888,3 +1888,45 @@
   fmt: '{:.1f}'
   text: '589.2'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a23_rate
+  file: results/amendment23/analysis.json
+  path: guarantee.all/certified_bootstrap.rate
+  fmt: '{:.1%}'
+  text: '4.5%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a23_n
+  file: results/amendment23/analysis.json
+  path: guarantee.all/certified_bootstrap.n_not_improving
+  fmt: '{}'
+  text: '402'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a23_upper
+  file: results/amendment23/analysis.json
+  path: guarantee.all/certified_bootstrap.upper95
+  fmt: '{:.1%}'
+  text: '6.6%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a23_tuned_rate
+  file: results/amendment23/analysis.json
+  path: guarantee.all/always_gate.rate
+  fmt: '{:.1%}'
+  text: '4.7%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a23_cost_cert
+  file: results/amendment23/analysis.json
+  path: by_setting.visa.certified_bootstrap.cost
+  fmt: '{:.1f}'
+  text: '437.9'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a23_cost_tuned
+  file: results/amendment23/analysis.json
+  path: by_setting.visa.always_gate.cost
+  fmt: '{:.1f}'
+  text: '429.0'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a23_holm
+  file: results/amendment23/analysis.json
+  path: family_W[predicted=lower].p_holm
+  fmt: '{:.3f}'
+  text: '0.004'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]

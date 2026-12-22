@@ -345,6 +345,15 @@ promoted (`scripts/diagnostics.py`).
    against us: on VisA it equalled the three-tier gate, on real shifts it made one harmful update (1.1%)
    by sending mislabelled candidates straight to deployment, and not updating stayed cheapest there
    (573.8 against 589.2).
+   Amendment 23 gave the gate a stated error rate: promote only if the golden-set check passes and the 5%
+   quantile of the candidate's balanced-accuracy gain over 2,000 paired bootstrap resamples of the 120
+   verified holdout images is above zero (alpha = 0.05, fixed before any run; no label-noise estimate or
+   tuned threshold). On fresh seeds 2500–2509 it promoted 18 of the 402 candidates that did not improve
+   shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), meeting the declared 5%, and both
+   declared tests held (Holm p = 0.004). Against us: the upper bound does not exclude a rate above 5%;
+   the tuned gate promoted a similar share (4.7%) and was cheaper on VisA (429.0 against 437.9) with
+   fewer harmful updates (1.2% against 2.1%); and the exact-bound variant almost never promoted, costing
+   more than not updating (471.6 against 447.7).
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

@@ -676,6 +676,34 @@ def a22() -> None:
     (OUT / "tab_a22.tex").write_text("\n".join(L) + "\n")
 
 
+def a23() -> None:
+    """Amendment 23: the certified gate and its guarantee (fresh seeds 2500-2509)."""
+    A23 = json.loads(Path("results/amendment23/analysis.json").read_text())
+    names = {
+        "never_gate": "Deploy every candidate",
+        "always_gate": "ShiftGuard gate (tuned)",
+        "three_tier": "Three-tier gate (A20)",
+        "calibrated_gate": "Calibrated gate (A21)",
+        "certified_exact": "Certified, exact bound",
+        "certified_bootstrap": "Certified, bootstrap bound",
+    }
+    L = [
+        r"\begin{tabular}{lrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{2}{c}{Promoted when not better} & \multicolumn{3}{c}{VisA} \\",
+        r"Policy & Rate & 95\% upper & Harmful & BA & Cost \\",
+        r"\midrule",
+    ]
+    for k, nm in names.items():
+        g = A23["guarantee"].get(f"all/{k}")
+        v = A23["by_setting"]["visa"][k]
+        rate = "1.000" if g is None else f"{g['rate']:.3f}"
+        up = "--" if g is None else f"{g['upper95']:.3f}"
+        L.append(f"{nm} & {rate} & {up} & {100 * v['harmful_share']:.1f}\\% & {v['ba_shifted']:.3f} & {v['cost']:.1f} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a23.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -731,3 +759,5 @@ if __name__ == "__main__":
         a21()
     if Path("results/amendment22/analysis.json").exists():
         a22()
+    if Path("results/amendment23/analysis.json").exists():
+        a23()

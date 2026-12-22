@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Promoted when not better} & \multicolumn{3}{c}{VisA} \\
+Policy & Rate & 95\% upper & Harmful & BA & Cost \\
+\midrule
+Deploy every candidate & 1.000 & -- & 43.3\% & 0.707 & 493.9 \\
+ShiftGuard gate (tuned) & 0.047 & 0.069 & 1.2\% & 0.719 & 429.0 \\
+Three-tier gate (A20) & 0.075 & 0.100 & 2.4\% & 0.731 & 385.8 \\
+Calibrated gate (A21) & 0.067 & 0.091 & 1.7\% & 0.728 & 404.3 \\
+Certified, exact bound & 0.000 & 0.007 & 0.0\% & 0.707 & 471.6 \\
+Certified, bootstrap bound & 0.045 & 0.066 & 2.1\% & 0.719 & 437.9 \\
+\bottomrule
+\end{tabular}

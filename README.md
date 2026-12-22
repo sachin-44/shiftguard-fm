@@ -55,7 +55,8 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_19.md`](docs/AMENDMENT_19.md): a risk-tiered gate, seeds 2100–2109); and Amendment 20
 ([`docs/AMENDMENT_20.md`](docs/AMENDMENT_20.md): a three-tier gate, on simulated and real shifts, seeds 2200–2209); and Amendment 21
 ([`docs/AMENDMENT_21.md`](docs/AMENDMENT_21.md): label budgets on real shifts and a calibrated label-noise check, seeds 2300–2309); and Amendment 22
-([`docs/AMENDMENT_22.md`](docs/AMENDMENT_22.md): a unified gate, seeds 2400–2409; not supported).
+([`docs/AMENDMENT_22.md`](docs/AMENDMENT_22.md): a unified gate, seeds 2400–2409; not supported); and Amendment 23
+([`docs/AMENDMENT_23.md`](docs/AMENDMENT_23.md): a gate with a stated error rate, seeds 2500–2509).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -224,6 +225,16 @@ higher, Holm p = 0.322), so the declared hypothesis was not supported. Also agai
 equalled the three-tier gate, on real shifts it made one harmful update (1.1%) by sending mislabelled
 candidates straight to deployment, and not updating stayed cheapest there (573.8 against 589.2).
 Tables: [`docs/RESULTS_AMENDMENT_22.md`](docs/RESULTS_AMENDMENT_22.md).
+Amendment 23 gave the gate a stated error rate: promote only if the golden-set check passes and the 5%
+quantile of the candidate's balanced-accuracy gain over 2,000 paired bootstrap resamples of the 120
+verified holdout images is above zero (alpha = 0.05, fixed before any run; no label-noise estimate or
+tuned threshold). On fresh seeds 2500–2509 it promoted 18 of the 402 candidates that did not improve
+shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), meeting the declared 5%, and both declared
+tests held (Holm p = 0.004). Against us: the upper bound does not exclude a rate above 5%; the tuned gate
+promoted a similar share (4.7%) and was cheaper on VisA (429.0 against 437.9) with fewer harmful updates
+(1.2% against 2.1%); and the exact-bound variant almost never promoted, costing more than not updating
+(471.6 against 447.7).
+Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
 [`docs/RESULTS_AMENDMENT_4.md`](docs/RESULTS_AMENDMENT_4.md),
@@ -756,6 +767,7 @@ src/shiftguard/
   tiered3.py                   Amendment 20: three-tier gate, simulated and real shifts
   budget.py                    Amendment 21: label budgets on real shifts, calibrated label-noise check
   unified.py                   Amendment 22: unified gate with a predicted noise reference
+  certify.py, certified.py     Amendment 23: certified gate (lower confidence bound on the gain)
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)
