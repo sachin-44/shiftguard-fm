@@ -752,6 +752,33 @@ def a24() -> None:
     (OUT / "tab_a24.tex").write_text("\n".join(L) + "\n")
 
 
+def a26() -> None:
+    """Amendment 26: CLEAR-10's ten-year stream (fresh seeds 2800-2809, seven unseen classes)."""
+    A26 = json.loads(Path("results/amendment26/analysis.json").read_text())
+    names = {
+        "no_update": "No update",
+        "always_update": "Update every period",
+        "tuned_gate": "ShiftGuard gate",
+        "certified_gate": "Certified gate",
+    }
+    conds = ("full/clean", "full/noisy", "small/clean", "small/noisy")
+    L = [
+        r"\begin{tabular}{l" + "rrr" * len(conds) + "}",
+        r"\toprule",
+        " & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{{c}}}" for c in conds) + r" \\",
+        "Policy" + " & BA & Harm & Cost" * len(conds) + r" \\",
+        r"\midrule",
+    ]
+    for k, nm in names.items():
+        cells = []
+        for c in conds:
+            v = A26["by_condition"][c][k]
+            cells += [f"{v['ba']:.3f}", f"{v['harmful']:.2f}", f"{v['cost']:.0f}"]
+        L.append(nm + " & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a26.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -813,3 +840,5 @@ if __name__ == "__main__":
         a24()
     if Path("results/amendment25/analysis.json").exists():
         a25()
+    if Path("results/amendment26/analysis.json").exists():
+        a26()

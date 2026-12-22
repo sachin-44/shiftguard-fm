@@ -757,6 +757,14 @@ Result, stated plainly. Amendment 25 set out to show the 5% promise rather than 
 
 Full tables: [`RESULTS_AMENDMENT_25.md`](RESULTS_AMENDMENT_25.md).
 
+## 5y. Amendment 26: a real ten-year stream, CLEAR-10 (pre-registered; not supported)
+
+Declared in [`AMENDMENT_26.md`](AMENDMENT_26.md) (commit 53d5565), designed on three practice classes and seeds 100–102 only, before any run on the seven other classes and seeds 2800–2809. Family Y (four per-seed tests, Wilcoxon, two-sided, Holm).
+
+Result, stated plainly. Amendment 26 ran ShiftGuard on a real ten-year stream: CLEAR-10, Flickr photos of 11 everyday object classes uploaded from 2004 to 2014 (everyday photos, not an inspection line), each class against the rest, through nine periods, on seven classes unseen in design and fresh seeds 2800–2809. Three of the four declared tests held (Holm p = 0.008): with a small first labelled set the gate raised balanced accuracy over not updating (0.958 against 0.949), and with 25% wrong labels it blocked every harmful update that updating every period made (0 against 2.84 and 2.86 per stream). The fourth failed: the gate was not clearly more accurate than updating every period (0.9579 against 0.9572, Holm p = 0.105), so the declared hypothesis was not supported. Against us: not updating was cheapest in every condition (for example 285.4 against 535.4 for the gate with the full start), because the frozen model barely drifted over ten years and the labels cost more than the errors they saved; and the gate still made 0.83 harmful updates per stream with the small start, against 1.10 for updating every period.
+
+Full tables: [`RESULTS_AMENDMENT_26.md`](RESULTS_AMENDMENT_26.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,

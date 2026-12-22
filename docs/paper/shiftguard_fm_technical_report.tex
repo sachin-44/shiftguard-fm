@@ -839,6 +839,18 @@ changes it was barely cheaper than not updating (462.4 against 464.4) and dearer
 (445.4) and round 20's gate (396.0); on the real changes it approved almost nothing and not updating was
 still cheapest (571.2 against 596.6).
 
+\subsection{Twenty-sixth round: a real ten-year stream (Amendment 26)}
+All our real changes so far were single events. This round used CLEAR-10: Flickr photos of 11 everyday
+objects uploaded from 2004 to 2014 (everyday photos, not a factory line), with each object as the rare
+``defect''. The model was deployed after the first year and lived through the next nine, buying 200
+labels a year; we tried a large and a small first labelled set, with correct labels and with a quarter of
+them wrong. On seven objects and ten seeds never used in the design, three of four predictions held:
+with the small start the gate was more accurate than not updating (0.958 against 0.949), and with wrong
+labels it blocked every harmful update that updating every year made (0 against 2.84 per stream). The
+fourth failed: it was not clearly more accurate than updating every year (0.9579 against 0.9572).
+\textbf{Against us:} not updating was cheapest every time (for example 285.4 against 535.4), because the
+model barely drifted over ten years, so the labels cost more than they saved.
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

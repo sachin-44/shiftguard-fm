@@ -2050,3 +2050,69 @@
   fmt: '{:.1f}'
   text: '596.6'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_sc_tuned
+  file: results/amendment26/analysis.json
+  path: by_condition.small/clean.tuned_gate.ba
+  fmt: '{:.4f}'
+  text: '0.9579'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_sc_always
+  file: results/amendment26/analysis.json
+  path: by_condition.small/clean.always_update.ba
+  fmt: '{:.4f}'
+  text: '0.9572'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_sc_none
+  file: results/amendment26/analysis.json
+  path: by_condition.small/clean.no_update.ba
+  fmt: '{:.3f}'
+  text: '0.949'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_fn_always_harm
+  file: results/amendment26/analysis.json
+  path: by_condition.full/noisy.always_update.harmful
+  fmt: '{:.2f}'
+  text: '2.84'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_sn_always_harm
+  file: results/amendment26/analysis.json
+  path: by_condition.small/noisy.always_update.harmful
+  fmt: '{:.2f}'
+  text: '2.86'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_fc_none_cost
+  file: results/amendment26/analysis.json
+  path: by_condition.full/clean.no_update.cost
+  fmt: '{:.1f}'
+  text: '285.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_fc_tuned_cost
+  file: results/amendment26/analysis.json
+  path: by_condition.full/clean.tuned_gate.cost
+  fmt: '{:.1f}'
+  text: '535.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_sc_tuned_harm
+  file: results/amendment26/analysis.json
+  path: by_condition.small/clean.tuned_gate.harmful
+  fmt: '{:.2f}'
+  text: '0.83'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_sc_always_harm
+  file: results/amendment26/analysis.json
+  path: by_condition.small/clean.always_update.harmful
+  fmt: '{:.2f}'
+  text: '1.10'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_fail_holm
+  file: results/amendment26/analysis.json
+  path: family_Y[a=tuned_gate,b=always_update,metric=ba].p_holm
+  fmt: '{:.3f}'
+  text: '0.105'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a26_held_holm
+  file: results/amendment26/analysis.json
+  path: family_Y[a=tuned_gate,b=no_update].p_holm
+  fmt: '{:.3f}'
+  text: '0.008'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]

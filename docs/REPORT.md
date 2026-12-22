@@ -370,6 +370,17 @@ promoted (`scripts/diagnostics.py`).
    against 464.4) and dearer than the tuned gate (445.4) and the three-tier gate (396.0); on real shifts
    it approved almost nothing and not updating stayed cheapest (571.2 against 596.6); and the bootstrap
    bound at the same level would have missed the claim (4.3%, upper bound 5.8%).
+   Amendment 26 ran ShiftGuard on a real ten-year stream: CLEAR-10, Flickr photos of 11 everyday object
+   classes uploaded from 2004 to 2014 (everyday photos, not an inspection line), each class against the
+   rest, through nine periods, on seven classes unseen in design and fresh seeds 2800–2809. Three of the
+   four declared tests held (Holm p = 0.008): with a small first labelled set the gate raised balanced
+   accuracy over not updating (0.958 against 0.949), and with 25% wrong labels it blocked every harmful
+   update that updating every period made (0 against 2.84 and 2.86 per stream). The fourth failed: the
+   gate was not clearly more accurate than updating every period (0.9579 against 0.9572, Holm p = 0.105),
+   so the declared hypothesis was not supported. Against us: not updating was cheapest in every condition
+   (for example 285.4 against 535.4 for the gate with the full start), because the frozen model barely
+   drifted over ten years and the labels cost more than the errors they saved; and the gate still made
+   0.83 harmful updates per stream with the small start, against 1.10 for updating every period.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.
