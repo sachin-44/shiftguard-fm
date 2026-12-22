@@ -22,12 +22,13 @@ import numpy as np
 import pandas as pd
 
 from .config import load_params, path
-from .simulate import build_external_world, frozen_params
+from .simulate import build_external_world, build_world, frozen_params
 from .stats import holm
 from .tiered import flatten, units
 
 PARTS = ("m2ad_view", "m2ad_light", "realiad")
-POLICIES = ("no_update", "never_gate", "always_gate", "tiered", "three_tier")
+VISA = {"visa_dinov2": "dinov2_vits14", "visa_clip": "clip_vitb16", "visa_siglip": "siglip_vitb16"}
+POLICIES = ("no_update", "never_gate", "always_gate", "gain_gate", "tiered", "three_tier")
 # Declared in docs/AMENDMENT_21.md: (source, metric, (policy, n) a, (policy, n) b, predicted sign of a - b)
 DECLARED: tuple = ()
 
@@ -37,12 +38,22 @@ def run(part: str, seeds: list[int], sub: str, budgets) -> list[dict]:
     cfg = {**p["amendment19"], **p["amendment20"]}
     rows = []
     for seed in seeds:
-        world = build_external_world(p, seed, part)
-        n_pool = len(world.pools["shifted"])
-        for n in budgets:
-            c = {**cfg, "n_labels": int(n)}
-            for r in units(p, world, "dinov2_vits14", seed, "shifted", c, [cfg["tau"]], [cfg["reject"]]):
-                rows.append({**r, "part": part, "budget": int(n), "n_pool": n_pool})
+        if part in VISA:  # simulated shifts: the declared VisA budget only
+            world, backbone, shifts, bud = (
+                build_world(p, VISA[part], seed),
+                VISA[part],
+                cfg["shifts"],
+                [cfg["n_labels"]],
+            )
+            n_pool = len(world.idx["stream"])
+        else:
+            world, backbone, shifts, bud = build_external_world(p, seed, part), "dinov2_vits14", ["shifted"], budgets
+            n_pool = len(world.pools["shifted"])
+        for shift in shifts:
+            for n in bud:
+                c = {**cfg, "n_labels": int(n)}
+                for r in units(p, world, backbone, seed, shift, c, [cfg["tau"]], [cfg["reject"]], gain_gate=True):
+                    rows.append({**r, "part": part, "budget": int(n), "n_pool": n_pool})
     d = path("results", "amendment21", sub, "x").parent
     (d / f"{part}_{seeds[0]}_{seeds[-1]}.json").write_text(json.dumps(rows, indent=1))
     return rows
@@ -69,7 +80,7 @@ def summarise(df: pd.DataFrame, horizon: int, label_price: float, harm_price: fl
             "labels": round(float(v.labels.mean()), 1),
             "cost": round(float(v.cost.mean()), 2),
             "error_rate_removed": round(float(gain), 5),
-            "breakeven_items": (round(float(v.labels.mean() * label_price / gain)) if gain > 0 else None),
+            "breakeven_items": (round(float(v.labels.mean() * label_price / gain)) if gain > 1e-9 else None),
             "refused_share": round(float(v["refused"].mean()), 4)
             if "refused" in v and v["refused"].notna().any()
             else None,

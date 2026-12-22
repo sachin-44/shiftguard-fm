@@ -45,7 +45,9 @@ def _draw(rng, pool, n):
     return np.sort(rng.choice(pool, min(n, len(pool)), replace=False))
 
 
-def units(p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus, rejects=()) -> list[dict]:
+def units(
+    p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus, rejects=(), gain_gate=False
+) -> list[dict]:
     """One unit per candidate source. `rejects` (Amendment 20) adds three-tier policies: a verified
     candidate whose noise estimate is at least the reject threshold is refused without gate labels.
     On an external world with a real shift (Amendment 20), `shift` is "shifted": the candidate is
@@ -119,6 +121,9 @@ def units(p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus,
         min_gain = gcfg["min_gain"] if verified else cfg["labelfree_min_gain"]
         g = C.gate(champ, cand, world.golden, holdout, nz if verified else 0.0, {**gcfg, "min_gain": min_gain})
         gated = cand if g["passed"] else champ
+        if gain_gate:  # Amendment 21: the same gate without its label-noise check (golden set and holdout gain only)
+            g2 = C.gate(champ, cand, world.golden, holdout, 0.0, {**gcfg, "min_gain": min_gain})
+            gated2 = cand if g2["passed"] else champ
 
         def outcome(m, labels):
             b = ba(m)
@@ -149,6 +154,8 @@ def units(p: dict, world, backbone: str, seed: int, shift: str, cfg: dict, taus,
             key = "tiered" if len(taus) == 1 else f"tiered_{tau}"
             row["policies"][key] = outcome(cand, n_lab) if direct else outcome(gated, n_lab + len(hold))
             row["policies"][key]["direct"] = bool(direct)
+        if gain_gate:
+            row["policies"]["gain_gate"] = outcome(gated2, n_lab + len(hold))
         for th in rejects:
             direct = verified and nz <= taus[0]
             refused = verified and nz >= th
