@@ -60,7 +60,8 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_24.md`](docs/AMENDMENT_24.md): the certified gate inside the full streaming controller, seeds 2600–2609); and Amendment 25
 ([`docs/AMENDMENT_25.md`](docs/AMENDMENT_25.md): showing the 5% promise with a sign-flip test, seeds 2700–2719); and Amendment 26
 ([`docs/AMENDMENT_26.md`](docs/AMENDMENT_26.md): a real ten-year stream, CLEAR-10, seeds 2800–2809; not supported); and Amendment 27
-([`docs/AMENDMENT_27.md`](docs/AMENDMENT_27.md): on CLEAR-10, update only when the drift test fires, seeds 2900–2909).
+([`docs/AMENDMENT_27.md`](docs/AMENDMENT_27.md): on CLEAR-10, update only when the drift test fires, seeds 2900–2909); and Amendment 28
+([`docs/AMENDMENT_28.md`](docs/AMENDMENT_28.md): the same test with CLIP features, seeds 3000–3009).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -276,6 +277,15 @@ labels it made none, while the same trigger without the gate made 0.27 to 0.43 p
 not updating stayed cheapest in every condition, by 3.9% to 5.3% (for example 274.7 against 261.2 with
 the full start), and with the small start gating every period was more accurate (0.954 against 0.944).
 Tables: [`docs/RESULTS_AMENDMENT_27.md`](docs/RESULTS_AMENDMENT_27.md).
+Amendment 28 repeated Amendment 27 with frozen CLIP ViT-B/16 features in place of DINOv2, with nothing
+retuned, on the seven unseen classes and fresh seeds 3000–3009. The drift test fired more often (18% to
+28% of periods), and all four declared tests held again (Holm p = 0.008): ShiftGuard cost 603.8 less per
+stream than updating every period and 193.1 less than gating every period, made fewer harmful updates,
+and with wrong labels made none, while the same trigger without the gate made 0.97 to 1.00 per stream.
+Against us: not updating was cheaper still, by a wider margin than with DINOv2 (1.2 to 1.7 times; for
+example 183.8 against 109.5 with the full start), because the drift test fires more often on CLIP
+features and the labels it then buys are not repaid.
+Tables: [`docs/RESULTS_AMENDMENT_28.md`](docs/RESULTS_AMENDMENT_28.md).
 Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
@@ -814,6 +824,7 @@ src/shiftguard/
   certified25.py               Amendment 25: the sign-flip certified gate at nominal 0.025
   clear10.py, clearstream.py   Amendment 26: CLEAR-10 features and its ten-year stream
   clearstream27.py             Amendment 27: update only when the drift test fires, on CLEAR-10
+  clearstream28.py             Amendment 28: the same test with CLIP features
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

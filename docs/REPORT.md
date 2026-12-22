@@ -390,6 +390,14 @@ promoted (`scripts/diagnostics.py`).
    stream. Against us: not updating stayed cheapest in every condition, by 3.9% to 5.3% (for example
    274.7 against 261.2 with the full start), and with the small start gating every period was more
    accurate (0.954 against 0.944).
+   Amendment 28 repeated Amendment 27 with frozen CLIP ViT-B/16 features in place of DINOv2, with nothing
+   retuned, on the seven unseen classes and fresh seeds 3000–3009. The drift test fired more often (18%
+   to 28% of periods), and all four declared tests held again (Holm p = 0.008): ShiftGuard cost 603.8
+   less per stream than updating every period and 193.1 less than gating every period, made fewer harmful
+   updates, and with wrong labels made none, while the same trigger without the gate made 0.97 to 1.00
+   per stream. Against us: not updating was cheaper still, by a wider margin than with DINOv2 (1.2 to 1.7
+   times; for example 183.8 against 109.5 with the full start), because the drift test fires more often
+   on CLIP features and the labels it then buys are not repaid.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

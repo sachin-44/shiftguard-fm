@@ -340,7 +340,7 @@ def report(res: dict, family: str = "family_Y", n: str = "26") -> str:
             )
         L.append("")
     L += [
-        f"## Family {family[-1]} (per-seed means over classes, Wilcoxon, two-sided, Holm)",
+        f"## Family {family.split('_')[1]} (per-seed means over classes, Wilcoxon, two-sided, Holm)",
         "",
         "| Condition | Metric | Comparison | Predicted | Mean difference per seed | Seeds first higher | Holm p | As predicted |",
         "|---|---|---|---|---|---|---|---|",

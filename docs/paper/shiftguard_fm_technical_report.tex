@@ -861,6 +861,14 @@ it made no harmful update, while the same check without the gate made some. \tex
 updating was still 3.9\% to 5.3\% cheaper (for example 274.7 against 261.2), and with a small first labelled
 set, gating every year gave more accurate models (0.954 against 0.944).
 
+\subsection{Twenty-eighth round: the same test with a second model (Amendment 28)}
+To check that round 27 does not depend on one model, we repeated it with CLIP instead of DINOv2 to
+describe the photos, changing nothing else. The drift check fired more often (18\% to 28\% of years),
+and all four predictions held again: \SG{} cost 603.8 less per stream than retraining every year and
+193.1 less than retraining every year through the gate, with no harmful update from wrong labels.
+\textbf{Against us:} never updating was cheaper still, by more than with DINOv2 (for example 183.8
+against 109.5), because the check fired more often and the labels it bought were not repaid.
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

@@ -2170,3 +2170,45 @@
   fmt: '{:.3f}'
   text: '0.944'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a28_vs_always
+  file: results/amendment28/analysis.json
+  path: family_ZB[a=drift_gate,b=always_update,metric=cost].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '603.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a28_vs_gate
+  file: results/amendment28/analysis.json
+  path: family_ZB[a=drift_gate,b=tuned_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '193.1'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a28_holm
+  file: results/amendment28/analysis.json
+  path: family_ZB[metric=harmful,b=drift_only].p_holm
+  fmt: '{:.3f}'
+  text: '0.008'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a28_sg_fc
+  file: results/amendment28/analysis.json
+  path: by_condition.full/clean.drift_gate.cost
+  fmt: '{:.1f}'
+  text: '183.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a28_none_fc
+  file: results/amendment28/analysis.json
+  path: by_condition.full/clean.no_update.cost
+  fmt: '{:.1f}'
+  text: '109.5'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a28_fn_only
+  file: results/amendment28/analysis.json
+  path: by_condition.full/noisy.drift_only.harmful
+  fmt: '{:.2f}'
+  text: '1.00'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a28_sn_only
+  file: results/amendment28/analysis.json
+  path: by_condition.small/noisy.drift_only.harmful
+  fmt: '{:.2f}'
+  text: '0.97'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]

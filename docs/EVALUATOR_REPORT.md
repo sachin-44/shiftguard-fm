@@ -773,6 +773,14 @@ Result, stated plainly. Amendment 27 kept Amendment 26's CLEAR-10 stream and bou
 
 Full tables: [`RESULTS_AMENDMENT_27.md`](RESULTS_AMENDMENT_27.md).
 
+## 5za. Amendment 28: the same test with CLIP features (pre-registered)
+
+Declared in [`AMENDMENT_28.md`](AMENDMENT_28.md) (commit ad691b7), designed on three practice classes and seeds 100–102 only, before any run on the seven other classes and seeds 3000–3009. Family ZB (Amendment 27's four tests).
+
+Result, stated plainly. Amendment 28 repeated Amendment 27 with frozen CLIP ViT-B/16 features in place of DINOv2, with nothing retuned, on the seven unseen classes and fresh seeds 3000–3009. The drift test fired more often (18% to 28% of periods), and all four declared tests held again (Holm p = 0.008): ShiftGuard cost 603.8 less per stream than updating every period and 193.1 less than gating every period, made fewer harmful updates, and with wrong labels made none, while the same trigger without the gate made 0.97 to 1.00 per stream. Against us: not updating was cheaper still, by a wider margin than with DINOv2 (1.2 to 1.7 times; for example 183.8 against 109.5 with the full start), because the drift test fires more often on CLIP features and the labels it then buys are not repaid.
+
+Full tables: [`RESULTS_AMENDMENT_28.md`](RESULTS_AMENDMENT_28.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
