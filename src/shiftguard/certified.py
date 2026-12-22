@@ -33,8 +33,11 @@ POLICIES = (
     "certified_bootstrap",
 )
 # Declared in docs/AMENDMENT_23.md. Guarantee tests: (setting, rule); comparison tests as in earlier amendments.
-GUARANTEE: tuple = ()
-DECLARED: tuple = ()
+RULE = "bootstrap"  # chosen on practice seeds by the rule in params.yaml (amendment23.rule)
+DECLARED = (
+    ("visa", "harmful", "certified_bootstrap", "never_gate", -1),
+    ("visa", "ba_shifted", "certified_bootstrap", "no_update", 1),
+)
 
 
 def load(sub: str) -> list[dict]:
@@ -127,19 +130,14 @@ def main(sub: str = "runs") -> None:
     if rows:
         out, df = analyse(rows, a["alpha"])
         res.update(out)
+        gr = res["guarantee"][f"all/certified_{RULE}"]
+        res["guarantee_point_prediction"] = {
+            "predicted": f"promotion rate among non-improving candidates (both settings pooled) at most {a['alpha']}",
+            "observed": gr["rate"],
+            "upper95": gr["upper95"],
+            "held": bool(gr["rate"] is not None and gr["rate"] <= a["alpha"]),
+        }
         fam = []
-        for setting, rule in GUARANTEE:
-            gr = res["guarantee"][f"{setting}/certified_{rule}"]
-            fam.append(
-                {
-                    "test": f"guarantee {setting} {rule}",
-                    "p_value": float(
-                        binomtest(gr["promoted"], gr["n_not_improving"], a["alpha"], alternative="less").pvalue
-                    ),
-                    "observed": gr["rate"],
-                    "predicted": f"rate below alpha = {a['alpha']}",
-                }
-            )
         for setting, metric, a_, b_, sign in DECLARED:
             g = df[df.setting == setting] if setting != "all" else df
             per = g.groupby(["seed", "policy"])[metric].mean().unstack("policy")
@@ -159,7 +157,7 @@ def main(sub: str = "runs") -> None:
             r["p_holm"] = pa
             r["as_predicted"] = bool(pa < 0.05 and ("sign" not in r or np.sign(r["observed"]) == r["sign"]))
         res["family_W"] = fam
-        res["supported"] = all(r["as_predicted"] for r in fam) if fam else None
+        res["supported"] = bool(res["guarantee_point_prediction"]["held"] and all(r["as_predicted"] for r in fam))
     name = "analysis.json" if sub == "runs" else "design.json"
     path("results", "amendment23", name).write_text(json.dumps(res, indent=2))
     if rows and sub == "runs":
@@ -217,6 +215,13 @@ def report(res: dict) -> str:
         L.append(
             f"| {k} | {g['n_not_improving']} | {g['promoted']} | {g['rate']} | {g['upper95']} | {g['n_harmful_if_deployed']} | {g['harmful_promoted']} |"
         )
+    if res.get("guarantee_point_prediction"):
+        g = res["guarantee_point_prediction"]
+        L += [
+            "",
+            f"Declared point prediction: {g['predicted']}. Observed {g['observed']} (95% upper bound {g['upper95']}): "
+            f"{'held' if g['held'] else 'did not hold'}.",
+        ]
     if res.get("family_W"):
         L += [
             "",
@@ -231,7 +236,7 @@ def report(res: dict) -> str:
             )
         L += [
             "",
-            f"**Declared hypothesis {'supported' if res['supported'] else 'NOT supported'}** (all as predicted, Holm p < 0.05).",
+            f"**Declared hypothesis {'supported' if res['supported'] else 'NOT supported'}** (point prediction held and both tests as predicted, Holm p < 0.05).",
         ]
     return "\n".join(L) + "\n"
 

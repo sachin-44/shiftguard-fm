@@ -26,3 +26,19 @@ def test_amendment22_unified_tiers():
     r["noise"] = 0.22
     assert unified.unified(r, model, 0.1, 0.15, 0.1)["tier"] == "gate"
     assert len(unified.DECLARED) == 4
+
+
+def test_amendment23_bounds():
+    import numpy as np
+
+    from shiftguard.certify import lower_bound_bootstrap, lower_bound_exact
+
+    y = np.r_[np.zeros(100, int), np.ones(20, int)]
+    same = np.ones(120, bool)
+    assert lower_bound_exact(same, same, y, 0.05) < 0
+    assert lower_bound_bootstrap(same, same, y, 0.05, 0) <= 0
+    better = same.copy()
+    old = same.copy()
+    old[:30] = False
+    old[100:110] = False
+    assert lower_bound_bootstrap(old, better, y, 0.05, 0) > 0

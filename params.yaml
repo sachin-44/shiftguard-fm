@@ -440,4 +440,4 @@ amendment23:
   alpha: 0.05              # fixed before any run; not tuned
   # rule fixed before the design run: use the bootstrap bound if, on practice seeds, its promotion rate
   # among non-improving candidates is at most alpha in both settings; otherwise the exact bound
-  rule: null
+  rule: bootstrap         # practice rate among non-improving candidates: VisA 0.039, real 0.000 (results/amendment23/design.json)

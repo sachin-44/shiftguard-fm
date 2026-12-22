@@ -1,0 +1,593 @@
+{
+  "declared_in": "docs/AMENDMENT_23.md",
+  "seeds": [
+    100,
+    101,
+    102
+  ],
+  "alpha": 0.05,
+  "rule": "bootstrap",
+  "n_units": 171,
+  "n_units_by_setting": {
+    "real": 27,
+    "visa": 144
+  },
+  "by_setting": {
+    "real": {
+      "always_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 253.3,
+        "cost": 594.0
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.6503,
+        "harmful_share": 0.0,
+        "updated_share": 0.3704,
+        "labels": 253.3,
+        "cost": 589.01
+      },
+      "certified_bootstrap": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 253.3,
+        "cost": 594.0
+      },
+      "certified_exact": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 253.3,
+        "cost": 594.0
+      },
+      "never_gate": {
+        "ba_shifted": 0.649,
+        "harmful_share": 0.0741,
+        "updated_share": 1.0,
+        "labels": 133.3,
+        "cost": 576.04
+      },
+      "no_update": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 0.0,
+        "cost": 568.67
+      },
+      "three_tier": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 177.8,
+        "cost": 586.45
+      }
+    },
+    "visa": {
+      "always_gate": {
+        "ba_shifted": 0.7207,
+        "harmful_share": 0.0208,
+        "updated_share": 0.2292,
+        "labels": 253.3,
+        "cost": 382.42
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.7278,
+        "harmful_share": 0.0278,
+        "updated_share": 0.3194,
+        "labels": 253.3,
+        "cost": 368.44
+      },
+      "certified_bootstrap": {
+        "ba_shifted": 0.7205,
+        "harmful_share": 0.0139,
+        "updated_share": 0.2014,
+        "labels": 253.3,
+        "cost": 388.32
+      },
+      "certified_exact": {
+        "ba_shifted": 0.7027,
+        "harmful_share": 0.0,
+        "updated_share": 0.0069,
+        "labels": 253.3,
+        "cost": 419.75
+      },
+      "never_gate": {
+        "ba_shifted": 0.7078,
+        "harmful_share": 0.4861,
+        "updated_share": 1.0,
+        "labels": 133.3,
+        "cost": 471.36
+      },
+      "no_update": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 0.0,
+        "cost": 394.57
+      },
+      "three_tier": {
+        "ba_shifted": 0.7283,
+        "harmful_share": 0.0417,
+        "updated_share": 0.3681,
+        "labels": 173.3,
+        "cost": 357.72
+      }
+    }
+  },
+  "by_setting_source": {
+    "real/clean": {
+      "always_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.67
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.6519,
+        "harmful_share": 0.0,
+        "updated_share": 0.6667,
+        "labels": 320.0,
+        "cost": 591.5
+      },
+      "certified_bootstrap": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.67
+      },
+      "certified_exact": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.67
+      },
+      "never_gate": {
+        "ba_shifted": 0.6527,
+        "harmful_share": 0.0,
+        "updated_share": 1.0,
+        "labels": 200.0,
+        "cost": 575.2
+      },
+      "no_update": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 0.0,
+        "cost": 568.67
+      },
+      "three_tier": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 213.3,
+        "cost": 590.0
+      }
+    },
+    "real/noisy": {
+      "always_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.67
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.6504,
+        "harmful_share": 0.0,
+        "updated_share": 0.4444,
+        "labels": 320.0,
+        "cost": 594.87
+      },
+      "certified_bootstrap": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.67
+      },
+      "certified_exact": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 600.67
+      },
+      "never_gate": {
+        "ba_shifted": 0.6503,
+        "harmful_share": 0.0,
+        "updated_share": 1.0,
+        "labels": 200.0,
+        "cost": 585.03
+      },
+      "no_update": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 0.0,
+        "cost": 568.67
+      },
+      "three_tier": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 200.0,
+        "cost": 588.67
+      }
+    },
+    "real/selftrain": {
+      "always_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.67
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.67
+      },
+      "certified_bootstrap": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.67
+      },
+      "certified_exact": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.67
+      },
+      "never_gate": {
+        "ba_shifted": 0.6441,
+        "harmful_share": 0.2222,
+        "updated_share": 1.0,
+        "labels": 0.0,
+        "cost": 567.88
+      },
+      "no_update": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 0.0,
+        "cost": 568.67
+      },
+      "three_tier": {
+        "ba_shifted": 0.6485,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 120.0,
+        "cost": 580.67
+      }
+    },
+    "visa/clean": {
+      "always_gate": {
+        "ba_shifted": 0.7544,
+        "harmful_share": 0.0417,
+        "updated_share": 0.5833,
+        "labels": 320.0,
+        "cost": 340.93
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.7757,
+        "harmful_share": 0.0625,
+        "updated_share": 0.8542,
+        "labels": 320.0,
+        "cost": 299.0
+      },
+      "certified_bootstrap": {
+        "ba_shifted": 0.7549,
+        "harmful_share": 0.0,
+        "updated_share": 0.4583,
+        "labels": 320.0,
+        "cost": 333.98
+      },
+      "certified_exact": {
+        "ba_shifted": 0.7053,
+        "harmful_share": 0.0,
+        "updated_share": 0.0208,
+        "labels": 320.0,
+        "cost": 426.1
+      },
+      "never_gate": {
+        "ba_shifted": 0.7772,
+        "harmful_share": 0.1042,
+        "updated_share": 1.0,
+        "labels": 200.0,
+        "cost": 278.84
+      },
+      "no_update": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 0.0,
+        "cost": 394.57
+      },
+      "three_tier": {
+        "ba_shifted": 0.7772,
+        "harmful_share": 0.1042,
+        "updated_share": 1.0,
+        "labels": 200.0,
+        "cost": 278.84
+      }
+    },
+    "visa/noisy": {
+      "always_gate": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 426.57
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 426.57
+      },
+      "certified_bootstrap": {
+        "ba_shifted": 0.7027,
+        "harmful_share": 0.0,
+        "updated_share": 0.0417,
+        "labels": 320.0,
+        "cost": 443.66
+      },
+      "certified_exact": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 320.0,
+        "cost": 426.57
+      },
+      "never_gate": {
+        "ba_shifted": 0.6722,
+        "harmful_share": 0.625,
+        "updated_share": 1.0,
+        "labels": 200.0,
+        "cost": 813.2
+      },
+      "no_update": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 0.0,
+        "cost": 394.57
+      },
+      "three_tier": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 200.0,
+        "cost": 414.57
+      }
+    },
+    "visa/selftrain": {
+      "always_gate": {
+        "ba_shifted": 0.7064,
+        "harmful_share": 0.0208,
+        "updated_share": 0.1042,
+        "labels": 120.0,
+        "cost": 379.75
+      },
+      "calibrated_gate": {
+        "ba_shifted": 0.7064,
+        "harmful_share": 0.0208,
+        "updated_share": 0.1042,
+        "labels": 120.0,
+        "cost": 379.75
+      },
+      "certified_bootstrap": {
+        "ba_shifted": 0.704,
+        "harmful_share": 0.0417,
+        "updated_share": 0.1042,
+        "labels": 120.0,
+        "cost": 387.31
+      },
+      "certified_exact": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 120.0,
+        "cost": 406.57
+      },
+      "never_gate": {
+        "ba_shifted": 0.674,
+        "harmful_share": 0.7292,
+        "updated_share": 1.0,
+        "labels": 0.0,
+        "cost": 322.05
+      },
+      "no_update": {
+        "ba_shifted": 0.7013,
+        "harmful_share": 0.0,
+        "updated_share": 0.0,
+        "labels": 0.0,
+        "cost": 394.57
+      },
+      "three_tier": {
+        "ba_shifted": 0.7064,
+        "harmful_share": 0.0208,
+        "updated_share": 0.1042,
+        "labels": 120.0,
+        "cost": 379.75
+      }
+    }
+  },
+  "guarantee": {
+    "all/always_gate": {
+      "n_not_improving": 87,
+      "promoted": 4,
+      "rate": 0.046,
+      "upper95": 0.1021,
+      "p_rate_above_alpha": 0.6379091369843053,
+      "n_harmful_if_deployed": 72,
+      "harmful_promoted": 3
+    },
+    "all/three_tier": {
+      "n_not_improving": 87,
+      "promoted": 7,
+      "rate": 0.0805,
+      "upper95": 0.1458,
+      "p_rate_above_alpha": 0.14501606701432707,
+      "n_harmful_if_deployed": 72,
+      "harmful_promoted": 6
+    },
+    "all/calibrated_gate": {
+      "n_not_improving": 87,
+      "promoted": 7,
+      "rate": 0.0805,
+      "upper95": 0.1458,
+      "p_rate_above_alpha": 0.14501606701432707,
+      "n_harmful_if_deployed": 72,
+      "harmful_promoted": 4
+    },
+    "all/certified_exact": {
+      "n_not_improving": 87,
+      "promoted": 0,
+      "rate": 0.0,
+      "upper95": 0.0338,
+      "p_rate_above_alpha": 1.0,
+      "n_harmful_if_deployed": 72,
+      "harmful_promoted": 0
+    },
+    "all/certified_bootstrap": {
+      "n_not_improving": 87,
+      "promoted": 3,
+      "rate": 0.0345,
+      "upper95": 0.0867,
+      "p_rate_above_alpha": 0.8161380820263252,
+      "n_harmful_if_deployed": 72,
+      "harmful_promoted": 2
+    },
+    "real/always_gate": {
+      "n_not_improving": 11,
+      "promoted": 0,
+      "rate": 0.0,
+      "upper95": 0.2384,
+      "p_rate_above_alpha": 1.0,
+      "n_harmful_if_deployed": 2,
+      "harmful_promoted": 0
+    },
+    "real/three_tier": {
+      "n_not_improving": 11,
+      "promoted": 0,
+      "rate": 0.0,
+      "upper95": 0.2384,
+      "p_rate_above_alpha": 1.0,
+      "n_harmful_if_deployed": 2,
+      "harmful_promoted": 0
+    },
+    "real/calibrated_gate": {
+      "n_not_improving": 11,
+      "promoted": 2,
+      "rate": 0.1818,
+      "upper95": 0.4701,
+      "p_rate_above_alpha": 0.10189459114243156,
+      "n_harmful_if_deployed": 2,
+      "harmful_promoted": 0
+    },
+    "real/certified_exact": {
+      "n_not_improving": 11,
+      "promoted": 0,
+      "rate": 0.0,
+      "upper95": 0.2384,
+      "p_rate_above_alpha": 1.0,
+      "n_harmful_if_deployed": 2,
+      "harmful_promoted": 0
+    },
+    "real/certified_bootstrap": {
+      "n_not_improving": 11,
+      "promoted": 0,
+      "rate": 0.0,
+      "upper95": 0.2384,
+      "p_rate_above_alpha": 1.0,
+      "n_harmful_if_deployed": 2,
+      "harmful_promoted": 0
+    },
+    "visa/always_gate": {
+      "n_not_improving": 76,
+      "promoted": 4,
+      "rate": 0.0526,
+      "upper95": 0.1164,
+      "p_rate_above_alpha": 0.5307186939939283,
+      "n_harmful_if_deployed": 70,
+      "harmful_promoted": 3
+    },
+    "visa/three_tier": {
+      "n_not_improving": 76,
+      "promoted": 7,
+      "rate": 0.0921,
+      "upper95": 0.166,
+      "p_rate_above_alpha": 0.08558909842068181,
+      "n_harmful_if_deployed": 70,
+      "harmful_promoted": 6
+    },
+    "visa/calibrated_gate": {
+      "n_not_improving": 76,
+      "promoted": 5,
+      "rate": 0.0658,
+      "upper95": 0.1334,
+      "p_rate_above_alpha": 0.3311015710101498,
+      "n_harmful_if_deployed": 70,
+      "harmful_promoted": 4
+    },
+    "visa/certified_exact": {
+      "n_not_improving": 76,
+      "promoted": 0,
+      "rate": 0.0,
+      "upper95": 0.0387,
+      "p_rate_above_alpha": 1.0,
+      "n_harmful_if_deployed": 70,
+      "harmful_promoted": 0
+    },
+    "visa/certified_bootstrap": {
+      "n_not_improving": 76,
+      "promoted": 3,
+      "rate": 0.0395,
+      "upper95": 0.0989,
+      "p_rate_above_alpha": 0.7385392603880004,
+      "n_harmful_if_deployed": 70,
+      "harmful_promoted": 2
+    }
+  },
+  "guarantee_point_prediction": {
+    "predicted": "promotion rate among non-improving candidates (both settings pooled) at most 0.05",
+    "observed": 0.0345,
+    "upper95": 0.0867,
+    "held": true
+  },
+  "family_W": [
+    {
+      "test": "visa harmful: certified_bootstrap - never_gate",
+      "p_value": 0.25,
+      "observed": -0.4722,
+      "predicted": "lower",
+      "sign": -1,
+      "seeds_a_higher": 0,
+      "p_holm": 0.5,
+      "as_predicted": false
+    },
+    {
+      "test": "visa ba_shifted: certified_bootstrap - no_update",
+      "p_value": 0.25,
+      "observed": 0.0192,
+      "predicted": "higher",
+      "sign": 1,
+      "seeds_a_higher": 3,
+      "p_holm": 0.5,
+      "as_predicted": false
+    }
+  ],
+  "supported": false
+}
