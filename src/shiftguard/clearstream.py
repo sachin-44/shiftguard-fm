@@ -61,6 +61,10 @@ DECLARED = (
 
 
 def load_data(backbone: str = "dinov2_vits14", dataset: str = "clear10"):
+    if dataset == "wcs":  # Amendment 30: WCS camera traps (the iWildCam source), years as periods
+        from .wcs import stream_table
+
+        return stream_table(backbone)
     if dataset == "fmow":  # Amendment 30: years as periods (src/shiftguard/fmow.py)
         from .fmow import stream_table
 

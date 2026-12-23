@@ -504,8 +504,38 @@ amendment29:
   nn_boot: 20000
   nn_window: 100
   atc_n: 500              # unlabelled images of the new period for the error estimate
+amendment30:
+  # docs/AMENDMENT_30.md: Amendments 27 to 29 on WCS camera traps (params `wcs`), one period per year
+  # 2008-2013. Design labels: the first three in alphabetical order; test labels: the other seven.
+  dataset: wcs
+  first_bucket: 1
+  last_bucket: 6
+  design_seeds: [100, 101, 102]
+  design_classes: [aepyceros melampus, bos taurus, empty]
+  test_classes: [equus quagga, giraffa camelopardalis, lepus saxatilis, loxodonta africana, madoqua guentheri,
+                 papio anubis, phacochoerus africanus]
+  seeds: [3200, 3201, 3202, 3203, 3204, 3205, 3206, 3207, 3208, 3209]   # never used before
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
 fmow:
   # FMoW, WILDS v1.1 (Functional Map of the World Challenge Public License: NonCommercial, ShareAlike,
   # attribution); the archive URL is the one the WILDS library itself downloads (wilds/datasets/fmow_dataset.py)
   url: https://worksheets.codalab.org/rest/bundles/0xaec91eb7c9d548ebb15e1b5e60f966ab/contents/blob/
   dir: data/external/fmow
+wcs:
+  # WCS Camera Traps via LILA BC (CDLA-Permissive-1.0), the source of the iWildCam benchmarks. Ten labels
+  # present in every year 2008-2013, chosen by availability before any result; one period per year. LILA
+  # withholds photographs of people, so the label human is left out.
+  dir: data/external/wcs
+  metadata_url: https://storage.googleapis.com/public-datasets-lila/wcs/wcs_camera_traps.json.zip
+  image_base: https://storage.googleapis.com/public-datasets-lila/wcs-unzipped/
+  first_year: 2008
+  last_year: 2013
+  per_class_year: 500
+  test_share: 0.3
+  classes: [empty, phacochoerus africanus, bos taurus, aepyceros melampus, loxodonta africana, madoqua guentheri,
+            papio anubis, equus quagga, giraffa camelopardalis, lepus saxatilis]

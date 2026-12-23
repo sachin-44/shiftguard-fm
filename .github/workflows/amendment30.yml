@@ -1,14 +1,14 @@
-# Amendment 30 runs (docs/AMENDMENT_30.md): Amendments 27 to 29 on FMoW (satellite images, 2002-2017).
-#   items: ["airport:100:design", ...]  (category:seed[:design]); one category, one seed, both starts, clean and noisy labels
-# Free GitHub CPU runners only. Features come from an encrypted Actions cache (frozen DINOv2 on FMoW, licensed
-# NonCommercial and ShareAlike, so not published); only per-period aggregates go to the `amendment30-results` branch.
+# Amendment 30 runs (docs/AMENDMENT_30.md): Amendments 27 to 29 on WCS camera traps (the iWildCam source, 2008-2013).
+#   items: ["empty:100:design", ...]  (label:seed[:design]); one label, one seed, both starts, clean and noisy labels
+# Free GitHub CPU runners only. Features come from an encrypted Actions cache (frozen DINOv2 on WCS photographs,
+# CDLA-Permissive-1.0); only per-period aggregates go to the `amendment30-results` branch.
 
 on:
   workflow_dispatch:
     inputs:
       items:
         description: JSON list of class:seed[:design] for the matrix
-        default: '["bus:100:design"]'
+        default: '["empty:100:design"]'
 
 permissions:
   contents: write
@@ -31,11 +31,23 @@ jobs:
           cache: pip
       - name: Install
         run: pip install -r requirements.lock
-      - name: Restore encrypted FMoW features
+      - name: Restore encrypted WCS features, part 0
         uses: actions/cache/restore@v4
         with:
-          path: /tmp/fmcache
-          key: fmow-dinov2-v1-r0-m8
+          path: /tmp/wcscache/p0
+          key: wcs-dinov2-v1-p0
+          fail-on-cache-miss: true
+      - name: Restore encrypted WCS features, part 1
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wcscache/p1
+          key: wcs-dinov2-v1-p1
+          fail-on-cache-miss: true
+      - name: Restore encrypted WCS features, part 2
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wcscache/p2
+          key: wcs-dinov2-v1-p2
           fail-on-cache-miss: true
       - name: Features
         env:
@@ -44,12 +56,12 @@ jobs:
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
           mkdir -p data/external /tmp/out
-          for f in /tmp/fmcache/*.enc; do
+          for f in /tmp/wcscache/*/*.enc; do
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external -xzf -
           done
-          python -m shiftguard.fmow manifest --out data/external/fmow
-          sha256sum data/external/fmow/manifest.csv data/external/fmow/dinov2_vits14.npz \
-            | sed 's#data/external/fmow/##' > /tmp/out/fmow_data.sha256
+          python -m shiftguard.wcs combine
+          sha256sum data/external/wcs/manifest.csv data/external/wcs/dinov2_vits14.npz \
+            | sed 's#data/external/wcs/##' > /tmp/out/wcs_data.sha256
       - name: Run
         env:
           PYTHONPATH: src

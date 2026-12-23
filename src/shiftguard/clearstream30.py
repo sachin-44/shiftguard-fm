@@ -1,8 +1,9 @@
 """Amendment 30 (docs/AMENDMENT_30.md): Amendments 27 to 29 repeated on a second real, time-ordered
-dataset, FMoW (satellite images, 2002 to 2017, WILDS v1.1), on which accuracy is known to fall over the
-years. Same stream code (src/shiftguard/clearstream.py) with years as periods (src/shiftguard/fmow.py).
+dataset, WCS camera traps (the iWildCam source; LILA BC, CDLA-Permissive-1.0), 2008 to 2013, where new
+camera sites come online over the years. Same stream code (src/shiftguard/clearstream.py) with years as
+periods (src/shiftguard/wcs.py). FMoW was tried first and dropped: its download server cut every attempt.
 
-  python -m shiftguard.clearstream30 run --classes <category> --seeds 100 --sub design
+  python -m shiftguard.clearstream30 run --classes <label> --seeds 100 --sub design
   python -m shiftguard.clearstream30                     # analyse
 """
 
