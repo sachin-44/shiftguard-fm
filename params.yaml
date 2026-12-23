@@ -504,3 +504,8 @@ amendment29:
   nn_boot: 20000
   nn_window: 100
   atc_n: 500              # unlabelled images of the new period for the error estimate
+fmow:
+  # FMoW, WILDS v1.1 (Functional Map of the World Challenge Public License: NonCommercial, ShareAlike,
+  # attribution); the archive URL is the one the WILDS library itself downloads (wilds/datasets/fmow_dataset.py)
+  url: https://worksheets.codalab.org/rest/bundles/0xaec91eb7c9d548ebb15e1b5e60f966ab/contents/blob/
+  dir: data/external/fmow
