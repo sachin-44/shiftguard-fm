@@ -143,7 +143,7 @@ def manifest(out: str, backbone: str = "dinov2_vits14") -> pd.DataFrame:
     meta = meta[meta["split"] != "seq"].reset_index(drop=True)
     cmap = pd.read_csv(d / "country_code_mapping.csv")
     region = dict(zip(cmap["alpha-3"], cmap["region"], strict=False))
-    meta["year"] = pd.to_datetime(meta["timestamp"]).dt.year
+    meta["year"] = meta["timestamp"].astype(str).str[:4].astype(int)  # ISO 8601 strings, mixed precision
     meta["region"] = meta["country_code"].map(region).fillna("Other")
     parts = sorted(d.glob(f"{backbone}_r*.npz"))
     ids = np.concatenate([np.load(f)["idx"] for f in parts])

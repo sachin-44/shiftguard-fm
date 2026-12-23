@@ -11,10 +11,10 @@ on:
     inputs:
       rems:
         description: JSON list of residues (index mod `mod`)
-        default: '[0]'
+        default: '[0, 8, 1, 9]'
       mod:
         description: keep images whose index mod this equals the residue
-        default: '8'
+        default: '16'
 
 permissions:
   contents: write
@@ -53,19 +53,12 @@ jobs:
           set -o pipefail
           URL=$(python -c "import yaml; print(yaml.safe_load(open('params.yaml'))['fmow']['url'])")
           python -m shiftguard.fmow stream --url "$URL" --mod ${{ inputs.mod }} --rem ${{ matrix.rem }} --out data/external/fmow
-          python -m shiftguard.fmow manifest --out data/external/fmow
-      - name: Aggregates and encrypted cache
+      - name: Encrypt features and metadata
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
-          mkdir -p /tmp/out /tmp/fmcache
-          python - <<'PY'
-          import pandas as pd
-          m = pd.read_csv("data/external/fmow/manifest.csv")
-          m.groupby(["year", "split"]).size().rename("images").reset_index().to_csv("/tmp/out/counts_year_split.csv", index=False)
-          m.groupby(["year", "category"]).size().rename("images").reset_index().to_csv("/tmp/out/counts_year_category.csv", index=False)
-          PY
+          mkdir -p /tmp/fmcache
           tar -C data/external -czf - fmow \
             | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:HF_TOKEN -out "/tmp/fmcache/fmow_r${{ matrix.rem }}.enc"
       - name: Save encrypted features to the Actions cache
@@ -73,6 +66,18 @@ jobs:
         with:
           path: /tmp/fmcache
           key: ${{ env.CACHE_VERSION }}-r${{ matrix.rem }}-m${{ inputs.mod }}
+      - name: Aggregate counts
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m shiftguard.fmow manifest --out data/external/fmow
+          mkdir -p /tmp/out
+          python - <<'PY'
+          import pandas as pd
+          m = pd.read_csv("data/external/fmow/manifest.csv")
+          m.groupby(["year", "split"]).size().rename("images").reset_index().to_csv("/tmp/out/counts_year_split.csv", index=False)
+          m.groupby(["year", "category"]).size().rename("images").reset_index().to_csv("/tmp/out/counts_year_category.csv", index=False)
+          PY
       - name: Publish aggregate counts to the fmow-results branch
         run: |
           git config user.name "ShiftGuard-FM"
