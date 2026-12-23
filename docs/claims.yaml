@@ -2248,3 +2248,57 @@
   fmt: '{:.3f}'
   text: '0.004'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md]
+- id: a30_ca
+  file: results/amendment30/analysis.json
+  path: point_prediction.cost_aware
+  fmt: '{:.1f}'
+  text: '790.7'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]
+- id: a30_nu
+  file: results/amendment30/analysis.json
+  path: point_prediction.no_update
+  fmt: '{:.1f}'
+  text: '773.2'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]
+- id: a30_full_ca
+  file: results/amendment30/analysis.json
+  path: by_condition.full/clean.cost_gate.cost
+  fmt: '{:.1f}'
+  text: '721.0'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]
+- id: a30_full_nu
+  file: results/amendment30/analysis.json
+  path: by_condition.full/clean.no_update.cost
+  fmt: '{:.1f}'
+  text: '745.0'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]
+- id: a30_vs_a27
+  file: results/amendment30/analysis.json
+  path: family_ZD[b=drift_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '108.6'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]
+- id: a30_vs_always
+  file: results/amendment30/analysis.json
+  path: family_ZD[b=always_update,metric=cost].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '1002.6'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md, docs/COURSE_RUBRIC_MAP.md]
+- id: a30_harm
+  file: results/amendment30/analysis.json
+  path: family_ZD[metric=harmful].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '2.1'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]
+- id: a30_holm
+  file: results/amendment30/analysis.json
+  path: family_ZD[b=always_update,metric=cost].p_holm
+  fmt: '{:.3f}'
+  text: '0.008'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]
+- id: a30_holm_full
+  file: results/amendment30/analysis.json
+  path: family_ZD[condition=full/clean].p_holm
+  fmt: '{:.3f}'
+  text: '0.105'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, docs/paper/shiftguard_fm_technical_report.tex, README.md, docs/EVALUATOR_REPORT.md, docs/REPORT.md]

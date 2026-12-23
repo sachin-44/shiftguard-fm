@@ -408,6 +408,18 @@ promoted (`scripts/diagnostics.py`).
    than not updating, it made no model more accurate, and on this stream it reduces to almost never
    updating; whether it buys labels when a change does raise errors is not tested here, and label-free
    signals missed heavy blur in Amendment 10.
+   Amendment 30 repeated Amendments 27 to 29 on a second real, long-running stream: WCS camera traps
+   (the collection the iWildCam benchmarks are drawn from; LILA BC, CDLA-Permissive), ten labels present
+   in every year from 2008 to 2013, one period per year, 25,173 photos embedded with frozen DINOv2
+   (FMoW-Time was planned first and dropped, unused, after its download was cut four times). Here errors
+   do rise: new camera sites come online every year and the price-checked rule bought labels in 279 of
+   1,119 periods where the drift test fired. On seven unseen labels and fresh seeds 3200–3209 the
+   declared hypothesis was not supported. Three tests held (Holm p = 0.008): it cost 1,002.6 less per
+   stream than updating every period and 108.6 less than Amendment 27's rule, and made 2.1 fewer harmful
+   updates under wrong labels. With a full start and clean labels it was the cheapest policy (721.0
+   against 745.0 for not updating), but that edge was not significant (7 of 10 seeds, Holm p = 0.105),
+   and over all conditions it cost 2.3% more than not updating (790.7 against 773.2), so the point
+   prediction failed. Camera-trap photos are not an inspection line.
 8. **ShiftGuard still makes mistakes:** 0.50 harmful updates per seed, the faulty artifact promoted
    in 3 of 10 seeds (the gate tests the candidate, not the packaged artifact), and contaminated
    candidates passing the gate in 2 of 10 seeds.

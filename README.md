@@ -62,7 +62,8 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_26.md`](docs/AMENDMENT_26.md): a real ten-year stream, CLEAR-10, seeds 2800–2809; not supported); and Amendment 27
 ([`docs/AMENDMENT_27.md`](docs/AMENDMENT_27.md): on CLEAR-10, update only when the drift test fires, seeds 2900–2909); and Amendment 28
 ([`docs/AMENDMENT_28.md`](docs/AMENDMENT_28.md): the same test with CLIP features, seeds 3000–3009); and Amendment 29
-([`docs/AMENDMENT_29.md`](docs/AMENDMENT_29.md): buy labels only when the predicted saving covers their price, seeds 3100–3109).
+([`docs/AMENDMENT_29.md`](docs/AMENDMENT_29.md): buy labels only when the predicted saving covers their price, seeds 3100–3109); and Amendment 30
+([`docs/AMENDMENT_30.md`](docs/AMENDMENT_30.md): the same rules on camera traps 2008–2013, seeds 3200–3209; not supported).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -297,6 +298,19 @@ both declared tests held (Holm p = 0.004): it cost 17.8 less per stream than Ame
 model more accurate, and on this stream it reduces to almost never updating; whether it buys labels when
 a change does raise errors is not tested here, and label-free signals missed heavy blur in Amendment 10.
 Tables: [`docs/RESULTS_AMENDMENT_29.md`](docs/RESULTS_AMENDMENT_29.md).
+Amendment 30 repeated Amendments 27 to 29 on a second real, long-running stream: WCS camera traps (the
+collection the iWildCam benchmarks are drawn from; LILA BC, CDLA-Permissive), ten labels present in
+every year from 2008 to 2013, one period per year, 25,173 photos embedded with frozen DINOv2 (FMoW-Time
+was planned first and dropped, unused, after its download was cut four times). Here errors do rise: new
+camera sites come online every year and the price-checked rule bought labels in 279 of 1,119 periods
+where the drift test fired. On seven unseen labels and fresh seeds 3200–3209 the declared hypothesis was
+not supported. Three tests held (Holm p = 0.008): it cost 1,002.6 less per stream than updating every
+period and 108.6 less than Amendment 27's rule, and made 2.1 fewer harmful updates under wrong labels.
+With a full start and clean labels it was the cheapest policy (721.0 against 745.0 for not updating),
+but that edge was not significant (7 of 10 seeds, Holm p = 0.105), and over all conditions it cost 2.3%
+more than not updating (790.7 against 773.2), so the point prediction failed. Camera-trap photos are not
+an inspection line.
+Tables: [`docs/RESULTS_AMENDMENT_30.md`](docs/RESULTS_AMENDMENT_30.md).
 Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:
 [`docs/RESULTS_AMENDMENT_3.md`](docs/RESULTS_AMENDMENT_3.md),
@@ -837,6 +851,7 @@ src/shiftguard/
   clearstream27.py             Amendment 27: update only when the drift test fires, on CLEAR-10
   clearstream28.py             Amendment 28: the same test with CLIP features
   clearstream29.py             Amendment 29: the cost-aware trigger
+  wcs.py, clearstream30.py     Amendment 30: WCS camera-trap features and the same rules on them
   api.py                       FastAPI service
 app/streamlit_app.py           console
 notebooks/                     Colab reproduction (release download, GPU re-extraction check, full rerun)

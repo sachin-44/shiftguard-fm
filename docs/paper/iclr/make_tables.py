@@ -699,7 +699,9 @@ def a23() -> None:
         v = A23["by_setting"]["visa"][k]
         rate = "1.000" if g is None else f"{g['rate']:.3f}"
         up = "--" if g is None else f"{g['upper95']:.3f}"
-        L.append(f"{nm} & {rate} & {up} & {100 * v['harmful_share']:.1f}\\% & {v['ba_shifted']:.3f} & {v['cost']:.1f} \\\\")
+        L.append(
+            f"{nm} & {rate} & {up} & {100 * v['harmful_share']:.1f}\\% & {v['ba_shifted']:.3f} & {v['cost']:.1f} \\\\"
+        )
     L += [r"\bottomrule", r"\end{tabular}"]
     (OUT / "tab_a23.tex").write_text("\n".join(L) + "\n")
 
@@ -728,7 +730,9 @@ def a25() -> None:
         v = A25["by_setting"]["visa"][k]
         rate = "1.000" if g is None else f"{g['rate']:.3f}"
         up = "--" if g is None else f"{g['upper95']:.3f}"
-        L.append(f"{nm} & {rate} & {up} & {100 * v['harmful_share']:.1f}\\% & {v['ba_shifted']:.3f} & {v['cost']:.1f} \\\\")
+        L.append(
+            f"{nm} & {rate} & {up} & {100 * v['harmful_share']:.1f}\\% & {v['ba_shifted']:.3f} & {v['cost']:.1f} \\\\"
+        )
     L += [r"\bottomrule", r"\end{tabular}"]
     (OUT / "tab_a25.tex").write_text("\n".join(L) + "\n")
 
@@ -747,7 +751,9 @@ def a24() -> None:
     L = [r"\begin{tabular}{lrrrr}", r"\toprule", r"Policy & Cost & Harmful & Promotions & Blocked \\", r"\midrule"]
     for k, nm in names.items():
         v = A24["by_policy"][k]
-        L.append(f"{nm} & {v['operational_cost']:.1f} & {v['harmful_updates']:.3f} & {v['promotions']:.2f} & {v['blocked']:.2f} \\\\")
+        L.append(
+            f"{nm} & {v['operational_cost']:.1f} & {v['harmful_updates']:.3f} & {v['promotions']:.2f} & {v['blocked']:.2f} \\\\"
+        )
     L += [r"\bottomrule", r"\end{tabular}"]
     (OUT / "tab_a24.tex").write_text("\n".join(L) + "\n")
 
@@ -864,6 +870,35 @@ def a29() -> None:
     (OUT / "tab_a29.tex").write_text("\n".join(L) + "\n")
 
 
+def a30() -> None:
+    """Amendment 30: WCS camera traps 2008-2013, Amendments 27 to 29 repeated (fresh seeds 3200-3209)."""
+    A30 = json.loads(Path("results/amendment30/analysis.json").read_text())
+    names = {
+        "no_update": "No update",
+        "always_update": "Update every period",
+        "tuned_gate": "Gate every period",
+        "drift_only": "Drift fires, no gate",
+        "drift_gate": "ShiftGuard (drift fires, gated)",
+        "cost_gate": "ShiftGuard, cost-aware",
+    }
+    conds = ("full/clean", "full/noisy", "small/clean", "small/noisy")
+    L = [
+        r"\begin{tabular}{l" + "rr" * len(conds) + "}",
+        r"\toprule",
+        " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{c}}}" for c in conds) + r" \\",
+        "Policy" + " & Cost & Harm" * len(conds) + r" \\",
+        r"\midrule",
+    ]
+    for k, nm in names.items():
+        cells = []
+        for c in conds:
+            v = A30["by_condition"][c][k]
+            cells += [f"{v['cost']:.0f}", f"{v['harmful']:.2f}"]
+        L.append(nm + " & " + " & ".join(cells) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}"]
+    (OUT / "tab_a30.tex").write_text("\n".join(L) + "\n")
+
+
 def nn_design() -> None:
     """Amendment 6 design record (VisA tuning seeds 100-102): share of checks flagged, never-update policy."""
     D = json.loads(Path("results/amendment6/design_tuning_seeds.json").read_text())
@@ -933,3 +968,5 @@ if __name__ == "__main__":
         a28()
     if Path("results/amendment29/analysis.json").exists():
         a29()
+    if Path("results/amendment30/analysis.json").exists():
+        a30()

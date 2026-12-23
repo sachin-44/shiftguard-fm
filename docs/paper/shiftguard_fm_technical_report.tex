@@ -879,6 +879,19 @@ every year (by 698.9). \textbf{Against us:} it was still not cheaper than never 
 more accurate, and here it almost never updates; we have not shown that it buys labels when a change
 really does raise errors.
 
+\subsection{Thirtieth round: a second real stream, camera traps (Amendment 30)}
+Rounds 27 to 29 were repeated on camera-trap photos from the Wildlife Conservation Society (the collection
+behind the iWildCam benchmarks; open licence), ten animal labels seen every year from 2008 to 2013, one
+period per year. A satellite dataset (FMoW) was planned first and dropped, unused, because its download
+kept being cut. Here errors do rise, since new camera sites come online each year, and the price check
+bought labels in 279 of the 1{,}119 years where the drift check fired. On seven unseen labels and ten new
+seeds, three of four declared tests held: \SG{} cost 1{,}002.6 less per stream than retraining every year,
+108.6 less than round 27's rule, and made 2.1 fewer harmful updates under wrong labels.
+\textbf{Against us:} the declared hypothesis was not supported. With a full start and clean labels \SG{}
+was the cheapest policy (721.0 against 745.0 for never updating), but that edge was not significant (7 of
+10 seeds, Holm $p=0.105$), and over all conditions it cost 2.3\% more than never updating (790.7 against
+773.2). Camera-trap photos are not an inspection line.
+
 \subsection{Lifecycle demonstration}
 \texttt{make lifecycle} replays two camera streams through monitoring, the decision, the gate, deployment
 and rollback (one update promoted and later rolled back, one blocked by the gate) and writes every step

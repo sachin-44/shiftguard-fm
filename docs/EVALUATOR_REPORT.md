@@ -789,6 +789,14 @@ Result, stated plainly. Amendment 29 added a price check to Amendment 27's rule:
 
 Full tables: [`RESULTS_AMENDMENT_29.md`](RESULTS_AMENDMENT_29.md).
 
+## 5zc. Amendment 30: the same rules on a second real stream, camera traps 2008–2013 (pre-registered)
+
+Declared in [`AMENDMENT_30.md`](AMENDMENT_30.md) (commit 6350a8e), designed on three practice labels and seeds 100–102 only, before any run on the seven other labels and seeds 3200–3209. A point prediction (within 1% of not updating) and family ZD (four per-seed tests, Wilcoxon, two-sided, Holm).
+
+Result, stated plainly. Amendment 30 repeated Amendments 27 to 29 on a second real, long-running stream: WCS camera traps (the collection the iWildCam benchmarks are drawn from; LILA BC, CDLA-Permissive), ten labels present in every year from 2008 to 2013, one period per year, 25,173 photos embedded with frozen DINOv2 (FMoW-Time was planned first and dropped, unused, after its download was cut four times). Here errors do rise: new camera sites come online every year and the price-checked rule bought labels in 279 of 1,119 periods where the drift test fired. On seven unseen labels and fresh seeds 3200–3209 the declared hypothesis was not supported. Three tests held (Holm p = 0.008): it cost 1,002.6 less per stream than updating every period and 108.6 less than Amendment 27's rule, and made 2.1 fewer harmful updates under wrong labels. With a full start and clean labels it was the cheapest policy (721.0 against 745.0 for not updating), but that edge was not significant (7 of 10 seeds, Holm p = 0.105), and over all conditions it cost 2.3% more than not updating (790.7 against 773.2), so the point prediction failed. Camera-trap photos are not an inspection line.
+
+Full tables: [`RESULTS_AMENDMENT_30.md`](RESULTS_AMENDMENT_30.md).
+
 ## 6. Independent reproduction on Colab
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
