@@ -1,0 +1,25 @@
+{
+  "declared_in": "docs/AMENDMENT_30.md",
+  "seeds": [
+    3200,
+    3201,
+    3202,
+    3203,
+    3204,
+    3205,
+    3206,
+    3207,
+    3208,
+    3209
+  ],
+  "classes": [
+    "equus quagga",
+    "giraffa camelopardalis",
+    "lepus saxatilis",
+    "loxodonta africana",
+    "madoqua guentheri",
+    "papio anubis",
+    "phacochoerus africanus"
+  ],
+  "n_rows": 0
+}

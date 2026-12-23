@@ -18,11 +18,11 @@ def show(p: str) -> str:
 
 def main() -> None:
     files = subprocess.run(
-        ["git", "ls-tree", "-r", "--name-only", BRANCH], capture_output=True, text=True, check=True
-    ).stdout.split()
+        ["git", "ls-tree", "-r", "-z", "--name-only", BRANCH], capture_output=True, text=True, check=True
+    ).stdout.split("\0")
     root = Path("results/amendment30")
     prov, hashes = {}, set()
-    for f in files:
+    for f in filter(None, files):
         part, name = f.split("/", 1)
         if name.endswith(".csv"):
             dest = root / ("design" if part.endswith("_design") else "runs")
