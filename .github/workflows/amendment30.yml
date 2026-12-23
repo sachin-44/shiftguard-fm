@@ -31,29 +31,11 @@ jobs:
           cache: pip
       - name: Install
         run: pip install -r requirements.lock
-      - name: Restore encrypted FMoW features, residue 0 of 16
+      - name: Restore encrypted FMoW features
         uses: actions/cache/restore@v4
         with:
           path: /tmp/fmcache
-          key: fmow-dinov2-v1-r0-m16
-          fail-on-cache-miss: true
-      - name: Restore encrypted FMoW features, residue 8 of 16
-        uses: actions/cache/restore@v4
-        with:
-          path: /tmp/fmcache
-          key: fmow-dinov2-v1-r8-m16
-          fail-on-cache-miss: true
-      - name: Restore encrypted FMoW features, residue 1 of 16
-        uses: actions/cache/restore@v4
-        with:
-          path: /tmp/fmcache
-          key: fmow-dinov2-v1-r1-m16
-          fail-on-cache-miss: true
-      - name: Restore encrypted FMoW features, residue 9 of 16
-        uses: actions/cache/restore@v4
-        with:
-          path: /tmp/fmcache
-          key: fmow-dinov2-v1-r9-m16
+          key: fmow-dinov2-v1-r0-m8
           fail-on-cache-miss: true
       - name: Features
         env:

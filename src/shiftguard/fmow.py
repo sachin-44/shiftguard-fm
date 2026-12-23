@@ -34,7 +34,7 @@ class ResumingReader(io.RawIOBase):
     """A read-only stream over an HTTP download that reconnects where it stopped (HTTP Range) when the
     connection drops; if the server ignores the Range header, the bytes already read are skipped."""
 
-    def __init__(self, url: str, tries: int = 50):
+    def __init__(self, url: str, tries: int = 40):
         self.url, self.pos, self.tries, self.resp, self.it, self.total = url, 0, tries, None, None, None
 
     def _open(self):
@@ -76,10 +76,14 @@ class ResumingReader(io.RawIOBase):
                 self._left = data[n:]
                 self.pos += n
                 return n
-            except Exception as e:  # dropped connection: reconnect from self.pos
-                print(f"reconnecting after {type(e).__name__} at byte {self.pos} (try {attempt + 1})", flush=True)
+            except Exception as e:  # dropped connection: reconnect from self.pos, backing off up to 5 minutes
+                code = getattr(getattr(e, "response", None), "status_code", None)
+                print(
+                    f"reconnecting after {type(e).__name__} (HTTP {code}) at byte {self.pos} (try {attempt + 1})",
+                    flush=True,
+                )
                 self.it = None
-                time.sleep(min(60, 5 * (attempt + 1)))
+                time.sleep(min(300, 15 * (attempt + 1)))
         raise OSError("download failed after retries")
 
 

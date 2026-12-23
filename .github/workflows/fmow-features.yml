@@ -11,10 +11,10 @@ on:
     inputs:
       rems:
         description: JSON list of residues (index mod `mod`)
-        default: '[0, 8, 1, 9]'
+        default: '[0]'
       mod:
         description: keep images whose index mod this equals the residue
-        default: '16'
+        default: '8'
 
 permissions:
   contents: write
