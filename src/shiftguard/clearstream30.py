@@ -50,6 +50,8 @@ def main(sub: str = "runs") -> None:
         r = path("docs", "RESULTS_AMENDMENT_30.md")
         pp = res["point_prediction"]
         text = r.read_text().replace(
+            "nine periods, 2005-2014 test images", "five periods after the first, 2009-2013 test photographs"
+        ).replace(
             "**Declared hypothesis",
             f"Point prediction (cost-aware within 1% of not updating, mean over the four conditions): {pp['cost_aware']} against {pp['no_update']}, ratio {pp['ratio']}, {'held' if pp['held'] else 'not held'}.\n\n**Declared hypothesis",
         )

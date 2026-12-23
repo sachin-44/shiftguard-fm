@@ -21,5 +21,517 @@
     "papio anubis",
     "phacochoerus africanus"
   ],
-  "n_rows": 0
+  "n_rows": 11200,
+  "by_condition": {
+    "full/clean": {
+      "always_update": {
+        "cost": 862.6816,
+        "ba": 0.8268,
+        "harmful": 0.9429,
+        "updates": 4.0,
+        "labels": 800.0
+      },
+      "calibrated_gate": {
+        "cost": 882.123,
+        "ba": 0.8228,
+        "harmful": 0.5714,
+        "updates": 2.8857,
+        "labels": 1280.0
+      },
+      "certified_gate": {
+        "cost": 850.0893,
+        "ba": 0.8088,
+        "harmful": 0.1143,
+        "updates": 0.8286,
+        "labels": 1280.0
+      },
+      "cost_gate": {
+        "cost": 720.9937,
+        "ba": 0.7988,
+        "harmful": 0.0571,
+        "updates": 0.5857,
+        "labels": 256.0
+      },
+      "drift_gate": {
+        "cost": 874.2414,
+        "ba": 0.8233,
+        "harmful": 0.5429,
+        "updates": 2.8286,
+        "labels": 1280.0
+      },
+      "drift_only": {
+        "cost": 862.6816,
+        "ba": 0.8268,
+        "harmful": 0.9429,
+        "updates": 4.0,
+        "labels": 800.0
+      },
+      "no_update": {
+        "cost": 745.0184,
+        "ba": 0.7936,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 0.0
+      },
+      "tuned_gate": {
+        "cost": 874.2414,
+        "ba": 0.8233,
+        "harmful": 0.5429,
+        "updates": 2.8286,
+        "labels": 1280.0
+      }
+    },
+    "full/noisy": {
+      "always_update": {
+        "cost": 2808.1431,
+        "ba": 0.7283,
+        "harmful": 2.3571,
+        "updates": 4.0,
+        "labels": 800.0
+      },
+      "calibrated_gate": {
+        "cost": 794.7539,
+        "ba": 0.7897,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 1280.0
+      },
+      "certified_gate": {
+        "cost": 909.3664,
+        "ba": 0.7903,
+        "harmful": 0.0286,
+        "updates": 0.0714,
+        "labels": 1280.0
+      },
+      "cost_gate": {
+        "cost": 695.5539,
+        "ba": 0.7897,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 288.0
+      },
+      "drift_gate": {
+        "cost": 794.7539,
+        "ba": 0.7897,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 1280.0
+      },
+      "drift_only": {
+        "cost": 2808.1431,
+        "ba": 0.7283,
+        "harmful": 2.3571,
+        "updates": 4.0,
+        "labels": 800.0
+      },
+      "no_update": {
+        "cost": 666.7539,
+        "ba": 0.7897,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 0.0
+      },
+      "tuned_gate": {
+        "cost": 794.7539,
+        "ba": 0.7897,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 1280.0
+      }
+    },
+    "small/clean": {
+      "always_update": {
+        "cost": 995.7256,
+        "ba": 0.802,
+        "harmful": 1.2143,
+        "updates": 4.0,
+        "labels": 800.0
+      },
+      "calibrated_gate": {
+        "cost": 950.0903,
+        "ba": 0.8002,
+        "harmful": 0.5857,
+        "updates": 2.1429,
+        "labels": 1280.0
+      },
+      "certified_gate": {
+        "cost": 959.8857,
+        "ba": 0.7933,
+        "harmful": 0.1571,
+        "updates": 0.8286,
+        "labels": 1280.0
+      },
+      "cost_gate": {
+        "cost": 852.4139,
+        "ba": 0.777,
+        "harmful": 0.1,
+        "updates": 0.4286,
+        "labels": 288.0
+      },
+      "drift_gate": {
+        "cost": 950.6341,
+        "ba": 0.7989,
+        "harmful": 0.5857,
+        "updates": 2.0714,
+        "labels": 1275.4286
+      },
+      "drift_only": {
+        "cost": 995.3246,
+        "ba": 0.8016,
+        "harmful": 1.2,
+        "updates": 3.9857,
+        "labels": 797.1429
+      },
+      "no_update": {
+        "cost": 831.3671,
+        "ba": 0.7732,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 0.0
+      },
+      "tuned_gate": {
+        "cost": 950.7987,
+        "ba": 0.7995,
+        "harmful": 0.5857,
+        "updates": 2.0714,
+        "labels": 1280.0
+      }
+    },
+    "small/noisy": {
+      "always_update": {
+        "cost": 2506.6469,
+        "ba": 0.6922,
+        "harmful": 1.8714,
+        "updates": 4.0,
+        "labels": 800.0
+      },
+      "calibrated_gate": {
+        "cost": 977.4847,
+        "ba": 0.784,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 1280.0
+      },
+      "certified_gate": {
+        "cost": 1014.9024,
+        "ba": 0.7835,
+        "harmful": 0.0143,
+        "updates": 0.0429,
+        "labels": 1280.0
+      },
+      "cost_gate": {
+        "cost": 893.8276,
+        "ba": 0.784,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 443.4286
+      },
+      "drift_gate": {
+        "cost": 977.4847,
+        "ba": 0.784,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 1280.0
+      },
+      "drift_only": {
+        "cost": 2506.6469,
+        "ba": 0.6922,
+        "harmful": 1.8714,
+        "updates": 4.0,
+        "labels": 800.0
+      },
+      "no_update": {
+        "cost": 849.4847,
+        "ba": 0.784,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 0.0
+      },
+      "tuned_gate": {
+        "cost": 977.4847,
+        "ba": 0.784,
+        "harmful": 0.0,
+        "updates": 0.0,
+        "labels": 1280.0
+      }
+    }
+  },
+  "ba_by_period": {
+    "full/clean": {
+      "2": {
+        "always_update": 0.7818,
+        "calibrated_gate": 0.7818,
+        "certified_gate": 0.7818,
+        "cost_gate": 0.7818,
+        "drift_gate": 0.7818,
+        "drift_only": 0.7818,
+        "no_update": 0.7818,
+        "tuned_gate": 0.7818
+      },
+      "3": {
+        "always_update": 0.8332,
+        "calibrated_gate": 0.8236,
+        "certified_gate": 0.8073,
+        "cost_gate": 0.8019,
+        "drift_gate": 0.8233,
+        "drift_only": 0.8332,
+        "no_update": 0.7975,
+        "tuned_gate": 0.8233
+      },
+      "4": {
+        "always_update": 0.8408,
+        "calibrated_gate": 0.8336,
+        "certified_gate": 0.8209,
+        "cost_gate": 0.8081,
+        "drift_gate": 0.8337,
+        "drift_only": 0.8408,
+        "no_update": 0.8045,
+        "tuned_gate": 0.8337
+      },
+      "5": {
+        "always_update": 0.8417,
+        "calibrated_gate": 0.8378,
+        "certified_gate": 0.8232,
+        "cost_gate": 0.8085,
+        "drift_gate": 0.8394,
+        "drift_only": 0.8417,
+        "no_update": 0.7984,
+        "tuned_gate": 0.8394
+      },
+      "6": {
+        "always_update": 0.8365,
+        "calibrated_gate": 0.8372,
+        "certified_gate": 0.8108,
+        "cost_gate": 0.7938,
+        "drift_gate": 0.8384,
+        "drift_only": 0.8365,
+        "no_update": 0.786,
+        "tuned_gate": 0.8384
+      }
+    },
+    "full/noisy": {
+      "2": {
+        "always_update": 0.7724,
+        "calibrated_gate": 0.7724,
+        "certified_gate": 0.7724,
+        "cost_gate": 0.7724,
+        "drift_gate": 0.7724,
+        "drift_only": 0.7724,
+        "no_update": 0.7724,
+        "tuned_gate": 0.7724
+      },
+      "3": {
+        "always_update": 0.7559,
+        "calibrated_gate": 0.7889,
+        "certified_gate": 0.791,
+        "cost_gate": 0.7889,
+        "drift_gate": 0.7889,
+        "drift_only": 0.7559,
+        "no_update": 0.7889,
+        "tuned_gate": 0.7889
+      },
+      "4": {
+        "always_update": 0.702,
+        "calibrated_gate": 0.7968,
+        "certified_gate": 0.7989,
+        "cost_gate": 0.7968,
+        "drift_gate": 0.7968,
+        "drift_only": 0.702,
+        "no_update": 0.7968,
+        "tuned_gate": 0.7968
+      },
+      "5": {
+        "always_update": 0.7055,
+        "calibrated_gate": 0.7999,
+        "certified_gate": 0.7976,
+        "cost_gate": 0.7999,
+        "drift_gate": 0.7999,
+        "drift_only": 0.7055,
+        "no_update": 0.7999,
+        "tuned_gate": 0.7999
+      },
+      "6": {
+        "always_update": 0.7056,
+        "calibrated_gate": 0.7906,
+        "certified_gate": 0.7917,
+        "cost_gate": 0.7906,
+        "drift_gate": 0.7906,
+        "drift_only": 0.7056,
+        "no_update": 0.7906,
+        "tuned_gate": 0.7906
+      }
+    },
+    "small/clean": {
+      "2": {
+        "always_update": 0.7548,
+        "calibrated_gate": 0.7548,
+        "certified_gate": 0.7548,
+        "cost_gate": 0.7548,
+        "drift_gate": 0.7548,
+        "drift_only": 0.7548,
+        "no_update": 0.7548,
+        "tuned_gate": 0.7548
+      },
+      "3": {
+        "always_update": 0.8039,
+        "calibrated_gate": 0.7995,
+        "certified_gate": 0.7921,
+        "cost_gate": 0.7808,
+        "drift_gate": 0.7982,
+        "drift_only": 0.8026,
+        "no_update": 0.7797,
+        "tuned_gate": 0.7995
+      },
+      "4": {
+        "always_update": 0.8257,
+        "calibrated_gate": 0.8157,
+        "certified_gate": 0.8047,
+        "cost_gate": 0.7795,
+        "drift_gate": 0.8143,
+        "drift_only": 0.8242,
+        "no_update": 0.7757,
+        "tuned_gate": 0.8158
+      },
+      "5": {
+        "always_update": 0.8157,
+        "calibrated_gate": 0.8165,
+        "certified_gate": 0.8127,
+        "cost_gate": 0.7885,
+        "drift_gate": 0.8142,
+        "drift_only": 0.8154,
+        "no_update": 0.7849,
+        "tuned_gate": 0.8145
+      },
+      "6": {
+        "always_update": 0.8101,
+        "calibrated_gate": 0.8145,
+        "certified_gate": 0.8023,
+        "cost_gate": 0.7812,
+        "drift_gate": 0.8128,
+        "drift_only": 0.8107,
+        "no_update": 0.771,
+        "tuned_gate": 0.8131
+      }
+    },
+    "small/noisy": {
+      "2": {
+        "always_update": 0.7681,
+        "calibrated_gate": 0.7681,
+        "certified_gate": 0.7681,
+        "cost_gate": 0.7681,
+        "drift_gate": 0.7681,
+        "drift_only": 0.7681,
+        "no_update": 0.7681,
+        "tuned_gate": 0.7681
+      },
+      "3": {
+        "always_update": 0.658,
+        "calibrated_gate": 0.787,
+        "certified_gate": 0.7877,
+        "cost_gate": 0.787,
+        "drift_gate": 0.787,
+        "drift_only": 0.658,
+        "no_update": 0.787,
+        "tuned_gate": 0.787
+      },
+      "4": {
+        "always_update": 0.6731,
+        "calibrated_gate": 0.7922,
+        "certified_gate": 0.7902,
+        "cost_gate": 0.7922,
+        "drift_gate": 0.7922,
+        "drift_only": 0.6731,
+        "no_update": 0.7922,
+        "tuned_gate": 0.7922
+      },
+      "5": {
+        "always_update": 0.6722,
+        "calibrated_gate": 0.7865,
+        "certified_gate": 0.7861,
+        "cost_gate": 0.7865,
+        "drift_gate": 0.7865,
+        "drift_only": 0.6722,
+        "no_update": 0.7865,
+        "tuned_gate": 0.7865
+      },
+      "6": {
+        "always_update": 0.6898,
+        "calibrated_gate": 0.7861,
+        "certified_gate": 0.7852,
+        "cost_gate": 0.7861,
+        "drift_gate": 0.7861,
+        "drift_only": 0.6898,
+        "no_update": 0.7861,
+        "tuned_gate": 0.7861
+      }
+    }
+  },
+  "fired_share": {
+    "full/clean": 1.0,
+    "full/noisy": 1.0,
+    "small/clean": 0.9964,
+    "small/noisy": 1.0
+  },
+  "family_ZD": [
+    {
+      "condition": "all",
+      "metric": "cost",
+      "a": "cost_gate",
+      "b": "always_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -1002.602,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0078125,
+      "as_predicted": true
+    },
+    {
+      "condition": "all",
+      "metric": "cost",
+      "a": "cost_gate",
+      "b": "drift_gate",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -108.5813,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0078125,
+      "as_predicted": true
+    },
+    {
+      "condition": "full/clean",
+      "metric": "cost",
+      "a": "cost_gate",
+      "b": "no_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -24.0247,
+      "seeds_a_higher": 3,
+      "n_seeds": 10,
+      "p_value": 0.10546875,
+      "p_holm": 0.10546875,
+      "as_predicted": false
+    },
+    {
+      "condition": "noisy",
+      "metric": "harmful",
+      "a": "cost_gate",
+      "b": "always_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -2.1143,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0078125,
+      "as_predicted": true
+    }
+  ],
+  "supported": false,
+  "point_prediction": {
+    "predicted": "mean cost per stream within 1% of not updating",
+    "cost_aware": 790.7,
+    "no_update": 773.16,
+    "ratio": 1.0227,
+    "held": false
+  }
 }
