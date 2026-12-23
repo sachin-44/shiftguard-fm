@@ -60,7 +60,11 @@ DECLARED = (
 )
 
 
-def load_data(backbone: str = "dinov2_vits14"):
+def load_data(backbone: str = "dinov2_vits14", dataset: str = "clear10"):
+    if dataset == "fmow":  # Amendment 30: years as periods (src/shiftguard/fmow.py)
+        from .fmow import stream_table
+
+        return stream_table(backbone)
     c = load_params()["clear10"]
     man = pd.read_csv(path(c["dir"], "manifest.csv"))
     X = np.load(path(c["dir"], f"{backbone}.npz"))["features"]
@@ -243,7 +247,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
 def run(classes, seeds, sub: str, amendment: str = "amendment26") -> None:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment26"], **p.get(amendment, {})}
-    man, X = load_data(cfg.get("backbone", "dinov2_vits14"))
+    man, X = load_data(cfg.get("backbone", "dinov2_vits14"), cfg.get("dataset", "clear10"))
     d = path("results", amendment, sub, "x").parent
     d.mkdir(parents=True, exist_ok=True)
     for seed in seeds:

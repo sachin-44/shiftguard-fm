@@ -101,6 +101,25 @@ def manifest(out: str, backbone: str = "dinov2_vits14") -> pd.DataFrame:
     return man
 
 
+def stream_table(backbone: str = "dinov2_vits14"):
+    """The embedded images as Amendment 26's stream code expects them: `bucket` is the period (the years up to
+    `first_year_max` form period 1, then one period per year), `split` is train or test (a fixed 80/20 split
+    by a hash of the WILDS index, the same for every seed), and `label` is the land-use category."""
+    from .config import load_params, path
+
+    c = load_params()["fmow"]
+    d = path(c["dir"], "x").parent
+    man = pd.read_csv(d / "manifest.csv")
+    X = np.load(d / f"{backbone}.npz")["features"]
+    keep = man.year <= c["last_year"]
+    man, X = man[keep].reset_index(drop=True), X[keep.to_numpy()]
+    man["bucket"] = np.where(man.year <= c["first_year_max"], 1, man.year - c["first_year_max"] + 1)
+    h = (man.idx.to_numpy() * 2654435761) % 2**32 / 2**32  # Knuth multiplicative hash: fixed, seed-free
+    man["split"] = np.where(h < c["test_share"], "test", "train")
+    man["label"] = man.category
+    return man[["bucket", "split", "label", "year", "region", "idx"]], X
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd")

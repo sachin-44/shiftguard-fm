@@ -1,0 +1,92 @@
+# Amendment 30 runs (docs/AMENDMENT_30.md): Amendments 27 to 29 on FMoW (satellite images, 2002-2017).
+#   items: ["airport:100:design", ...]  (category:seed[:design]); one category, one seed, both starts, clean and noisy labels
+# Free GitHub CPU runners only. Features come from an encrypted Actions cache (frozen DINOv2 on FMoW, licensed
+# NonCommercial and ShareAlike, so not published); only per-period aggregates go to the `amendment30-results` branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      items:
+        description: JSON list of class:seed[:design] for the matrix
+        default: '["bus:100:design"]'
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.lock
+      - name: Restore encrypted FMoW features, residue 0
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/fmcache
+          key: fmow-dinov2-v1-r0-m8
+          fail-on-cache-miss: true
+      - name: Restore encrypted FMoW features, residue 1
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/fmcache
+          key: fmow-dinov2-v1-r1-m8
+          fail-on-cache-miss: true
+      - name: Features
+        env:
+          PYTHONPATH: src
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+          mkdir -p data/external /tmp/out
+          for f in /tmp/fmcache/*.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external -xzf -
+          done
+          python -m shiftguard.fmow manifest --out data/external/fmow
+          sha256sum data/external/fmow/manifest.csv data/external/fmow/dinov2_vits14.npz \
+            | sed 's#data/external/fmow/##' > /tmp/out/fmow_data.sha256
+      - name: Run
+        env:
+          PYTHONPATH: src
+          ITEM: ${{ matrix.item }}
+        run: |
+          IFS=: read -r CLS SEED MODE <<< "$ITEM"
+          SUB=runs; [ "$MODE" = "design" ] && SUB=design
+          python -m shiftguard.clearstream30 run --classes "$CLS" --seeds "$SEED" --sub "$SUB"
+          cp results/amendment30/$SUB/*.csv /tmp/out/
+      - name: Publish aggregates to the amendment30-results branch
+        env:
+          ITEM: ${{ matrix.item }}
+        run: |
+          DEST="$(echo "$ITEM" | tr ':' '_')"
+          printf '{"commit": "%s", "run_id": "%s", "item": "%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$ITEM" > /tmp/out/provenance.json
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -rf /tmp/pub
+            if git fetch -q origin amendment30-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B amendment30-results
+            else
+              git worktree add -q --orphan -b amendment30-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp -r /tmp/out/. "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "Amendment 30 results: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin amendment30-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D amendment30-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1
