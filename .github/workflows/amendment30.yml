@@ -34,19 +34,19 @@ jobs:
       - name: Restore encrypted WCS features, part 0
         uses: actions/cache/restore@v4
         with:
-          path: /tmp/wcscache/p0
+          path: /tmp/wcscache
           key: wcs-dinov2-v1-p0
           fail-on-cache-miss: true
       - name: Restore encrypted WCS features, part 1
         uses: actions/cache/restore@v4
         with:
-          path: /tmp/wcscache/p1
+          path: /tmp/wcscache
           key: wcs-dinov2-v1-p1
           fail-on-cache-miss: true
       - name: Restore encrypted WCS features, part 2
         uses: actions/cache/restore@v4
         with:
-          path: /tmp/wcscache/p2
+          path: /tmp/wcscache
           key: wcs-dinov2-v1-p2
           fail-on-cache-miss: true
       - name: Features
@@ -56,7 +56,7 @@ jobs:
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
           mkdir -p data/external /tmp/out
-          for f in /tmp/wcscache/*/*.enc; do
+          for f in /tmp/wcscache/*.enc; do
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external -xzf -
           done
           python -m shiftguard.wcs combine
