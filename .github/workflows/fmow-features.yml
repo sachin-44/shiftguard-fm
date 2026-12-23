@@ -52,7 +52,7 @@ jobs:
         run: |
           set -o pipefail
           URL=$(python -c "import yaml; print(yaml.safe_load(open('params.yaml'))['fmow']['url'])")
-          curl -sSfL --retry 5 "$URL" | python -m shiftguard.fmow stream --mod ${{ inputs.mod }} --rem ${{ matrix.rem }} --out data/external/fmow
+          python -m shiftguard.fmow stream --url "$URL" --mod ${{ inputs.mod }} --rem ${{ matrix.rem }} --out data/external/fmow
           python -m shiftguard.fmow manifest --out data/external/fmow
       - name: Aggregates and encrypted cache
         env:

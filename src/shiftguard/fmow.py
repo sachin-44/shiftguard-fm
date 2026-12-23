@@ -9,7 +9,7 @@ as it passes, and the metadata files are kept when they pass. Nothing else is wr
 metadata stay in an encrypted Actions cache (they are derived from licensed material and are not
 published); only aggregate counts and results are published.
 
-  curl -sL <WILDS fmow v1.1 URL> | python -m shiftguard.fmow stream --mod 8 --rem 0 --out data/external/fmow
+  python -m shiftguard.fmow stream --url <WILDS fmow v1.1 URL> --mod 8 --rem 0 --out data/external/fmow
   python -m shiftguard.fmow manifest --out data/external/fmow     # years, categories, regions, splits
 """
 
@@ -30,7 +30,62 @@ IMG = re.compile(r"(?:^|/)images/rgb_img_(\d+)\.png$")
 KEEP = ("rgb_metadata.csv", "country_code_mapping.csv")
 
 
-def stream(out: str, mod: int, rem: int, backbone: str = "dinov2_vits14", batch: int = 64) -> None:
+class ResumingReader(io.RawIOBase):
+    """A read-only stream over an HTTP download that reconnects where it stopped (HTTP Range) when the
+    connection drops; if the server ignores the Range header, the bytes already read are skipped."""
+
+    def __init__(self, url: str, tries: int = 50):
+        self.url, self.pos, self.tries, self.resp, self.it, self.total = url, 0, tries, None, None, None
+
+    def _open(self):
+        import requests
+
+        h = {"Range": f"bytes={self.pos}-"} if self.pos else {}
+        self.resp = requests.get(self.url, headers=h, stream=True, timeout=120)
+        self.resp.raise_for_status()
+        if self.total is None:  # the full size, so that an early end of the body counts as a dropped connection
+            cr = self.resp.headers.get("Content-Range", "")
+            cl = self.resp.headers.get("Content-Length")
+            self.total = int(cr.split("/")[-1]) if "/" in cr else (int(cl) + self.pos if cl else None)
+        if self.pos and self.resp.status_code != 206:  # no range support: skip what was already read
+            skip = self.pos
+            for chunk in self.resp.iter_content(1 << 16):
+                if skip <= len(chunk):
+                    self._left = chunk[skip:]
+                    break
+                skip -= len(chunk)
+        else:
+            self._left = b""
+        self.it = self.resp.iter_content(1 << 16)
+        print(f"connected at byte {self.pos} (HTTP {self.resp.status_code})", flush=True)
+
+    def readable(self):
+        return True
+
+    def readinto(self, b):
+        for attempt in range(self.tries):
+            try:
+                if self.it is None:
+                    self._open()
+                data = self._left or next(self.it, b"")
+                self._left = b""
+                if not data and self.total is not None and self.pos < self.total:
+                    raise ConnectionError(f"body ended at {self.pos} of {self.total} bytes")
+                n = min(len(b), len(data))
+                b[:n] = data[:n]
+                self._left = data[n:]
+                self.pos += n
+                return n
+            except Exception as e:  # dropped connection: reconnect from self.pos
+                print(f"reconnecting after {type(e).__name__} at byte {self.pos} (try {attempt + 1})", flush=True)
+                self.it = None
+                time.sleep(min(60, 5 * (attempt + 1)))
+        raise OSError("download failed after retries")
+
+
+def stream(
+    out: str, mod: int, rem: int, backbone: str = "dinov2_vits14", batch: int = 64, url: str | None = None
+) -> None:
     from PIL import Image
 
     from .features import embed, load_backbone
@@ -48,7 +103,8 @@ def stream(out: str, mod: int, rem: int, backbone: str = "dinov2_vits14", batch:
             buf.clear()
             bidx.clear()
 
-    with tarfile.open(fileobj=sys.stdin.buffer, mode="r|*") as tf:
+    src = io.BufferedReader(ResumingReader(url), 1 << 20) if url else sys.stdin.buffer
+    with tarfile.open(fileobj=src, mode="r|*") as tf:
         for m in tf:
             if not m.isfile():
                 continue
@@ -127,8 +183,9 @@ if __name__ == "__main__":
     ap.add_argument("--mod", type=int, default=8)
     ap.add_argument("--rem", type=int, default=0)
     ap.add_argument("--backbone", default="dinov2_vits14")
+    ap.add_argument("--url")
     a = ap.parse_args()
     if a.cmd == "stream":
-        stream(a.out, a.mod, a.rem, a.backbone)
+        stream(a.out, a.mod, a.rem, a.backbone, url=a.url)
     else:
         manifest(a.out, a.backbone)
