@@ -4,8 +4,8 @@ Report for an independent evaluator.
 
 ShiftGuard-FM is a drift-aware MLOps system for visual defect inspection with a frozen
 foundation-model backbone (DINOv2-S/14; CLIP ViT-B/16 and SigLIP ViT-B/16 in later stages). It was
-tested in eight pre-registered stages, each committed before its runs and each on seeds never used
-before. In every stage where drift-triggered retraining does harm, its primary safety claim holds: it makes far fewer harmful model updates than
+tested in thirty pre-registered stages, each committed before its runs and each on seeds never used
+before. The next three paragraphs summarise the first eight stages; sections 5i to 5zc give the rest. In every stage where drift-triggered retraining does harm, its primary safety claim holds: it makes far fewer harmful model updates than
 retraining on every drift alarm (v1: 0.5 vs 5.7 per seed; Amendment 1: 6.1 fewer per seed; lower on
 all 10 seeds each time, p = 0.002), on a second dataset with real lighting changes (MVTec AD 2), with
 three backbones, and on a different product (KSDD2, 6.7 fewer, Holm p 0.008). On Real-IAD, a real
@@ -134,7 +134,8 @@ cooldown 4 batches, watch window 4 batches.
 pre-registration commit and the confirmatory results, `git diff 5348459 72f3ea7 -- src` shows
 changes only to feature fetching, checksum pins, the registry stage, the new `stats.py`, the
 report generator, and one error message in `simulate.py`. No result file has changed since the
-confirmatory commit (`git diff 72f3ea7 HEAD -- results` is empty).
+confirmatory commit (`git diff --diff-filter=MD 72f3ea7 HEAD -- results/v1` is empty); later stages
+wrote their own result files.
 
 ## 5. Confirmatory results (pre-registered)
 
@@ -918,7 +919,7 @@ for the history, the pre-registration commits and the `features` branch.
 | 2 | `python3.13 -m venv .venv && source .venv/bin/activate` | A fresh environment |
 | 3 | `pip install -r requirements.lock -r requirements-torch.txt && pip install -e . --no-deps` | Pinned packages installed |
 | 4 | `make lint` | `All checks passed!` and no file to reformat |
-| 5 | `pytest -q` | `60 passed` |
+| 5 | `pytest -q` | All tests pass |
 | 6 | `make gate` | JSON with `"passed": true`, AUROC 0.975, balanced accuracy 0.901 |
 | 7 | `dvc repro` | VisA downloaded; `4709 images, defects=600, audit passed=True`; both feature files "match the pin"; ends with `wrote docs/RESULTS.md` |
 | 8 | `git status --short results docs/RESULTS.md` | Nothing changed: the run gives the committed numbers |
@@ -964,15 +965,16 @@ default branch is green.
 
 This project was built with substantial AI help, and an evaluator should weigh it that way.
 
-- **Topic and specification:** the student chose the topic. The ShiftGuard-FM proposal came from
-  a ChatGPT conversation the student pasted in; the AI assistant suggested changes (a fixed
-  decision table, labels from held-out VisA replay, fewer categories).
-- **Code, tests, workflows, documentation and analysis:** written by an AI assistant (Claude) in
-  the student's workspace, at the student's request and direction. Commits carry a
-  `Co-Authored-By` line naming the assistant.
-- **Reviews:** the student obtained two strict AI reviews (Gemini, scored 6.5 of 10; ChatGPT,
-  scored 7.9 of 10). Every finding was addressed; the pre-registration, new seeds, paired
-  statistics and static baseline came from those reviews.
+- **Topic and specification:** the student chose the topic. The first specification came from a
+  conversation with a general-purpose AI chat assistant that the student pasted in; the coding
+  assistant suggested changes (a fixed decision table, labels from held-out VisA replay, fewer
+  categories).
+- **Code, tests, workflows, documentation and analysis:** written by an AI coding assistant in the
+  student's workspace, at the student's request and direction. Commits carry a `Co-Authored-By`
+  line naming the assistant.
+- **Reviews:** the student obtained two strict AI reviews (scored 6.5 and 7.9 of 10). Every
+  finding was addressed; the pre-registration, new seeds, paired statistics and static baseline
+  came from those reviews.
 - **Independent reproduction:** the student ran the Colab notebook on a T4 GPU and returned the
   executed copy.
 - **Not done by any AI:** submitting the course registration and any declaration of authorship

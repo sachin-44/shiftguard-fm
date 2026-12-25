@@ -899,3 +899,8 @@ docs/REGISTRATION.md           title and abstract for registration
 - **M2AD** (Hugging Face `ChengYuQi99/M2AD`, revision `05abc5d`), Apache-2.0 per its dataset card.
   Cao et al., *Visual Anomaly Detection under Complex View-Illumination Interplay: A Large-Scale
   Benchmark*, arXiv:2505.10996, 2025. Only aggregate results are in this repository.
+- **CLEAR-10** (Lin et al., NeurIPS 2021 Datasets and Benchmarks; Hugging Face
+  `elvishelvis6/CLEAR-Continual_Learning_Benchmark`), CC BY 4.0. Only results are in this repository.
+- **WCS Camera Traps** (Wildlife Conservation Society, hosted by LILA BC; the source of the iWildCam
+  benchmarks, Beery et al., 2020), Community Data License Agreement, permissive variant 1.0. Only
+  results are in this repository.
