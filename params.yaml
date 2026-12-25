@@ -539,3 +539,18 @@ wcs:
   test_share: 0.3
   classes: [empty, phacochoerus africanus, bos taurus, aepyceros melampus, loxodonta africana, madoqua guentheri,
             papio anubis, equus quagga, giraffa camelopardalis, lepus saxatilis]
+amendment31:
+  # docs/AMENDMENT_31.md: RAR, CARA-CT, UPF, reject-all and a plain statistical release gate against the
+  # cost-aware ShiftGuard rule on the Amendment 29 (CLEAR-10) and Amendment 30 (camera traps) streams,
+  # same test classes and seeds as those amendments (re-used, not fresh). CARA's tau chosen on practice data.
+  cara_tau: 2.0
+  declared:   # [stream, metric, a, b, predicted sign of a - b], per-seed means over labels and conditions
+    - [amendment29, cost, cost_gate, rar, -1]
+    - [amendment29, cost, cost_gate, stat_gate, -1]
+    - [amendment29, cost, cost_gate, cara, -1]
+    - [amendment29, cost, cost_gate, upf, -1]
+    - [amendment30, cost, cost_gate, rar, 1]
+    - [amendment30, cost, cost_gate, stat_gate, 1]
+    - [amendment30, cost, cost_gate, cara, -1]
+    - [amendment30, cost, cost_gate, upf, -1]
+    - [amendment30, harmful, cost_gate, rar, -1]

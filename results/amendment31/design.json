@@ -1,0 +1,56 @@
+{
+  "mean_cost_by_policy": {
+    "amendment29": {
+      "always_update": 803.36,
+      "calibrated_gate": 417.49,
+      "cara_0": 800.74,
+      "cara_0.25": 795.78,
+      "cara_0.5": 798.72,
+      "cara_1": 790.82,
+      "cara_2": 784.26,
+      "cara_4": 797.45,
+      "cara_8": 823.75,
+      "certified_gate": 418.69,
+      "cost_gate": 162.69,
+      "drift_gate": 188.67,
+      "drift_only": 305.66,
+      "no_update": 162.69,
+      "rar": 181.13,
+      "reject_all": 418.69,
+      "stat_gate": 418.69,
+      "tuned_gate": 417.49,
+      "upf": 1045.47
+    },
+    "amendment30": {
+      "always_update": 1603.57,
+      "calibrated_gate": 1110.56,
+      "cara_0": 1607.4,
+      "cara_0.25": 1607.08,
+      "cara_0.5": 1599.86,
+      "cara_1": 1594.02,
+      "cara_2": 1592.67,
+      "cara_4": 1584.9,
+      "cara_8": 1577.01,
+      "certified_gate": 1124.87,
+      "cost_gate": 1042.66,
+      "drift_gate": 1107.42,
+      "drift_only": 1603.57,
+      "no_update": 1060.81,
+      "rar": 992.03,
+      "reject_all": 1188.81,
+      "stat_gate": 985.58,
+      "tuned_gate": 1107.42,
+      "upf": 1539.74
+    }
+  },
+  "cara_tau_mean_cost": {
+    "0.0": 1204.07,
+    "0.25": 1201.43,
+    "0.5": 1199.29,
+    "1.0": 1192.42,
+    "2.0": 1188.47,
+    "4.0": 1191.18,
+    "8.0": 1200.38
+  },
+  "cara_tau_chosen": 2.0
+}
