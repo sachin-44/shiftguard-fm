@@ -1,0 +1,65 @@
+# Does a camera-trap run depend on the machine it lands on? One stream's first model on several runners.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.lock
+      - name: Restore encrypted WCS features, part 0
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wcscache
+          key: wcs-dinov2-v1-p0
+          fail-on-cache-miss: true
+      - name: Restore encrypted WCS features, part 1
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wcscache
+          key: wcs-dinov2-v1-p1
+          fail-on-cache-miss: true
+      - name: Restore encrypted WCS features, part 2
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wcscache
+          key: wcs-dinov2-v1-p2
+          fail-on-cache-miss: true
+      - name: Features
+        env:
+          PYTHONPATH: src
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+          mkdir -p data/external /tmp/out
+          for f in /tmp/wcscache/*.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external -xzf -
+          done
+          python -m shiftguard.wcs combine
+          sha256sum data/external/wcs/manifest.csv data/external/wcs/dinov2_vits14.npz \
+            | sed 's#data/external/wcs/##' > /tmp/out/wcs_data.sha256
+      - name: Probe
+        env:
+          PYTHONPATH: src
+          OPENBLAS_CORETYPE: Haswell
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: python scripts/determinism_probe.py --base amendment30 --target empty --seed 102
