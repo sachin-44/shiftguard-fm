@@ -539,6 +539,19 @@ wcs:
   test_share: 0.3
   classes: [empty, phacochoerus africanus, bos taurus, aepyceros melampus, loxodonta africana, madoqua guentheri,
             papio anubis, equus quagga, giraffa camelopardalis, lepus saxatilis]
+serengeti:
+  # Snapshot Serengeti via LILA BC (CDLA-Permissive-1.0), Amendment 33's unseen test. Ten labels: empty and the
+  # nine most frequent species in single-label photos of every year 2010-2015 (people are withheld by LILA),
+  # chosen by counts in the metadata alone before any photograph was fetched; one period per calendar year.
+  dir: data/external/serengeti
+  metadata_url: https://storage.googleapis.com/public-datasets-lila/snapshotserengeti-v-2-0/SnapshotSerengeti_S1-11_v2_1.json.zip
+  image_base: https://storage.googleapis.com/public-datasets-lila/snapshotserengeti-unzipped/
+  first_year: 2010
+  last_year: 2015
+  per_class_year: 500
+  sample_seed: 3333
+  test_share: 0.3
+  classes: [empty, wildebeest, gazellethomsons, zebra, buffalo, hartebeest, elephant, gazellegrants, giraffe, impala]
 amendment31:
   # docs/AMENDMENT_31.md: RAR, CARA-CT, UPF, reject-all and a plain statistical release gate against the
   # cost-aware ShiftGuard rule on the Amendment 29 (CLEAR-10) and Amendment 30 (camera traps) streams,
@@ -585,3 +598,24 @@ amendment32:
     - [amendment29, cost, rec, rar, -1]
     - [amendment29, cost, rec, stat_gate, -1]
     - [amendment29, noninf, rec, no_update, -1]
+amendment33:
+  # docs/AMENDMENT_33.md: Amendment 32's method, frozen exactly (`chosen` below is copied unchanged), on an
+  # unseen dataset: Snapshot Serengeti (params `serengeti`), one period per calendar year 2010-2015. No
+  # practice run, design choice or earlier round has touched it. Targets: the seven most frequent species.
+  dataset: serengeti
+  first_bucket: 1
+  last_bucket: 6
+  test_classes: [wildebeest, gazellethomsons, zebra, buffalo, hartebeest, elephant, gazellegrants]
+  seeds: [3500, 3501, 3502, 3503, 3504, 3505, 3506, 3507, 3508, 3509]   # never used before
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
+  chosen: {name: pr_s50_k40_a20, s: 50, k: 40, a: 0.20, reuse: true, priced: true}
+  declared:               # [stream, kind, A, B, predicted sign of A - B]; rec = the frozen method
+    - [amendment33, cost, rec, no_update, -1]
+    - [amendment33, cost, rec, rar, -1]
+    - [amendment33, cost, rec, stat_gate, -1]
+    - [amendment33, cost, rec, cost_gate, -1]

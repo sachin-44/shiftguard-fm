@@ -383,7 +383,7 @@
   ],
   "supported": true,
   "point_predictions": {
-    "wcs_recovered_share_at_least_0.25": true,
+    "headline_recovered_share_at_least_0.25": true,
     "lower_bound_coverage_at_least_0.75": true
   }
 }

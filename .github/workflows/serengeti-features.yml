@@ -1,0 +1,95 @@
+name: serengeti-features
+
+# Frozen DINOv2-S/14 features for the Snapshot Serengeti photographs (LILA BC; CDLA-Permissive-1.0) chosen in
+# params.yaml `serengeti` (Amendment 33's unseen test). Photographs are fetched one by one from LILA's public
+# cloud bucket and embedded; only features and the manifest are kept, in an encrypted Actions cache. Only
+# aggregate counts are published, to the `serengeti-results` branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: JSON list of parts (index mod 3)
+        default: '[0, 1, 2]'
+
+permissions:
+  contents: write
+
+env:
+  CACHE_VERSION: serengeti-dinov2-v1
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install (pinned, CPU torch)
+        run: |
+          pip install -r requirements-torch.txt
+          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests
+      - name: Pin the DINOv2 revision
+        run: |
+          REF=$(grep -E '^\s+dinov2_ref:' params.yaml | awk '{print $2}')
+          if [ "$REF" = "main" ]; then REF=$(git ls-remote https://github.com/facebookresearch/dinov2 refs/heads/main | cut -f1); fi
+          echo "DINOV2_REF=$REF" >> "$GITHUB_ENV"
+      - name: Choose the photographs and embed this part
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m shiftguard.wcs select --key serengeti
+          python -m shiftguard.wcs features --key serengeti --part ${{ matrix.part }} --parts 3
+      - name: Encrypt features and metadata
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+          mkdir -p /tmp/sgcache
+          tar -C data/external -czf - serengeti \
+            | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:HF_TOKEN -out "/tmp/sgcache/serengeti_p${{ matrix.part }}.enc"
+      - name: Save encrypted features to the Actions cache
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/sgcache
+          key: ${{ env.CACHE_VERSION }}-p${{ matrix.part }}
+      - name: Aggregate counts
+        run: |
+          mkdir -p /tmp/out
+          python - <<'PY'
+          import numpy as np, pandas as pd, glob
+          m = pd.read_csv("data/external/serengeti/manifest.csv")
+          f = np.load(glob.glob("data/external/serengeti/dinov2_vits14_p*.npz")[0])
+          m["embedded"] = m.idx.isin(f["idx"])
+          m[m.idx % 3 == ${{ matrix.part }}].groupby(["year", "label"]).embedded.agg(["size", "sum"]).rename(columns={"size": "chosen", "sum": "embedded"}).reset_index().to_csv("/tmp/out/counts_year_label.csv", index=False)
+          PY
+      - name: Publish aggregate counts to the serengeti-results branch
+        run: |
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          DEST="features_p${{ matrix.part }}"
+          for i in 1 2 3 4 5; do
+            rm -rf /tmp/pub
+            if git fetch -q origin serengeti-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B serengeti-results
+            else
+              git worktree add -q --orphan -b serengeti-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp /tmp/out/* "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "WCS counts: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin serengeti-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D serengeti-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

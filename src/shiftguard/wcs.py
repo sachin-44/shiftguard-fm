@@ -32,8 +32,9 @@ import pandas as pd
 from .config import load_params, path
 
 
-def cfg() -> dict:
-    return load_params()["wcs"]
+def cfg(key: str = "wcs") -> dict:
+    """`wcs` (Amendment 30) or `serengeti` (Amendment 33): the same pipeline for two LILA BC collections."""
+    return load_params()[key]
 
 
 def _get(url: str, tries: int = 8) -> bytes:
@@ -55,11 +56,62 @@ def _get(url: str, tries: int = 8) -> bytes:
     raise OSError("unreachable")
 
 
-def select(out: str | None = None) -> pd.DataFrame:
-    c = cfg()
+def _serengeti_rows(z: zipfile.ZipFile, c: dict) -> list[tuple]:
+    """Snapshot Serengeti's 5.5 GB metadata JSON holds bare NaN values that strict parsers reject, and it is
+    too large to load at once; it is pretty-printed one key per line, so read the annotations line by line.
+    Each annotation carries the image id, label and capture time; the location is the id's second part."""
+    import re
+
+    kv = re.compile(r'^\s*"(\w+)":\s*(.*?),?\s*$')
+    name = [n for n in z.namelist() if n.endswith(".json")][0]
+    cats, section, cur, cid = {}, None, {}, None
+    labs, when = collections.defaultdict(set), {}
+    with z.open(name) as fb:
+        for line in io.TextIOWrapper(fb, encoding="utf-8"):
+            s = line.strip()
+            if s.startswith('"categories"'):
+                section = "c"
+                continue
+            if s.startswith('"images"'):
+                section = "i"
+                continue
+            if s.startswith('"annotations"'):
+                section = "a"
+                continue
+            m = kv.match(line)
+            if section == "c" and m:
+                k, v = m.groups()
+                if k == "id":
+                    cid = int(v)
+                elif k == "name":
+                    cats[cid] = v.strip('"')
+            elif section == "a":
+                if m:
+                    k, v = m.groups()
+                    if k in ("image_id", "category_id", "datetime"):
+                        cur[k] = v.strip('"')
+                elif s.startswith("}"):
+                    if "image_id" in cur:
+                        labs[cur["image_id"]].add(cats.get(int(cur["category_id"])))
+                        when[cur["image_id"]] = cur.get("datetime", "")
+                    cur = {}
+    years = set(range(c["first_year"], c["last_year"] + 1))
+    rows = []
+    for iid, lab in labs.items():
+        dt = when[iid]
+        if len(lab) != 1 or not dt[:4].isdigit() or int(dt[:4]) not in years or next(iter(lab)) not in c["classes"]:
+            continue
+        rows.append((iid + ".JPG", int(dt[:4]), next(iter(lab)), iid.split("/")[1]))
+    return rows
+
+
+def select(out: str | None = None, key: str = "wcs") -> pd.DataFrame:
+    c = cfg(key)
     d = Path(out or path(c["dir"], "x").parent)
     d.mkdir(parents=True, exist_ok=True)
     z = zipfile.ZipFile(io.BytesIO(_get(c["metadata_url"])))
+    if key == "serengeti":
+        return _finish_select(_serengeti_rows(z, c), c, d)
     meta = json.loads(z.read([n for n in z.namelist() if n.endswith(".json")][0]))
     names = {k["id"]: k["name"] for k in meta["categories"]}
     labs = collections.defaultdict(set)
@@ -75,8 +127,12 @@ def select(out: str | None = None) -> pd.DataFrame:
         if len(lab) != 1 or next(iter(lab)) not in c["classes"]:
             continue
         rows.append((im["file_name"], int(dt[:4]), next(iter(lab)), str(im.get("location", ""))))
+    return _finish_select(rows, c, d)
+
+
+def _finish_select(rows: list[tuple], c: dict, d: Path) -> pd.DataFrame:
     df = pd.DataFrame(rows, columns=["file_name", "year", "label", "location"]).sort_values("file_name")
-    rng = np.random.default_rng(3030)
+    rng = np.random.default_rng(c.get("sample_seed", 3030))
     keep = []
     for (_y, _l), g in df.groupby(["year", "label"], sort=True):
         n = min(len(g), c["per_class_year"])
@@ -88,12 +144,14 @@ def select(out: str | None = None) -> pd.DataFrame:
     return man
 
 
-def features(part: int, parts: int, backbone: str = "dinov2_vits14", batch: int = 64, workers: int = 16) -> None:
+def features(
+    part: int, parts: int, backbone: str = "dinov2_vits14", batch: int = 64, workers: int = 16, key: str = "wcs"
+) -> None:
     from PIL import Image
 
     from .features import embed, load_backbone
 
-    c = cfg()
+    c = cfg(key)
     d = path(c["dir"], "x").parent
     man = pd.read_csv(d / "manifest.csv")
     man = man[man.idx % parts == part]
@@ -124,8 +182,8 @@ def features(part: int, parts: int, backbone: str = "dinov2_vits14", batch: int 
     print(f"done: {len(idx)} of {len(recs)} embedded, {time.time() - t0:.0f} s", flush=True)
 
 
-def combine(backbone: str = "dinov2_vits14") -> None:
-    d = path(cfg()["dir"], "x").parent
+def combine(backbone: str = "dinov2_vits14", key: str = "wcs") -> None:
+    d = path(cfg(key)["dir"], "x").parent
     parts = [np.load(f) for f in sorted(d.glob(f"{backbone}_p*.npz"))]
     idx = np.concatenate([p["idx"] for p in parts])
     X = np.concatenate([p["features"] for p in parts])
@@ -134,11 +192,11 @@ def combine(backbone: str = "dinov2_vits14") -> None:
     print(f"combined {len(idx)} features", flush=True)
 
 
-def stream_table(backbone: str = "dinov2_vits14"):
+def stream_table(backbone: str = "dinov2_vits14", key: str = "wcs"):
     """The embedded photographs as Amendment 26's stream code expects them: `bucket` is the year (2008 is
     period 1), `split` is train or test (a fixed split by a hash of the index, the same for every seed),
     and `label` is the species label (or empty)."""
-    c = cfg()
+    c = cfg(key)
     d = path(c["dir"], "x").parent
     man = pd.read_csv(d / "manifest.csv")
     f = np.load(d / f"{backbone}.npz")
@@ -155,10 +213,11 @@ if __name__ == "__main__":
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--parts", type=int, default=1)
     ap.add_argument("--backbone", default="dinov2_vits14")
+    ap.add_argument("--key", default="wcs", choices=["wcs", "serengeti"])
     a = ap.parse_args()
     if a.cmd == "select":
-        select()
+        select(key=a.key)
     elif a.cmd == "features":
-        features(a.part, a.parts, a.backbone)
+        features(a.part, a.parts, a.backbone, key=a.key)
     else:
-        combine(a.backbone)
+        combine(a.backbone, key=a.key)

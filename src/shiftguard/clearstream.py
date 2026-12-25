@@ -70,6 +70,10 @@ def load_data(backbone: str = "dinov2_vits14", dataset: str = "clear10"):
         from .wcs import stream_table
 
         return stream_table(backbone)
+    if dataset == "serengeti":  # Amendment 33: Snapshot Serengeti, years as periods (same pipeline)
+        from .wcs import stream_table
+
+        return stream_table(backbone, key="serengeti")
     if dataset == "fmow":  # Amendment 30: years as periods (src/shiftguard/fmow.py)
         from .fmow import stream_table
 
