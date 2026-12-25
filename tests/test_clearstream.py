@@ -51,3 +51,30 @@ def test_oracle_is_a_lower_bound_on_its_two_extremes():
     assert sorted(out[out.policy == "oracle"].period) == [2, 3, 4]
     plain = pd.DataFrame(cs.unit(p, man, X, "a", 2, False, {**cfg, "oracle": False}))
     pd.testing.assert_frame_equal(plain, out[out.policy != "oracle"].reset_index(drop=True))
+
+
+def test_baselines_run_and_reject_all_never_deploys():
+    rng = np.random.default_rng(3)
+    man, X = _toy(rng)
+    p = frozen_params(load_params())
+    p["model"] = {**p["model"], "pca_components": 8}
+    cfg = {
+        **p["amendment19"],
+        **p["amendment26"],
+        **p["amendment27"],
+        "last_bucket": 4,
+        "n_labels": 60,
+        "m_gate": 60,
+        "nn_boot": 500,
+        "nn_window": 40,
+        "baselines": True,
+    }
+    out = pd.DataFrame(cs.unit(p, man, X, "a", 4, False, cfg))
+    assert set(cs.BASELINES) <= set(out.policy)
+    ra = out[out.policy == "reject_all"]
+    assert not ra.updated.any() and ra.labels.sum() == 2 * 120
+    # CARA and UPF buy the period's labels every period
+    assert (out[(out.policy == "upf") & (out.period > 2)].labels == 60).all()
+    plain = pd.DataFrame(cs.unit(p, man, X, "a", 4, False, {**cfg, "baselines": False}))
+    keep = out[~out.policy.isin(cs.BASELINES)].reset_index(drop=True)
+    pd.testing.assert_frame_equal(plain, keep)

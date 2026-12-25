@@ -37,6 +37,11 @@ POLICIES = ("no_update", "always_update", "tuned_gate", "calibrated_gate", "cert
 TRIGGERED = ("drift_only", "drift_gate")
 # Amendment 29: also require that the predicted saving covers the labels' price
 COST_AWARE = ("cost_gate",)
+# Outside-review baselines (exploratory): reject-all, a plain statistical release gate, RAR (Retrain, Alert or
+# Rollback, arXiv 2611.02251), CARA-CT (Mahadevan and Mathioudakis, arXiv 2310.04216) over a grid of its
+# cumulative threshold, and UPF (Regol et al., ICML 2025), each adapted to priced labels (see _baselines).
+CARA_TAUS = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
+BASELINES = ("reject_all", "stat_gate", "rar", "upf") + tuple(f"cara_{t:g}" for t in CARA_TAUS)
 
 
 def atc_increase(model, X_src, y_src, X_new) -> float:
@@ -132,7 +137,16 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
     champ0 = build(np.array([], int), np.array([], int), "v1")
     triggered = bool(cfg.get("triggered"))
     cost_aware = bool(cfg.get("cost_aware"))
-    policies = POLICIES + (TRIGGERED if triggered else ()) + (COST_AWARE if cost_aware else ())
+    baselines = bool(cfg.get("baselines"))
+    policies = (
+        POLICIES
+        + (TRIGGERED if triggered else ())
+        + (COST_AWARE if cost_aware else ())
+        + (BASELINES if baselines else ())
+    )
+    if baselines:
+        bstate = _baseline_state(X, y, base, seed, man, target, noisy, start, cfg)
+        bstate["rar_pre"] = (X[base["cal"]], y[base["cal"]])
     deployed = dict.fromkeys(policies, champ0)
     rows, labels_all = np.array([], int), np.array([], int)
     if triggered:  # Amendment 27: reference = the first labelled training images, null from its calibration images
@@ -189,10 +203,32 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             if pred_rise >= need:
                 crows, clabels = np.r_[crows, lab], np.r_[clabels, labels]
                 ccand = build(crows, clabels, f"ccand-{t}")
+        bdec = (
+            _baseline_decide(
+                bstate,
+                deployed,
+                cand,
+                t,
+                pool if cand is not None else None,
+                (lab, labels) if cand is not None else None,
+                holdout if cand is not None else None,
+                fired,
+                build,
+                X,
+                y,
+                cfg,
+            )
+            if baselines
+            else {}
+        )
         for k in policies:
             prev = deployed[k]
             bought, changed = 0, False
-            if k in COST_AWARE:
+            if k in bdec:
+                bought, newm = bdec[k]
+                if newm is not None and newm is not prev:
+                    deployed[k], changed = newm, True
+            elif k in COST_AWARE:
                 if ccand is not None:
                     bought = cfg["n_labels"] + cfg["m_gate"]
                     if C.gate(prev, ccand, golden, holdout, nz, gcfg)["passed"]:
@@ -492,3 +528,123 @@ if __name__ == "__main__":
         main("design")
     else:
         main()
+
+
+def _baseline_state(X, y, base, seed, man, target, noisy, start, cfg) -> dict:
+    rng = np.random.default_rng(
+        [3131, seed, sorted(man.label.unique()).index(target), int(noisy), int(start == "small")]
+    )
+    ref = rng.choice(base["fit"], min(cfg["n_labels"], len(base["fit"])), replace=False)
+    d2 = ((X[ref[:100], None, :] - X[None, ref[:100], :]) ** 2).sum(-1)
+    return {
+        "rng": rng,
+        "gamma": 1.0 / float(np.median(d2[d2 > 0])),  # RBF scale: inverse of the typical squared distance
+        "rar_rows": np.array([], int),
+        "rar_labels": np.array([], int),
+        "cara_acc": dict.fromkeys(CARA_TAUS, 0.0),
+        "cara_ref": dict.fromkeys(CARA_TAUS, (X[ref], y[ref])),  # data the deployed model was trained on
+        "upf_hist": [],  # (i, j, zshift, error of the model trained at period i on the labels of period j)
+        "upf_models": {},  # period -> model trained then (period 1: the first deployed model)
+        "upf_trained_at": None,
+        "prev_mean": X[base["fit"]].mean(0),
+    }
+
+
+def _acc(m, Xa, ya) -> float:
+    return float(np.mean((m.proba(Xa) >= m.threshold) == ya))
+
+
+def _baseline_decide(st, deployed, cand, t, pool, offer, holdout, fired, build, X, y, cfg) -> dict:
+    """Decisions of the outside-review baselines for period t: {policy: (labels bought, model to deploy or
+    None)}. Faithfulness notes (also in docs/RESULTS_BASELINES.md):
+    - reject_all and stat_gate see exactly the gated policies' candidate and labels (200 + 120 holdout).
+      stat_gate promotes iff an exact one-sided binomial test on the holdout's discordant pairs gives p < 0.05.
+    - RAR: retrain only if the drift test fired (gate 1), labels are available (here: it buys the period's
+      200 labels; gate 2), and accuracy on them fell at least theta_R = 0.05 below the deployed model's
+      accuracy on its calibration images (gate 3); then a canary on 120 bought holdout labels: accuracy no
+      worse than the incumbent's minus delta = 0.03 (stage 1) and the discordant-pair z of at least 1
+      (stage 2, z_commit default). Traffic splitting, corruption holds and alert costs have no counterpart.
+    - CARA-CT needs a labelled batch every period, so it buys the 200 labels every period; relative
+      staleness is the RBF-weighted error on the new labels near unlabelled queries of the period minus the
+      same on the data the deployed model was trained on; it deploys the refit when the accumulated relative
+      staleness reaches tau (one policy per tau; the paper tunes tau offline, here on practice data).
+    - UPF also buys the labels every period, records each trained model's error on later labels, fits
+      ElasticNetCV on [i, j, j - i, mean shift] and deploys the refit iff its forecast error at t is lower
+      than the deployed model's (with constant variance the 95% quantiles compare as the means; the declared
+      prices give retraining itself no cost, so alpha = 0). Fewer than 6 observations: it retrains."""
+    out = {}
+    if offer is None:  # no labels on offer this period: every baseline keeps its model
+        return {k: (0, None) for k in BASELINES}
+    lab, labels = offer
+    n, m = cfg["n_labels"], cfg["m_gate"]
+    Xh, yh = holdout
+    # reject-all and the plain statistical release gate: the gated policies' candidate and labels
+    out["reject_all"] = (n + m, None)
+    old_r = (deployed["stat_gate"].proba(Xh) >= deployed["stat_gate"].threshold) == yh
+    new_r = (cand.proba(Xh) >= cand.threshold) == yh
+    n01, n10 = int(np.sum(new_r & ~old_r)), int(np.sum(~new_r & old_r))
+    from scipy.stats import binomtest
+
+    p = binomtest(n01, n01 + n10, 0.5, alternative="greater").pvalue if n01 + n10 else 1.0
+    out["stat_gate"] = (n + m, cand if p < 0.05 else None)
+    # RAR
+    bought, newm = 0, None
+    if fired:
+        bought = n
+        st["rar_rows"], st["rar_labels"] = np.r_[st["rar_rows"], lab], np.r_[st["rar_labels"], labels]
+        cur = deployed["rar"]
+        a_pre = _acc(cur, *st["rar_pre"]) if "rar_pre" in st else None
+        a_cur = _acc(cur, X[lab], labels)
+        if a_pre is None or a_pre - a_cur >= 0.05:
+            bought += m
+            rc = build(st["rar_rows"], st["rar_labels"], f"rar-{t}")
+            a_old, a_new = _acc(cur, Xh, yh), _acc(rc, Xh, yh)
+            o = (cur.proba(Xh) >= cur.threshold) == yh
+            w = (rc.proba(Xh) >= rc.threshold) == yh
+            d01, d10 = int(np.sum(w & ~o)), int(np.sum(~w & o))
+            z = (d01 - d10) / np.sqrt(d01 + d10) if d01 + d10 else 0.0
+            if a_new >= a_old - 0.03 and z >= 1.0:
+                newm = rc
+    out["rar"] = (bought, newm)
+    # CARA-CT over its tau grid: every variant buys the period's labels and shares the refit candidate
+    q = st["rng"].choice(pool, min(200, len(pool)), replace=False)
+
+    def psi(model, Xd, yd):
+        sim = np.exp(-st["gamma"] * ((X[q][:, None, :] - Xd[None, :, :]) ** 2).sum(-1))
+        loss = (model.proba(Xd) >= model.threshold) != yd
+        return float((sim * loss[None, :]).mean(1).sum())
+
+    for tau in CARA_TAUS:
+        k = f"cara_{tau:g}"
+        cur = deployed[k]
+        rel = psi(cur, X[lab], labels) - psi(cur, *st["cara_ref"][tau])
+        st["cara_acc"][tau] += rel
+        if st["cara_acc"][tau] >= tau:
+            out[k] = (n, cand)
+            st["cara_acc"][tau], st["cara_ref"][tau] = 0.0, (X[lab], labels)
+        else:
+            out[k] = (n, None)
+    # UPF
+    zs = float(np.abs(X[pool].mean(0) - st["prev_mean"]).sum())
+    st["prev_mean"] = X[pool].mean(0)
+    if not st["upf_models"]:  # the first deployed model, trained in period 1
+        st["upf_models"][cfg["first_bucket"]] = deployed["upf"]
+        st["upf_trained_at"] = cfg["first_bucket"]
+    for i, mdl in st["upf_models"].items():
+        st["upf_hist"].append((i, t - 1, zs, 1.0 - _acc(mdl, X[lab], labels)))
+    st["upf_models"][t] = cand
+    newm = cand
+    if len(st["upf_hist"]) >= 6:
+        from sklearn.linear_model import ElasticNetCV
+
+        H = np.array(st["upf_hist"])
+        F = np.c_[H[:, 0], H[:, 1], H[:, 1] - H[:, 0], H[:, 2]]
+        reg = ElasticNetCV(cv=3, random_state=0).fit(F, H[:, 3])
+        r = st["upf_trained_at"]
+        new_e = reg.predict([[t, t, 0.0, zs]])[0]
+        keep_e = reg.predict([[r, t, t - r, zs]])[0]
+        newm = cand if new_e < keep_e else None
+    if newm is not None:
+        st["upf_trained_at"] = t
+    out["upf"] = (n, newm)
+    return out
