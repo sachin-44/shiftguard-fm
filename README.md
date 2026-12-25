@@ -63,7 +63,9 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_27.md`](docs/AMENDMENT_27.md): on CLEAR-10, update only when the drift test fires, seeds 2900–2909); and Amendment 28
 ([`docs/AMENDMENT_28.md`](docs/AMENDMENT_28.md): the same test with CLIP features, seeds 3000–3009); and Amendment 29
 ([`docs/AMENDMENT_29.md`](docs/AMENDMENT_29.md): buy labels only when the predicted saving covers their price, seeds 3100–3109); and Amendment 30
-([`docs/AMENDMENT_30.md`](docs/AMENDMENT_30.md): the same rules on camera traps 2008–2013, seeds 3200–3209; not supported).
+([`docs/AMENDMENT_30.md`](docs/AMENDMENT_30.md): the same rules on camera traps 2008–2013, seeds 3200–3209; not supported); Amendment 31
+([`docs/AMENDMENT_31.md`](docs/AMENDMENT_31.md): RAR, UPF, CARA-CT, reject-all and a plain statistical gate on the same streams; 6 of 9 held, not supported); and Amendment 32
+([`docs/AMENDMENT_32.md`](docs/AMENDMENT_32.md): estimate the recoverable error before deploying, seeds 3300–3309 and 3400–3409; supported in two independent runs).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -310,6 +312,21 @@ With a full start and clean labels it was the cheapest policy (721.0 against 745
 but that edge was not significant (7 of 10 seeds, Holm p = 0.105), and over all conditions it cost 2.3%
 more than not updating (790.7 against 773.2), so the point prediction failed. Camera-trap photos are not
 an inspection line.
+
+**Can updating pay at all? (exploratory oracle, Amendments 31 and 32.)** A hindsight oracle that picks the
+cheapest buy-and-deploy choices beat never updating by 52.0 per stream on CLEAR-10 and 93.0 on the camera
+traps ([`docs/RESULTS_ORACLE.md`](docs/RESULTS_ORACLE.md)), almost all with clean labels and about one update
+per stream; none of our earlier policies, nor RAR, UPF or CARA-CT, captured any of it
+([`docs/RESULTS_AMENDMENT_31.md`](docs/RESULTS_AMENDMENT_31.md)). Amendment 32 estimates, before deploying,
+how much error an update would recover: only on the images where a candidate and the deployed model
+disagree can their error rates differ, so it labels up to 40 of those and bounds the recoverable error
+D(2q - 1) exactly, deploying only when the bound pays for a harmful update's risk. On fresh seeds all seven
+declared predictions held in two independent runs (Holm p = 0.014): it recovered 39% (CLEAR-10) and 56%
+(camera traps) of the oracle's saving and cost 17.9 and 63.2 less per stream than never updating, and less
+than RAR and a plain statistical gate. Against us: it made more harmful updates than never updating, it
+did not help with wrong labels and a full start, the test labels had been used in earlier rounds (seeds
+fresh), and reruns on different processors still differ slightly (98.3% and 82.7% of per-period costs equal
+between the two runs). Tables: [`docs/RESULTS_AMENDMENT_32.md`](docs/RESULTS_AMENDMENT_32.md).
 Tables: [`docs/RESULTS_AMENDMENT_30.md`](docs/RESULTS_AMENDMENT_30.md).
 Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:

@@ -8,7 +8,7 @@ date: "25 December 2026"
 
 This report is written for an evaluator who has never seen the project. Part A (sections A1 to A9)
 is a self-contained summary: the problem, the system, how it was tested, the initial run and every
-later amendment (thirty tested stages, run in sequence, plus one design dropped before testing) with what held and what failed, the datasets and their licences, the main
+later amendment (thirty-two tested stages, run in sequence, plus one design dropped before testing) with what held and what failed, the datasets and their licences, the main
 weaknesses, and how to reproduce every number. Part B is the full evidence file, stage by stage; it
 links to the detailed result tables in the repository.
 
@@ -106,7 +106,7 @@ Leakage audit (VisA): near-duplicate images are grouped and kept in one split; 0
 duplicates across splits for every seed used. One planned VisA category failed the audit and was
 replaced before the confirmatory run.
 
-# A5. All thirty stages at a glance
+# A5. All thirty-two stages at a glance
 
 "Held" means every declared test of that stage came out as predicted with Holm p below 0.05. It
 is a within-stage verdict, not programme-wide confirmation or evidence of external validity. Costs are per seed
@@ -145,6 +145,8 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
 | A28 CLEAR-10, CLIP (3000-3009) | The same with a second backbone | Held | 603.8 and 193.1 cheaper (Holm p = 0.008). Against: updating cost 1.2 to 1.7 times as much as not updating. |
 | A29 CLEAR-10 (3100-3109) | Buy labels only if the saving covers their price | Held | Within 1% of not updating (313.99 against 313.19); 17.8 cheaper than A27's rule, 698.9 cheaper than yearly retraining (Holm p = 0.004). Against: still not cheaper than never updating; almost never updates on this stream. |
 | A30 camera traps (3200-3209) | The same rules where errors really rise | **Not supported** | 1,002.6 cheaper than yearly retraining, 108.6 cheaper than A27's rule, 2.1 fewer harmful updates with wrong labels (Holm p = 0.008). Against: with a full start and clean labels cheapest (721.0 against 745.0 for never updating) but not significant (Holm p = 0.105); overall 2.3% dearer than never updating (790.7 against 773.2). |
+| A31 baselines (re-used 3100-3109, 3200-3209) | RAR, UPF, CARA-CT, reject-all, plain statistical gate | **Not supported (6 of 9)** | The price-checked rule beat RAR, the plain gate, CARA-CT and UPF on CLEAR-10 and CARA-CT and UPF on camera traps (Holm p = 0.018); the two declared losses to RAR and the plain gate did not happen. Against: never updating stayed cheapest (312.1 and 773.4 per stream). Seeds re-used. |
+| A32 recoverable error (3300-3309, 3400-3409) | Label only where candidate and deployed model disagree; deploy when the bounded saving pays | **Supported (7 of 7, both runs)** | Recovered 39% (CLEAR-10) and 56% (camera traps) of the hindsight oracle's saving; 17.9 and 63.2 cheaper per stream than never updating, and cheaper than RAR and the plain gate (Holm p = 0.014). Against: more harmful updates than never updating (0.03 and 0.10 per stream), no gain with wrong labels and a full start, test labels re-used, runs differ slightly by processor (98.3% and 82.7% of costs equal). |
 
 # A6. What the evidence supports, and what it does not
 
@@ -168,13 +170,18 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
    deployment.
 5. On long real streams, drift-triggered and price-checked label buying cost far less than scheduled
    retraining (A27 to A30), while never updating stayed as cheap or cheaper.
+6. A hindsight oracle (exploratory) showed updating can save 52.0 (CLEAR-10) and 93.0 (camera traps)
+   per stream over never updating. Labelling only where a candidate and the deployed model disagree
+   (A32) recovered 39% and 56% of that saving on fresh seeds and beat never updating, RAR and a plain
+   statistical gate on both streams, in two independent runs.
 
 **Not supported, or against the project:**
 
 1. **On real shifts, never updating (with the review rule) is usually as cheap or cheaper.** The
    observed advantage is fewer harmful promotions than update-seeking policies; its value over never
    updating, which makes no harmful promotion by construction, is unresolved.
-2. **No significant win over never updating on either long real stream** (CLEAR-10, camera traps).
+2. **Before A32, no significant win over never updating on either long real stream** (CLEAR-10,
+   camera traps); A32's win rests on test labels used in earlier rounds (seeds fresh).
 3. **Label costs dominate:** the rule that buys no labels beat every policy that buys them (A10).
 4. Five declared hypotheses failed outright (A14's fix, A17, A22, A26, A30), and several stages
    held only partly (A1, A2, A4, A5, A8 to A10).
@@ -185,14 +192,16 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
   (MVTec AD 2, Real-IAD, M2AD) are single changes; the two long streams are everyday photos and
   camera-trap photos, not an inspection line. We did not find and evaluate a public long-running
   inspection stream with measured label costs.
-- **Closest operational methods not run.** RAR, UPF and CARA are discussed but were not run as
-  baselines, and neither were reject-all or an ordinary statistical release gate at matched
-  acceptance rates.
+- **Closest operational methods run late and adapted.** RAR, UPF, CARA-CT, reject-all and a plain
+  statistical gate were run only in A31 and A32, each adapted to priced labels (faithfulness notes in
+  `clearstream._baseline_decide`); acceptance rates were not matched.
 - **Part of the first safety result comes from planted failures.** In Run 1 the two injected
   scenarios (wrong labels and a faulty deployment) account for 2.5 of the 5.2 fewer harmful updates.
 - **Unrealistic review.** The review rule sends 69.0% of Real-IAD items and about 94% of M2AD items
-  to people, assumes they are always right and never limits their capacity, and prices a missed
-  defect the same as a false reject.
+  to people. An exploratory stress test (limited capacity, 90-95% accurate reviewers, missed defects
+  priced up to 20 times) shows the rule's saving almost vanishes when only 5% of items can be reviewed.
+- **Numerical reproducibility.** The same code gives slightly different per-stream costs on different
+  processor families; pinning one maths routine set reduced but did not remove this, so A32 ran twice.
 - **Simulated labels and faults.** Verified labels are replayed ground truth with a fixed delay;
   wrong labels and the faulty deployment are injected. Reviewers are assumed correct.
 - **Declared, not measured, costs.** The weights (25 per harmful update, 10 per unneeded retrain,
