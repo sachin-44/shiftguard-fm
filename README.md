@@ -65,7 +65,8 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_29.md`](docs/AMENDMENT_29.md): buy labels only when the predicted saving covers their price, seeds 3100–3109); and Amendment 30
 ([`docs/AMENDMENT_30.md`](docs/AMENDMENT_30.md): the same rules on camera traps 2008–2013, seeds 3200–3209; not supported); Amendment 31
 ([`docs/AMENDMENT_31.md`](docs/AMENDMENT_31.md): RAR, UPF, CARA-CT, reject-all and a plain statistical gate on the same streams; 6 of 9 held, not supported); and Amendment 32
-([`docs/AMENDMENT_32.md`](docs/AMENDMENT_32.md): estimate the recoverable error before deploying, seeds 3300–3309 and 3400–3409; supported; repeated on the same seeds on other machines with the same result).
+([`docs/AMENDMENT_32.md`](docs/AMENDMENT_32.md): estimate the recoverable error before deploying, seeds 3300–3309 and 3400–3409; supported; repeated on the same seeds on other machines with the same result); and Amendment 33
+([`docs/AMENDMENT_33.md`](docs/AMENDMENT_33.md): the same method, frozen, on an unseen stream, Snapshot Serengeti 2010–2015, seeds 3500–3509; supported).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -327,6 +328,16 @@ than RAR and a plain statistical gate. Against us: it made more harmful updates 
 did not help with wrong labels and a full start, the test labels had been used in earlier rounds (seeds
 fresh), and reruns on different processors still differ slightly (98.3% and 82.7% of per-period costs equal
 between the run and its repeat on the same seeds). Tables: [`docs/RESULTS_AMENDMENT_32.md`](docs/RESULTS_AMENDMENT_32.md).
+
+**Unseen stream (Amendment 33).** Because Amendment 32's test labels had been used before, the method was
+then run frozen on Snapshot Serengeti (LILA BC, CDLA-Permissive; 29,999 wildlife photographs, one period
+per year 2010–2015), which no earlier round had touched; the labels, sample and seeds were fixed from the
+metadata alone before any photograph was fetched. All four declared predictions held, in the run and in
+its repeat on the same seeds (Holm p = 0.008, 10 of 10 seeds): it cost 93.4 less per stream than never
+updating, less than RAR, the plain gate and the price-checked rule, and recovered 63% of the hindsight
+oracle's saving. Against us: 0.14 harmful updates per stream, no gain with wrong labels and a full start,
+and these are wildlife photographs, not an inspection line. Tables:
+[`docs/RESULTS_AMENDMENT_33.md`](docs/RESULTS_AMENDMENT_33.md).
 Tables: [`docs/RESULTS_AMENDMENT_30.md`](docs/RESULTS_AMENDMENT_30.md).
 Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:

@@ -2432,3 +2432,51 @@
   fmt: '{:.1%}'
   text: '82.7%'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex]
+- id: a33_share
+  file: results/amendment33/analysis_runs.json
+  path: amendment33.recovered_share
+  fmt: '{:.0%}'
+  text: '63%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md]
+- id: a33_share_b
+  file: results/amendment33/analysis_runs_b.json
+  path: amendment33.recovered_share
+  fmt: '{:.0%}'
+  text: '61%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex]
+- id: a33_no_update
+  file: results/amendment33/analysis_runs.json
+  path: family_ZG[b=no_update].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '93.4'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex, README.md]
+- id: a33_rar
+  file: results/amendment33/analysis_runs.json
+  path: family_ZG[b=rar].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '119.8'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex]
+- id: a33_stat
+  file: results/amendment33/analysis_runs.json
+  path: family_ZG[b=stat_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '114.5'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex]
+- id: a33_costgate
+  file: results/amendment33/analysis_runs.json
+  path: family_ZG[b=cost_gate].mean_diff_per_seed
+  fmt: 'abs:{:.1f}'
+  text: '91.0'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex]
+- id: a33_holm
+  file: results/amendment33/analysis_runs.json
+  path: family_ZG[b=no_update].p_holm
+  fmt: 'p0'
+  text: '0.008'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex]
+- id: a33_rerun
+  file: results/amendment33/rerun_agreement.json
+  path: amendment33.equal_share
+  fmt: '{:.1%}'
+  text: '78.8%'
+  in: [docs/paper/iclr/shiftguard_fm_iclr.tex]

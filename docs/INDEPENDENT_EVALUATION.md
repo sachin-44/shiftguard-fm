@@ -8,7 +8,7 @@ date: "25 December 2026"
 
 This report is written for an evaluator who has never seen the project. Part A (sections A1 to A9)
 is a self-contained summary: the problem, the system, how it was tested, the initial run and every
-later amendment (thirty-two tested stages, run in sequence, plus one design dropped before testing) with what held and what failed, the datasets and their licences, the main
+later amendment (thirty-three tested stages, run in sequence, plus one design dropped before testing) with what held and what failed, the datasets and their licences, the main
 weaknesses, and how to reproduce every number. Part B is the full evidence file, stage by stage; it
 links to the detailed result tables in the repository.
 
@@ -106,7 +106,7 @@ Leakage audit (VisA): near-duplicate images are grouped and kept in one split; 0
 duplicates across splits for every seed used. One planned VisA category failed the audit and was
 replaced before the confirmatory run.
 
-# A5. All thirty-two stages at a glance
+# A5. All thirty-three stages at a glance
 
 "Held" means every declared test of that stage came out as predicted with Holm p below 0.05. It
 is a within-stage verdict, not programme-wide confirmation or evidence of external validity. Costs are per seed
@@ -147,6 +147,7 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
 | A30 camera traps (3200-3209) | The same rules where errors really rise | **Not supported** | 1,002.6 cheaper than yearly retraining, 108.6 cheaper than A27's rule, 2.1 fewer harmful updates with wrong labels (Holm p = 0.008). Against: with a full start and clean labels cheapest (721.0 against 745.0 for never updating) but not significant (Holm p = 0.105); overall 2.3% dearer than never updating (790.7 against 773.2). |
 | A31 baselines (re-used 3100-3109, 3200-3209) | RAR, UPF, CARA-CT, reject-all, plain statistical gate | **Not supported (6 of 9)** | The price-checked rule beat RAR, the plain gate, CARA-CT and UPF on CLEAR-10 and CARA-CT and UPF on camera traps (Holm p = 0.018); the two declared losses to RAR and the plain gate did not happen. Against: never updating stayed cheapest (312.1 and 773.4 per stream). Seeds re-used. |
 | A32 recoverable error (3300-3309, 3400-3409) | Label only where candidate and deployed model disagree; deploy when the bounded saving pays | **Supported (7 of 7; same in a repeat on the same seeds)** | Recovered 39% (CLEAR-10) and 56% (camera traps) of the hindsight oracle's saving; 17.9 and 63.2 cheaper per stream than never updating, and cheaper than RAR and the plain gate (Holm p = 0.014). Against: more harmful updates than never updating (0.03 and 0.10 per stream), no gain with wrong labels and a full start, test labels re-used, runs differ slightly by processor (98.3% and 82.7% of costs equal). |
+| A33 unseen stream (3500-3509) | The frozen A32 method on Snapshot Serengeti 2010-2015, untouched by any earlier round | **Supported (4 of 4; same in a repeat on the same seeds)** | 93.4 cheaper per stream than never updating, cheaper than RAR, the plain gate and the price-checked rule (Holm p = 0.008, 10 of 10 seeds); recovered 63% of the oracle's saving (95% CI 48% to 79%). Against: 0.14 harmful updates per stream, no gain with wrong labels and a full start; wildlife photographs, not an inspection line. |
 
 # A6. What the evidence supports, and what it does not
 
@@ -181,7 +182,8 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
    observed advantage is fewer harmful promotions than update-seeking policies; its value over never
    updating, which makes no harmful promotion by construction, is unresolved.
 2. **Before A32, no significant win over never updating on either long real stream** (CLEAR-10,
-   camera traps); A32's win rests on test labels used in earlier rounds (seeds fresh).
+   camera traps); A32's win rests on test labels used in earlier rounds (seeds fresh), and A33's
+   unseen-stream win is on wildlife photographs, not an inspection line.
 3. **Label costs dominate:** the rule that buys no labels beat every policy that buys them (A10).
 4. Five declared hypotheses failed outright (A14's fix, A17, A22, A26, A30), and several stages
    held only partly (A1, A2, A4, A5, A8 to A10).
