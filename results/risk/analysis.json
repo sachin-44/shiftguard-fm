@@ -1,0 +1,303 @@
+{
+  "note": "exploratory, not pre-registered",
+  "candidate_level": {
+    "never_gate": {
+      "name": "Deploy every candidate",
+      "candidates": 1620,
+      "not_improving": 760,
+      "false_promotions": 760,
+      "false_promotion_rate": 1.0,
+      "upper95_pooled_binomial": 1.0,
+      "upper95_by_seed": 1.0,
+      "upper95_by_part": 1.0,
+      "upper95_by_seed_and_part": 1.0,
+      "promoted": 1620,
+      "harm_given_promotion": 0.3691,
+      "harm_given_promotion_upper95_by_part": 0.4293,
+      "power_any_gain": 1.0,
+      "power_gain_over_0.02": 1.0,
+      "useful_refused": 0,
+      "useful_candidates": 860,
+      "harmful_promotion_per_decision": 0.3691,
+      "harmful_promotion_per_decision_upper95": 0.4293,
+      "p_at_least_one_harmful": {
+        "10": {
+          "point": 0.99,
+          "upper95": 0.9963
+        },
+        "20": {
+          "point": 0.9999,
+          "upper95": 1.0
+        },
+        "100": {
+          "point": 1.0,
+          "upper95": 1.0
+        }
+      }
+    },
+    "always_gate": {
+      "name": "ShiftGuard gate (tuned)",
+      "candidates": 1620,
+      "not_improving": 760,
+      "false_promotions": 35,
+      "false_promotion_rate": 0.0461,
+      "upper95_pooled_binomial": 0.0606,
+      "upper95_by_seed": 0.0562,
+      "upper95_by_part": 0.0549,
+      "upper95_by_seed_and_part": 0.0633,
+      "promoted": 291,
+      "harm_given_promotion": 0.0653,
+      "harm_given_promotion_upper95_by_part": 0.0978,
+      "power_any_gain": 0.2977,
+      "power_gain_over_0.02": 0.3671,
+      "useful_refused": 604,
+      "useful_candidates": 860,
+      "harmful_promotion_per_decision": 0.0117,
+      "harmful_promotion_per_decision_upper95": 0.0157,
+      "p_at_least_one_harmful": {
+        "10": {
+          "point": 0.1113,
+          "upper95": 0.1462
+        },
+        "20": {
+          "point": 0.2102,
+          "upper95": 0.2711
+        },
+        "100": {
+          "point": 0.6927,
+          "upper95": 0.7942
+        }
+      }
+    },
+    "three_tier": {
+      "name": "Three-tier gate (A20)",
+      "candidates": 1620,
+      "not_improving": 760,
+      "false_promotions": 61,
+      "false_promotion_rate": 0.0803,
+      "upper95_pooled_binomial": 0.0984,
+      "upper95_by_seed": 0.0929,
+      "upper95_by_part": 0.0975,
+      "upper95_by_seed_and_part": 0.1044,
+      "promoted": 553,
+      "harm_given_promotion": 0.0633,
+      "harm_given_promotion_upper95_by_part": 0.086,
+      "power_any_gain": 0.5721,
+      "power_gain_over_0.02": 0.7448,
+      "useful_refused": 368,
+      "useful_candidates": 860,
+      "harmful_promotion_per_decision": 0.0216,
+      "harmful_promotion_per_decision_upper95": 0.0294,
+      "p_at_least_one_harmful": {
+        "10": {
+          "point": 0.1962,
+          "upper95": 0.2581
+        },
+        "20": {
+          "point": 0.3539,
+          "upper95": 0.4496
+        },
+        "100": {
+          "point": 0.8874,
+          "upper95": 0.9495
+        }
+      }
+    },
+    "calibrated_gate": {
+      "name": "Calibrated gate (A21)",
+      "candidates": 1620,
+      "not_improving": 760,
+      "false_promotions": 63,
+      "false_promotion_rate": 0.0829,
+      "upper95_pooled_binomial": 0.1012,
+      "upper95_by_seed": 0.0964,
+      "upper95_by_part": 0.1624,
+      "upper95_by_seed_and_part": 0.1622,
+      "promoted": 507,
+      "harm_given_promotion": 0.0434,
+      "harm_given_promotion_upper95_by_part": 0.0603,
+      "power_any_gain": 0.5163,
+      "power_gain_over_0.02": 0.5769,
+      "useful_refused": 416,
+      "useful_candidates": 860,
+      "harmful_promotion_per_decision": 0.0136,
+      "harmful_promotion_per_decision_upper95": 0.0185,
+      "p_at_least_one_harmful": {
+        "10": {
+          "point": 0.1278,
+          "upper95": 0.1705
+        },
+        "20": {
+          "point": 0.2393,
+          "upper95": 0.3119
+        },
+        "100": {
+          "point": 0.7452,
+          "upper95": 0.8458
+        }
+      }
+    },
+    "certified_bootstrap": {
+      "name": "Bootstrap lower-bound gate (A23)",
+      "candidates": 1620,
+      "not_improving": 760,
+      "false_promotions": 33,
+      "false_promotion_rate": 0.0434,
+      "upper95_pooled_binomial": 0.0576,
+      "upper95_by_seed": 0.0559,
+      "upper95_by_part": 0.055,
+      "upper95_by_seed_and_part": 0.0655,
+      "promoted": 189,
+      "harm_given_promotion": 0.1005,
+      "harm_given_promotion_upper95_by_part": 0.1402,
+      "power_any_gain": 0.1814,
+      "power_gain_over_0.02": 0.2273,
+      "useful_refused": 704,
+      "useful_candidates": 860,
+      "harmful_promotion_per_decision": 0.0117,
+      "harmful_promotion_per_decision_upper95": 0.016,
+      "p_at_least_one_harmful": {
+        "10": {
+          "point": 0.1113,
+          "upper95": 0.1494
+        },
+        "20": {
+          "point": 0.2102,
+          "upper95": 0.2765
+        },
+        "100": {
+          "point": 0.6927,
+          "upper95": 0.8017
+        }
+      }
+    },
+    "certified_signflip": {
+      "name": "Sign-flip lower-bound gate (A25)",
+      "candidates": 1620,
+      "not_improving": 760,
+      "false_promotions": 20,
+      "false_promotion_rate": 0.0263,
+      "upper95_pooled_binomial": 0.038,
+      "upper95_by_seed": 0.0365,
+      "upper95_by_part": 0.0323,
+      "upper95_by_seed_and_part": 0.0413,
+      "promoted": 156,
+      "harm_given_promotion": 0.0705,
+      "harm_given_promotion_upper95_by_part": 0.1034,
+      "power_any_gain": 0.1581,
+      "power_gain_over_0.02": 0.1958,
+      "useful_refused": 724,
+      "useful_candidates": 860,
+      "harmful_promotion_per_decision": 0.0068,
+      "harmful_promotion_per_decision_upper95": 0.0105,
+      "p_at_least_one_harmful": {
+        "10": {
+          "point": 0.0659,
+          "upper95": 0.1001
+        },
+        "20": {
+          "point": 0.1274,
+          "upper95": 0.1902
+        },
+        "100": {
+          "point": 0.4941,
+          "upper95": 0.6518
+        }
+      }
+    },
+    "reject_all": {
+      "name": "Reject every candidate",
+      "false_promotion_rate": 0.0,
+      "power_any_gain": 0.0,
+      "useful_refused": 860
+    },
+    "groups": {
+      "seeds": 20,
+      "parts": [
+        "m2ad_light",
+        "m2ad_view",
+        "realiad",
+        "visa_clip",
+        "visa_dinov2",
+        "visa_siglip"
+      ],
+      "backbones": [
+        "clip_vitb16",
+        "dinov2_vits14",
+        "siglip_vitb16"
+      ],
+      "sources": [
+        "clean",
+        "noisy",
+        "selftrain"
+      ]
+    }
+  },
+  "deployment_level": {
+    "deployments_per_policy": 880,
+    "ddm_gate_chow": {
+      "share_with_any_harmful_update": 0.0307,
+      "upper95_by_seed": 0.0398,
+      "upper95_by_part": 0.0417,
+      "promotions_per_deployment": 0.185,
+      "blocked_per_deployment": 0.456,
+      "harmful_per_promotion": 0.1656
+    },
+    "ddm_gate_chow_cert": {
+      "share_with_any_harmful_update": 0.0148,
+      "upper95_by_seed": 0.0205,
+      "upper95_by_part": 0.0245,
+      "promotions_per_deployment": 0.043,
+      "blocked_per_deployment": 0.594,
+      "harmful_per_promotion": 0.3421
+    },
+    "drift_gate_chow": {
+      "share_with_any_harmful_update": 0.0977,
+      "upper95_by_seed": 0.1114,
+      "upper95_by_part": 0.1255,
+      "promotions_per_deployment": 0.86,
+      "blocked_per_deployment": 2.324,
+      "harmful_per_promotion": 0.1149
+    },
+    "drift_gate_chow_cert": {
+      "share_with_any_harmful_update": 0.0466,
+      "upper95_by_seed": 0.0523,
+      "upper95_by_part": 0.0647,
+      "promotions_per_deployment": 0.226,
+      "blocked_per_deployment": 2.958,
+      "harmful_per_promotion": 0.206
+    },
+    "drift_only_chow": {
+      "share_with_any_harmful_update": 0.408,
+      "upper95_by_seed": 0.4239,
+      "upper95_by_part": 0.4771,
+      "promotions_per_deployment": 3.184,
+      "blocked_per_deployment": 0.0,
+      "harmful_per_promotion": 0.1667
+    },
+    "sg_chow": {
+      "share_with_any_harmful_update": 0.017,
+      "upper95_by_seed": 0.0239,
+      "upper95_by_part": 0.0245,
+      "promotions_per_deployment": 0.125,
+      "blocked_per_deployment": 0.124,
+      "harmful_per_promotion": 0.1364
+    },
+    "sg_chow_cert": {
+      "share_with_any_harmful_update": 0.0057,
+      "upper95_by_seed": 0.0091,
+      "upper95_by_part": 0.0102,
+      "promotions_per_deployment": 0.041,
+      "blocked_per_deployment": 0.21,
+      "harmful_per_promotion": 0.1389
+    },
+    "static_chow": {
+      "share_with_any_harmful_update": 0.0,
+      "upper95_by_seed": 0.0,
+      "upper95_by_part": 0.0,
+      "promotions_per_deployment": 0.0,
+      "blocked_per_deployment": 0.0,
+      "harmful_per_promotion": 0.0
+    }
+  }
+}
