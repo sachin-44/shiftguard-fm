@@ -1,0 +1,317 @@
+{
+  "note": "exploratory, not pre-registered; hindsight oracle as positive control",
+  "amendment29": {
+    "name": "CLEAR-10 (DINOv2), Amendment 29 streams",
+    "reproduction": {
+      "rows_compared": 17856,
+      "cost_equal_share": 0.9724,
+      "max_abs_cost_diff": 103.55
+    },
+    "n_streams": 248,
+    "by_condition": {
+      "full/clean": {
+        "mean_cost": {
+          "always_update": 405.85,
+          "calibrated_gate": 498.74,
+          "certified_gate": 463.67,
+          "cost_gate": 216.9,
+          "drift_gate": 243.11,
+          "drift_only": 239.02,
+          "no_update": 216.25,
+          "oracle": 181.33,
+          "tuned_gate": 498.74
+        },
+        "oracle_saving_vs_no_update": 34.92,
+        "oracle_saving_ci95": [
+          22.98,
+          47.32
+        ],
+        "oracle_saving_share": 0.1615,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.4355,
+        "recovered_share": {
+          "always_update": -5.43,
+          "calibrated_gate": -8.09,
+          "certified_gate": -7.086,
+          "cost_gate": -0.019,
+          "drift_gate": -0.769,
+          "drift_only": -0.652,
+          "tuned_gate": -8.09
+        }
+      },
+      "full/noisy": {
+        "mean_cost": {
+          "always_update": 1125.81,
+          "calibrated_gate": 518.64,
+          "certified_gate": 521.87,
+          "cost_gate": 262.64,
+          "drift_gate": 279.36,
+          "drift_only": 451.05,
+          "no_update": 262.64,
+          "oracle": 257.32,
+          "tuned_gate": 518.64
+        },
+        "oracle_saving_vs_no_update": 5.31,
+        "oracle_saving_ci95": [
+          0.0,
+          13.48
+        ],
+        "oracle_saving_share": 0.0202,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.0323,
+        "recovered_share": {
+          "always_update": -162.461,
+          "calibrated_gate": -48.183,
+          "certified_gate": -48.79,
+          "cost_gate": 0.0,
+          "drift_gate": -3.148,
+          "drift_only": -35.462,
+          "tuned_gate": -48.183
+        }
+      },
+      "small/clean": {
+        "mean_cost": {
+          "always_update": 474.34,
+          "calibrated_gate": 546.65,
+          "certified_gate": 551.55,
+          "cost_gate": 356.79,
+          "drift_gate": 371.39,
+          "drift_only": 371.27,
+          "no_update": 356.65,
+          "oracle": 221.2,
+          "tuned_gate": 546.65
+        },
+        "oracle_saving_vs_no_update": 135.45,
+        "oracle_saving_ci95": [
+          86.9,
+          186.98
+        ],
+        "oracle_saving_share": 0.3798,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.7419,
+        "recovered_share": {
+          "always_update": -0.869,
+          "calibrated_gate": -1.403,
+          "certified_gate": -1.439,
+          "cost_gate": -0.001,
+          "drift_gate": -0.109,
+          "drift_only": -0.108,
+          "tuned_gate": -1.403
+        }
+      },
+      "small/noisy": {
+        "mean_cost": {
+          "always_update": 1950.39,
+          "calibrated_gate": 579.91,
+          "certified_gate": 579.91,
+          "cost_gate": 325.82,
+          "drift_gate": 341.25,
+          "drift_only": 557.66,
+          "no_update": 323.91,
+          "oracle": 317.72,
+          "tuned_gate": 579.91
+        },
+        "oracle_saving_vs_no_update": 6.19,
+        "oracle_saving_ci95": [
+          0.0,
+          17.35
+        ],
+        "oracle_saving_share": 0.0191,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.0323,
+        "recovered_share": {
+          "always_update": -262.786,
+          "calibrated_gate": -41.361,
+          "certified_gate": -41.361,
+          "cost_gate": -0.308,
+          "drift_gate": -2.8,
+          "drift_only": -37.767,
+          "tuned_gate": -41.361
+        }
+      },
+      "all": {
+        "mean_cost": {
+          "always_update": 989.1,
+          "calibrated_gate": 535.99,
+          "certified_gate": 529.25,
+          "cost_gate": 290.54,
+          "drift_gate": 308.78,
+          "drift_only": 404.75,
+          "no_update": 289.86,
+          "oracle": 244.39,
+          "tuned_gate": 535.99
+        },
+        "oracle_saving_vs_no_update": 45.47,
+        "oracle_saving_ci95": [
+          31.73,
+          60.22
+        ],
+        "oracle_saving_share": 0.1569,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.3105,
+        "recovered_share": {
+          "always_update": -15.379,
+          "calibrated_gate": -5.413,
+          "certified_gate": -5.265,
+          "cost_gate": -0.015,
+          "drift_gate": -0.416,
+          "drift_only": -2.527,
+          "tuned_gate": -5.413
+        }
+      }
+    },
+    "oracle_buys_per_stream": 0.504
+  },
+  "amendment30": {
+    "name": "WCS camera traps, Amendment 30 streams",
+    "reproduction": {
+      "rows_compared": 11200,
+      "cost_equal_share": 0.7619,
+      "max_abs_cost_diff": 313.63
+    },
+    "n_streams": 280,
+    "by_condition": {
+      "full/clean": {
+        "mean_cost": {
+          "always_update": 861.44,
+          "calibrated_gate": 882.39,
+          "certified_gate": 847.31,
+          "cost_gate": 723.96,
+          "drift_gate": 874.91,
+          "drift_only": 861.44,
+          "no_update": 744.89,
+          "oracle": 600.97,
+          "tuned_gate": 874.91
+        },
+        "oracle_saving_vs_no_update": 143.92,
+        "oracle_saving_ci95": [
+          109.8,
+          175.93
+        ],
+        "oracle_saving_share": 0.1932,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.6857,
+        "recovered_share": {
+          "always_update": -0.81,
+          "calibrated_gate": -0.955,
+          "certified_gate": -0.712,
+          "cost_gate": 0.145,
+          "drift_gate": -0.903,
+          "drift_only": -0.81,
+          "tuned_gate": -0.903
+        }
+      },
+      "full/noisy": {
+        "mean_cost": {
+          "always_update": 2812.02,
+          "calibrated_gate": 814.36,
+          "certified_gate": 928.93,
+          "cost_gate": 711.96,
+          "drift_gate": 814.36,
+          "drift_only": 2812.02,
+          "no_update": 686.36,
+          "oracle": 673.53,
+          "tuned_gate": 814.36
+        },
+        "oracle_saving_vs_no_update": 12.82,
+        "oracle_saving_ci95": [
+          0.0,
+          28.7
+        ],
+        "oracle_saving_share": 0.0187,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.0429,
+        "recovered_share": {
+          "always_update": -165.753,
+          "calibrated_gate": -9.981,
+          "certified_gate": -18.915,
+          "cost_gate": -1.996,
+          "drift_gate": -9.981,
+          "drift_only": -165.753,
+          "tuned_gate": -9.981
+        }
+      },
+      "small/clean": {
+        "mean_cost": {
+          "always_update": 995.59,
+          "calibrated_gate": 948.19,
+          "certified_gate": 960.6,
+          "cost_gate": 851.9,
+          "drift_gate": 948.73,
+          "drift_only": 995.22,
+          "no_update": 831.34,
+          "oracle": 651.83,
+          "tuned_gate": 948.88
+        },
+        "oracle_saving_vs_no_update": 179.51,
+        "oracle_saving_ci95": [
+          123.14,
+          256.06
+        ],
+        "oracle_saving_share": 0.2159,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.7571,
+        "recovered_share": {
+          "always_update": -0.915,
+          "calibrated_gate": -0.651,
+          "certified_gate": -0.72,
+          "cost_gate": -0.115,
+          "drift_gate": -0.654,
+          "drift_only": -0.913,
+          "tuned_gate": -0.655
+        }
+      },
+      "small/noisy": {
+        "mean_cost": {
+          "always_update": 2506.58,
+          "calibrated_gate": 977.54,
+          "certified_gate": 1014.75,
+          "cost_gate": 893.88,
+          "drift_gate": 977.54,
+          "drift_only": 2506.58,
+          "no_update": 849.54,
+          "oracle": 813.95,
+          "tuned_gate": 977.54
+        },
+        "oracle_saving_vs_no_update": 35.58,
+        "oracle_saving_ci95": [
+          9.5,
+          67.62
+        ],
+        "oracle_saving_share": 0.0419,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.0857,
+        "recovered_share": {
+          "always_update": -46.566,
+          "calibrated_gate": -3.597,
+          "certified_gate": -4.643,
+          "cost_gate": -1.246,
+          "drift_gate": -3.597,
+          "drift_only": -46.566,
+          "tuned_gate": -3.597
+        }
+      },
+      "all": {
+        "mean_cost": {
+          "always_update": 1793.91,
+          "calibrated_gate": 905.62,
+          "certified_gate": 937.9,
+          "cost_gate": 795.42,
+          "drift_gate": 903.88,
+          "drift_only": 1793.81,
+          "no_update": 778.03,
+          "oracle": 685.07,
+          "tuned_gate": 903.92
+        },
+        "oracle_saving_vs_no_update": 92.96,
+        "oracle_saving_ci95": [
+          78.04,
+          116.56
+        ],
+        "oracle_saving_share": 0.1195,
+        "streams_where_oracle_beats_no_update_by_1pct": 0.3929,
+        "recovered_share": {
+          "always_update": -10.928,
+          "calibrated_gate": -1.372,
+          "certified_gate": -1.72,
+          "cost_gate": -0.187,
+          "drift_gate": -1.354,
+          "drift_only": -10.927,
+          "tuned_gate": -1.354
+        }
+      }
+    },
+    "oracle_buys_per_stream": 0.593
+  }
+}
