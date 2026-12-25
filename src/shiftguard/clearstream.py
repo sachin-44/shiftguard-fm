@@ -688,7 +688,9 @@ def _recover_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
     3. The saving can be at most D x items per period x periods left, so when that bound is below the price
        of the probe no label is bought. Otherwise label `k` disagreements drawn at random (verified labels)
        and estimate q with an exact one-sided lower bound at level `a`.
-    4. Deploy iff the lower bound on the recoverable error is above zero (q_lo > 1/2).
+    4. Deploy iff the lower bound on the recoverable error is above zero (q_lo > 1/2). The `priced` variant
+       deploys only when that lower bound, over the periods left, covers the price of one harmful update,
+       and stops buying once the last upper bound over the periods left cannot pay for another probe.
     Returns (labels bought, model to deploy or None, extra columns)."""
     from scipy.stats import beta as _beta
 
@@ -701,6 +703,8 @@ def _recover_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
         return 0, None, extra
     if v.get("bound_first") and st.get("last_D") is not None and st["last_D"] * H * R <= (s + k) * price:
         return 0, None, extra  # the last disagreement share already rules out a saving worth the labels
+    if v.get("priced") and st.get("last_hi") is not None and st["last_hi"] * H * R <= (s + k) * price:
+        return 0, None, extra  # the last upper bound on the recoverable error cannot pay for another probe
     new = np.sort(rng.choice(pool, s, replace=False))
     lab = y[new].copy()
     if noisy:
@@ -716,16 +720,22 @@ def _recover_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
     yt = y[U].astype(bool)
     extra["rec_D"] = round(D, 5)
     extra["rec_true"] = round(float(np.mean(pd_ != yt) - np.mean(pc != yt)), 5)  # for checking the estimate
+    st["last_hi"] = D
     if len(dis) == 0 or D * H * R <= k * price:
         return s, None, extra
     probe = rng.choice(dis, min(k, len(dis)), replace=False)
     n = len(probe)
     w = int(np.sum((cand.proba(X[probe]) >= cand.threshold) == y[probe].astype(bool)))
     if n == len(dis):  # every disagreement labelled: the recoverable error on these images is known exactly
-        q_lo = w / n
+        q_lo = q_hi = w / n
     else:
         q_lo = float(_beta.ppf(a, w, n - w + 1)) if w > 0 else 0.0
+        q_hi = float(_beta.ppf(1 - a, w + 1, n - w)) if w < n else 1.0
+    st["last_hi"] = max(D * (2 * q_hi - 1), 0.0)
     extra["rec_est"], extra["rec_lo"] = round(D * (2 * w / n - 1), 5), round(D * (2 * q_lo - 1), 5)
     if v.get("reuse"):  # the probe's verified labels also train the next candidate
         st["rows"], st["labels"] = np.r_[st["rows"], probe], np.r_[st["labels"], y[probe]]
-    return s + n, (cand if q_lo > 0.5 else None), extra
+    lo = D * (2 * q_lo - 1)
+    # priced: deploy only when the lower bound on the saving over the periods left covers one harmful update
+    ok = lo * H * R >= costs["harmful_update"] if v.get("priced") else q_lo > 0.5
+    return s + n, (cand if ok else None), extra
