@@ -64,7 +64,7 @@ real job here:
 | Streamlit | Console: inspect, replay, registry, monitoring | `app/streamlit_app.py`, `docs/images/` |
 | Docker | Container with the DINOv2 weights baked in; smoke-tested in CI | `Dockerfile`, `scripts/smoke_predict.py` |
 | GitHub Actions | Lint, 40 tests, release gate, DVC graph check, Docker smoke test; feature extraction; latency; screenshots | `.github/workflows/` |
-| Google Colab | Independent reproduction on a GPU (executed copy committed) | `notebooks/colab_reproduction_executed.ipynb` |
+| Google Colab | Reproduction by the student in a separate GPU environment (executed copy committed) | `notebooks/colab_reproduction_executed.ipynb` |
 
 ## 2. Design
 
@@ -734,7 +734,7 @@ Result, stated plainly. Amendment 23 gave the gate a stated error rate: promote 
 quantile of the candidate's balanced-accuracy gain over 2,000 paired bootstrap resamples of the 120
 verified holdout images is above zero (alpha = 0.05, fixed before any run; no label-noise estimate or
 tuned threshold). On fresh seeds 2500–2509 it promoted 18 of the 402 candidates that did not improve
-shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), meeting the declared 5%, and both declared
+shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), below the declared 5% on average though the bound does not exclude higher rates, and both declared
 tests held (Holm p = 0.004). Against us: the upper bound does not exclude a rate above 5%; the tuned gate
 promoted a similar share (4.7%) and was cheaper on VisA (429.0 against 437.9) with fewer harmful updates
 (1.2% against 2.1%); and the exact-bound variant almost never promoted, costing more than not updating
@@ -750,11 +750,11 @@ Result, stated plainly. Amendment 24 put the certified rule into the full stream
 
 Full tables: [`RESULTS_AMENDMENT_24.md`](RESULTS_AMENDMENT_24.md).
 
-## 5x. Amendment 25: showing the 5% promise (pre-registered)
+## 5x. Amendment 25: testing the 5% target (pre-registered)
 
 Declared in [`AMENDMENT_25.md`](AMENDMENT_25.md) (commit 4b708e7), with the nominal level fixed in advance and the test chosen on practice seeds 100–102, before any run on seeds 2700–2719. A point prediction (the 95% upper bound below 5%) and family W (two per-seed tests, Wilcoxon, two-sided, Holm).
 
-Result, stated plainly. Amendment 25 set out to show the 5% promise rather than meet it on average: the same gate at a nominal level of 0.025, using a paired, class-balanced sign-flip test chosen on practice seeds, on 20 fresh seeds 2700–2719 (1,620 units). It promoted 20 of the 760 candidates that did not improve shifted test balanced accuracy (2.6%, 95% upper bound 3.8%), so the declared bound below 5% held, and both declared tests held (Holm p < 0.001). Against us: on VisA it was barely cheaper than not updating (462.4 against 464.4) and dearer than the tuned gate (445.4) and the three-tier gate (396.0); on real shifts it approved almost nothing and not updating stayed cheapest (571.2 against 596.6); and the bootstrap bound at the same level would have missed the claim (4.3%, upper bound 5.8%).
+Result, stated plainly. Amendment 25 set out to bound the false-promotion rate below 5% rather than meet it on average: the same gate at a nominal level of 0.025, using a paired, class-balanced sign-flip test chosen on practice seeds, on 20 fresh seeds 2700–2719 (1,620 units). It promoted 20 of the 760 candidates that did not improve shifted test balanced accuracy (2.6%, 95% upper bound 3.8%), so the declared bound below 5% held, and both declared tests held (Holm p < 0.001). Against us: on VisA it was barely cheaper than not updating (462.4 against 464.4) and dearer than the tuned gate (445.4) and the three-tier gate (396.0); on real shifts it approved almost nothing and not updating stayed cheapest (571.2 against 596.6); and the bootstrap bound at the same level would have missed the claim (4.3%, upper bound 5.8%).
 
 Full tables: [`RESULTS_AMENDMENT_25.md`](RESULTS_AMENDMENT_25.md).
 
@@ -798,7 +798,7 @@ Result, stated plainly. Amendment 30 repeated Amendments 27 to 29 on a second re
 
 Full tables: [`RESULTS_AMENDMENT_30.md`](RESULTS_AMENDMENT_30.md).
 
-## 6. Independent reproduction on Colab
+## 6. Reproduction on Colab (run by the student, not an independent party)
 
 The student ran `notebooks/colab_reproduction.ipynb` on a Colab Tesla T4 (torch 2.14.1+cu130,
 scikit-learn 1.10.0, numpy 2.4.6, repository commit 3be5bcf) and returned the executed notebook,
@@ -831,8 +831,8 @@ was checked by checksum only.
   by construction (same KS rule), so it checks the implementation, not the rule. Dimmer lighting
   is never flagged; blur and heavy blur always are.
 - **Release gate (CI):** the shipped model (initial champion of seed 300, golden-gate half of
-  validation, Amendment 1): AUROC 0.975, balanced accuracy 0.901, recall 0.857, ECE 0.031, all above
-  the thresholds (0.85, 0.75, 0.80, 0.15). The Amendment 1 registry replay's model (seed 400) failed
+  validation, Amendment 1): AUROC 0.975, balanced accuracy 0.901, recall 0.857, ECE 0.031: AUROC, balanced accuracy and
+  recall above their floors (0.85, 0.75, 0.80) and ECE below its ceiling (0.15). The Amendment 1 registry replay's model (seed 400) failed
   the recall floor (0.762) and was not shipped; see [`RELEASE.md`](RELEASE.md).
 - **Amendment 8, dearer review (added after the first M2AD jobs finished):** with a review priced
   at 0.3 instead of 0.1 (Chow threshold 0.3), `sg_chow` cost 13.3% to 41.2% less than never updating
@@ -975,7 +975,7 @@ This project was built with substantial AI help, and an evaluator should weigh i
 - **Reviews:** the student obtained two strict AI reviews (scored 6.5 and 7.9 of 10). Every
   finding was addressed; the pre-registration, new seeds, paired statistics and static baseline
   came from those reviews.
-- **Independent reproduction:** the student ran the Colab notebook on a T4 GPU and returned the
+- **Reproduction:** the student (not an independent party) ran the Colab notebook on a T4 GPU and returned the
   executed copy.
 - **Not done by any AI:** submitting the course registration and any declaration of authorship
   are the student's.

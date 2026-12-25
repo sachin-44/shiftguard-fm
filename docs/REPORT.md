@@ -349,7 +349,7 @@ promoted (`scripts/diagnostics.py`).
    quantile of the candidate's balanced-accuracy gain over 2,000 paired bootstrap resamples of the 120
    verified holdout images is above zero (alpha = 0.05, fixed before any run; no label-noise estimate or
    tuned threshold). On fresh seeds 2500–2509 it promoted 18 of the 402 candidates that did not improve
-   shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), meeting the declared 5%, and both
+   shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), below the declared 5% on average, and both
    declared tests held (Holm p = 0.004). Against us: the upper bound does not exclude a rate above 5%;
    the tuned gate promoted a similar share (4.7%) and was cheaper on VisA (429.0 against 437.9) with
    fewer harmful updates (1.2% against 2.1%); and the exact-bound variant almost never promoted, costing
@@ -362,7 +362,7 @@ promoted (`scripts/diagnostics.py`).
    run for ShiftGuard). Against us: never retraining with the review rule stayed cheapest (68.6 per run),
    and the certified rule blocked more candidates (0.21 against 0.12 per run), some of which would have
    helped.
-   Amendment 25 set out to show the 5% promise rather than meet it on average: the same gate at a nominal
+   Amendment 25 set out to bound the false-promotion rate below 5% rather than meet it on average: the same gate at a nominal
    level of 0.025, using a paired, class-balanced sign-flip test chosen on practice seeds, on 20 fresh
    seeds 2700–2719 (1,620 units). It promoted 20 of the 760 candidates that did not improve shifted test
    balanced accuracy (2.6%, 95% upper bound 3.8%), so the declared bound below 5% held, and both declared

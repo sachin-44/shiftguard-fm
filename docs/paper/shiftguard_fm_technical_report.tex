@@ -810,17 +810,17 @@ on the real changes (4 of 10 seeds went the other way), so our declared claim fa
 on the simulated changes it made exactly the same choices as round 20's gate; on the real changes it let
 one harmful update through (1.1\%), and not updating at all was still cheapest there (573.8 against 589.2).
 
-\subsection{Twenty-third round: a gate with a promised error rate (Amendment 23)}
+\subsection{Twenty-third round: a gate with a stated target error rate (Amendment 23)}
 All our gates so far were tuned by hand, and we measured afterwards how often they approved a worse model.
 This round's gate states that number in advance: it approves a new model only if, after resampling the
 120 checked images 2{,}000 times, the new model is still better in 95\% of the resamples. That should mean
 it approves at most 5\% of models that are not really better, with no tuned setting and no label check.
-On ten new seeds it approved 18 of the 402 models that were not better (4.5\%), within the promised 5\%,
+On ten new seeds it approved 18 of the 402 models that were not better (4.5\%), below the 5\% target on average,
 and both other predictions held. \textbf{Against us:} the uncertainty range reaches 6.6\%, so 5\% is not
 proven; our tuned gate approved a similar share (4.7\%) and was cheaper (429.0 against 437.9) with fewer
 harmful updates (1.2\% against 2.1\%); and a stricter exact version almost never approved anything.
 
-\subsection{Twenty-fourth round: the promised error rate inside the full update loop (Amendment 24)}
+\subsection{Twenty-fourth round: the target error rate inside the full update loop (Amendment 24)}
 Round 23's gate was tested on single update decisions. This round put it inside the whole system, where
 drift alarms trigger retraining, the gate decides and bad models are rolled back, and replayed every
 stream scenario on ten new seeds across all eight data sources. All three predictions held: harmful
@@ -829,12 +829,12 @@ updates fell from 0.099 to 0.047 per run when retraining on every alarm through 
 69.2 per run for \SG{}). \textbf{Against us:} never retraining, with the review rule, was still cheapest
 (68.6 per run), and the stricter gate blocked more new models, including some that would have helped.
 
-\subsection{Twenty-fifth round: showing the promised error rate (Amendment 25)}
-Round 23 kept its 5\% promise on average, but the uncertainty range reached 6.6\%, so the promise was not
+\subsection{Twenty-fifth round: testing the target error rate (Amendment 25)}
+Round 23 met its 5\% target on average, but the uncertainty range reached 6.6\%, so the target was not
 shown. This round kept the gate, halved its nominal level to 2.5\% and replaced the resampling with a
 paired test that flips the sign of each checked image's change at random, both chosen before the test.
 On 20 new seeds it approved 20 of the 760 models that were not better (2.6\%), and the uncertainty range
-ends at 3.8\%, below the promised 5\%; both other predictions held. \textbf{Against us:} on the simulated
+ends at 3.8\%, below the 5\% target; both other predictions held. \textbf{Against us:} on the simulated
 changes it was barely cheaper than not updating (462.4 against 464.4) and dearer than our tuned gate
 (445.4) and round 20's gate (396.0); on the real changes it approved almost nothing and not updating was
 still cheapest (571.2 against 596.6).

@@ -7,15 +7,15 @@ date: "25 December 2026"
 # How to read this report
 
 This report is written for an evaluator who has never seen the project. Part A (sections A1 to A9)
-is a self-contained summary: the problem, the system, how it was tested, every one of the thirty
-pre-registered stages with what held and what failed, the datasets and their licences, the main
-weaknesses, and how to reproduce every number. Part B is the full evidence file, stage by stage,
-with every table.
+is a self-contained summary: the problem, the system, how it was tested, the initial run and every
+later amendment (thirty tested stages, run in sequence, plus one design dropped before testing) with what held and what failed, the datasets and their licences, the main
+weaknesses, and how to reproduce every number. Part B is the full evidence file, stage by stage; it
+links to the detailed result tables in the repository.
 
 Every number here is copied from a result file in the public repository
 (<https://github.com/sachin-44/shiftguard-fm>). About 350 of them are listed in `docs/claims.yaml`
-and re-checked against the result files on every push (`make verify`). The evaluator does not need
-to trust this text: section A8 regenerates the numbers.
+and re-checked against the result files on every push (`make verify`). Section A8 describes how to
+regenerate them from the released files; some stages also need their own data access and workflows.
 
 Results that go against the project are reported next to those that favour it. Where a declared
 hypothesis failed, it is marked **not supported** and kept.
@@ -49,7 +49,8 @@ when is each worth its cost?**
   from Amendment 6, a nearest-neighbour test (cosine distance of each image to its nearest training
   embedding, window median against resampled reference windows, alpha 0.01).
 - **Review rule (Amendment 8):** Chow's classic reject rule, with the threshold set by the ratio of
-  the declared prices of an error and a review. It has no free parameter.
+  the declared prices of an error and a review. It has no tuned parameter, but it relies on calibrated
+  probabilities and assumes a correct reviewer with unlimited capacity.
 - **Cost-aware triggers (Amendments 27 to 30):** buy labels only when the drift test fires
   (Amendment 27), and only when a label-free estimate of the rise in errors (average thresholded
   confidence on 500 unlabelled images) covers the labels' declared price (Amendment 29).
@@ -57,7 +58,8 @@ when is each worth its cost?**
   previous aliases, rollback), Evidently reports, FastAPI service, Streamlit console, Docker image
   smoke-tested in CI, GitHub Actions for every run, and a Colab GPU reproduction.
 
-**Declared operational cost per run** (fixed before Amendment 1, never changed): decision errors
+**Declared operational cost per run** (fixed before Amendment 1 and kept since; Run 1 used an earlier
+version without the label and review prices; sensitivity to the prices is reported): decision errors
 + 25 x harmful updates + 10 x unneeded retrains + 0.1 x each verified label bought + 0.1 x each item
 sent to human review. A **harmful update** is a promotion after which balanced accuracy on held-out
 test images under the current conditions falls more than 0.02 below the replaced model's. Policies
@@ -65,12 +67,15 @@ never see those images.
 
 # A3. How it was tested
 
-- **Pre-registration.** Each of the thirty stages was written down and committed to the public
-  repository, with its predictions, before any run on its test seeds. Commit hashes and times are
+- **Pre-registration.** Each tested stage was written down and committed to the public repository,
+  with its predictions, before any run on its test seeds. The sequence was adaptive: each stage was
+  chosen after seeing the earlier ones, so the programme is not one prospectively fixed study.
+  Amendment 11 was dropped at design and never tested. Commit hashes and times are
   in each `docs/AMENDMENT_N.md` and in Part B.
 - **Practice versus test.** Thresholds and design choices were made on practice seeds (100 to 102,
-  and 110 to 119 once) and, from Amendment 26, on practice classes. Tests used seeds never used
-  before (300 to 3209 across stages) and, where possible, classes or labels unseen in design.
+  and 110 to 119 once) and, from Amendment 26, on practice classes. Tests used randomisation seeds never used
+  before (300 to 3209 across stages), mostly re-splitting the same image collections, and, where
+  possible, classes or labels unseen in design.
 - **Statistics.** Policies are compared on identical streams, per seed. Exact two-sided sign-flip
   test or Wilcoxon signed-rank test over seeds, 95% percentile bootstrap intervals, and Holm
   correction within each declared family. A corrected p of 0.05 or more is called inconclusive,
@@ -103,7 +108,8 @@ replaced before the confirmatory run.
 
 # A5. All thirty stages at a glance
 
-"Held" means every declared test came out as predicted with Holm p below 0.05. Costs are per seed
+"Held" means every declared test of that stage came out as predicted with Holm p below 0.05. It
+is a within-stage verdict, not programme-wide confirmation or evidence of external validity. Costs are per seed
 or per stream as stated in Part B; negative differences favour ShiftGuard's variant.
 
 | Stage (test seeds) | Question | Declared result | Key numbers, including those against us |
@@ -132,11 +138,11 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
 | A21 (2300-2309) | A calibrated label-noise check | Held | 28.4 cheaper than the absolute check; real-shift balanced accuracy +0.021 with no harmful update (Holm p = 0.010). Against: labels pay back only after about 15,000 items, beyond the 1,600-item horizon. |
 | A22 (2400-2409) | A unified gate | **Not supported** | Not clearly cheaper than the three-tier gate on real shifts (-2.0, Holm p = 0.322). |
 | A23 (2500-2509) | A gate with a stated error rate | Held | Promoted 4.5% of non-improving candidates (18 of 402; 95% upper bound 6.6%). Against: the upper bound does not exclude rates above 5%. |
-| A24 (2600-2609) | The certified gate inside the full controller | Held | Harmful updates per run 0.017 to 0.006 at the same cost (69.3 against 69.2) (Holm p at most 0.016). Against: never retraining with the rule cheapest (68.6). |
-| A25 (2700-2719, 20 seeds) | Show the 5% promise | Held | 2.6% of 760 non-improving candidates promoted, 95% upper bound 3.8%. Against: on VisA barely cheaper than not updating (462.4 against 464.4), dearer than the tuned gate (445.4). |
+| A24 (2600-2609) | The bootstrap lower-bound gate inside the full controller | Held | Harmful updates per run 0.017 to 0.006 at about the same mean cost (69.3 against 69.2; equivalence not tested) (Holm p at most 0.016). Against: never retraining with the rule cheapest (68.6). |
+| A25 (2700-2719, 20 seeds) | Bound the false-promotion rate below 5% | Held | 2.6% of 760 non-improving candidates promoted, 95% upper bound 3.8%. Against: on VisA barely cheaper than not updating (462.4 against 464.4), dearer than the tuned gate (445.4). |
 | A26 CLEAR-10 (2800-2809) | A real ten-year stream | **Not supported** (3 of 4) | Small-start balanced accuracy 0.958 against 0.949; wrong-label harm 0 against 2.84 and 2.86 per stream. Against: not clearly better than updating every period; not updating cheapest. |
 | A27 CLEAR-10 (2900-2909) | Update only when the drift test fires | Held | 680.6 cheaper per stream than yearly retraining, 242.4 cheaper than gating every period (Holm p = 0.008). Against: not updating 3.9% to 5.3% cheaper. |
-| A28 CLEAR-10, CLIP (3000-3009) | The same with a second backbone | Held | 603.8 and 193.1 cheaper (Holm p = 0.008). Against: not updating 1.2 to 1.7 times cheaper. |
+| A28 CLEAR-10, CLIP (3000-3009) | The same with a second backbone | Held | 603.8 and 193.1 cheaper (Holm p = 0.008). Against: updating cost 1.2 to 1.7 times as much as not updating. |
 | A29 CLEAR-10 (3100-3109) | Buy labels only if the saving covers their price | Held | Within 1% of not updating (313.99 against 313.19); 17.8 cheaper than A27's rule, 698.9 cheaper than yearly retraining (Holm p = 0.004). Against: still not cheaper than never updating; almost never updates on this stream. |
 | A30 camera traps (3200-3209) | The same rules where errors really rise | **Not supported** | 1,002.6 cheaper than yearly retraining, 108.6 cheaper than A27's rule, 2.1 fewer harmful updates with wrong labels (Holm p = 0.008). Against: with a full start and clean labels cheapest (721.0 against 745.0 for never updating) but not significant (Holm p = 0.105); overall 2.3% dearer than never updating (790.7 against 773.2). |
 
@@ -144,23 +150,30 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
 
 **Supported, repeatedly, on fresh seeds:**
 
-1. Gating updates removes most harmful updates: on VisA with three backbones, KSDD2, MVTec AD 2,
+1. Gated policies made far fewer harmful promotions than the ungated policies they were compared with
+   (not zero; for example 0.006 per run in A24): on VisA with three backbones, KSDD2, MVTec AD 2,
    Real-IAD (with the A6 drift test), M2AD, CLEAR-10 and camera traps, including under 25% wrong
    labels and a faulty deployment.
 2. A review threshold set by the ratio of declared prices (Chow's rule) cuts the declared cost by a
-   third to two thirds. This is a classic rule; the project's contribution is pricing it inside a
-   gated controller, not inventing it.
-3. A deployment's own first 24 batches predict whether retraining will pay over a longer run
-   (A15: 73 of 80 deployments inside their intervals).
-4. A gate with a stated error rate is achievable with 120 verified images (A25: 2.6%, upper bound
-   3.8%).
-5. On long real streams, drift-triggered and price-checked label buying is far cheaper than
-   scheduled retraining (A27 to A30).
+   third to two thirds against never updating without that rule, under the declared prices and a
+   perfect, unlimited reviewer. Never updating with the same rule did as well or better, so the saving
+   is the rule's, not the controller's, and on M2AD reviewing every item was slightly cheaper still.
+3. A model fitted on a deployment's first 24 batches predicted its cost difference against the rule
+   with labels over a longer run (A15: 73 of 80 deployments inside their intervals; MVTec AD 2 rank
+   correlation -0.02), on re-splits of the same image collections.
+4. The A25 gate promoted 20 of 760 non-improving candidates (2.6%); the pooled one-sided binomial
+   upper limit is 3.8% if the candidates were independent, which they are not (they share images,
+   shifts and seeds). This is a candidate-level frequency, not a deployment-level guarantee, and it
+   says nothing about harm given promotion or the chance of at least one harmful promotion over a
+   deployment.
+5. On long real streams, drift-triggered and price-checked label buying cost far less than scheduled
+   retraining (A27 to A30), while never updating stayed as cheap or cheaper.
 
 **Not supported, or against the project:**
 
 1. **On real shifts, never updating (with the review rule) is usually as cheap or cheaper.** The
-   controller's main value is safety, not cost.
+   observed advantage is fewer harmful promotions than update-seeking policies; its value over never
+   updating, which makes no harmful promotion by construction, is unresolved.
 2. **No significant win over never updating on either long real stream** (CLEAR-10, camera traps).
 3. **Label costs dominate:** the rule that buys no labels beat every policy that buys them (A10).
 4. Five declared hypotheses failed outright (A14's fix, A17, A22, A26, A30), and several stages
@@ -170,8 +183,16 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
 
 - **No real inspection stream.** VisA and KSDD2 shifts are simulated; the real industrial shifts
   (MVTec AD 2, Real-IAD, M2AD) are single changes; the two long streams are everyday photos and
-  camera-trap photos, not an inspection line. No months-long inspection stream with real label
-  costs is public.
+  camera-trap photos, not an inspection line. We did not find and evaluate a public long-running
+  inspection stream with measured label costs.
+- **Closest operational methods not run.** RAR, UPF and CARA are discussed but were not run as
+  baselines, and neither were reject-all or an ordinary statistical release gate at matched
+  acceptance rates.
+- **Part of the first safety result comes from planted failures.** In Run 1 the two injected
+  scenarios (wrong labels and a faulty deployment) account for 2.5 of the 5.2 fewer harmful updates.
+- **Unrealistic review.** The review rule sends 69.0% of Real-IAD items and about 94% of M2AD items
+  to people, assumes they are always right and never limits their capacity, and prices a missed
+  defect the same as a false reject.
 - **Simulated labels and faults.** Verified labels are replayed ground truth with a fixed delay;
   wrong labels and the faulty deployment are injected. Reviewers are assumed correct.
 - **Declared, not measured, costs.** The weights (25 per harmful update, 10 per unneeded retrain,
@@ -187,8 +208,9 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
   in the controller, and LoRA only in A16 and A17.
 - **Small real-data effects.** Where retraining helps on real shifts the gains are small (+0.021
   balanced accuracy in A21) and repaid only over long horizons.
-- **Engineering scope.** CPU latency only (107 ms per image on a 2-core runner); no GPU serving
-  benchmark; the release rule was added after a model failed the release gate.
+- **Engineering scope.** CPU latency only (107 ms per image on a 2-core runner; no throughput, load or
+  tail latency); no GPU serving benchmark; the release rule was added after a model failed the release
+  gate; the registry demonstration seeds never promoted, so promotion and rollback are shown in tests.
 - **Heavy AI assistance.** Code, tests, workflows, documents and analyses were written by an AI
   coding assistant at the student's direction; two AI reviews shaped the protocol. The student
   chose the topic, directed the work, ran the Colab reproduction and owns all submissions.
@@ -208,8 +230,9 @@ public. Clone the repository (for the history, the pre-registration commits and 
 5. Each later stage has a GitHub Actions workflow (`.github/workflows/amendmentN.yml`) that reruns
    its jobs on free runners and publishes per-job CSVs with provenance (commit, run id, data
    hashes).
-6. Colab: `notebooks/colab_reproduction.ipynb` reproduced the released features and all six v1
-   confirmatory differences exactly on a T4 GPU.
+6. Colab, run by the student (not an independent party): `notebooks/colab_reproduction.ipynb`
+   re-extracted 1,800 of the 42,381 DINOv2 embeddings on a T4 GPU, verified the released feature
+   checksums and reproduced all six v1 confirmatory differences exactly.
 
 Real-IAD is gated: its numbers reproduce only with one's own access, through the released
 workflow. The other datasets' features are rebuilt by their workflows from public data.

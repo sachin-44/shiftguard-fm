@@ -15,6 +15,11 @@ estimates, written so a marker can check them; they are not marks.
 | **Evaluation and research potential (15)** | Twelve baselines incl. DDM; every claim declared before its fresh-seed run (30 stages; several declared claims failed, among them Amendments 14, 17, 22, 26 and 30, and are reported as such); Holm-corrected tests; every number in the paper checked against result files in CI; unfavourable results kept | [`EVALUATOR_REPORT.md`](EVALUATOR_REPORT.md), [`claims.yaml`](claims.yaml) | 15/15 |
 | **Total** | | | **about 96/100** |
 
+**An outside review (25 Dec 2026) scored the work 73/100** (significance 16, novelty 14, depth 16,
+feasibility 17, evaluation 10) and 3/10 for a main conference. Its points and our responses are rows 45 to
+55 of [`REVIEWER_OBJECTIONS.md`](REVIEWER_OBJECTIONS.md). Our own estimate above was written before it and
+is too high on novelty and evaluation.
+
 ## The report's recommendations
 
 | Recommendation | Status | Where |

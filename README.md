@@ -58,7 +58,7 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_22.md`](docs/AMENDMENT_22.md): a unified gate, seeds 2400–2409; not supported); and Amendment 23
 ([`docs/AMENDMENT_23.md`](docs/AMENDMENT_23.md): a gate with a stated error rate, seeds 2500–2509); and Amendment 24
 ([`docs/AMENDMENT_24.md`](docs/AMENDMENT_24.md): the certified gate inside the full streaming controller, seeds 2600–2609); and Amendment 25
-([`docs/AMENDMENT_25.md`](docs/AMENDMENT_25.md): showing the 5% promise with a sign-flip test, seeds 2700–2719); and Amendment 26
+([`docs/AMENDMENT_25.md`](docs/AMENDMENT_25.md): bounding the false-promotion rate below 5% with a sign-flip test, seeds 2700–2719); and Amendment 26
 ([`docs/AMENDMENT_26.md`](docs/AMENDMENT_26.md): a real ten-year stream, CLEAR-10, seeds 2800–2809; not supported); and Amendment 27
 ([`docs/AMENDMENT_27.md`](docs/AMENDMENT_27.md): on CLEAR-10, update only when the drift test fires, seeds 2900–2909); and Amendment 28
 ([`docs/AMENDMENT_28.md`](docs/AMENDMENT_28.md): the same test with CLIP features, seeds 3000–3009); and Amendment 29
@@ -236,7 +236,7 @@ Amendment 23 gave the gate a stated error rate: promote only if the golden-set c
 quantile of the candidate's balanced-accuracy gain over 2,000 paired bootstrap resamples of the 120
 verified holdout images is above zero (alpha = 0.05, fixed before any run; no label-noise estimate or
 tuned threshold). On fresh seeds 2500–2509 it promoted 18 of the 402 candidates that did not improve
-shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), meeting the declared 5%, and both declared
+shifted test balanced accuracy (4.5%, 95% upper bound 6.6%), below the declared 5% on average though the bound does not exclude higher rates, and both declared
 tests held (Holm p = 0.004). Against us: the upper bound does not exclude a rate above 5%; the tuned gate
 promoted a similar share (4.7%) and was cheaper on VisA (429.0 against 437.9) with fewer harmful updates
 (1.2% against 2.1%); and the exact-bound variant almost never promoted, costing more than not updating
@@ -249,7 +249,7 @@ every alarm without a gate made 0.531), at about the same cost (69.3 against 69.
 ShiftGuard). Against us: never retraining with the review rule stayed cheapest (68.6 per run), and the
 certified rule blocked more candidates (0.21 against 0.12 per run), some of which would have helped.
 Tables: [`docs/RESULTS_AMENDMENT_24.md`](docs/RESULTS_AMENDMENT_24.md).
-Amendment 25 set out to show the 5% promise rather than meet it on average: the same gate at a nominal
+Amendment 25 set out to bound the false-promotion rate below 5% rather than meet it on average: the same gate at a nominal
 level of 0.025, using a paired, class-balanced sign-flip test chosen on practice seeds, on 20 fresh seeds
 2700–2719 (1,620 units). It promoted 20 of the 760 candidates that did not improve shifted test balanced
 accuracy (2.6%, 95% upper bound 3.8%), so the declared bound below 5% held, and both declared tests held
