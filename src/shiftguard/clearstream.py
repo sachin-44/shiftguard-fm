@@ -156,6 +156,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             / (cfg["horizon_items"] * p["costs"]["decision_error"])
         )
     out = []
+    trace = []  # for the hindsight oracle (exploratory): each period's test images and the labels on offer
     for t in range(first + 1, cfg["last_bucket"] + 1):
         test = np.nonzero((b == t) & (sp == "test"))[0]
         Xte, yte = X[test], y[test]
@@ -173,6 +174,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             cand = build(rows, labels_all, f"cand-{t}")  # refit on the training images plus every label so far
             nz = noise(lab, labels)
             nz_ref = noise(hold, y[hold])
+        trace.append((t, test, (lab, labels) if cand is not None else None))
         fired, tcand = False, None
         if triggered and cand is not None:  # unlabelled images of the new period only
             win = rng_d.choice(pool, cfg["nn_window"], replace=False)
@@ -245,7 +247,79 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
                     **({"pred_rise": round(pred_rise, 4)} if cost_aware else {}),
                 }
             )
+    if cfg.get("oracle"):
+        out += _oracle_rows(trace, champ0, build, X, y, cfg, costs, out[0] if out else {})
     return out
+
+
+def _oracle_rows(trace, champ0, build, X, y, cfg, costs, proto) -> list[dict]:
+    """Exploratory positive control (not pre-registered): a hindsight oracle that sees every period's test
+    images. At each period with labels on offer it either buys the period's labels (no holdout) and deploys
+    a refit on every label it has bought, or keeps its model; it picks the sequence of these choices with
+    the lowest total declared cost by exhaustive search. It buys the same labels, wrong ones included, as
+    every other policy. Restricted to buy-and-deploy or keep, so the true optimum can only be lower."""
+    import itertools
+
+    dec = [i for i, (_, _, offer) in enumerate(trace) if offer is not None]
+    K = len(dec)
+    models = {}
+
+    def model(mask: int):
+        if mask not in models:
+            if mask == 0:
+                models[mask] = champ0
+            else:
+                rows = np.concatenate([trace[dec[j]][2][0] for j in range(K) if mask >> j & 1])
+                labs = np.concatenate([trace[dec[j]][2][1] for j in range(K) if mask >> j & 1])
+                models[mask] = build(rows, labs, f"oracle-{mask}")
+        return models[mask]
+
+    perf = {}
+
+    def score(mask: int, i: int):
+        if (mask, i) not in perf:
+            m, test = model(mask), trace[i][1]
+            pred = m.proba(X[test]) >= m.threshold
+            perf[(mask, i)] = (
+                float(balanced_accuracy_score(y[test], pred)),
+                float(np.mean(pred != y[test])),
+            )
+        return perf[(mask, i)]
+
+    best = None
+    for choice in itertools.product((0, 1), repeat=K):
+        mask, total, rows = 0, 0.0, []
+        for i in range(len(trace)):
+            bought, changed, prev = 0, False, mask
+            if i in dec and choice[dec.index(i)]:
+                mask |= 1 << dec.index(i)
+                bought, changed = cfg["n_labels"], True
+            ba, err = score(mask, i)
+            harmful = bool(changed and ba < score(prev, i)[0] - cfg["harm_margin"])
+            cost = (
+                cfg["horizon_items"] * err * costs["decision_error"]
+                + bought * costs["verified_label"]
+                + harmful * costs["harmful_update"]
+            )
+            total += cost
+            rows.append((i, ba, err, bought, changed, harmful, cost))
+        if best is None or total < best[0] - 1e-9:
+            best = (total, rows)
+    keep = {k: proto[k] for k in ("seed", "target", "noisy", "start") if k in proto}
+    return [
+        {
+            **keep,
+            "period": trace[i][0],
+            "policy": "oracle",
+            "ba": round(ba, 4),
+            "err": round(err, 4),
+            "labels": bought,
+            "updated": changed,
+            "harmful": harmful,
+            "cost": round(cost, 2),
+        }
+        for i, ba, err, bought, changed, harmful, cost in best[1]
+    ]
 
 
 def run(classes, seeds, sub: str, amendment: str = "amendment26") -> None:

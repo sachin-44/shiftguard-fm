@@ -36,3 +36,18 @@ def test_unit_runs_and_accounts():
     assert (out[(out.period == 3) & (out.policy == "tuned_gate")].labels == 120).all()
     assert out[out.policy == "always_update"].updated.sum() == 2
     assert not out[~out.updated].harmful.any()
+
+
+def test_oracle_is_a_lower_bound_on_its_two_extremes():
+    rng = np.random.default_rng(1)
+    man, X = _toy(rng)
+    p = frozen_params(load_params())
+    p["model"] = {**p["model"], "pca_components": 8}
+    cfg = {**p["amendment19"], **p["amendment26"], "last_bucket": 4, "n_labels": 60, "m_gate": 60, "oracle": True}
+    out = pd.DataFrame(cs.unit(p, man, X, "a", 2, False, cfg))
+    tot = out.groupby("policy").cost.sum()
+    # buying every period reproduces always_update and buying never reproduces no_update exactly
+    assert tot["oracle"] <= min(tot["no_update"], tot["always_update"]) + 1e-6
+    assert sorted(out[out.policy == "oracle"].period) == [2, 3, 4]
+    plain = pd.DataFrame(cs.unit(p, man, X, "a", 2, False, {**cfg, "oracle": False}))
+    pd.testing.assert_frame_equal(plain, out[out.policy != "oracle"].reset_index(drop=True))
