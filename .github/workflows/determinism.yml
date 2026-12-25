@@ -1,0 +1,46 @@
+# Does a run depend on the machine it lands on? The same small fit on several runners, with and without
+# one pinned OpenBLAS routine set.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3, 4, 5, 6]
+        pin: [pinned, default]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.lock
+      - name: Features
+        env:
+          PYTHONPATH: src
+        run: |
+          git fetch -q origin clear10-features
+          mkdir -p data/external/clear10/features
+          for f in $(git ls-tree --name-only origin/clear10-features); do
+            git show "origin/clear10-features:$f" > "data/external/clear10/features/$f"
+          done
+          python -m shiftguard.clear10 combine
+      - name: Probe
+        env:
+          PYTHONPATH: src
+          PIN: ${{ matrix.pin }}
+        run: |
+          if [ "$PIN" = pinned ]; then
+            export OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+          fi
+          python scripts/determinism_probe.py
