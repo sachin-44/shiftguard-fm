@@ -97,3 +97,7 @@ oracle's saving; the estimate's lower bound lies at or below the true recoverabl
 recoverable error did not beat never updating on a real stream. **Supported** if all seven come out as
 predicted with Holm p < 0.05. Results are reported as they come, whichever way, in
 docs/RESULTS_AMENDMENT_32.md, for both dispatches.
+
+*Note added after the runs (25 Dec 2026), wording only:* the "two independent dispatches" above are the
+same test on the same seeds, run twice on whichever machines GitHub assigned. The repeat checks that
+machine differences do not change the result; it is not independent evidence.

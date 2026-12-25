@@ -65,7 +65,7 @@ ungated, against verified refits, seeds 2000–2009); and Amendment 19
 ([`docs/AMENDMENT_29.md`](docs/AMENDMENT_29.md): buy labels only when the predicted saving covers their price, seeds 3100–3109); and Amendment 30
 ([`docs/AMENDMENT_30.md`](docs/AMENDMENT_30.md): the same rules on camera traps 2008–2013, seeds 3200–3209; not supported); Amendment 31
 ([`docs/AMENDMENT_31.md`](docs/AMENDMENT_31.md): RAR, UPF, CARA-CT, reject-all and a plain statistical gate on the same streams; 6 of 9 held, not supported); and Amendment 32
-([`docs/AMENDMENT_32.md`](docs/AMENDMENT_32.md): estimate the recoverable error before deploying, seeds 3300–3309 and 3400–3409; supported in two independent runs).
+([`docs/AMENDMENT_32.md`](docs/AMENDMENT_32.md): estimate the recoverable error before deploying, seeds 3300–3309 and 3400–3409; supported; repeated on the same seeds on other machines with the same result).
 
 **Result in brief:** ShiftGuard reliably avoids the harmful updates that "retrain on every alarm"
 causes (5.2, 6.1, 5.7 and 6.8 fewer per seed in the four VisA stages with DINOv2, 7.1 and 5.7 with
@@ -321,12 +321,12 @@ per stream; none of our earlier policies, nor RAR, UPF or CARA-CT, captured any 
 how much error an update would recover: only on the images where a candidate and the deployed model
 disagree can their error rates differ, so it labels up to 40 of those and bounds the recoverable error
 D(2q - 1) exactly, deploying only when the bound pays for a harmful update's risk. On fresh seeds all seven
-declared predictions held in two independent runs (Holm p = 0.014): it recovered 39% (CLEAR-10) and 56%
+declared predictions held (Holm p = 0.014), and again when the test was repeated on the same seeds on other machines: it recovered 39% (CLEAR-10) and 56%
 (camera traps) of the oracle's saving and cost 17.9 and 63.2 less per stream than never updating, and less
 than RAR and a plain statistical gate. Against us: it made more harmful updates than never updating, it
 did not help with wrong labels and a full start, the test labels had been used in earlier rounds (seeds
 fresh), and reruns on different processors still differ slightly (98.3% and 82.7% of per-period costs equal
-between the two runs). Tables: [`docs/RESULTS_AMENDMENT_32.md`](docs/RESULTS_AMENDMENT_32.md).
+between the run and its repeat on the same seeds). Tables: [`docs/RESULTS_AMENDMENT_32.md`](docs/RESULTS_AMENDMENT_32.md).
 Tables: [`docs/RESULTS_AMENDMENT_30.md`](docs/RESULTS_AMENDMENT_30.md).
 Tables: [`docs/RESULTS_AMENDMENT_23.md`](docs/RESULTS_AMENDMENT_23.md).
 Full results:
