@@ -232,7 +232,7 @@ def report(runs: list[dict]) -> str:
     for r in runs:
         held = sum(x["as_predicted"] for x in r[FAMILY[AMD]])
         verdict = "supported" if r["supported"] else "not supported"
-        out.append(f"- **{r['sub']}:** {held} of {len(r['family_ZF'])} declared predictions held; {verdict}.")
+        out.append(f"- **{r['sub']}:** {held} of {len(r[FAMILY[AMD]])} declared predictions held; {verdict}.")
     out += [
         "",
         "| Stream | Comparison | Predicted | Mean A - B per seed (first run / repeat) | Holm p (first / repeat) | As predicted |",
@@ -311,9 +311,7 @@ def report(runs: list[dict]) -> str:
 
 
 def main() -> list[dict]:
-    runs = [
-        analyse(sub) for sub in ("runs", "runs_b") if len(load("amendment30", sub)) or len(load("amendment29", sub))
-    ]
+    runs = [analyse(sub) for sub in ("runs", "runs_b") if any(len(load(b, sub)) for b in BASES)]
     if runs:
         agree = rerun_agreement()
         path("results", AMD, "rerun_agreement.json").write_text(json.dumps(agree, indent=2))
