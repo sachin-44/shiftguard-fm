@@ -8,25 +8,25 @@ exhaustive search, the cheapest sequence of buy-and-deploy or keep choices; it b
 
 ## CLEAR-10 (DINOv2), Amendment 29 streams
 
-248 streams. Re-run reproduces the committed policy rows: 97.2% of 17856 rows equal, largest difference 103.55. The oracle bought labels 0.504 times per stream on average.
+280 streams. Re-run reproduces the committed policy rows: 96.5% of 20160 rows equal, largest difference 103.83. The oracle bought labels 0.514 times per stream on average.
 
 | Condition | No update | Oracle | Oracle saving (95% CI) | Streams with oracle >1% cheaper | ShiftGuard cost-aware | Recovered share |
 |---|---|---|---|---|---|---|
-| full/clean | 216.2 | 181.3 | 34.9 [23.0, 47.3] | 44% | 216.9 | -0.02 |
-| full/noisy | 262.6 | 257.3 | 5.3 [0.0, 13.5] | 3% | 262.6 | 0.00 |
-| small/clean | 356.6 | 221.2 | 135.4 [86.9, 187.0] | 74% | 356.8 | -0.00 |
-| small/noisy | 323.9 | 317.7 | 6.2 [0.0, 17.4] | 3% | 325.8 | -0.31 |
-| all | 289.9 | 244.4 | 45.5 [31.7, 60.2] | 31% | 290.5 | -0.01 |
+| full/clean | 228.1 | 193.3 | 34.8 [22.9, 47.0] | 43% | 228.5 | -0.01 |
+| full/noisy | 286.4 | 276.8 | 9.7 [2.3, 18.0] | 6% | 286.4 | 0.00 |
+| small/clean | 370.6 | 229.4 | 141.1 [94.4, 190.8] | 71% | 370.6 | -0.00 |
+| small/noisy | 367.9 | 345.4 | 22.5 [0.2, 55.7] | 4% | 370.6 | -0.12 |
+| all | 313.2 | 261.2 | 52.0 [38.8, 65.3] | 31% | 314.0 | -0.01 |
 
 Recovered share of the oracle's saving, all conditions (negative: costs more than never updating):
 
-- Update every period: -15.38
-- Calibrated gate: -5.41
-- Certified gate: -5.26
+- Update every period: -13.47
+- Calibrated gate: -4.78
+- Certified gate: -4.65
 - ShiftGuard, cost-aware: -0.01
-- ShiftGuard (drift fires, gated): -0.42
-- Drift fires, no gate: -2.53
-- Gate every period: -5.41
+- ShiftGuard (drift fires, gated): -0.36
+- Drift fires, no gate: -2.24
+- Gate every period: -4.78
 
 ## WCS camera traps, Amendment 30 streams
 

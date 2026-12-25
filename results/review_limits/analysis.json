@@ -1,0 +1,2122 @@
+{
+  "note": "exploratory, not pre-registered",
+  "parts": [
+    "ksdd2",
+    "m2ad_light",
+    "m2ad_view",
+    "mvtec2",
+    "realiad",
+    "visa_clip",
+    "visa_dinov2",
+    "visa_siglip"
+  ],
+  "seeds": [
+    2600,
+    2601,
+    2602
+  ],
+  "per_part": {
+    "ksdd2": {
+      "acc90": {
+        "drift_gate_chow": {
+          "w1": 87.4,
+          "w5": 134.6,
+          "w20": 311.8,
+          "review_share": 0.181
+        },
+        "sg_chow": {
+          "w1": 70.6,
+          "w5": 109.6,
+          "w20": 255.9,
+          "review_share": 0.231
+        },
+        "static": {
+          "w1": 84.4,
+          "w5": 125.9,
+          "w20": 281.5,
+          "review_share": 0.109
+        },
+        "static_chow": {
+          "w1": 67.1,
+          "w5": 115.0,
+          "w20": 294.7,
+          "review_share": 0.184
+        }
+      },
+      "acc95": {
+        "drift_gate_chow": {
+          "w1": 83.2,
+          "w5": 126.3,
+          "w20": 288.2,
+          "review_share": 0.181
+        },
+        "sg_chow": {
+          "w1": 65.3,
+          "w5": 99.9,
+          "w20": 229.6,
+          "review_share": 0.231
+        },
+        "static": {
+          "w1": 81.9,
+          "w5": 122.1,
+          "w20": 273.0,
+          "review_share": 0.109
+        },
+        "static_chow": {
+          "w1": 62.9,
+          "w5": 107.1,
+          "w20": 272.7,
+          "review_share": 0.184
+        }
+      },
+      "base": {
+        "drift_gate_chow": {
+          "w1": 77.5,
+          "w5": 115.1,
+          "w20": 256.1,
+          "review_share": 0.181
+        },
+        "sg_chow": {
+          "w1": 58.4,
+          "w5": 86.8,
+          "w20": 193.4,
+          "review_share": 0.231
+        },
+        "static": {
+          "w1": 78.4,
+          "w5": 116.7,
+          "w20": 260.5,
+          "review_share": 0.109
+        },
+        "static_chow": {
+          "w1": 57.1,
+          "w5": 95.5,
+          "w20": 239.2,
+          "review_share": 0.184
+        }
+      },
+      "cap10": {
+        "drift_gate_chow": {
+          "w1": 99.2,
+          "w5": 144.3,
+          "w20": 313.7,
+          "review_share": 0.074
+        },
+        "sg_chow": {
+          "w1": 80.0,
+          "w5": 122.4,
+          "w20": 281.5,
+          "review_share": 0.077
+        },
+        "static": {
+          "w1": 82.3,
+          "w5": 127.9,
+          "w20": 298.9,
+          "review_share": 0.062
+        },
+        "static_chow": {
+          "w1": 79.6,
+          "w5": 125.2,
+          "w20": 296.1,
+          "review_share": 0.074
+        }
+      },
+      "cap20": {
+        "drift_gate_chow": {
+          "w1": 87.7,
+          "w5": 125.7,
+          "w20": 268.2,
+          "review_share": 0.144
+        },
+        "sg_chow": {
+          "w1": 70.2,
+          "w5": 102.1,
+          "w20": 221.8,
+          "review_share": 0.164
+        },
+        "static": {
+          "w1": 79.3,
+          "w5": 118.4,
+          "w20": 265.3,
+          "review_share": 0.099
+        },
+        "static_chow": {
+          "w1": 68.9,
+          "w5": 108.0,
+          "w20": 254.9,
+          "review_share": 0.144
+        }
+      },
+      "cap40": {
+        "drift_gate_chow": {
+          "w1": 80.8,
+          "w5": 118.5,
+          "w20": 259.7,
+          "review_share": 0.172
+        },
+        "sg_chow": {
+          "w1": 62.9,
+          "w5": 91.5,
+          "w20": 198.7,
+          "review_share": 0.217
+        },
+        "static": {
+          "w1": 78.5,
+          "w5": 116.9,
+          "w20": 261.0,
+          "review_share": 0.108
+        },
+        "static_chow": {
+          "w1": 61.1,
+          "w5": 99.5,
+          "w20": 243.6,
+          "review_share": 0.174
+        }
+      },
+      "cap5": {
+        "drift_gate_chow": {
+          "w1": 103.8,
+          "w5": 154.3,
+          "w20": 343.7,
+          "review_share": 0.039
+        },
+        "sg_chow": {
+          "w1": 84.8,
+          "w5": 135.2,
+          "w20": 323.9,
+          "review_share": 0.039
+        },
+        "static": {
+          "w1": 85.4,
+          "w5": 137.1,
+          "w20": 330.9,
+          "review_share": 0.035
+        },
+        "static_chow": {
+          "w1": 84.5,
+          "w5": 136.1,
+          "w20": 329.9,
+          "review_share": 0.039
+        }
+      },
+      "price05": {
+        "drift_gate_chow": {
+          "w1": 67.5,
+          "w5": 97.8,
+          "w20": 211.2,
+          "review_share": 0.257
+        },
+        "sg_chow": {
+          "w1": 46.3,
+          "w5": 70.9,
+          "w20": 163.4,
+          "review_share": 0.297
+        },
+        "static": {
+          "w1": 75.2,
+          "w5": 113.5,
+          "w20": 257.2,
+          "review_share": 0.109
+        },
+        "static_chow": {
+          "w1": 45.8,
+          "w5": 76.6,
+          "w20": 191.9,
+          "review_share": 0.265
+        }
+      },
+      "price20": {
+        "drift_gate_chow": {
+          "w1": 88.9,
+          "w5": 126.5,
+          "w20": 267.4,
+          "review_share": 0.167
+        },
+        "sg_chow": {
+          "w1": 72.3,
+          "w5": 100.7,
+          "w20": 207.3,
+          "review_share": 0.219
+        },
+        "static": {
+          "w1": 84.9,
+          "w5": 123.3,
+          "w20": 267.0,
+          "review_share": 0.109
+        },
+        "static_chow": {
+          "w1": 69.0,
+          "w5": 107.3,
+          "w20": 251.1,
+          "review_share": 0.17
+        }
+      },
+      "price30": {
+        "drift_gate_chow": {
+          "w1": 99.3,
+          "w5": 136.9,
+          "w20": 277.8,
+          "review_share": 0.159
+        },
+        "sg_chow": {
+          "w1": 85.7,
+          "w5": 114.1,
+          "w20": 220.6,
+          "review_share": 0.21
+        },
+        "static": {
+          "w1": 91.5,
+          "w5": 129.8,
+          "w20": 273.6,
+          "review_share": 0.109
+        },
+        "static_chow": {
+          "w1": 79.9,
+          "w5": 118.2,
+          "w20": 262.0,
+          "review_share": 0.161
+        }
+      }
+    },
+    "m2ad_light": {
+      "acc90": {
+        "drift_gate_chow": {
+          "w1": 175.8,
+          "w5": 195.2,
+          "w20": 267.7,
+          "review_share": 0.961
+        },
+        "sg_chow": {
+          "w1": 143.6,
+          "w5": 162.9,
+          "w20": 235.4,
+          "review_share": 0.961
+        },
+        "static": {
+          "w1": 241.5,
+          "w5": 303.1,
+          "w20": 533.9,
+          "review_share": 0.098
+        },
+        "static_chow": {
+          "w1": 143.6,
+          "w5": 162.9,
+          "w20": 235.4,
+          "review_share": 0.961
+        }
+      },
+      "acc95": {
+        "drift_gate_chow": {
+          "w1": 151.0,
+          "w5": 161.9,
+          "w20": 202.7,
+          "review_share": 0.961
+        },
+        "sg_chow": {
+          "w1": 118.8,
+          "w5": 129.7,
+          "w20": 170.5,
+          "review_share": 0.961
+        },
+        "static": {
+          "w1": 239.4,
+          "w5": 300.3,
+          "w20": 528.6,
+          "review_share": 0.098
+        },
+        "static_chow": {
+          "w1": 118.8,
+          "w5": 129.7,
+          "w20": 170.5,
+          "review_share": 0.961
+        }
+      },
+      "base": {
+        "drift_gate_chow": {
+          "w1": 121.6,
+          "w5": 122.5,
+          "w20": 125.8,
+          "review_share": 0.961
+        },
+        "sg_chow": {
+          "w1": 89.4,
+          "w5": 90.3,
+          "w20": 93.6,
+          "review_share": 0.961
+        },
+        "static": {
+          "w1": 237.1,
+          "w5": 297.3,
+          "w20": 523.2,
+          "review_share": 0.098
+        },
+        "static_chow": {
+          "w1": 89.4,
+          "w5": 90.3,
+          "w20": 93.6,
+          "review_share": 0.961
+        }
+      },
+      "cap10": {
+        "drift_gate_chow": {
+          "w1": 272.6,
+          "w5": 336.4,
+          "w20": 575.6,
+          "review_share": 0.08
+        },
+        "sg_chow": {
+          "w1": 240.4,
+          "w5": 304.2,
+          "w20": 543.3,
+          "review_share": 0.08
+        },
+        "static": {
+          "w1": 243.5,
+          "w5": 308.1,
+          "w20": 550.6,
+          "review_share": 0.066
+        },
+        "static_chow": {
+          "w1": 240.4,
+          "w5": 304.2,
+          "w20": 543.3,
+          "review_share": 0.08
+        }
+      },
+      "cap20": {
+        "drift_gate_chow": {
+          "w1": 247.4,
+          "w5": 299.6,
+          "w20": 495.4,
+          "review_share": 0.2
+        },
+        "sg_chow": {
+          "w1": 215.1,
+          "w5": 267.4,
+          "w20": 463.2,
+          "review_share": 0.2
+        },
+        "static": {
+          "w1": 237.9,
+          "w5": 298.3,
+          "w20": 525.0,
+          "review_share": 0.096
+        },
+        "static_chow": {
+          "w1": 215.1,
+          "w5": 267.4,
+          "w20": 463.2,
+          "review_share": 0.2
+        }
+      },
+      "cap40": {
+        "drift_gate_chow": {
+          "w1": 209.1,
+          "w5": 242.0,
+          "w20": 365.4,
+          "review_share": 0.4
+        },
+        "sg_chow": {
+          "w1": 176.9,
+          "w5": 209.8,
+          "w20": 333.1,
+          "review_share": 0.4
+        },
+        "static": {
+          "w1": 237.1,
+          "w5": 297.3,
+          "w20": 523.2,
+          "review_share": 0.098
+        },
+        "static_chow": {
+          "w1": 176.9,
+          "w5": 209.8,
+          "w20": 333.1,
+          "review_share": 0.4
+        }
+      },
+      "cap5": {
+        "drift_gate_chow": {
+          "w1": 282.3,
+          "w5": 349.8,
+          "w20": 603.2,
+          "review_share": 0.04
+        },
+        "sg_chow": {
+          "w1": 250.0,
+          "w5": 317.6,
+          "w20": 570.9,
+          "review_share": 0.04
+        },
+        "static": {
+          "w1": 250.6,
+          "w5": 318.2,
+          "w20": 571.5,
+          "review_share": 0.037
+        },
+        "static_chow": {
+          "w1": 250.0,
+          "w5": 317.6,
+          "w20": 570.9,
+          "review_share": 0.04
+        }
+      },
+      "price05": {
+        "drift_gate_chow": {
+          "w1": 92.2,
+          "w5": 92.2,
+          "w20": 92.2,
+          "review_share": 0.991
+        },
+        "sg_chow": {
+          "w1": 60.0,
+          "w5": 60.0,
+          "w20": 60.0,
+          "review_share": 0.991
+        },
+        "static": {
+          "w1": 234.2,
+          "w5": 294.4,
+          "w20": 520.2,
+          "review_share": 0.098
+        },
+        "static_chow": {
+          "w1": 60.0,
+          "w5": 60.0,
+          "w20": 60.0,
+          "review_share": 0.991
+        }
+      },
+      "price20": {
+        "drift_gate_chow": {
+          "w1": 170.4,
+          "w5": 179.5,
+          "w20": 213.6,
+          "review_share": 0.816
+        },
+        "sg_chow": {
+          "w1": 138.1,
+          "w5": 147.2,
+          "w20": 181.4,
+          "review_share": 0.816
+        },
+        "static": {
+          "w1": 243.0,
+          "w5": 303.2,
+          "w20": 529.0,
+          "review_share": 0.098
+        },
+        "static_chow": {
+          "w1": 138.1,
+          "w5": 147.2,
+          "w20": 181.4,
+          "review_share": 0.816
+        }
+      },
+      "price30": {
+        "drift_gate_chow": {
+          "w1": 200.7,
+          "w5": 233.6,
+          "w20": 356.9,
+          "review_share": 0.583
+        },
+        "sg_chow": {
+          "w1": 168.4,
+          "w5": 201.3,
+          "w20": 324.7,
+          "review_share": 0.583
+        },
+        "static": {
+          "w1": 248.8,
+          "w5": 309.1,
+          "w20": 534.9,
+          "review_share": 0.098
+        },
+        "static_chow": {
+          "w1": 168.4,
+          "w5": 201.3,
+          "w20": 324.7,
+          "review_share": 0.583
+        }
+      }
+    },
+    "m2ad_view": {
+      "acc90": {
+        "drift_gate_chow": {
+          "w1": 173.6,
+          "w5": 196.9,
+          "w20": 284.4,
+          "review_share": 0.958
+        },
+        "sg_chow": {
+          "w1": 143.6,
+          "w5": 166.9,
+          "w20": 254.4,
+          "review_share": 0.958
+        },
+        "static": {
+          "w1": 225.1,
+          "w5": 291.1,
+          "w20": 538.6,
+          "review_share": 0.099
+        },
+        "static_chow": {
+          "w1": 143.6,
+          "w5": 166.9,
+          "w20": 254.4,
+          "review_share": 0.958
+        }
+      },
+      "acc95": {
+        "drift_gate_chow": {
+          "w1": 148.8,
+          "w5": 161.5,
+          "w20": 209.0,
+          "review_share": 0.958
+        },
+        "sg_chow": {
+          "w1": 118.8,
+          "w5": 131.5,
+          "w20": 179.0,
+          "review_share": 0.958
+        },
+        "static": {
+          "w1": 222.6,
+          "w5": 287.2,
+          "w20": 529.7,
+          "review_share": 0.099
+        },
+        "static_chow": {
+          "w1": 118.8,
+          "w5": 131.5,
+          "w20": 179.0,
+          "review_share": 0.958
+        }
+      },
+      "base": {
+        "drift_gate_chow": {
+          "w1": 119.6,
+          "w5": 120.5,
+          "w20": 123.8,
+          "review_share": 0.958
+        },
+        "sg_chow": {
+          "w1": 89.6,
+          "w5": 90.5,
+          "w20": 93.8,
+          "review_share": 0.958
+        },
+        "static": {
+          "w1": 219.8,
+          "w5": 283.6,
+          "w20": 522.7,
+          "review_share": 0.099
+        },
+        "static_chow": {
+          "w1": 89.6,
+          "w5": 90.5,
+          "w20": 93.8,
+          "review_share": 0.958
+        }
+      },
+      "cap10": {
+        "drift_gate_chow": {
+          "w1": 254.0,
+          "w5": 322.7,
+          "w20": 580.2,
+          "review_share": 0.08
+        },
+        "sg_chow": {
+          "w1": 224.0,
+          "w5": 292.7,
+          "w20": 550.2,
+          "review_share": 0.08
+        },
+        "static": {
+          "w1": 226.6,
+          "w5": 296.6,
+          "w20": 559.1,
+          "review_share": 0.066
+        },
+        "static_chow": {
+          "w1": 224.0,
+          "w5": 292.7,
+          "w20": 550.2,
+          "review_share": 0.08
+        }
+      },
+      "cap20": {
+        "drift_gate_chow": {
+          "w1": 228.8,
+          "w5": 283.7,
+          "w20": 489.5,
+          "review_share": 0.2
+        },
+        "sg_chow": {
+          "w1": 198.8,
+          "w5": 253.7,
+          "w20": 459.5,
+          "review_share": 0.2
+        },
+        "static": {
+          "w1": 219.9,
+          "w5": 283.7,
+          "w20": 522.8,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 198.8,
+          "w5": 253.7,
+          "w20": 459.5,
+          "review_share": 0.2
+        }
+      },
+      "cap40": {
+        "drift_gate_chow": {
+          "w1": 190.8,
+          "w5": 224.5,
+          "w20": 351.2,
+          "review_share": 0.4
+        },
+        "sg_chow": {
+          "w1": 160.8,
+          "w5": 194.5,
+          "w20": 321.2,
+          "review_share": 0.4
+        },
+        "static": {
+          "w1": 219.8,
+          "w5": 283.6,
+          "w20": 522.7,
+          "review_share": 0.099
+        },
+        "static_chow": {
+          "w1": 160.8,
+          "w5": 194.5,
+          "w20": 321.2,
+          "review_share": 0.4
+        }
+      },
+      "cap5": {
+        "drift_gate_chow": {
+          "w1": 263.4,
+          "w5": 335.7,
+          "w20": 606.5,
+          "review_share": 0.04
+        },
+        "sg_chow": {
+          "w1": 233.5,
+          "w5": 305.7,
+          "w20": 576.5,
+          "review_share": 0.04
+        },
+        "static": {
+          "w1": 234.0,
+          "w5": 306.4,
+          "w20": 578.1,
+          "review_share": 0.037
+        },
+        "static_chow": {
+          "w1": 233.5,
+          "w5": 305.7,
+          "w20": 576.5,
+          "review_share": 0.04
+        }
+      },
+      "price05": {
+        "drift_gate_chow": {
+          "w1": 90.2,
+          "w5": 90.4,
+          "w20": 91.2,
+          "review_share": 0.992
+        },
+        "sg_chow": {
+          "w1": 60.2,
+          "w5": 60.4,
+          "w20": 61.2,
+          "review_share": 0.992
+        },
+        "static": {
+          "w1": 216.8,
+          "w5": 280.6,
+          "w20": 519.8,
+          "review_share": 0.099
+        },
+        "static_chow": {
+          "w1": 60.2,
+          "w5": 60.4,
+          "w20": 61.2,
+          "review_share": 0.992
+        }
+      },
+      "price20": {
+        "drift_gate_chow": {
+          "w1": 168.0,
+          "w5": 178.7,
+          "w20": 218.7,
+          "review_share": 0.795
+        },
+        "sg_chow": {
+          "w1": 138.0,
+          "w5": 148.7,
+          "w20": 188.7,
+          "review_share": 0.795
+        },
+        "static": {
+          "w1": 225.7,
+          "w5": 289.5,
+          "w20": 528.6,
+          "review_share": 0.099
+        },
+        "static_chow": {
+          "w1": 138.0,
+          "w5": 148.7,
+          "w20": 188.7,
+          "review_share": 0.795
+        }
+      },
+      "price30": {
+        "drift_gate_chow": {
+          "w1": 197.1,
+          "w5": 229.4,
+          "w20": 350.2,
+          "review_share": 0.556
+        },
+        "sg_chow": {
+          "w1": 167.1,
+          "w5": 199.4,
+          "w20": 320.2,
+          "review_share": 0.556
+        },
+        "static": {
+          "w1": 231.6,
+          "w5": 295.4,
+          "w20": 534.6,
+          "review_share": 0.099
+        },
+        "static_chow": {
+          "w1": 167.1,
+          "w5": 199.4,
+          "w20": 320.2,
+          "review_share": 0.556
+        }
+      }
+    },
+    "mvtec2": {
+      "acc90": {
+        "drift_gate_chow": {
+          "w1": 120.6,
+          "w5": 228.4,
+          "w20": 632.6,
+          "review_share": 0.385
+        },
+        "sg_chow": {
+          "w1": 100.6,
+          "w5": 205.3,
+          "w20": 597.8,
+          "review_share": 0.396
+        },
+        "static": {
+          "w1": 200.3,
+          "w5": 298.7,
+          "w20": 667.9,
+          "review_share": 0.107
+        },
+        "static_chow": {
+          "w1": 97.9,
+          "w5": 206.6,
+          "w20": 614.1,
+          "review_share": 0.376
+        }
+      },
+      "acc95": {
+        "drift_gate_chow": {
+          "w1": 111.2,
+          "w5": 212.1,
+          "w20": 590.4,
+          "review_share": 0.385
+        },
+        "sg_chow": {
+          "w1": 90.5,
+          "w5": 187.6,
+          "w20": 551.8,
+          "review_share": 0.396
+        },
+        "static": {
+          "w1": 197.5,
+          "w5": 294.2,
+          "w20": 656.7,
+          "review_share": 0.107
+        },
+        "static_chow": {
+          "w1": 88.6,
+          "w5": 190.4,
+          "w20": 572.0,
+          "review_share": 0.376
+        }
+      },
+      "base": {
+        "drift_gate_chow": {
+          "w1": 98.6,
+          "w5": 192.4,
+          "w20": 544.1,
+          "review_share": 0.385
+        },
+        "sg_chow": {
+          "w1": 77.4,
+          "w5": 167.2,
+          "w20": 503.8,
+          "review_share": 0.396
+        },
+        "static": {
+          "w1": 194.2,
+          "w5": 288.9,
+          "w20": 643.9,
+          "review_share": 0.107
+        },
+        "static_chow": {
+          "w1": 76.3,
+          "w5": 171.0,
+          "w20": 526.0,
+          "review_share": 0.376
+        }
+      },
+      "cap10": {
+        "drift_gate_chow": {
+          "w1": 223.5,
+          "w5": 323.5,
+          "w20": 698.5,
+          "review_share": 0.08
+        },
+        "sg_chow": {
+          "w1": 199.5,
+          "w5": 300.4,
+          "w20": 678.7,
+          "review_share": 0.08
+        },
+        "static": {
+          "w1": 202.5,
+          "w5": 303.6,
+          "w20": 682.8,
+          "review_share": 0.068
+        },
+        "static_chow": {
+          "w1": 196.8,
+          "w5": 298.0,
+          "w20": 677.1,
+          "review_share": 0.08
+        }
+      },
+      "cap20": {
+        "drift_gate_chow": {
+          "w1": 179.4,
+          "w5": 274.1,
+          "w20": 629.1,
+          "review_share": 0.197
+        },
+        "sg_chow": {
+          "w1": 160.7,
+          "w5": 252.5,
+          "w20": 596.6,
+          "review_share": 0.197
+        },
+        "static": {
+          "w1": 195.0,
+          "w5": 290.5,
+          "w20": 648.9,
+          "review_share": 0.105
+        },
+        "static_chow": {
+          "w1": 152.7,
+          "w5": 248.3,
+          "w20": 606.6,
+          "review_share": 0.197
+        }
+      },
+      "cap40": {
+        "drift_gate_chow": {
+          "w1": 117.8,
+          "w5": 211.6,
+          "w20": 563.2,
+          "review_share": 0.339
+        },
+        "sg_chow": {
+          "w1": 97.5,
+          "w5": 187.3,
+          "w20": 523.9,
+          "review_share": 0.346
+        },
+        "static": {
+          "w1": 194.2,
+          "w5": 288.9,
+          "w20": 643.9,
+          "review_share": 0.107
+        },
+        "static_chow": {
+          "w1": 90.5,
+          "w5": 185.2,
+          "w20": 540.2,
+          "review_share": 0.34
+        }
+      },
+      "cap5": {
+        "drift_gate_chow": {
+          "w1": 235.0,
+          "w5": 340.6,
+          "w20": 736.4,
+          "review_share": 0.04
+        },
+        "sg_chow": {
+          "w1": 209.8,
+          "w5": 317.2,
+          "w20": 719.7,
+          "review_share": 0.04
+        },
+        "static": {
+          "w1": 209.4,
+          "w5": 316.7,
+          "w20": 719.2,
+          "review_share": 0.038
+        },
+        "static_chow": {
+          "w1": 208.4,
+          "w5": 315.7,
+          "w20": 718.2,
+          "review_share": 0.04
+        }
+      },
+      "price05": {
+        "drift_gate_chow": {
+          "w1": 82.0,
+          "w5": 120.0,
+          "w20": 262.5,
+          "review_share": 0.681
+        },
+        "sg_chow": {
+          "w1": 61.2,
+          "w5": 99.4,
+          "w20": 242.7,
+          "review_share": 0.68
+        },
+        "static": {
+          "w1": 191.0,
+          "w5": 285.7,
+          "w20": 640.6,
+          "review_share": 0.107
+        },
+        "static_chow": {
+          "w1": 60.0,
+          "w5": 98.3,
+          "w20": 241.6,
+          "review_share": 0.68
+        }
+      },
+      "price20": {
+        "drift_gate_chow": {
+          "w1": 121.7,
+          "w5": 215.5,
+          "w20": 567.1,
+          "review_share": 0.385
+        },
+        "sg_chow": {
+          "w1": 101.1,
+          "w5": 190.9,
+          "w20": 527.6,
+          "review_share": 0.396
+        },
+        "static": {
+          "w1": 200.7,
+          "w5": 295.3,
+          "w20": 650.3,
+          "review_share": 0.107
+        },
+        "static_chow": {
+          "w1": 98.9,
+          "w5": 193.5,
+          "w20": 548.5,
+          "review_share": 0.376
+        }
+      },
+      "price30": {
+        "drift_gate_chow": {
+          "w1": 144.8,
+          "w5": 238.5,
+          "w20": 590.2,
+          "review_share": 0.385
+        },
+        "sg_chow": {
+          "w1": 124.8,
+          "w5": 214.6,
+          "w20": 551.3,
+          "review_share": 0.396
+        },
+        "static": {
+          "w1": 207.1,
+          "w5": 301.8,
+          "w20": 656.8,
+          "review_share": 0.107
+        },
+        "static_chow": {
+          "w1": 121.4,
+          "w5": 216.1,
+          "w20": 571.1,
+          "review_share": 0.376
+        }
+      }
+    },
+    "realiad": {
+      "acc90": {
+        "drift_gate_chow": {
+          "w1": 127.6,
+          "w5": 160.7,
+          "w20": 284.8,
+          "review_share": 0.689
+        },
+        "sg_chow": {
+          "w1": 121.5,
+          "w5": 154.6,
+          "w20": 278.7,
+          "review_share": 0.689
+        },
+        "static": {
+          "w1": 187.8,
+          "w5": 248.0,
+          "w20": 473.8,
+          "review_share": 0.093
+        },
+        "static_chow": {
+          "w1": 121.5,
+          "w5": 154.6,
+          "w20": 278.7,
+          "review_share": 0.689
+        }
+      },
+      "acc95": {
+        "drift_gate_chow": {
+          "w1": 109.9,
+          "w5": 135.0,
+          "w20": 229.2,
+          "review_share": 0.689
+        },
+        "sg_chow": {
+          "w1": 103.7,
+          "w5": 128.8,
+          "w20": 223.0,
+          "review_share": 0.689
+        },
+        "static": {
+          "w1": 184.9,
+          "w5": 243.8,
+          "w20": 464.6,
+          "review_share": 0.093
+        },
+        "static_chow": {
+          "w1": 103.7,
+          "w5": 128.8,
+          "w20": 223.0,
+          "review_share": 0.689
+        }
+      },
+      "base": {
+        "drift_gate_chow": {
+          "w1": 88.8,
+          "w5": 101.9,
+          "w20": 151.1,
+          "review_share": 0.689
+        },
+        "sg_chow": {
+          "w1": 82.6,
+          "w5": 95.7,
+          "w20": 144.9,
+          "review_share": 0.689
+        },
+        "static": {
+          "w1": 181.7,
+          "w5": 239.1,
+          "w20": 454.1,
+          "review_share": 0.093
+        },
+        "static_chow": {
+          "w1": 82.6,
+          "w5": 95.7,
+          "w20": 144.9,
+          "review_share": 0.689
+        }
+      },
+      "cap10": {
+        "drift_gate_chow": {
+          "w1": 190.8,
+          "w5": 251.5,
+          "w20": 479.0,
+          "review_share": 0.08
+        },
+        "sg_chow": {
+          "w1": 184.8,
+          "w5": 245.5,
+          "w20": 473.0,
+          "review_share": 0.08
+        },
+        "static": {
+          "w1": 188.2,
+          "w5": 249.7,
+          "w20": 480.5,
+          "review_share": 0.064
+        },
+        "static_chow": {
+          "w1": 184.8,
+          "w5": 245.5,
+          "w20": 473.0,
+          "review_share": 0.08
+        }
+      },
+      "cap20": {
+        "drift_gate_chow": {
+          "w1": 170.0,
+          "w5": 216.0,
+          "w20": 388.5,
+          "review_share": 0.2
+        },
+        "sg_chow": {
+          "w1": 164.1,
+          "w5": 210.1,
+          "w20": 382.6,
+          "review_share": 0.2
+        },
+        "static": {
+          "w1": 182.0,
+          "w5": 239.4,
+          "w20": 454.4,
+          "review_share": 0.092
+        },
+        "static_chow": {
+          "w1": 164.1,
+          "w5": 210.1,
+          "w20": 382.6,
+          "review_share": 0.2
+        }
+      },
+      "cap40": {
+        "drift_gate_chow": {
+          "w1": 145.0,
+          "w5": 171.5,
+          "w20": 270.6,
+          "review_share": 0.4
+        },
+        "sg_chow": {
+          "w1": 139.1,
+          "w5": 165.5,
+          "w20": 264.7,
+          "review_share": 0.4
+        },
+        "static": {
+          "w1": 181.7,
+          "w5": 239.1,
+          "w20": 454.1,
+          "review_share": 0.093
+        },
+        "static_chow": {
+          "w1": 139.1,
+          "w5": 165.5,
+          "w20": 264.7,
+          "review_share": 0.4
+        }
+      },
+      "cap5": {
+        "drift_gate_chow": {
+          "w1": 199.7,
+          "w5": 264.4,
+          "w20": 506.9,
+          "review_share": 0.04
+        },
+        "sg_chow": {
+          "w1": 193.7,
+          "w5": 258.4,
+          "w20": 500.9,
+          "review_share": 0.04
+        },
+        "static": {
+          "w1": 194.6,
+          "w5": 259.2,
+          "w20": 501.7,
+          "review_share": 0.036
+        },
+        "static_chow": {
+          "w1": 193.7,
+          "w5": 258.4,
+          "w20": 500.9,
+          "review_share": 0.04
+        }
+      },
+      "price05": {
+        "drift_gate_chow": {
+          "w1": 66.5,
+          "w5": 69.6,
+          "w20": 81.3,
+          "review_share": 0.836
+        },
+        "sg_chow": {
+          "w1": 60.4,
+          "w5": 63.5,
+          "w20": 75.2,
+          "review_share": 0.836
+        },
+        "static": {
+          "w1": 179.0,
+          "w5": 236.3,
+          "w20": 451.3,
+          "review_share": 0.093
+        },
+        "static_chow": {
+          "w1": 60.4,
+          "w5": 63.5,
+          "w20": 75.2,
+          "review_share": 0.836
+        }
+      },
+      "price20": {
+        "drift_gate_chow": {
+          "w1": 114.9,
+          "w5": 151.8,
+          "w20": 290.1,
+          "review_share": 0.455
+        },
+        "sg_chow": {
+          "w1": 108.8,
+          "w5": 145.7,
+          "w20": 284.0,
+          "review_share": 0.455
+        },
+        "static": {
+          "w1": 187.3,
+          "w5": 244.6,
+          "w20": 459.6,
+          "review_share": 0.093
+        },
+        "static_chow": {
+          "w1": 108.8,
+          "w5": 145.7,
+          "w20": 284.0,
+          "review_share": 0.455
+        }
+      },
+      "price30": {
+        "drift_gate_chow": {
+          "w1": 132.3,
+          "w5": 189.6,
+          "w20": 404.6,
+          "review_share": 0.301
+        },
+        "sg_chow": {
+          "w1": 129.8,
+          "w5": 182.0,
+          "w20": 377.9,
+          "review_share": 0.328
+        },
+        "static": {
+          "w1": 192.9,
+          "w5": 250.2,
+          "w20": 465.2,
+          "review_share": 0.093
+        },
+        "static_chow": {
+          "w1": 126.2,
+          "w5": 183.5,
+          "w20": 398.5,
+          "review_share": 0.301
+        }
+      }
+    },
+    "visa_clip": {
+      "acc90": {
+        "drift_gate_chow": {
+          "w1": 97.7,
+          "w5": 166.8,
+          "w20": 426.2,
+          "review_share": 0.3
+        },
+        "sg_chow": {
+          "w1": 93.1,
+          "w5": 151.5,
+          "w20": 370.6,
+          "review_share": 0.359
+        },
+        "static": {
+          "w1": 165.8,
+          "w5": 213.8,
+          "w20": 393.4,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 91.2,
+          "w5": 152.9,
+          "w20": 384.1,
+          "review_share": 0.335
+        }
+      },
+      "acc95": {
+        "drift_gate_chow": {
+          "w1": 89.8,
+          "w5": 151.1,
+          "w20": 380.8,
+          "review_share": 0.3
+        },
+        "sg_chow": {
+          "w1": 83.6,
+          "w5": 134.0,
+          "w20": 323.1,
+          "review_share": 0.359
+        },
+        "static": {
+          "w1": 163.0,
+          "w5": 210.1,
+          "w20": 386.7,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 82.2,
+          "w5": 135.8,
+          "w20": 336.7,
+          "review_share": 0.335
+        }
+      },
+      "base": {
+        "drift_gate_chow": {
+          "w1": 80.4,
+          "w5": 132.8,
+          "w20": 329.3,
+          "review_share": 0.3
+        },
+        "sg_chow": {
+          "w1": 72.3,
+          "w5": 113.5,
+          "w20": 267.9,
+          "review_share": 0.359
+        },
+        "static": {
+          "w1": 160.1,
+          "w5": 205.8,
+          "w20": 377.4,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 71.8,
+          "w5": 116.4,
+          "w20": 283.6,
+          "review_share": 0.335
+        }
+      },
+      "cap10": {
+        "drift_gate_chow": {
+          "w1": 151.3,
+          "w5": 208.3,
+          "w20": 422.1,
+          "review_share": 0.079
+        },
+        "sg_chow": {
+          "w1": 156.7,
+          "w5": 206.2,
+          "w20": 391.8,
+          "review_share": 0.08
+        },
+        "static": {
+          "w1": 165.9,
+          "w5": 214.6,
+          "w20": 397.4,
+          "review_share": 0.064
+        },
+        "static_chow": {
+          "w1": 160.4,
+          "w5": 208.6,
+          "w20": 389.5,
+          "review_share": 0.079
+        }
+      },
+      "cap20": {
+        "drift_gate_chow": {
+          "w1": 121.2,
+          "w5": 174.2,
+          "w20": 373.0,
+          "review_share": 0.183
+        },
+        "sg_chow": {
+          "w1": 129.6,
+          "w5": 172.5,
+          "w20": 333.5,
+          "review_share": 0.191
+        },
+        "static": {
+          "w1": 160.3,
+          "w5": 206.2,
+          "w20": 378.4,
+          "review_share": 0.095
+        },
+        "static_chow": {
+          "w1": 127.0,
+          "w5": 171.8,
+          "w20": 339.6,
+          "review_share": 0.188
+        }
+      },
+      "cap40": {
+        "drift_gate_chow": {
+          "w1": 91.9,
+          "w5": 144.3,
+          "w20": 340.8,
+          "review_share": 0.272
+        },
+        "sg_chow": {
+          "w1": 92.7,
+          "w5": 133.9,
+          "w20": 288.3,
+          "review_share": 0.308
+        },
+        "static": {
+          "w1": 160.1,
+          "w5": 205.8,
+          "w20": 377.4,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 89.1,
+          "w5": 133.6,
+          "w20": 300.8,
+          "review_share": 0.293
+        }
+      },
+      "cap5": {
+        "drift_gate_chow": {
+          "w1": 160.6,
+          "w5": 222.1,
+          "w20": 452.7,
+          "review_share": 0.04
+        },
+        "sg_chow": {
+          "w1": 164.8,
+          "w5": 218.5,
+          "w20": 420.1,
+          "review_share": 0.04
+        },
+        "static": {
+          "w1": 171.0,
+          "w5": 222.9,
+          "w20": 417.3,
+          "review_share": 0.036
+        },
+        "static_chow": {
+          "w1": 169.6,
+          "w5": 221.3,
+          "w20": 415.0,
+          "review_share": 0.04
+        }
+      },
+      "price05": {
+        "drift_gate_chow": {
+          "w1": 67.8,
+          "w5": 105.2,
+          "w20": 245.2,
+          "review_share": 0.421
+        },
+        "sg_chow": {
+          "w1": 57.6,
+          "w5": 88.6,
+          "w20": 204.9,
+          "review_share": 0.46
+        },
+        "static": {
+          "w1": 157.1,
+          "w5": 202.9,
+          "w20": 374.5,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 57.1,
+          "w5": 87.7,
+          "w20": 202.4,
+          "review_share": 0.464
+        }
+      },
+      "price20": {
+        "drift_gate_chow": {
+          "w1": 102.0,
+          "w5": 156.4,
+          "w20": 360.1,
+          "review_share": 0.27
+        },
+        "sg_chow": {
+          "w1": 99.2,
+          "w5": 141.5,
+          "w20": 299.9,
+          "review_share": 0.331
+        },
+        "static": {
+          "w1": 165.9,
+          "w5": 211.7,
+          "w20": 383.2,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 97.7,
+          "w5": 143.4,
+          "w20": 315.0,
+          "review_share": 0.302
+        }
+      },
+      "price30": {
+        "drift_gate_chow": {
+          "w1": 120.9,
+          "w5": 175.2,
+          "w20": 379.0,
+          "review_share": 0.25
+        },
+        "sg_chow": {
+          "w1": 122.7,
+          "w5": 164.9,
+          "w20": 323.4,
+          "review_share": 0.308
+        },
+        "static": {
+          "w1": 171.8,
+          "w5": 217.5,
+          "w20": 389.1,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 120.0,
+          "w5": 165.7,
+          "w20": 337.3,
+          "review_share": 0.278
+        }
+      }
+    },
+    "visa_dinov2": {
+      "acc90": {
+        "drift_gate_chow": {
+          "w1": 86.0,
+          "w5": 140.8,
+          "w20": 346.4,
+          "review_share": 0.206
+        },
+        "sg_chow": {
+          "w1": 69.2,
+          "w5": 118.8,
+          "w20": 304.8,
+          "review_share": 0.236
+        },
+        "static": {
+          "w1": 93.3,
+          "w5": 140.0,
+          "w20": 314.9,
+          "review_share": 0.087
+        },
+        "static_chow": {
+          "w1": 67.1,
+          "w5": 121.2,
+          "w20": 324.0,
+          "review_share": 0.211
+        }
+      },
+      "acc95": {
+        "drift_gate_chow": {
+          "w1": 80.6,
+          "w5": 128.4,
+          "w20": 307.8,
+          "review_share": 0.206
+        },
+        "sg_chow": {
+          "w1": 63.1,
+          "w5": 105.6,
+          "w20": 265.3,
+          "review_share": 0.236
+        },
+        "static": {
+          "w1": 91.0,
+          "w5": 135.6,
+          "w20": 303.1,
+          "review_share": 0.087
+        },
+        "static_chow": {
+          "w1": 61.6,
+          "w5": 108.8,
+          "w20": 286.0,
+          "review_share": 0.211
+        }
+      },
+      "base": {
+        "drift_gate_chow": {
+          "w1": 74.4,
+          "w5": 114.8,
+          "w20": 266.3,
+          "review_share": 0.206
+        },
+        "sg_chow": {
+          "w1": 55.9,
+          "w5": 90.8,
+          "w20": 221.7,
+          "review_share": 0.236
+        },
+        "static": {
+          "w1": 88.2,
+          "w5": 131.1,
+          "w20": 291.7,
+          "review_share": 0.087
+        },
+        "static_chow": {
+          "w1": 55.2,
+          "w5": 95.1,
+          "w20": 244.5,
+          "review_share": 0.211
+        }
+      },
+      "cap10": {
+        "drift_gate_chow": {
+          "w1": 103.7,
+          "w5": 150.6,
+          "w20": 326.5,
+          "review_share": 0.077
+        },
+        "sg_chow": {
+          "w1": 87.9,
+          "w5": 133.1,
+          "w20": 302.5,
+          "review_share": 0.078
+        },
+        "static": {
+          "w1": 91.4,
+          "w5": 138.3,
+          "w20": 313.9,
+          "review_share": 0.06
+        },
+        "static_chow": {
+          "w1": 87.1,
+          "w5": 133.1,
+          "w20": 305.6,
+          "review_share": 0.077
+        }
+      },
+      "cap20": {
+        "drift_gate_chow": {
+          "w1": 85.1,
+          "w5": 126.0,
+          "w20": 279.5,
+          "review_share": 0.162
+        },
+        "sg_chow": {
+          "w1": 71.3,
+          "w5": 107.5,
+          "w20": 243.5,
+          "review_share": 0.172
+        },
+        "static": {
+          "w1": 88.3,
+          "w5": 131.4,
+          "w20": 293.0,
+          "review_share": 0.086
+        },
+        "static_chow": {
+          "w1": 67.5,
+          "w5": 107.8,
+          "w20": 259.1,
+          "review_share": 0.164
+        }
+      },
+      "cap40": {
+        "drift_gate_chow": {
+          "w1": 75.0,
+          "w5": 115.5,
+          "w20": 267.0,
+          "review_share": 0.204
+        },
+        "sg_chow": {
+          "w1": 57.6,
+          "w5": 92.6,
+          "w20": 223.5,
+          "review_share": 0.23
+        },
+        "static": {
+          "w1": 88.2,
+          "w5": 131.1,
+          "w20": 291.7,
+          "review_share": 0.087
+        },
+        "static_chow": {
+          "w1": 56.1,
+          "w5": 96.0,
+          "w20": 245.3,
+          "review_share": 0.208
+        }
+      },
+      "cap5": {
+        "drift_gate_chow": {
+          "w1": 110.3,
+          "w5": 162.2,
+          "w20": 356.9,
+          "review_share": 0.039
+        },
+        "sg_chow": {
+          "w1": 93.8,
+          "w5": 144.5,
+          "w20": 334.8,
+          "review_share": 0.04
+        },
+        "static": {
+          "w1": 94.9,
+          "w5": 145.9,
+          "w20": 337.1,
+          "review_share": 0.035
+        },
+        "static_chow": {
+          "w1": 93.8,
+          "w5": 144.6,
+          "w20": 335.2,
+          "review_share": 0.039
+        }
+      },
+      "price05": {
+        "drift_gate_chow": {
+          "w1": 66.5,
+          "w5": 98.8,
+          "w20": 219.7,
+          "review_share": 0.252
+        },
+        "sg_chow": {
+          "w1": 47.5,
+          "w5": 77.7,
+          "w20": 191.2,
+          "review_share": 0.27
+        },
+        "static": {
+          "w1": 85.6,
+          "w5": 128.5,
+          "w20": 289.1,
+          "review_share": 0.087
+        },
+        "static_chow": {
+          "w1": 47.2,
+          "w5": 79.7,
+          "w20": 201.5,
+          "review_share": 0.255
+        }
+      },
+      "price20": {
+        "drift_gate_chow": {
+          "w1": 86.5,
+          "w5": 129.7,
+          "w20": 291.5,
+          "review_share": 0.183
+        },
+        "sg_chow": {
+          "w1": 70.2,
+          "w5": 106.7,
+          "w20": 243.6,
+          "review_share": 0.217
+        },
+        "static": {
+          "w1": 93.5,
+          "w5": 136.3,
+          "w20": 296.9,
+          "review_share": 0.087
+        },
+        "static_chow": {
+          "w1": 67.9,
+          "w5": 110.8,
+          "w20": 271.4,
+          "review_share": 0.187
+        }
+      },
+      "price30": {
+        "drift_gate_chow": {
+          "w1": 97.9,
+          "w5": 141.1,
+          "w20": 302.9,
+          "review_share": 0.171
+        },
+        "sg_chow": {
+          "w1": 83.6,
+          "w5": 120.1,
+          "w20": 257.0,
+          "review_share": 0.205
+        },
+        "static": {
+          "w1": 98.7,
+          "w5": 141.6,
+          "w20": 302.2,
+          "review_share": 0.087
+        },
+        "static_chow": {
+          "w1": 79.6,
+          "w5": 122.4,
+          "w20": 283.0,
+          "review_share": 0.175
+        }
+      }
+    },
+    "visa_siglip": {
+      "acc90": {
+        "drift_gate_chow": {
+          "w1": 108.8,
+          "w5": 163.9,
+          "w20": 370.5,
+          "review_share": 0.333
+        },
+        "sg_chow": {
+          "w1": 97.2,
+          "w5": 143.1,
+          "w20": 315.3,
+          "review_share": 0.399
+        },
+        "static": {
+          "w1": 187.5,
+          "w5": 223.5,
+          "w20": 358.5,
+          "review_share": 0.1
+        },
+        "static_chow": {
+          "w1": 96.1,
+          "w5": 145.1,
+          "w20": 329.2,
+          "review_share": 0.368
+        }
+      },
+      "acc95": {
+        "drift_gate_chow": {
+          "w1": 99.7,
+          "w5": 147.4,
+          "w20": 326.1,
+          "review_share": 0.333
+        },
+        "sg_chow": {
+          "w1": 86.5,
+          "w5": 124.6,
+          "w20": 267.8,
+          "review_share": 0.399
+        },
+        "static": {
+          "w1": 184.8,
+          "w5": 219.8,
+          "w20": 351.1,
+          "review_share": 0.1
+        },
+        "static_chow": {
+          "w1": 86.3,
+          "w5": 128.0,
+          "w20": 284.6,
+          "review_share": 0.368
+        }
+      },
+      "base": {
+        "drift_gate_chow": {
+          "w1": 89.4,
+          "w5": 128.0,
+          "w20": 273.0,
+          "review_share": 0.333
+        },
+        "sg_chow": {
+          "w1": 74.4,
+          "w5": 103.1,
+          "w20": 211.0,
+          "review_share": 0.399
+        },
+        "static": {
+          "w1": 182.1,
+          "w5": 216.2,
+          "w20": 344.0,
+          "review_share": 0.1
+        },
+        "static_chow": {
+          "w1": 75.1,
+          "w5": 108.0,
+          "w20": 231.1,
+          "review_share": 0.368
+        }
+      },
+      "cap10": {
+        "drift_gate_chow": {
+          "w1": 176.0,
+          "w5": 222.1,
+          "w20": 395.3,
+          "review_share": 0.08
+        },
+        "sg_chow": {
+          "w1": 176.2,
+          "w5": 216.5,
+          "w20": 367.4,
+          "review_share": 0.08
+        },
+        "static": {
+          "w1": 188.1,
+          "w5": 226.0,
+          "w20": 368.2,
+          "review_share": 0.064
+        },
+        "static_chow": {
+          "w1": 181.5,
+          "w5": 219.1,
+          "w20": 360.4,
+          "review_share": 0.08
+        }
+      },
+      "cap20": {
+        "drift_gate_chow": {
+          "w1": 139.6,
+          "w5": 179.2,
+          "w20": 327.6,
+          "review_share": 0.192
+        },
+        "sg_chow": {
+          "w1": 145.1,
+          "w5": 177.2,
+          "w20": 297.5,
+          "review_share": 0.196
+        },
+        "static": {
+          "w1": 182.5,
+          "w5": 216.9,
+          "w20": 346.0,
+          "review_share": 0.097
+        },
+        "static_chow": {
+          "w1": 140.9,
+          "w5": 174.1,
+          "w20": 298.4,
+          "review_share": 0.195
+        }
+      },
+      "cap40": {
+        "drift_gate_chow": {
+          "w1": 99.3,
+          "w5": 137.9,
+          "w20": 282.9,
+          "review_share": 0.304
+        },
+        "sg_chow": {
+          "w1": 100.3,
+          "w5": 129.4,
+          "w20": 238.4,
+          "review_share": 0.333
+        },
+        "static": {
+          "w1": 182.1,
+          "w5": 216.2,
+          "w20": 344.0,
+          "review_share": 0.1
+        },
+        "static_chow": {
+          "w1": 90.9,
+          "w5": 123.7,
+          "w20": 246.8,
+          "review_share": 0.325
+        }
+      },
+      "cap5": {
+        "drift_gate_chow": {
+          "w1": 185.7,
+          "w5": 235.4,
+          "w20": 421.6,
+          "review_share": 0.04
+        },
+        "sg_chow": {
+          "w1": 185.1,
+          "w5": 228.9,
+          "w20": 392.9,
+          "review_share": 0.04
+        },
+        "static": {
+          "w1": 193.6,
+          "w5": 234.1,
+          "w20": 386.0,
+          "review_share": 0.036
+        },
+        "static_chow": {
+          "w1": 192.0,
+          "w5": 232.4,
+          "w20": 384.0,
+          "review_share": 0.04
+        }
+      },
+      "price05": {
+        "drift_gate_chow": {
+          "w1": 76.0,
+          "w5": 105.2,
+          "w20": 214.9,
+          "review_share": 0.412
+        },
+        "sg_chow": {
+          "w1": 58.6,
+          "w5": 82.6,
+          "w20": 172.6,
+          "review_share": 0.454
+        },
+        "static": {
+          "w1": 179.1,
+          "w5": 213.2,
+          "w20": 341.0,
+          "review_share": 0.1
+        },
+        "static_chow": {
+          "w1": 59.5,
+          "w5": 85.8,
+          "w20": 184.6,
+          "review_share": 0.437
+        }
+      },
+      "price20": {
+        "drift_gate_chow": {
+          "w1": 113.4,
+          "w5": 155.3,
+          "w20": 312.1,
+          "review_share": 0.305
+        },
+        "sg_chow": {
+          "w1": 104.1,
+          "w5": 133.8,
+          "w20": 245.4,
+          "review_share": 0.374
+        },
+        "static": {
+          "w1": 188.1,
+          "w5": 222.2,
+          "w20": 350.0,
+          "review_share": 0.1
+        },
+        "static_chow": {
+          "w1": 103.8,
+          "w5": 137.8,
+          "w20": 265.7,
+          "review_share": 0.339
+        }
+      },
+      "price30": {
+        "drift_gate_chow": {
+          "w1": 134.2,
+          "w5": 176.1,
+          "w20": 332.9,
+          "review_share": 0.289
+        },
+        "sg_chow": {
+          "w1": 130.0,
+          "w5": 159.8,
+          "w20": 271.3,
+          "review_share": 0.355
+        },
+        "static": {
+          "w1": 194.0,
+          "w5": 228.1,
+          "w20": 355.9,
+          "review_share": 0.1
+        },
+        "static_chow": {
+          "w1": 127.9,
+          "w5": 162.0,
+          "w20": 289.8,
+          "review_share": 0.319
+        }
+      }
+    }
+  },
+  "wins": {
+    "static_chow": 60,
+    "sg_chow": 175,
+    "drift_gate_chow": 5
+  },
+  "cells": 240
+}
