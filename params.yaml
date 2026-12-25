@@ -554,3 +554,17 @@ amendment31:
     - [amendment30, cost, cost_gate, cara, -1]
     - [amendment30, cost, cost_gate, upf, -1]
     - [amendment30, harmful, cost_gate, rar, -1]
+amendment32:
+  # docs/AMENDMENT_32.md: estimate the recoverable error (labels only where the candidate and the deployed
+  # model disagree) before deploying. Variants are chosen on practice seeds 100-102 and practice classes only.
+  design_seeds: [100, 101, 102]
+  design_grid:
+    - {name: s50_k20_a05, s: 50, k: 20, a: 0.05, reuse: true, bound_first: true}
+    - {name: s50_k40_a05, s: 50, k: 40, a: 0.05, reuse: true, bound_first: true}
+    - {name: s50_k40_a20, s: 50, k: 40, a: 0.20, reuse: true, bound_first: true}
+    - {name: s100_k40_a05, s: 100, k: 40, a: 0.05, reuse: true, bound_first: true}
+    - {name: s200_k40_a05, s: 200, k: 40, a: 0.05, reuse: true, bound_first: true}
+    - {name: s200_k40_a20, s: 200, k: 40, a: 0.20, reuse: true, bound_first: true}
+    - {name: s100_k40_a05_nob, s: 100, k: 40, a: 0.05, reuse: true, bound_first: false}
+    - {name: s100_k40_a05_m3, s: 100, k: 40, a: 0.05, reuse: true, bound_first: true, min_left: 3}
+  chosen: null            # set from results/amendment32/design.json before any fresh-seed run

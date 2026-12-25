@@ -143,7 +143,19 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
         + (TRIGGERED if triggered else ())
         + (COST_AWARE if cost_aware else ())
         + (BASELINES if baselines else ())
+        + tuple(f"rec_{v['name']}" for v in cfg.get("recover", []))
     )
+    rstate = {
+        f"rec_{v['name']}": {
+            "v": v,
+            "rng": np.random.default_rng(
+                [3232, seed, sorted(man.label.unique()).index(target), int(noisy), int(start == "small"), i]
+            ),
+            "rows": np.array([], int),
+            "labels": np.array([], int),
+        }
+        for i, v in enumerate(cfg.get("recover", []))
+    }
     if baselines:
         bstate = _baseline_state(X, y, base, seed, man, target, noisy, start, cfg)
         bstate["rar_pre"] = (X[base["cal"]], y[base["cal"]])
@@ -221,10 +233,23 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             if baselines
             else {}
         )
+        rdec = (
+            {
+                k: _recover_decide(st, deployed[k], t, pool, build, X, y, cfg, p["costs"], noisy)
+                for k, st in rstate.items()
+            }
+            if cand is not None
+            else {k: (0, None, {}) for k in rstate}
+        )
         for k in policies:
             prev = deployed[k]
             bought, changed = 0, False
-            if k in bdec:
+            extra = {}
+            if k in rdec:
+                bought, newm, extra = rdec[k]
+                if newm is not None and newm is not prev:
+                    deployed[k], changed = newm, True
+            elif k in bdec:
                 bought, newm = bdec[k]
                 if newm is not None and newm is not prev:
                     deployed[k], changed = newm, True
@@ -281,6 +306,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
                     "cost": round(cost, 2),
                     **({"fired": fired} if triggered else {}),
                     **({"pred_rise": round(pred_rise, 4)} if cost_aware else {}),
+                    **extra,
                 }
             )
     if cfg.get("oracle"):
@@ -648,3 +674,58 @@ def _baseline_decide(st, deployed, cand, t, pool, offer, holdout, fired, build, 
         st["upf_trained_at"] = t
     out["upf"] = (n, newm)
     return out
+
+
+def _recover_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
+    """Amendment 32 (docs/AMENDMENT_32.md): estimate the recoverable error before deploying.
+
+    1. Buy `s` training labels from the newest period (wrong at the stream's contamination rate when the
+       stream is noisy) and refit a candidate on every training label this policy has bought.
+    2. On the newest period's remaining unlabelled images, find where the candidate and the deployed model
+       disagree (share D). Only there can their error rates differ: on a binary task exactly one of the two
+       is right on each disagreement, so the recoverable error is D x (2q - 1), where q is the share of
+       disagreements the candidate gets right. D is known without labels.
+    3. The saving can be at most D x items per period x periods left, so when that bound is below the price
+       of the probe no label is bought. Otherwise label `k` disagreements drawn at random (verified labels)
+       and estimate q with an exact one-sided lower bound at level `a`.
+    4. Deploy iff the lower bound on the recoverable error is above zero (q_lo > 1/2).
+    Returns (labels bought, model to deploy or None, extra columns)."""
+    from scipy.stats import beta as _beta
+
+    v, rng = st["v"], st["rng"]
+    s, k, a = int(v["s"]), int(v["k"]), float(v["a"])
+    price, R = costs["verified_label"], cfg["last_bucket"] - t + 1
+    H = cfg["horizon_items"] * costs["decision_error"]
+    extra = {"rec_D": float("nan"), "rec_est": float("nan"), "rec_lo": float("nan"), "rec_true": float("nan")}
+    if v.get("min_left", 1) > R:
+        return 0, None, extra
+    if v.get("bound_first") and st.get("last_D") is not None and st["last_D"] * H * R <= (s + k) * price:
+        return 0, None, extra  # the last disagreement share already rules out a saving worth the labels
+    new = np.sort(rng.choice(pool, s, replace=False))
+    lab = y[new].copy()
+    if noisy:
+        flip = rng.random(len(new)) < cfg["contamination"]
+        lab[flip] = 1 - lab[flip]
+    st["rows"], st["labels"] = np.r_[st["rows"], new], np.r_[st["labels"], lab]
+    cand = build(st["rows"], st["labels"], f"rec-{t}")
+    U = np.setdiff1d(pool, new)
+    pc, pd_ = cand.proba(X[U]) >= cand.threshold, current.proba(X[U]) >= current.threshold
+    dis = U[pc != pd_]
+    D = len(dis) / len(U)
+    st["last_D"] = D
+    yt = y[U].astype(bool)
+    extra["rec_D"] = round(D, 5)
+    extra["rec_true"] = round(float(np.mean(pd_ != yt) - np.mean(pc != yt)), 5)  # for checking the estimate
+    if len(dis) == 0 or D * H * R <= k * price:
+        return s, None, extra
+    probe = rng.choice(dis, min(k, len(dis)), replace=False)
+    n = len(probe)
+    w = int(np.sum((cand.proba(X[probe]) >= cand.threshold) == y[probe].astype(bool)))
+    if n == len(dis):  # every disagreement labelled: the recoverable error on these images is known exactly
+        q_lo = w / n
+    else:
+        q_lo = float(_beta.ppf(a, w, n - w + 1)) if w > 0 else 0.0
+    extra["rec_est"], extra["rec_lo"] = round(D * (2 * w / n - 1), 5), round(D * (2 * q_lo - 1), 5)
+    if v.get("reuse"):  # the probe's verified labels also train the next candidate
+        st["rows"], st["labels"] = np.r_[st["rows"], probe], np.r_[st["labels"], y[probe]]
+    return s + n, (cand if q_lo > 0.5 else None), extra
