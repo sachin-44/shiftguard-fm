@@ -499,14 +499,30 @@ def run_policy(
 
     post_change_oracle = []
 
+    rl = p.get("review_limits")  # outside-review stress test (exploratory); None: unlimited, perfect review
+    rev_err = rev_fn = auto_fn = 0
     for t, b in enumerate(stream):
         X = world.F[b["variant"]][b["items"]]
         prob = champ.proba(X)
         dec = champ.decide(prob)
         y = b["y_true"]
+        if rl is not None and rl.get("capacity", 1.0) < 1.0:
+            # at most `capacity` of each batch can be reviewed: keep the most uncertain, decide the rest
+            cap = int(np.floor(rl["capacity"] * len(y)))
+            ri = np.nonzero(dec == "review")[0]
+            if len(ri) > cap:
+                order = ri[np.argsort(np.abs(prob[ri] - champ.threshold))]
+                spill = order[cap:]
+                dec = dec.copy()
+                dec[spill] = np.where(prob[spill] >= champ.threshold, "defect", "normal")
         auto = dec != "review"
         pred = dec == "defect"
         auto_err += int((auto & (pred != y.astype(bool))).sum())
+        auto_fn += int((auto & ~pred & (y == 1)).sum())
+        if rl is not None and rl.get("reviewer_accuracy", 1.0) < 1.0:
+            wrong = np.random.default_rng([seed, t, 7071]).random(len(y)) > rl["reviewer_accuracy"]
+            rev_err += int((~auto & wrong).sum())
+            rev_fn += int((~auto & wrong & (y == 1)).sum())
         rev += int((~auto).sum())
         n += len(y)
         tp_auto += int((auto & pred & (y == 1)).sum())
@@ -842,6 +858,11 @@ def run_policy(
         "policy": name,
         "decision_errors": auto_err,
         "reviewed_items": rev,
+        **(
+            {"review_errors": rev_err, "auto_missed_defects": auto_fn, "review_missed_defects": rev_fn}
+            if rl is not None
+            else {}
+        ),
         "system_recall": (tp_auto + defects_rev) / max(defects, 1),
         "false_reject_rate": fp_auto / max(normals, 1),
         "review_coverage": rev / n,
