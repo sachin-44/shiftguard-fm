@@ -14,7 +14,8 @@ def main() -> None:
         part, name = f.split("/", 1)
         if not name.endswith(".csv"):
             continue
-        base, sub = part.split("_", 1)[0], ("design" if part.endswith("_design") else "runs")
+        base = part.split("_", 1)[0]
+        sub = "design" if part.endswith("_design") else "runs_b" if part.endswith("_rep") else "runs"
         d = Path("results", "amendment32", base, sub)
         d.mkdir(parents=True, exist_ok=True)
         blob = subprocess.run(["git", "show", f"origin/amendment32-results:{f}"], capture_output=True, check=True)

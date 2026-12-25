@@ -571,4 +571,17 @@ amendment32:
     - {name: pr_s50_k40_a20, s: 50, k: 40, a: 0.20, reuse: true, priced: true}
     - {name: pr_s100_k40_a05, s: 100, k: 40, a: 0.05, reuse: true, priced: true}
     - {name: pr_s200_k40_a05, s: 200, k: 40, a: 0.05, reuse: true, priced: true}
-  chosen: null            # set from results/amendment32/design.json before any fresh-seed run
+  # Chosen by the rule fixed before the practice runs (recover_check.design: the highest recovered share of
+  # the oracle's saving, averaged over the two streams; results/amendment32/design.json)
+  chosen: {name: pr_s50_k40_a20, s: 50, k: 40, a: 0.20, reuse: true, priced: true}
+  seeds:                  # never used before
+    amendment29: [3300, 3301, 3302, 3303, 3304, 3305, 3306, 3307, 3308, 3309]
+    amendment30: [3400, 3401, 3402, 3403, 3404, 3405, 3406, 3407, 3408, 3409]
+  declared:               # [stream, kind, A, B, predicted sign of A - B]; rec = the chosen variant
+    - [amendment30, cost, rec, no_update, -1]
+    - [amendment30, cost, rec, rar, -1]
+    - [amendment30, cost, rec, stat_gate, -1]
+    - [amendment30, cost, rec, cost_gate, -1]
+    - [amendment29, cost, rec, rar, -1]
+    - [amendment29, cost, rec, stat_gate, -1]
+    - [amendment29, noninf, rec, no_update, -1]

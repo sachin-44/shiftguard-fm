@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       items:
-        description: JSON list of class:seed[:design] for the matrix
+        description: JSON list of class:seed[:design|rep] for the matrix
         default: '["empty:100:design"]'
 
 permissions:
@@ -70,7 +70,8 @@ jobs:
           ITEM: ${{ matrix.item }}
         run: |
           IFS=: read -r CLS SEED MODE <<< "$ITEM"
-          SUB=runs; [ "$MODE" = "design" ] && SUB=design
+          SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b
+          grep -m1 "model name" /proc/cpuinfo
           python -m shiftguard.recover_check run --base amendment30 --classes "$CLS" --seeds "$SEED" --sub "$SUB"
           cp results/amendment32/amendment30/$SUB/*.csv /tmp/out/
       - name: Publish aggregates to the amendment32-results branch

@@ -93,6 +93,105 @@ def design() -> dict:
     return out
 
 
+def _boot_share(sc: pd.DataFrame, pol: str, n: int = 10000) -> list[float]:
+    """95% interval of the recovered share, resampling seeds."""
+    seeds = sc.index.get_level_values("seed").unique().to_numpy()
+    per = sc.groupby(level="seed").mean()
+    rng = np.random.default_rng(32)
+    out = []
+    for _ in range(n):
+        b = per.loc[rng.choice(seeds, len(seeds))]
+        gap = (b["no_update"] - b["oracle"]).mean()
+        if gap > 1:
+            out.append(float((b["no_update"] - b[pol]).mean() / gap))
+    return [round(float(np.quantile(out, 0.025)), 3), round(float(np.quantile(out, 0.975)), 3)] if out else []
+
+
+def analyse(sub: str = "runs") -> dict:
+    from scipy import stats
+
+    from .stats import holm
+
+    a32 = load_params()["amendment32"]
+    rec = f"rec_{a32['chosen']['name']}"
+    res: dict = {"declared_in": "docs/AMENDMENT_32.md", "policy": rec, "sub": sub}
+    fam = []
+    for base, name in BASES.items():
+        df = load(base, sub)
+        if not len(df):
+            continue
+        df = df.replace({"policy": {rec: "rec"}})
+        sc = stream_cost(df)
+        per = sc.groupby(level="seed").mean()
+        probes = df[(df.policy == "rec") & df.rec_est.notna()]
+        res[base] = {
+            "name": name,
+            "streams": int(len(sc)),
+            "mean_cost": sc.mean().round(2).to_dict(),
+            "by_condition": sc.groupby(level="cond")
+            .mean()[["no_update", "oracle", "rec", "rar", "stat_gate", "cost_gate"]]
+            .round(1)
+            .to_dict(orient="index"),
+            "recovered_share": round(recovered(sc, "rec"), 3),
+            "recovered_share_ci": _boot_share(sc, "rec"),
+            "recovered_share_others": {c: round(recovered(sc, c), 3) for c in ("rar", "stat_gate", "cost_gate")},
+            "harmful_per_stream": df.groupby("policy").harmful.sum().div(len(sc)).round(3).to_dict(),
+            "labels_per_stream": df.groupby("policy").labels.sum().div(len(sc)).round(1).to_dict(),
+            "updates_per_stream": df.groupby("policy").updated.sum().div(len(sc)).round(2).to_dict(),
+            "probes": int(len(probes)),
+            "estimate_corr": round(float(np.corrcoef(probes.rec_est, probes.rec_true)[0, 1]), 3)
+            if len(probes) > 2
+            else None,
+            "lower_bound_coverage": round(float((probes.rec_lo <= probes.rec_true + 1e-9).mean()), 3)
+            if len(probes)
+            else None,
+        }
+        for b_, kind, a, b, sign in a32["declared"]:
+            if b_ != base:
+                continue
+            d = (per[a] - per[b]).to_numpy()
+            if kind == "noninf":  # A costs at most 1% more than B per seed
+                margin = 0.01 * per[b].to_numpy()
+                pv = float(stats.wilcoxon(d - margin, alternative="less").pvalue)
+            else:
+                pv = float(stats.wilcoxon(d).pvalue) if np.any(d != 0) else 1.0
+            fam.append(
+                {
+                    "base": base,
+                    "kind": kind,
+                    "a": a,
+                    "b": b,
+                    "predicted_sign": sign,
+                    "mean_diff_per_seed": round(float(d.mean()), 3),
+                    "seeds_a_higher": int((d > 0).sum()),
+                    "n_seeds": len(d),
+                    "p_value": pv,
+                }
+            )
+    for r, pa in zip(fam, holm([r["p_value"] for r in fam]), strict=True):
+        r["p_holm"] = pa
+        ok = (
+            pa < 0.05
+            if r["kind"] == "noninf"
+            else pa < 0.05 and np.sign(r["mean_diff_per_seed"]) == r["predicted_sign"]
+        )
+        r["as_predicted"] = bool(ok)
+    res["family_ZF"] = fam
+    res["supported"] = all(r["as_predicted"] for r in fam) if fam else None
+    w = res.get("amendment30", {})
+    res["point_predictions"] = {
+        "wcs_recovered_share_at_least_0.25": (w.get("recovered_share", float("nan")) >= 0.25) if w else None,
+        "lower_bound_coverage_at_least_0.75": all(
+            res[b]["lower_bound_coverage"] >= 0.75
+            for b in BASES
+            if b in res and res[b]["lower_bound_coverage"] is not None
+        ),
+    }
+    out = path("results", "amendment32", f"analysis_{sub}.json")
+    out.write_text(json.dumps(res, indent=2))
+    return res
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", nargs="?", default="analyse", choices=["run", "design", "analyse"])
@@ -105,3 +204,5 @@ if __name__ == "__main__":
         run(a.base, a.classes, a.seeds, a.sub)
     elif a.cmd == "design":
         print(json.dumps(design(), indent=2))
+    else:
+        print(json.dumps(analyse(a.sub), indent=1)[:4000])

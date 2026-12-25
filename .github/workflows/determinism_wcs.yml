@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rep: [1, 2, 3, 4, 5, 6]
+        rep: [1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,4 +62,9 @@ jobs:
           OPENBLAS_NUM_THREADS: "1"
           OMP_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
-        run: python scripts/determinism_probe.py --base amendment30 --target empty --seed 102
+        run: |
+          python scripts/determinism_probe.py --base amendment30 --target empty --seed 102 | grep -E '"cpu"|digest'
+          NPY_DISABLE_CPU_FEATURES="X86_V3 X86_V4 AVX512_ICL AVX512_SPR" \
+            python scripts/determinism_probe.py --base amendment30 --target empty --seed 102 | grep -E 'digest' | sed 's/digest/digest_npbase/'
+          python -c "from numpy._core._multiarray_umath import __cpu_features__ as f; print('features', [k for k, v in f.items() if v])"
+          ldd --version | head -1
