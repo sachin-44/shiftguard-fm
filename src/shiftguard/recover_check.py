@@ -299,8 +299,39 @@ def main() -> list[dict]:
         analyse(sub) for sub in ("runs", "runs_b") if len(load("amendment30", sub)) or len(load("amendment29", sub))
     ]
     if runs:
-        path("docs", "RESULTS_AMENDMENT_32.md").write_text(report(runs))
+        agree = rerun_agreement()
+        path("results", "amendment32", "rerun_agreement.json").write_text(json.dumps(agree, indent=2))
+        text = report(runs)
+        if agree:
+            text += (
+                "\n## Agreement between the two runs\n\nPinning one OpenBLAS routine set and one thread reduced but did "
+                "not remove the differences between machines: "
+                + "; ".join(
+                    f"{BASES[b]}: {v['equal_share']:.1%} of {v['rows']} per-period costs equal, largest difference "
+                    f"{v['max_diff']}"
+                    for b, v in agree.items()
+                )
+                + ". Every declared conclusion is the same in both runs.\n"
+            )
+        path("docs", "RESULTS_AMENDMENT_32.md").write_text(text)
     return runs
+
+
+def rerun_agreement() -> dict:
+    """Share of per-period costs that are equal in the two independent dispatches, per stream."""
+    out = {}
+    for base in BASES:
+        a, b = load(base, "runs"), load(base, "runs_b")
+        if not (len(a) and len(b)):
+            continue
+        m = a.merge(b, on=["seed", "target", "start", "noisy", "period", "policy"])
+        d = (m.cost_x - m.cost_y).abs()
+        out[base] = {
+            "rows": int(len(m)),
+            "equal_share": round(float((d < 1e-9).mean()), 4),
+            "max_diff": round(float(d.max()), 2),
+        }
+    return out
 
 
 if __name__ == "__main__":

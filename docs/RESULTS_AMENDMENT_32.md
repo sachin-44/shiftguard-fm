@@ -52,3 +52,7 @@ Estimate check (first run): 453 probes; correlation of the estimate with the tru
 
 - Camera traps, recovered share at least 0.25: held / held.
 - Lower-bound coverage at least 75% on each stream: held / held.
+
+## Agreement between the two runs
+
+Pinning one OpenBLAS routine set and one thread reduced but did not remove the differences between machines: CLEAR-10 (DINOv2): 98.3% of 52920 per-period costs equal, largest difference 129.73; WCS camera traps: 82.7% of 29400 per-period costs equal, largest difference 531.31. Every declared conclusion is the same in both runs.
