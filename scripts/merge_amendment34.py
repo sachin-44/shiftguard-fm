@@ -30,13 +30,16 @@ def main() -> None:
         base = next(b for b in sorted(BASES, key=len, reverse=True) if part.startswith(b + "_"))
         tail = part.rsplit("_", 1)[-1]
         sens = part.split("_sens_", 1)[1] if "_sens_" in part else None
+        for tag in ("_runs44", "_design44"):
+            if tag in part:
+                sens, tail = None, part[part.index(tag) + 1 :]
         if "_a41" in part:
             sens, tail = None, part[part.index("_a41") + 1 :]
         sub = (
             f"sens_{sens}"
             if sens
             else tail
-            if tail.startswith("a41")
+            if tail.startswith(("a41", "runs44", "design44"))
             else {
                 "design": "design",
                 "rep": "runs_b",

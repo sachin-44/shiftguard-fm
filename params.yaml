@@ -912,3 +912,36 @@ amendment43:
     - [a35_realiad_new, cost, buy4, discern_w, -1]
     - [a35_realiad_new, cost, buy4, easeml_w, -1]
     - [a35_realiad_new, cost, buy4, buy, -1]
+amendment44:
+  # docs/AMENDMENT_44.md: the price of a label, and deploying on any proven gain
+  miss_weight: 10
+  fa_weight: 1
+  design_seeds: [100, 101, 102]
+  design_grid:            # beside Amendment 43's chosen rule (strat_k16), which stays a candidate
+    - {name: gain_k16, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16, deploy_at: gain}
+  others:                 # told the miss price; DISCERN at its own budget and at a smaller one
+    - {name: discern_w, kind: discern, s: 50, k: 200, eps: 0.01, delta: 0.05, weighted: true}
+    - {name: discern_small_w, kind: discern, s: 25, k: 50, eps: 0.01, delta: 0.05, weighted: true}
+    - {name: easeml_w, kind: easeml, s: 50, tol: 0.01, delta: 0.05, weighted: true}
+  prices: [0.1, 1, 3]     # a label's price, in false alarms (a miss is 10)
+  seeds:                  # never used before
+    a35_m2ad_light: [6500, 6501, 6502, 6503, 6504]
+    a35_m2ad_view: [6600, 6601, 6602, 6603, 6604]
+    a35_realiad_new: [6700, 6701, 6702, 6703, 6704]
+  declared:               # family ZP: [world, price, A, B, sign]; buy5 = the chosen rule;
+    # discern_best = the cheaper of the two DISCERN budgets on that world and price (picked on the test
+    # data itself, which favours DISCERN)
+    - [a35_m2ad_light, 3, buy5, discern_best, -1]
+    - [a35_m2ad_view, 3, buy5, discern_best, -1]
+    - [a35_realiad_new, 3, buy5, discern_best, -1]
+    - [a35_m2ad_light, 0.1, buy5, discern_best, 1]
+    - [a35_m2ad_view, 0.1, buy5, discern_best, 1]
+    - [a35_m2ad_light, 0.1, buy5, no_update, -1]
+    - [a35_m2ad_view, 0.1, buy5, no_update, -1]
+    - [a35_realiad_new, 0.1, buy5, no_update, -1]
+    - [a35_m2ad_light, 1, buy5, no_update, -1]
+    - [a35_m2ad_view, 1, buy5, no_update, -1]
+    - [a35_realiad_new, 1, buy5, no_update, -1]
+    - [a35_m2ad_light, 3, buy5, no_update, -1]
+    - [a35_m2ad_view, 3, buy5, no_update, -1]
+    - [a35_realiad_new, 3, buy5, no_update, -1]

@@ -898,7 +898,7 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
             est = 2 * wins / n - 1
         extra["rec_est"], extra["rec_lo"] = round(D * est, 5), round(D * lo, 5)
         st["last_hi"] = max(D * hi, 0.0)
-        if D * lo * H * R >= harm:
+        if D * lo * H * R >= harm or (v.get("deploy_at") == "gain" and D * lo > 0):  # Amendment 44
             ok = True
             break
         if D * hi * H * R < harm:

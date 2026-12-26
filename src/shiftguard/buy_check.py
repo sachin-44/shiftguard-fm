@@ -66,6 +66,13 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
             if sub.endswith("42")
             else variants("runs") + a35["others"] + [p["amendment39"]["chosen"]]
         )
+    if "44" in sub:  # Amendment 44: misses priced, a label's price from the sub ("runs44_p3" = 3)
+        a44 = p["amendment44"]
+        cfg.update(miss_weight=a44["miss_weight"], fa_weight=a44["fa_weight"])
+        b = a44["design_grid"] if sub.startswith("design") else [a44["chosen"]]
+        cfg["recover"] = b + [p["amendment43"]["chosen"]] + a44["others"]
+        if "_p" in sub:
+            p["costs"] = {**p["costs"], "verified_label": float(sub.split("_p", 1)[1])}
     if sub.endswith("43"):  # Amendment 43: misses priced everywhere, price-aware DISCERN and ease.ml/ci beside
         a43 = p["amendment43"]
         cfg.update(miss_weight=a43["miss_weight"], fa_weight=a43["fa_weight"])
@@ -134,12 +141,12 @@ def load(base: str, sub: str, amd: str = AMD) -> pd.DataFrame:
     return df
 
 
-def design42(amd: str = "amendment42", sub: str = "design42") -> dict:
+def design42(amd: str = "amendment42", sub: str = "design42", incumbent: str | None = None) -> dict:
     """Amendment 42's choice on practice data (docs/AMENDMENT_42.md): highest recovered share averaged over
     CLEAR-10 and the camera traps among its three variants and Amendment 34's chosen rule; ties go to the
     candidate that buys fewer labels."""
     P = load_params()
-    cands = [P[AMD]["chosen"]["name"]] + [v["name"] for v in P[amd]["design_grid"]]
+    cands = [incumbent or P[AMD]["chosen"]["name"]] + [v["name"] for v in P[amd]["design_grid"]]
     out: dict = {}
     for base in PRACTICE:
         df = load(base, sub)
@@ -220,6 +227,7 @@ STUDIES = {  # amendment: (results folder, streams, declared predictions, family
         "family_ZN",
     ),
     "amendment43": ("amendment34", INSPECT, ("amendment43", "declared"), "family_ZO"),
+    "amendment44": ("amendment34", INSPECT, ("amendment44", "declared"), "family_ZP"),
     "amendment41": ("amendment34", INSPECT, ("amendment41", "declared"), "family_ZM"),
     "amendment39": (
         "amendment34",
@@ -244,6 +252,9 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     c39 = P["amendment39"]["chosen"]["name"]
     ren.update({f"rec_{c39}": "buy2", f"buy_{c39}": "buy2"})
     ren.update({f"rec_{v['name']}": v["name"] for v in P["amendment41"]["others"]})
+    c44 = P.get("amendment44", {}).get("chosen")
+    if c44 and c44["name"] != P["amendment43"]["chosen"]["name"]:
+        ren.update({f"rec_{c44['name']}": "buy5"})
     c43 = P["amendment43"].get("chosen")
     if c43 and c43["name"] != a["chosen"]["name"]:
         ren.update({f"rec_{c43['name']}": "buy4"})
@@ -344,6 +355,69 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     }
     path("results", study, f"analysis_{sub}.json").parent.mkdir(parents=True, exist_ok=True)
     path("results", study, f"analysis_{sub}.json").write_text(json.dumps(res, indent=2))
+    return res
+
+
+def analyse44() -> dict:
+    """Amendment 44 (docs/AMENDMENT_44.md): family ZP over label prices; Wilcoxon over seeds, Holm."""
+    from scipy import stats
+
+    from .stats import holm
+
+    P = load_params()
+    a = P["amendment44"]
+    chosen = a.get("chosen", P["amendment43"]["chosen"])["name"]
+    ren = {f"rec_{chosen}": "buy5", **{f"rec_{v['name']}": v["name"] for v in a["others"]}}
+    ren[f"rec_{P['amendment43']['chosen']['name']}"] = ren.get(f"rec_{P['amendment43']['chosen']['name']}", "buy4")
+    res: dict = {"declared_in": "docs/AMENDMENT_44.md", "chosen": chosen}
+    per: dict = {}
+    for base in a["seeds"]:
+        for price in a["prices"]:
+            df = load(base, f"runs44_p{price}")
+            if not len(df):
+                continue
+            df = df.replace({"policy": ren})
+            sc = stream_cost(df)
+            pseed = sc.groupby(level=["seed", "target"]).mean()  # one unit: a category on one seed
+            d = [c for c in ("discern_w", "discern_small_w") if c in sc]
+            best = min(d, key=lambda c: sc[c].mean())
+            pseed["discern_best"] = pseed[best]
+            per[(base, price)] = pseed
+            res[f"{base}@{price}"] = {
+                "streams": int(len(sc)),
+                "mean_cost": sc.mean().round(1).to_dict(),
+                "discern_best_is": best,
+                "labels_per_stream": df.groupby("policy").labels.sum().div(len(sc)).round(1).to_dict(),
+                "harmful_per_stream": df.groupby("policy").harmful.sum().div(len(sc)).round(3).to_dict(),
+                "recovered_share_all": {c: round(recovered(sc, c), 3) for c in sc.columns if c != "oracle"},
+            }
+    fam = []
+    for base, price, x, y_, sign in a["declared"]:
+        if (base, float(price)) not in per and (base, price) not in per:
+            continue
+        t = per.get((base, price), per.get((base, float(price))))
+        dd = (t[x] - t[y_]).to_numpy()
+        pv = float(stats.wilcoxon(dd).pvalue) if np.any(dd != 0) else 1.0
+        fam.append(
+            {
+                "base": base,
+                "price": price,
+                "a": x,
+                "b": y_,
+                "predicted_sign": sign,
+                "mean_diff_per_seed": round(float(dd.mean()), 2),
+                "seeds_a_higher": int((dd > 0).sum()),
+                "n_seeds": len(dd),
+                "p_value": pv,
+            }
+        )
+    for r, pa in zip(fam, holm([r["p_value"] for r in fam]), strict=True):
+        r["p_holm"] = pa
+        r["as_predicted"] = bool(pa < 0.05 and np.sign(r["mean_diff_per_unit"]) == r["predicted_sign"])
+    res["family_ZP"] = fam
+    res["supported"] = all(r["as_predicted"] for r in fam) if fam else None
+    path("results", "amendment44", "analysis.json").parent.mkdir(parents=True, exist_ok=True)
+    path("results", "amendment44", "analysis.json").write_text(json.dumps(res, indent=2))
     return res
 
 
