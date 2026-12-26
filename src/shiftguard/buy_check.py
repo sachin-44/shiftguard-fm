@@ -78,11 +78,13 @@ def run(base: str, classes, seeds, sub: str) -> None:
             out.to_csv(d / f"{target}_{seed}.csv", index=False)
 
 
-def load(base: str, sub: str) -> pd.DataFrame:
-    fs = sorted(path("results", AMD, base, sub, "x").parent.glob("*.csv"))
+def load(base: str, sub: str, amd: str = AMD) -> pd.DataFrame:
+    fs = sorted(path("results", amd, base, sub, "x").parent.glob("*.csv"))
     df = pd.concat([pd.read_csv(f) for f in fs], ignore_index=True) if fs else pd.DataFrame()
     if len(df):
         df["cond"] = df.start + "/" + np.where(df.noisy, "noisy", "clean")
+        if "target" not in df:
+            df["target"] = "all"
     return df
 
 
@@ -117,17 +119,28 @@ def design() -> dict:
 SHORT = {"a32": "a32", "discern": "discern", "easeml": "easeml"}
 
 
-def analyse(sub: str = "runs") -> dict:
+STUDIES = {  # amendment: (results folder, streams, declared predictions, family name)
+    "amendment34": ("amendment34", BASES, ("amendment34", "declared"), "family_ZH"),
+    "amendment35": ("amendment34", INSPECT, ("amendment35_declared",), "family_ZI"),
+    "amendment36": ("amendment36", BASES, ("amendment36", "declared"), "family_ZJ"),
+}
+
+
+def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     from scipy import stats
 
     from .stats import holm
 
-    a = load_params()[AMD]
+    folder, bases, dkey, family = STUDIES[study]
+    P = load_params()
+    a = P[AMD]
+    declared = P[dkey[0]] if len(dkey) == 1 else P[dkey[0]][dkey[1]]
     ren = {f"rec_{a['chosen']['name']}": "buy", **{f"rec_{v['name']}": v["name"] for v in a["others"]}}
-    res: dict = {"declared_in": "docs/AMENDMENT_34.md", "sub": sub}
+    ren.update({f"rec_{v['name']}": v["name"] for v in P["amendment35"]["others"]})
+    res: dict = {"declared_in": f"docs/AMENDMENT_{study[9:]}.md", "sub": sub}
     fam = []
-    for base, name in BASES.items():
-        df = load(base, sub)
+    for base, name in bases.items():
+        df = load(base, sub, folder)
         if not len(df):
             continue
         df = df.replace({"policy": ren})
@@ -166,7 +179,7 @@ def analyse(sub: str = "runs") -> dict:
                 4,
             ),
         }
-        for b_, kind, x, y_, sign in a["declared"]:
+        for b_, kind, x, y_, sign in declared:
             if b_ != base:
                 continue
             d = (per[x] - per[y_]).to_numpy()
@@ -195,20 +208,21 @@ def analyse(sub: str = "runs") -> dict:
             else pa < 0.05 and np.sign(r["mean_diff_per_seed"]) == r["predicted_sign"]
         )
         r["as_predicted"] = bool(ok)
-    res["family_ZH"] = fam
+    res[family] = fam
     res["supported"] = all(r["as_predicted"] for r in fam) if fam else None
     pts = a.get("point", {})
     res["point_predictions"] = {
         "recovered_share_at_least": {
-            b: res[b]["recovered_share"] >= pts.get("recovered_share", 0.25) for b in BASES if b in res
+            b: res[b]["recovered_share"] >= pts.get("recovered_share", 0.25) for b in bases if b in res
         },
         "streams_with_negative_pool_gain_deploy_at_most_delta": {
             b: res[b]["streams_with_negative_pool_gain_deploy"] <= float(a["chosen"]["delta"])
-            for b in BASES
+            for b in bases
             if b in res
         },
     }
-    path("results", AMD, f"analysis_{sub}.json").write_text(json.dumps(res, indent=2))
+    path("results", study, f"analysis_{sub}.json").parent.mkdir(parents=True, exist_ok=True)
+    path("results", study, f"analysis_{sub}.json").write_text(json.dumps(res, indent=2))
     return res
 
 
@@ -225,7 +239,8 @@ if __name__ == "__main__":
     elif a.cmd == "design":
         print(json.dumps(design(), indent=2))
     else:
-        for sub in ("runs", "runs_b"):
-            if any(len(load(b, sub)) for b in BASES):
-                r = analyse(sub)
-                print(sub, [x["as_predicted"] for x in r["family_ZH"]], r["point_predictions"])
+        for study, (folder, bases, _, family) in STUDIES.items():
+            for sub in ("runs", "runs_b"):
+                if any(len(load(b, sub, folder)) for b in bases):
+                    r = analyse(sub, study)
+                    print(study, sub, [x["as_predicted"] for x in r[family]], r["point_predictions"])

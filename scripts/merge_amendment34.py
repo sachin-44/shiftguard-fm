@@ -27,7 +27,7 @@ def main() -> None:
             if part.endswith("_smoke")
             else "runs"
         )
-        d = Path("results", "amendment34", base, sub)
+        d = Path("results", "amendment36" if "_MANYCLASS_" in part else "amendment34", base, sub)
         d.mkdir(parents=True, exist_ok=True)
         blob = subprocess.run(["git", "show", f"origin/amendment34-results:{f}"], capture_output=True, check=True)
         (d / name).write_bytes(blob.stdout)
