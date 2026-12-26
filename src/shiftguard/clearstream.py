@@ -880,6 +880,20 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     return s + n_used, (cand if ok else None), extra
 
 
+def _gate_weights(v: dict, cfg: dict) -> tuple[float, float]:
+    """Amendment 41: a gate told the prices judges the loss at miss_weight / fa_weight; otherwise 0/1."""
+    if v.get("weighted"):
+        return float(cfg.get("miss_weight", 1.0)), float(cfg.get("fa_weight", 1.0))
+    return 1.0, 1.0
+
+
+def _loss_diff(cand_says_pos: bool, truth: bool, wm: float, wf: float) -> float:
+    """loss(candidate) - loss(deployed) on a disagreement (the deployed model says the opposite)."""
+    if cand_says_pos:
+        return -wm if truth else wf  # deployed missed it / candidate raised a false alarm
+    return -wf if not truth else wm  # deployed raised a false alarm / candidate missed it
+
+
 def _discern_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     """DISCERN (Balachandran, arXiv 2609.17560) as a promotion gate on a candidate refitted every period.
     Tier 0: SAFE(eps) with no labels when B x D < eps (B = 1 for 0/1 loss; D is exact on the pool).
@@ -898,7 +912,9 @@ def _discern_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
     dis = U[pc != pd_]
     N, D = len(dis), len(dis) / len(U)
     extra = {"rec_D": round(D, 5)}
-    if D < eps:  # Tier 0
+    wm, wf = _gate_weights(v, cfg)
+    B = max(wm, wf)
+    if B * D < eps:  # Tier 0
         return s, cand, extra
     cs, seen, safe = PrPlEB(level), {}, None
     while safe is None:
@@ -907,14 +923,14 @@ def _discern_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
             if len(seen) >= k:
                 break
             j = int(np.searchsorted(U, i))
-            seen[i] = float(int(pd_[j] == bool(y[i])) - int(pc[j] == bool(y[i])))
-        lo, hi = cs.update((seen[i] + 1) / 2)  # loss(candidate) - loss(deployed) in [-1, 1], mapped to [0, 1]
+            seen[i] = _loss_diff(bool(pc[j]), bool(y[i]), wm, wf)
+        lo, hi = cs.update((seen[i] + B) / (2 * B))  # loss(candidate) - loss(deployed) in [-B, B] -> [0, 1]
         if len(seen) == N:
             delta_exact = D * float(np.mean(list(seen.values())))
             safe = delta_exact < eps
-        elif D * (2 * hi - 1) < eps:
+        elif D * (2 * B * hi - B) < eps:
             safe = True
-        elif D * (2 * lo - 1) > 0:
+        elif D * (2 * B * lo - B) > 0:
             safe = False
     labelled = np.array(sorted(seen), int)
     st["rows"], st["labels"] = np.r_[st["rows"], labelled], np.r_[st["labels"], y[labelled]]
@@ -937,10 +953,13 @@ def _easeml_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tupl
     extra = {"rec_D": round(D, 5)}
     if N == 0:
         return s, None, extra
-    m = int(np.ceil(2 * D**2 * np.log(2 / delta) / tol**2))
+    wm, wf = _gate_weights(v, cfg)
+    B = max(wm, wf)
+    m = int(np.ceil(2 * (B * D) ** 2 * np.log(2 / delta) / tol**2))
     probe = rng.permutation(dis)[: min(m, N)]
-    z = (cand.proba(X[probe]) >= cand.threshold) == y[probe].astype(bool)
-    est = D * float(np.mean(2 * z - 1))
+    says = cand.proba(X[probe]) >= cand.threshold
+    gain = [-_loss_diff(bool(a), bool(b), wm, wf) for a, b in zip(says, y[probe].astype(bool), strict=True)]
+    est = D * float(np.mean(gain))  # n - o at the prices (with 0/1 loss: accuracy difference)
     passed = est - (0.0 if len(probe) == N else tol) > 0
     st["rows"], st["labels"] = np.r_[st["rows"], probe], np.r_[st["labels"], y[probe]]
     return s + len(probe), (cand if passed else None), extra

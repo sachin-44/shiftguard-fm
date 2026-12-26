@@ -60,6 +60,11 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
         a35 = p["amendment35"]
         cfg.update(miss_weight=a35["miss_weight"], fa_weight=a35["fa_weight"])
         cfg["recover"] = variants("runs") + a35["others"] + [p["amendment39"]["chosen"]]
+    if sub.startswith("a41"):  # Amendment 41: DISCERN and ease.ml/ci told the prices too; a price sweep
+        a41 = p["amendment41"]
+        cfg["recover"] = cfg["recover"] + a41["others"]
+        if "_w" in sub:
+            cfg["miss_weight"] = float(sub.split("_w", 1)[1])
     if base in OPEN:  # Amendment 40: both rules (Amendments 34 and 39) on the open non-image streams
         cfg["recover"] = variants("runs") + [p["amendment39"]["chosen"]]
     return p, cfg
@@ -81,6 +86,7 @@ def run(base: str, classes, seeds, sub: str) -> None:
     p, cfg = cfg_for(base, "runs" if sub.startswith("sens_") else sub)
     if sub.startswith("sens_"):
         sens_cell(p, cfg, sub[5:])
+        cfg["recover"] = cfg["recover"] + p["amendment41"]["others"]  # the price-told gates beside them
     inspect = cfg.get("dataset") in INSPECT_SOURCES
     if not inspect:
         man, X = cs.load_data(cfg.get("backbone", "dinov2_vits14"), cfg.get("dataset", "clear10"))
@@ -153,6 +159,7 @@ STUDIES = {  # amendment: (results folder, streams, declared predictions, family
     "amendment34": ("amendment34", BASES, ("amendment34", "declared"), "family_ZH"),
     "amendment35": ("amendment34", INSPECT, ("amendment35_declared",), "family_ZI"),
     "amendment36": ("amendment36", BASES, ("amendment36", "declared"), "family_ZJ"),
+    "amendment41": ("amendment34", INSPECT, ("amendment41", "declared"), "family_ZM"),
     "amendment39": (
         "amendment34",
         {**INSPECT, **OPEN, "a40_arxiv_many": "arXiv papers, every label"},
@@ -175,6 +182,7 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     ren.update({f"rec_{v['name']}": v["name"] for v in P["amendment35"]["others"]})
     c39 = P["amendment39"]["chosen"]["name"]
     ren.update({f"rec_{c39}": "buy2", f"buy_{c39}": "buy2"})
+    ren.update({f"rec_{v['name']}": v["name"] for v in P["amendment41"]["others"]})
     res: dict = {"declared_in": f"docs/AMENDMENT_{study[9:]}.md", "sub": sub}
     fam = []
     for base, name in bases.items():

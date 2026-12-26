@@ -823,3 +823,22 @@ a40_arxiv:
   nn_boot: 20000
   nn_window: 100
   atc_n: 500
+amendment41:
+  # docs/AMENDMENT_41.md: DISCERN and ease.ml/ci told the prices (their loss at miss_weight / fa_weight)
+  others:
+    - {name: discern_w, kind: discern, s: 50, k: 200, eps: 0.01, delta: 0.05, weighted: true}
+    - {name: easeml_w, kind: easeml, s: 50, tol: 0.01, delta: 0.05, weighted: true}
+  seeds:                  # never used before
+    a35_m2ad_light: [5000, 5001, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 5009]
+    a35_m2ad_view: [5100, 5101, 5102, 5103, 5104, 5105, 5106, 5107, 5108, 5109]
+    a35_realiad: [5200, 5201, 5202, 5203, 5204, 5205, 5206, 5207, 5208, 5209]
+  sweep_seeds:            # price sweep (miss weight 1, 3, 30; 10 is the main test), never used before
+    a35_m2ad_light: [5300, 5301, 5302]
+    a35_realiad: [5400, 5401, 5402]
+  declared:               # family ZM: [world, kind, A, B, sign]; buy = Amendment 34's rule, misses priced
+    - [a35_m2ad_light, cost, buy, discern_w, -1]
+    - [a35_m2ad_light, cost, buy, easeml_w, -1]
+    - [a35_m2ad_view, cost, buy, discern_w, -1]
+    - [a35_m2ad_view, cost, buy, easeml_w, -1]
+    - [a35_realiad, cost, buy, discern_w, -1]
+    - [a35_realiad, cost, buy, easeml_w, -1]
