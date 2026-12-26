@@ -849,7 +849,8 @@ amendment42:
     - {name: bo_double, kind: buy, s: 50, k: 160, delta: 0.10, backoff: double}
     - {name: bo_linear, kind: buy, s: 50, k: 160, delta: 0.10, backoff: linear}
     - {name: s25, kind: buy, s: 25, k: 160, delta: 0.10}
-  # chosen: written here by the rule in docs/AMENDMENT_42.md from results/amendment42/design.json
+  # Chosen by the rule in docs/AMENDMENT_42.md on practice data (results/amendment42/design.json)
+  chosen: {name: s25, kind: buy, s: 25, k: 160, delta: 0.10}
   seeds:                  # never used before
     amendment29: [5500, 5501, 5502, 5503, 5504, 5505, 5506, 5507, 5508, 5509]
     amendment28: [5600, 5601, 5602, 5603, 5604, 5605, 5606, 5607, 5608, 5609]
