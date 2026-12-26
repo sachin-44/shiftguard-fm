@@ -79,10 +79,10 @@ def acs_build() -> None:
         df["bucket"], df["year"] = i + 1, year
         frames.append(df)
     df = pd.concat(frames, ignore_index=True)
-    first = df[df.bucket == 1]
-    num = {k: (float(first[k].fillna(0).mean()), float(first[k].fillna(0).std() or 1.0)) for k in ("AGEP", "WKHP")}
     df["OCCG"] = (df.OCCP.fillna(-100) // 100).astype(int)  # occupation group; codes changed in 2018 (real)
     df["USB"] = (df.POBP < 100).astype(int)  # born in a US state
+    first = df[df.bucket == 1]
+    num = {k: (float(first[k].fillna(0).mean()), float(first[k].fillna(0).std() or 1.0)) for k in ("AGEP", "WKHP")}
     cats = {k: sorted(first[k].fillna(-1).astype(int).unique()) for k in ("SCHL", "MAR", "COW", "SEX", "RAC1P")}
     cats["OCCG"] = sorted(first["OCCG"].unique())
     cols = [((df[k].fillna(0) - m) / s).to_numpy()[:, None] for k, (m, s) in num.items()]
