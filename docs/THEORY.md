@@ -54,6 +54,28 @@ and deploys exactly when G_j H R_j >= C. On the event of Theorem 1 the two decis
 periods with Delta_j below the width at the rule's last look (zero when it labels every disagreement),
 and the label spend differs by at most (s + k) x price per period.
 
+**Proposition 4 (no rule can do much better).** Consider any rule that, from labels on disagreements
+drawn at random, must decide whether gamma_j is above or below the threshold gamma* and be wrong with
+probability at most delta when |gamma_j - gamma*| >= Delta. Then on some instance with outcomes in
+{only candidate right, only deployed right} at shares near (1 + gamma*)/2 it needs, in expectation, at
+least
+
+    kl(delta, 1 - delta) / KL(Bern((1 + gamma* + Delta)/2) || Bern((1 + gamma* - Delta)/2))
+      >= (1 - (gamma* - Delta)^2) / (4 Delta^2) * log(1 / (2.4 delta))
+
+labelled disagreements (sampling with replacement; without replacement only changes this when n is a
+large share of N).
+
+*Proof.* The change-of-measure lemma of Kaufmann, Cappé and Garivier (JMLR 2016, Lemma 1) gives
+E[n] x KL(P || Q) >= kl(delta, 1 - delta) for any two instances P (above the threshold) and Q (below)
+on which a delta-correct rule must answer differently. With P and Q the two Bernoulli laws above,
+KL(Bern(a) || Bern(b)) <= (a - b)^2 / (b(1 - b)) (the chi-square bound) with a - b = Delta and
+b(1 - b) = (1 - (gamma* - Delta)^2) / 4, which gives the second line; kl(delta, 1 - delta) >= log(1 / (2.4 delta)). []
+
+So Proposition 2's 16 log(2 J |Lambda| / delta) / Delta^2 is within a constant and a logarithmic factor
+in J |Lambda| (the price of validity over the whole stream) of the best possible; DISCERN's matching
+bounds (its Theorems 5 and 6) are the same calculation for a fixed tolerance.
+
 **What is not guaranteed.** Theorems 1 and 2 are about the pool the candidate was judged on. If the next
 periods drift, a candidate that was better on the newest pool can be worse later, and the deployment
 can be counted harmful by the evaluation's balanced-accuracy criterion; Corollary 3's oracle also
