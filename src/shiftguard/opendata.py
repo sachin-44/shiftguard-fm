@@ -60,7 +60,8 @@ def acs_fetch() -> None:
         z = zipfile.ZipFile(io.BytesIO(_get(ACS_URL.format(year=year, state=c["state"]))))
         name = next(n for n in z.namelist() if n.lower().endswith(".csv"))
         with z.open(name) as fh:
-            df = pd.read_csv(fh, usecols=lambda col: col in ACS_COLS, dtype=float)
+            df = pd.read_csv(fh, usecols=lambda col: col in ACS_COLS, dtype=str)
+        df = df.apply(lambda col: pd.to_numeric(col.str.strip(), errors="coerce"))  # blanks are "not asked"
         df.to_csv(f, index=False, compression="gzip")
         print(year, len(df), flush=True)
 
