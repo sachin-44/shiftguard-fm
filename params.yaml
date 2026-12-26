@@ -842,3 +842,30 @@ amendment41:
     - [a35_m2ad_view, cost, buy, easeml_w, -1]
     - [a35_realiad, cost, buy, discern_w, -1]
     - [a35_realiad, cost, buy, easeml_w, -1]
+amendment42:
+  # docs/AMENDMENT_42.md: wait before buying again after checks that did not deploy (clearstream.backoff)
+  design_seeds: [100, 101, 102]
+  design_grid:            # beside Amendment 34's chosen rule (buy_d10_k160), which stays a candidate
+    - {name: bo_double, kind: buy, s: 50, k: 160, delta: 0.10, backoff: double}
+    - {name: bo_linear, kind: buy, s: 50, k: 160, delta: 0.10, backoff: linear}
+    - {name: s25, kind: buy, s: 25, k: 160, delta: 0.10}
+  # chosen: written here by the rule in docs/AMENDMENT_42.md from results/amendment42/design.json
+  seeds:                  # never used before
+    amendment29: [5500, 5501, 5502, 5503, 5504, 5505, 5506, 5507, 5508, 5509]
+    amendment28: [5600, 5601, 5602, 5603, 5604, 5605, 5606, 5607, 5608, 5609]
+    amendment30: [5700, 5701, 5702, 5703, 5704, 5705, 5706, 5707, 5708, 5709]
+    amendment33: [5800, 5801, 5802, 5803, 5804, 5805, 5806, 5807, 5808, 5809]
+    a40_arxiv: [5900, 5901, 5902, 5903, 5904, 5905, 5906, 5907, 5908, 5909]
+    a35_realiad: [6000, 6001, 6002, 6003, 6004, 6005, 6006, 6007, 6008, 6009]
+  declared:               # family ZN: [world, kind, A, B, sign]; buy3 = the chosen rule, buy = Amendment 34's
+    - [amendment29, noninf, buy3, no_update, -1]
+    - [amendment29, cost, buy3, buy, -1]
+    - [clip_binary, noninf, buy3, no_update, -1]
+    - [clip_binary, cost, buy3, buy, -1]
+    - [clip_many, noninf, buy3, no_update, -1]
+    - [clip_many, cost, buy3, buy, -1]
+    - [arxiv_many, noninf, buy3, no_update, -1]
+    - [arxiv_many, cost, buy3, buy, -1]
+    - [amendment30, cost, buy3, no_update, -1]
+    - [amendment33, cost, buy3, no_update, -1]
+    - [a35_realiad, cost, buy3, no_update, -1]

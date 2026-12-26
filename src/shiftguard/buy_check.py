@@ -44,8 +44,8 @@ OPEN = {
 def variants(sub: str) -> list[dict]:
     P = load_params()
     a = P[AMD]
-    if sub.endswith("39"):  # Amendment 39: priced stopping; Amendment 34's chosen rule kept beside it
-        b = P["amendment39"]
+    if sub.endswith(("39", "42")):  # Amendments 39 and 42; Amendment 34's chosen rule kept beside them
+        b = P["amendment39" if sub.endswith("39") else "amendment42"]
         own = b["design_grid"] if sub.startswith("design") else [b["chosen"]]
         return own + [a["chosen"]] + a["others"]
     own = a["design_grid"] if sub == "design" else [a["chosen"]]
@@ -59,14 +59,18 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
     if base in INSPECT:  # Amendment 35: the frozen chosen rule, misses priced, plus its symmetric ablation
         a35 = p["amendment35"]
         cfg.update(miss_weight=a35["miss_weight"], fa_weight=a35["fa_weight"])
-        cfg["recover"] = variants("runs") + a35["others"] + [p["amendment39"]["chosen"]]
+        cfg["recover"] = (
+            variants(sub) + a35["others"]
+            if sub.endswith("42")
+            else variants("runs") + a35["others"] + [p["amendment39"]["chosen"]]
+        )
     if sub.startswith("a41"):  # Amendment 41: DISCERN and ease.ml/ci told the prices too; a price sweep
         a41 = p["amendment41"]
         cfg["recover"] = cfg["recover"] + a41["others"]
         if "_w" in sub:
             cfg["miss_weight"] = float(sub.split("_w", 1)[1])
     if base in OPEN:  # Amendment 40: both rules (Amendments 34 and 39) on the open non-image streams
-        cfg["recover"] = variants("runs") + [p["amendment39"]["chosen"]]
+        cfg["recover"] = variants(sub) if sub.endswith("42") else variants("runs") + [p["amendment39"]["chosen"]]
     return p, cfg
 
 

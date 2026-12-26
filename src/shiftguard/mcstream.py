@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+from functools import partial
 
 import numpy as np
 import pandas as pd
@@ -102,8 +103,33 @@ def unit(p, man, X, seed: int, noisy: bool, cfg: dict, start: str = "full") -> l
             pv = binomtest(n01, n01 + n10, 0.5, alternative="greater").pvalue if n01 + n10 else 1.0
             dec["stat_gate"] = (cfg["n_labels"] + cfg["m_gate"], cand if pv < 0.05 else None)
             for k in ("buy", "discern", "easeml", *extra_v):
-                dec[k] = _decide(
-                    k, st[k], deployed[k], pool, build, corrupt, X, y, cfg, rec, others, H, R, J, price, harm
+                vk = (
+                    {v_["name"]: v_ for v_ in cfg.get("buy_variants", [])}.get(k[4:], {})
+                    if k.startswith("buy_")
+                    else {}
+                )
+                dec[k] = cs.backoff(
+                    st[k],
+                    vk,
+                    partial(
+                        _decide,
+                        k,
+                        st[k],
+                        deployed[k],
+                        pool,
+                        build,
+                        corrupt,
+                        X,
+                        y,
+                        cfg,
+                        rec,
+                        others,
+                        H,
+                        R,
+                        J,
+                        price,
+                        harm,
+                    ),
                 )
         trace.append((t, test, offer))
         for k in policies:
@@ -288,8 +314,8 @@ def _oracle(trace, champ0, build, pred, y, cfg, H, price, harm, proto) -> list[d
 def run(base: str, seeds, sub: str) -> None:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment26"], **p[base]}
-    if sub.endswith("39"):  # Amendment 39 variants beside Amendment 34's rule
-        b = load_params()["amendment39"]
+    if sub.endswith(("39", "42")):  # Amendment 39 / 42 variants beside Amendment 34's rule
+        b = load_params()["amendment39" if sub.endswith("39") else "amendment42"]
         cfg["buy_variants"] = b["design_grid"] if sub.startswith("design") else [b["chosen"]]
     man, X = cs.load_data(cfg.get("backbone", "dinov2_vits14"), cfg.get("dataset", "clear10"))
     d = path("results", AMD, base, sub, "x").parent

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from functools import partial
 
 import numpy as np
 import pandas as pd
@@ -243,7 +244,23 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
         )
         rdec = (
             {
-                k: DECIDE[st["v"].get("kind", "a32")](st, deployed[k], t, pool, build, X, y, cfg, p["costs"], noisy)
+                k: backoff(
+                    st,
+                    st["v"],
+                    partial(
+                        DECIDE[st["v"].get("kind", "a32")],
+                        st,
+                        deployed[k],
+                        t,
+                        pool,
+                        build,
+                        X,
+                        y,
+                        cfg,
+                        p["costs"],
+                        noisy,
+                    ),
+                )
                 for k, st in rstate.items()
             }
             if cand is not None
@@ -963,6 +980,27 @@ def _easeml_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tupl
     passed = est - (0.0 if len(probe) == N else tol) > 0
     st["rows"], st["labels"] = np.r_[st["rows"], probe], np.r_[st["labels"], y[probe]]
     return s + len(probe), (cand if passed else None), extra
+
+
+def backoff(st: dict, v: dict, decide):
+    """Amendment 42 (docs/AMENDMENT_42.md): after a check that ends without a deployment, wait before
+    buying again. With j checks in a row that did not deploy, skip 2^(j-1) - 1 periods ("double") or
+    j - 1 periods ("linear"); a deployment resets j. Buying is free to schedule: the guarantee is about
+    deployments, which still pass the same check."""
+    mode = v.get("backoff")
+    if not mode:
+        return decide()
+    if st.get("skip_left", 0) > 0:
+        st["skip_left"] -= 1
+        nan = float("nan")
+        return 0, None, {"rec_D": nan, "rec_est": nan, "rec_lo": nan, "rec_true": nan}
+    out = decide()
+    if out[0] == 0:  # the rule skipped by itself
+        return out
+    j = 0 if out[1] is not None else st.get("misses", 0) + 1
+    st["misses"] = j
+    st["skip_left"] = 0 if j == 0 else (2 ** (j - 1) - 1 if mode == "double" else j - 1)
+    return out
 
 
 DECIDE = {"a32": _recover_decide, "buy": _buy_decide, "discern": _discern_decide, "easeml": _easeml_decide}
