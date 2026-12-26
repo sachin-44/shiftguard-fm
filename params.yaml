@@ -760,3 +760,10 @@ amendment38:
     - [manyclass, cost, buy, discern, -1]
     - [manyclass, cost, buy, easeml, -1]
     - [manyclass, cost, buy, always_update, -1]
+amendment39:
+  # docs/AMENDMENT_39.md: the buy rule with priced stopping instead of a fixed label cap
+  design_seeds: [100, 101, 102]
+  design_grid:
+    - {name: b2_k1, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 1}
+    - {name: b2_k4, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 4}
+    - {name: b2_k16, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 16}

@@ -833,7 +833,11 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     st["last_hi"] = D * wmax
     if N == 0 or D * wmax * H * R < harm:
         return s, None, extra
-    order = rng.permutation(dis)[: min(k, N)]
+    kappa = v.get("kappa")
+    if kappa is not None:  # Amendment 39: no fixed cap; the schedule runs to every disagreement and is fixed
+        sched = looks(N)  # before any label is seen (N is known without labels), so the union bound holds
+        level = delta / (_decisions(cfg) * len(sched))
+    order = rng.permutation(dis)[: N if kappa is not None else min(k, N)]
     yo = y[order].astype(bool)
     says = cand.proba(X[order]) >= cand.threshold  # on a disagreement the deployed model says the opposite
     right_c = says == yo
@@ -862,6 +866,10 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
             break
         if D * hi * H * R < harm:
             break
+        if kappa is not None:  # priced stopping: go on only if the best case still pays for the next labels
+            nxt = next((m for m in sched if m > n), None)
+            if nxt is not None and D * hi * H * R - harm < kappa * (nxt - n) * price:
+                break
     probe = order[:n_used]
     if v.get("reuse", True):
         st["rows"], st["labels"] = np.r_[st["rows"], probe], np.r_[st["labels"], y[probe]]

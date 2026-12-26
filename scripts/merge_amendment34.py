@@ -20,7 +20,17 @@ def main() -> None:
         base = next(b for b in sorted(BASES, key=len, reverse=True) if part.startswith(b + "_"))
         tail = part.rsplit("_", 1)[-1]
         sens = part.split("_sens_", 1)[1] if "_sens_" in part else None
-        sub = f"sens_{sens}" if sens else {"design": "design", "rep": "runs_b", "smoke": "smoke"}.get(tail, "runs")
+        sub = (
+            f"sens_{sens}"
+            if sens
+            else {
+                "design": "design",
+                "rep": "runs_b",
+                "smoke": "smoke",
+                "design39": "design39",
+                "runs39": "runs39",
+            }.get(tail, "runs")
+        )
         d = Path("results", "amendment36" if "_MANYCLASS_" in part else "amendment34", base, sub)
         d.mkdir(parents=True, exist_ok=True)
         blob = subprocess.run(["git", "show", f"origin/amendment34-results:{f}"], capture_output=True, check=True)

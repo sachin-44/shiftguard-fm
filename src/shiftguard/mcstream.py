@@ -64,10 +64,12 @@ def unit(p, man, X, seed: int, noisy: bool, cfg: dict, start: str = "full") -> l
         return lab
 
     champ0 = build(np.array([], int), np.array([], int))
-    deployed = dict.fromkeys(POLICIES, champ0)
+    extra_v = {f"buy_{v['name']}": v for v in cfg.get("buy_variants", [])}  # Amendment 39: more rule variants
+    policies = POLICIES + tuple(extra_v)
+    deployed = dict.fromkeys(policies, champ0)
     st = {
         k: {"rows": np.array([], int), "labs": np.array([], int), "rng": np.random.default_rng([3637, seed, i])}
-        for i, k in enumerate(POLICIES)
+        for i, k in enumerate(policies)
     }
     shared_rows, shared_labs = np.array([], int), np.array([], int)
     out, trace = [], []
@@ -99,12 +101,12 @@ def unit(p, man, X, seed: int, noisy: bool, cfg: dict, start: str = "full") -> l
 
             pv = binomtest(n01, n01 + n10, 0.5, alternative="greater").pvalue if n01 + n10 else 1.0
             dec["stat_gate"] = (cfg["n_labels"] + cfg["m_gate"], cand if pv < 0.05 else None)
-            for k in ("buy", "discern", "easeml"):
+            for k in ("buy", "discern", "easeml", *extra_v):
                 dec[k] = _decide(
                     k, st[k], deployed[k], pool, build, corrupt, X, y, cfg, rec, others, H, R, J, price, harm
                 )
         trace.append((t, test, offer))
-        for k in POLICIES:
+        for k in policies:
             prev = deployed[k]
             bought, newm, extra = 0, None, {}
             if k in dec:
@@ -143,7 +145,11 @@ def unit(p, man, X, seed: int, noisy: bool, cfg: dict, start: str = "full") -> l
 def _decide(k, s, current, pool, build, corrupt, X, y, cfg, rec, others, H, R, J, price, harm):
     """One period's decision of the buy rule, DISCERN or ease.ml/ci on a many-class head."""
     rng = s["rng"]
-    v = rec if k == "buy" else others[k]
+    if k.startswith("buy_"):  # a variant of the rule (Amendment 39)
+        v = {v_["name"]: v_ for v_ in cfg["buy_variants"]}[k[4:]]
+        k = "buy"
+    else:
+        v = rec if k == "buy" else others[k]
     sz = int(v["s"])
     extra = {"rec_D": np.nan, "rec_est": np.nan, "rec_lo": np.nan, "rec_true": np.nan} if k == "buy" else {}
     if k == "buy":
@@ -165,7 +171,11 @@ def _decide(k, s, current, pool, build, corrupt, X, y, cfg, rec, others, H, R, J
         if N == 0 or D * H * R < harm:
             return (sz, None, extra)
         level = float(v["delta"]) / (J * len(sched))
-        order = rng.permutation(N)[: min(int(v["k"]), N)]
+        kappa = v.get("kappa")
+        if kappa is not None:  # Amendment 39: priced stopping, schedule to every disagreement
+            sched = looks(N)
+            level = float(v["delta"]) / (J * len(sched))
+        order = rng.permutation(N)[: N if kappa is not None else min(int(v["k"]), N)]
         n_used, ok = 0, False
         for n in [m for m in sched if m < len(order)] + [len(order)]:
             n_used = n
@@ -178,6 +188,10 @@ def _decide(k, s, current, pool, build, corrupt, X, y, cfg, rec, others, H, R, J
                 break
             if D * hi * H * R < harm:
                 break
+            if kappa is not None:
+                nxt = next((m for m in sched if m > n), None)
+                if nxt is not None and D * hi * H * R - harm < kappa * (nxt - n) * price:
+                    break
         probe = dis[order[:n_used]]
         s["rows"], s["labs"] = np.r_[s["rows"], probe], np.r_[s["labs"], y[probe]]
         return (sz + n_used, cand if ok else None, extra)
@@ -274,6 +288,9 @@ def _oracle(trace, champ0, build, pred, y, cfg, H, price, harm, proto) -> list[d
 def run(base: str, seeds, sub: str) -> None:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment26"], **p[base]}
+    if sub.endswith("39"):  # Amendment 39 variants beside Amendment 34's rule
+        b = load_params()["amendment39"]
+        cfg["buy_variants"] = b["design_grid"] if sub.startswith("design") else [b["chosen"]]
     man, X = cs.load_data(cfg.get("backbone", "dinov2_vits14"), cfg.get("dataset", "clear10"))
     d = path("results", AMD, base, sub, "x").parent
     d.mkdir(parents=True, exist_ok=True)

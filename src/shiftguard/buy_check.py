@@ -38,7 +38,12 @@ INSPECT_SOURCES = (
 
 
 def variants(sub: str) -> list[dict]:
-    a = load_params()[AMD]
+    P = load_params()
+    a = P[AMD]
+    if sub.endswith("39"):  # Amendment 39: priced stopping; Amendment 34's chosen rule kept beside it
+        b = P["amendment39"]
+        own = b["design_grid"] if sub.startswith("design") else [b["chosen"]]
+        return own + [a["chosen"]] + a["others"]
     own = a["design_grid"] if sub == "design" else [a["chosen"]]
     return own + a["others"]
 
