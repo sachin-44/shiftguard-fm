@@ -23,7 +23,18 @@ from .simulate import frozen_params
 
 AMD = "amendment34"
 BASES = {"amendment29": "CLEAR-10 (DINOv2)", "amendment30": "WCS camera traps", "amendment33": "Snapshot Serengeti"}
-PRACTICE = ("amendment29", "amendment30")  # Serengeti has no practice labels: its seven labels are test labels
+PRACTICE = ("amendment29", "amendment30")
+# Amendment 35 (docs/AMENDMENT_35.md): the frozen Amendment 34 rule on the inspection datasets' real conditions
+INSPECT = {
+    "a35_m2ad_light": "M2AD, ten illuminations",
+    "a35_m2ad_view": "M2AD, twelve camera views",
+    "a35_realiad": "Real-IAD, five cameras",
+}
+INSPECT_SOURCES = (
+    "m2ad_light",
+    "m2ad_view",
+    "realiad",
+)  # Serengeti has no practice labels: its seven labels are test labels
 
 
 def variants(sub: str) -> list[dict]:
@@ -41,17 +52,26 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
 
 def run(base: str, classes, seeds, sub: str) -> None:
     p, cfg = cfg_for(base, sub)
-    man, X = cs.load_data(cfg.get("backbone", "dinov2_vits14"), cfg.get("dataset", "clear10"))
+    inspect = cfg.get("dataset") in INSPECT_SOURCES
+    if not inspect:
+        man, X = cs.load_data(cfg.get("backbone", "dinov2_vits14"), cfg.get("dataset", "clear10"))
     d = path("results", AMD, base, sub, "x").parent
     d.mkdir(parents=True, exist_ok=True)
     for seed in seeds:
         for target in classes:
+            if inspect:  # Amendment 35: one stream per product category, target "defect"
+                from .inspect_stream import category_table
+
+                man, X = category_table(cfg["dataset"], target)
             rows = []
             for start in cfg["starts"]:
                 for noisy in (False, True):
-                    rows += cs.unit(p, man, X, target, seed, noisy, cfg, start)
+                    rows += cs.unit(p, man, X, "defect" if inspect else target, seed, noisy, cfg, start)
                     print(seed, target, start, noisy, flush=True)
-            pd.DataFrame(rows).to_csv(d / f"{target}_{seed}.csv", index=False)
+            out = pd.DataFrame(rows)
+            if inspect:
+                out["target"] = target
+            out.to_csv(d / f"{target}_{seed}.csv", index=False)
 
 
 def load(base: str, sub: str) -> pd.DataFrame:

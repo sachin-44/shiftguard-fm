@@ -848,7 +848,8 @@ def _discern_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
         if i not in seen:
             if len(seen) >= k:
                 break
-            seen[i] = float((pd_[np.searchsorted(U, i)] == bool(y[i])) - (pc[np.searchsorted(U, i)] == bool(y[i])))
+            j = int(np.searchsorted(U, i))
+            seen[i] = float(int(pd_[j] == bool(y[i])) - int(pc[j] == bool(y[i])))
         lo, hi = cs.update((seen[i] + 1) / 2)  # loss(candidate) - loss(deployed) in [-1, 1], mapped to [0, 1]
         if len(seen) == N:
             delta_exact = D * float(np.mean(list(seen.values())))
