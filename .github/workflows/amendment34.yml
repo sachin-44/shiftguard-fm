@@ -76,6 +76,111 @@ jobs:
           path: /tmp/sgcache
           key: serengeti-dinov2-v1-p2
           fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 0
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-0
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 1
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-1
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 2
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-2
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 3
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-3
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 4
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-4
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 5
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-5
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 6
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-6
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 7
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-7
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 8
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-8
+          fail-on-cache-miss: true
+      - name: Restore M2AD features, shard 9
+        if: startsWith(steps.which.outputs.base, 'a35_m2ad')
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a7cache
+          key: m2ad-dinov2-v1-shard-9
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 0
+        if: steps.which.outputs.base == 'a35_realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-0-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 1
+        if: steps.which.outputs.base == 'a35_realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-1-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 2
+        if: steps.which.outputs.base == 'a35_realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-2-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 3
+        if: steps.which.outputs.base == 'a35_realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-3-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
+      - name: Restore Real-IAD features, shard 4
+        if: steps.which.outputs.base == 'a35_realiad'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/a5cache
+          key: realiad-dinov2-v1-shard-4-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
+          fail-on-cache-miss: true
       - name: Features
         env:
           PYTHONPATH: src
@@ -83,7 +188,18 @@ jobs:
           BASE: ${{ steps.which.outputs.base }}
         run: |
           mkdir -p data/external /tmp/out
-          if [ "$BASE" = amendment29 ]; then
+          if [ "$BASE" = a35_m2ad_light ] || [ "$BASE" = a35_m2ad_view ]; then
+            mkdir -p data/external/m2ad
+            for f in /tmp/a7cache/shard_*.tgz; do tar -C data/external/m2ad -xzf "$f"; done
+            python -m shiftguard.m2ad combine
+          elif [ "$BASE" = a35_realiad ]; then
+            if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+            mkdir -p data/external/realiad
+            for f in /tmp/a5cache/shard_*.enc; do
+              openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external/realiad -xzf -
+            done
+            python -m shiftguard.realiad combine
+          elif [ "$BASE" = amendment29 ]; then
             git fetch -q origin clear10-features
             mkdir -p data/external/clear10/features
             for f in $(git ls-tree --name-only origin/clear10-features); do
@@ -110,7 +226,7 @@ jobs:
           ITEM: ${{ matrix.item }}
         run: |
           IFS=: read -r BASE CLS SEED MODE <<< "$ITEM"
-          SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b
+          SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b; [ "$MODE" = "smoke" ] && SUB=smoke
           grep -m1 "model name" /proc/cpuinfo | tee /tmp/out/cpu.txt
           python -c "import numpy; numpy.show_runtime()" | head -30 || true
           python -m shiftguard.buy_check run --base "$BASE" --classes "$CLS" --seeds "$SEED" --sub "$SUB"

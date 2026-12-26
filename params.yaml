@@ -654,3 +654,62 @@ amendment34:
     - [amendment29, cost, buy, easeml, -1]
     - [amendment29, cost, buy, rar, -1]
   point: {recovered_share: 0.25}
+amendment35:
+  # docs/AMENDMENT_35.md: Amendment 34's chosen rule, frozen, on the inspection datasets' real recorded
+  # conditions taken in order as periods (src/shiftguard/inspect_stream.py), with a missed defect priced
+  # at ten false alarms; the rule's cost-weighted form (four cells) and its symmetric form as an ablation.
+  miss_weight: 10.0
+  fa_weight: 1.0
+  others:
+    - {name: buy_sym, kind: buy, s: 50, k: 160, delta: 0.10, symmetric: true}   # ablation: ignores the prices
+a35_m2ad_light:
+  dataset: m2ad_light
+  first_bucket: 1
+  last_bucket: 10
+  test_classes: [Bird, Car, Cube, Dice, Doll, Holder, Motor, Ring, Teapot, Tube]
+  seeds: [3900, 3901, 3902, 3903, 3904, 3905, 3906, 3907, 3908, 3909]   # never used before
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
+a35_m2ad_view:
+  dataset: m2ad_view
+  first_bucket: 1
+  last_bucket: 12
+  test_classes: [Bird, Car, Cube, Dice, Doll, Holder, Motor, Ring, Teapot, Tube]
+  seeds: [4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009]   # never used before
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
+a35_realiad:
+  dataset: realiad
+  first_bucket: 1
+  last_bucket: 5
+  # ten of the thirty categories, drawn with numpy default_rng(3535) before any run (none picked by us)
+  test_classes: [audiojack, end_cap, eraser, pcb, plastic_plug, rolled_strip_base, tape, toothbrush, u_block, zipper]
+  seeds: [4100, 4101, 4102, 4103, 4104, 4105, 4106, 4107, 4108, 4109]   # never used before
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
+  # (a35 worlds above) declared predictions, family ZI: [world, kind, A, B, predicted sign of A - B]
+amendment35_declared:
+  - [a35_m2ad_light, cost, buy, no_update, -1]
+  - [a35_m2ad_light, cost, buy, discern, -1]
+  - [a35_m2ad_light, cost, buy, easeml, -1]
+  - [a35_m2ad_light, cost, buy, rar, -1]
+  - [a35_m2ad_view, cost, buy, no_update, -1]
+  - [a35_m2ad_view, cost, buy, discern, -1]
+  - [a35_m2ad_view, cost, buy, easeml, -1]
+  - [a35_m2ad_view, cost, buy, rar, -1]
+  - [a35_realiad, cost, buy, no_update, -1]
+  - [a35_realiad, cost, buy, discern, -1]
+  - [a35_realiad, cost, buy, easeml, -1]
+  - [a35_realiad, cost, buy, rar, -1]

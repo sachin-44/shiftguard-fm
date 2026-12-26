@@ -47,6 +47,10 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment26"], **p[base], "baselines": True, "oracle": True}
     cfg["recover"] = variants(sub)
+    if base in INSPECT:  # Amendment 35: the frozen chosen rule, misses priced, plus its symmetric ablation
+        a35 = p["amendment35"]
+        cfg.update(miss_weight=a35["miss_weight"], fa_weight=a35["fa_weight"])
+        cfg["recover"] = variants("runs") + a35["others"]
     return p, cfg
 
 
