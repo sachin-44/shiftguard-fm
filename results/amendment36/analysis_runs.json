@@ -1,0 +1,490 @@
+{
+  "declared_in": "docs/AMENDMENT_36.md",
+  "sub": "runs",
+  "amendment29": {
+    "name": "CLEAR-10 (DINOv2)",
+    "streams": 40,
+    "mean_cost": {
+      "always_update": 1944.31,
+      "buy": 718.75,
+      "discern": 747.78,
+      "easeml": 835.19,
+      "no_update": 715.75,
+      "oracle": 680.64,
+      "stat_gate": 958.37
+    },
+    "by_condition": {
+      "full/clean": {
+        "always_update": 756.9,
+        "buy": 637.7,
+        "discern": 654.1,
+        "easeml": 673.7,
+        "no_update": 621.8,
+        "oracle": 610.4,
+        "stat_gate": 874.6
+      },
+      "full/noisy": {
+        "always_update": 2496.0,
+        "buy": 625.5,
+        "discern": 689.1,
+        "easeml": 812.4,
+        "no_update": 612.2,
+        "oracle": 612.2,
+        "stat_gate": 868.2
+      },
+      "small/clean": {
+        "always_update": 814.7,
+        "buy": 786.3,
+        "discern": 743.8,
+        "easeml": 778.8,
+        "no_update": 816.2,
+        "oracle": 687.2,
+        "stat_gate": 1021.9
+      },
+      "small/noisy": {
+        "always_update": 3709.5,
+        "buy": 825.5,
+        "discern": 904.1,
+        "easeml": 1075.9,
+        "no_update": 812.8,
+        "oracle": 812.8,
+        "stat_gate": 1068.8
+      }
+    },
+    "recovered_share": -0.086,
+    "recovered_share_ci": [
+      -0.429,
+      0.199
+    ],
+    "recovered_share_all": {
+      "always_update": -34.993,
+      "buy": -0.086,
+      "discern": -0.912,
+      "easeml": -3.402,
+      "no_update": 0.0,
+      "stat_gate": -6.91
+    },
+    "harmful_per_stream": {
+      "always_update": 2.0,
+      "buy": 0.0,
+      "discern": 0.15,
+      "easeml": 0.075,
+      "no_update": 0.0,
+      "oracle": 0.0,
+      "stat_gate": 0.0
+    },
+    "streams_with_harm": {
+      "always_update": 0.575,
+      "buy": 0.0,
+      "discern": 0.125,
+      "easeml": 0.075,
+      "no_update": 0.0,
+      "oracle": 0.0,
+      "stat_gate": 0.0
+    },
+    "labels_per_stream": {
+      "always_update": 1600.0,
+      "buy": 208.3,
+      "discern": 699.7,
+      "easeml": 1577.9,
+      "no_update": 0.0,
+      "oracle": 175.0,
+      "stat_gate": 2560.0
+    },
+    "updates_per_stream": {
+      "always_update": 8.0,
+      "buy": 0.42,
+      "discern": 4.0,
+      "easeml": 1.05,
+      "no_update": 0.0,
+      "oracle": 0.88,
+      "stat_gate": 0.18
+    },
+    "probes": 85,
+    "lower_bound_coverage": 1.0,
+    "deploys": 17,
+    "deploys_negative_pool_gain": 0,
+    "streams_with_negative_pool_gain_deploy": 0.0
+  },
+  "amendment30": {
+    "name": "WCS camera traps",
+    "streams": 40,
+    "mean_cost": {
+      "always_update": 3211.57,
+      "buy": 2830.34,
+      "discern": 2832.99,
+      "easeml": 3014.57,
+      "no_update": 2829.1,
+      "oracle": 2711.85,
+      "stat_gate": 2870.02
+    },
+    "by_condition": {
+      "full/clean": {
+        "always_update": 2784.8,
+        "buy": 2772.0,
+        "discern": 2763.6,
+        "easeml": 2877.0,
+        "no_update": 2800.4,
+        "oracle": 2640.2,
+        "stat_gate": 2836.0
+      },
+      "full/noisy": {
+        "always_update": 3560.1,
+        "buy": 2863.0,
+        "discern": 2890.3,
+        "easeml": 3048.8,
+        "no_update": 2773.7,
+        "oracle": 2773.7,
+        "stat_gate": 2901.7
+      },
+      "small/clean": {
+        "always_update": 2673.2,
+        "buy": 2720.8,
+        "discern": 2702.7,
+        "easeml": 2931.8,
+        "no_update": 2859.4,
+        "oracle": 2551.0,
+        "stat_gate": 2669.4
+      },
+      "small/noisy": {
+        "always_update": 3828.2,
+        "buy": 2965.6,
+        "discern": 2975.4,
+        "easeml": 3200.7,
+        "no_update": 2882.9,
+        "oracle": 2882.4,
+        "stat_gate": 3073.0
+      }
+    },
+    "recovered_share": -0.011,
+    "recovered_share_ci": [
+      -0.185,
+      0.129
+    ],
+    "recovered_share_all": {
+      "always_update": -3.262,
+      "buy": -0.011,
+      "discern": -0.033,
+      "easeml": -1.582,
+      "no_update": 0.0,
+      "stat_gate": -0.349
+    },
+    "harmful_per_stream": {
+      "always_update": 1.575,
+      "buy": 0.025,
+      "discern": 0.1,
+      "easeml": 0.3,
+      "no_update": 0.0,
+      "oracle": 0.0,
+      "stat_gate": 0.25
+    },
+    "streams_with_harm": {
+      "always_update": 0.825,
+      "buy": 0.025,
+      "discern": 0.1,
+      "easeml": 0.275,
+      "no_update": 0.0,
+      "oracle": 0.0,
+      "stat_gate": 0.225
+    },
+    "labels_per_stream": {
+      "always_update": 800.0,
+      "buy": 785.6,
+      "discern": 841.4,
+      "easeml": 3574.6,
+      "no_update": 0.0,
+      "oracle": 205.0,
+      "stat_gate": 1280.0
+    },
+    "updates_per_stream": {
+      "always_update": 4.0,
+      "buy": 0.95,
+      "discern": 1.72,
+      "easeml": 3.78,
+      "no_update": 0.0,
+      "oracle": 1.02,
+      "stat_gate": 1.55
+    },
+    "probes": 160,
+    "lower_bound_coverage": 1.0,
+    "deploys": 38,
+    "deploys_negative_pool_gain": 0,
+    "streams_with_negative_pool_gain_deploy": 0.0
+  },
+  "amendment33": {
+    "name": "Snapshot Serengeti",
+    "streams": 40,
+    "mean_cost": {
+      "always_update": 3005.9,
+      "buy": 2807.55,
+      "discern": 2775.91,
+      "easeml": 2726.37,
+      "no_update": 2814.79,
+      "oracle": 2682.65,
+      "stat_gate": 2846.06
+    },
+    "by_condition": {
+      "full/clean": {
+        "always_update": 2483.5,
+        "buy": 2583.8,
+        "discern": 2511.0,
+        "easeml": 2539.6,
+        "no_update": 2639.2,
+        "oracle": 2458.3,
+        "stat_gate": 2640.7
+      },
+      "full/noisy": {
+        "always_update": 3068.3,
+        "buy": 2795.2,
+        "discern": 2809.8,
+        "easeml": 2646.8,
+        "no_update": 2734.8,
+        "oracle": 2734.0,
+        "stat_gate": 2862.8
+      },
+      "small/clean": {
+        "always_update": 2645.7,
+        "buy": 2864.7,
+        "discern": 2754.9,
+        "easeml": 2790.1,
+        "no_update": 2955.5,
+        "oracle": 2608.7,
+        "stat_gate": 2823.1
+      },
+      "small/noisy": {
+        "always_update": 3826.2,
+        "buy": 2986.5,
+        "discern": 3027.9,
+        "easeml": 2929.0,
+        "no_update": 2929.6,
+        "oracle": 2929.6,
+        "stat_gate": 3057.6
+      }
+    },
+    "recovered_share": 0.055,
+    "recovered_share_ci": [
+      -0.127,
+      0.208
+    ],
+    "recovered_share_all": {
+      "always_update": -1.446,
+      "buy": 0.055,
+      "discern": 0.294,
+      "easeml": 0.669,
+      "no_update": 0.0,
+      "stat_gate": -0.237
+    },
+    "harmful_per_stream": {
+      "always_update": 1.1,
+      "buy": 0.0,
+      "discern": 0.0,
+      "easeml": 0.05,
+      "no_update": 0.0,
+      "oracle": 0.0,
+      "stat_gate": 0.0
+    },
+    "streams_with_harm": {
+      "always_update": 0.55,
+      "buy": 0.0,
+      "discern": 0.0,
+      "easeml": 0.05,
+      "no_update": 0.0,
+      "oracle": 0.0,
+      "stat_gate": 0.0
+    },
+    "labels_per_stream": {
+      "always_update": 800.0,
+      "buy": 760.2,
+      "discern": 914.6,
+      "easeml": 3216.7,
+      "no_update": 0.0,
+      "oracle": 250.0,
+      "stat_gate": 1280.0
+    },
+    "updates_per_stream": {
+      "always_update": 4.0,
+      "buy": 0.42,
+      "discern": 1.05,
+      "easeml": 3.58,
+      "no_update": 0.0,
+      "oracle": 1.25,
+      "stat_gate": 0.52
+    },
+    "probes": 148,
+    "lower_bound_coverage": 1.0,
+    "deploys": 17,
+    "deploys_negative_pool_gain": 0,
+    "streams_with_negative_pool_gain_deploy": 0.0
+  },
+  "family_ZJ": [
+    {
+      "base": "amendment29",
+      "kind": "noninf",
+      "a": "buy",
+      "b": "no_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": 3.002,
+      "seeds_a_higher": 6,
+      "n_seeds": 10,
+      "p_value": 0.384765625,
+      "p_holm": 1.0,
+      "as_predicted": false
+    },
+    {
+      "base": "amendment29",
+      "kind": "cost",
+      "a": "buy",
+      "b": "always_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -1225.559,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0234375,
+      "as_predicted": true
+    },
+    {
+      "base": "amendment29",
+      "kind": "cost",
+      "a": "buy",
+      "b": "discern",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -29.026,
+      "seeds_a_higher": 2,
+      "n_seeds": 10,
+      "p_value": 0.009765625,
+      "p_holm": 0.05859375,
+      "as_predicted": false
+    },
+    {
+      "base": "amendment29",
+      "kind": "cost",
+      "a": "buy",
+      "b": "easeml",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -116.439,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0234375,
+      "as_predicted": true
+    },
+    {
+      "base": "amendment30",
+      "kind": "cost",
+      "a": "buy",
+      "b": "no_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": 1.238,
+      "seeds_a_higher": 4,
+      "n_seeds": 10,
+      "p_value": 0.921875,
+      "p_holm": 1.0,
+      "as_predicted": false
+    },
+    {
+      "base": "amendment30",
+      "kind": "cost",
+      "a": "buy",
+      "b": "always_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -381.232,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0234375,
+      "as_predicted": true
+    },
+    {
+      "base": "amendment30",
+      "kind": "cost",
+      "a": "buy",
+      "b": "discern",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -2.652,
+      "seeds_a_higher": 4,
+      "n_seeds": 10,
+      "p_value": 0.921875,
+      "p_holm": 1.0,
+      "as_predicted": false
+    },
+    {
+      "base": "amendment30",
+      "kind": "cost",
+      "a": "buy",
+      "b": "easeml",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -184.227,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0234375,
+      "as_predicted": true
+    },
+    {
+      "base": "amendment33",
+      "kind": "cost",
+      "a": "buy",
+      "b": "no_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -7.242,
+      "seeds_a_higher": 3,
+      "n_seeds": 10,
+      "p_value": 0.556640625,
+      "p_holm": 1.0,
+      "as_predicted": false
+    },
+    {
+      "base": "amendment33",
+      "kind": "cost",
+      "a": "buy",
+      "b": "always_update",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": -198.352,
+      "seeds_a_higher": 0,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0234375,
+      "as_predicted": true
+    },
+    {
+      "base": "amendment33",
+      "kind": "cost",
+      "a": "buy",
+      "b": "discern",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": 31.64,
+      "seeds_a_higher": 7,
+      "n_seeds": 10,
+      "p_value": 0.048828125,
+      "p_holm": 0.244140625,
+      "as_predicted": false
+    },
+    {
+      "base": "amendment33",
+      "kind": "cost",
+      "a": "buy",
+      "b": "easeml",
+      "predicted_sign": -1,
+      "mean_diff_per_seed": 81.176,
+      "seeds_a_higher": 10,
+      "n_seeds": 10,
+      "p_value": 0.001953125,
+      "p_holm": 0.0234375,
+      "as_predicted": false
+    }
+  ],
+  "supported": false,
+  "point_predictions": {
+    "recovered_share_at_least": {
+      "amendment29": false,
+      "amendment30": false,
+      "amendment33": false
+    },
+    "streams_with_negative_pool_gain_deploy_at_most_delta": {
+      "amendment29": true,
+      "amendment30": true,
+      "amendment33": true
+    }
+  }
+}
