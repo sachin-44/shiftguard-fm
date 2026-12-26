@@ -197,7 +197,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
         Xte, yte = X[test], y[test]
         cand = None
         if t - 1 > first:  # period t-1 brought new images: every updating policy buys the same labels
-            pool = np.nonzero((b == t - 1) & (sp == "train"))[0]
+            pool = np.nonzero((b == t - cfg.get("pool_lag", 1)) & (sp == "train"))[0]  # lag 0: Idea search T
             lab = np.sort(rng.choice(pool, cfg["n_labels"], replace=False))
             labels = y[lab].copy()
             if noisy:

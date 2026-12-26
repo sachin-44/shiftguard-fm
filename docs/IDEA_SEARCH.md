@@ -97,3 +97,12 @@ category's hindsight-oracle choice to update at each period. Candidate S (one sh
 deployed models) survives if the mean pairwise agreement in when the oracle updates, beyond what
 independent categories with the same update rates would give (Cohen's kappa), is at least 0.2 on at
 least two worlds.
+
+**Kill test C (candidate T: check on the period that will be served), fixed before running.** Practice
+seeds 100-102 only: CLEAR-10's three practice labels and M2AD lighting's ten categories, misses at ten
+false alarms. Two protocols for every policy alike: the labels on offer and the check come from the
+previous period's images (as in every run so far, `lag1`) or from the period about to be served
+(`lag0`). T survives if, on M2AD lighting, the lag-0 rule (Amendment 43's) has at most half the share of
+first deployments that are worse on the next test images and costs at least 3% less than the lag-1
+rule, and on CLEAR-10 costs at most 2% more. If T survives, the question becomes whether a guarantee can
+be stated for the served period when its labels come late, and that needs its own declaration.

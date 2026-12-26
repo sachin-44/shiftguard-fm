@@ -66,6 +66,12 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
             if sub.endswith("42")
             else variants("runs") + a35["others"] + [p["amendment39"]["chosen"]]
         )
+    if sub.startswith("design45"):  # idea search, kill test T: check on the period that will be served
+        a43 = p["amendment43"]
+        cfg.update(miss_weight=a43["miss_weight"], fa_weight=a43["fa_weight"])
+        cfg["recover"] = [a43["chosen"], p[AMD]["chosen"]] + p["amendment41"]["others"]
+        cfg["pool_lag"] = int(sub.rsplit("lag", 1)[1])
+        return p, cfg
     if "44" in sub:  # Amendment 44: misses priced, a label's price from the sub ("runs44_p3" = 3)
         a44 = p["amendment44"]
         cfg.update(miss_weight=a44["miss_weight"], fa_weight=a44["fa_weight"])
@@ -405,9 +411,9 @@ def analyse44() -> dict:
                 "a": x,
                 "b": y_,
                 "predicted_sign": sign,
-                "mean_diff_per_seed": round(float(dd.mean()), 2),
-                "seeds_a_higher": int((dd > 0).sum()),
-                "n_seeds": len(dd),
+                "mean_diff_per_unit": round(float(dd.mean()), 2),
+                "units_a_higher": int((dd > 0).sum()),
+                "n_units": len(dd),
                 "p_value": pv,
             }
         )
