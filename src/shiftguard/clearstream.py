@@ -289,8 +289,9 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             ba_prev = float(balanced_accuracy_score(yte, prev.proba(Xte) >= prev.threshold))
             harmful = bool(changed and ba < ba_prev - cfg["harm_margin"])
             err = float(np.mean(pred != yte))
+            fn, fp = float(np.mean(~pred & (yte == 1))), float(np.mean(pred & (yte == 0)))
             cost = (
-                cfg["horizon_items"] * err * costs["decision_error"]
+                cfg["horizon_items"] * _weighted(err, fn, fp, cfg) * costs["decision_error"]
                 + bought * costs["verified_label"]
                 + harmful * costs["harmful_update"]
             )
@@ -304,6 +305,8 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
                     "policy": k,
                     "ba": round(ba, 4),
                     "err": round(err, 4),
+                    "fn": round(fn, 4),
+                    "fp": round(fp, 4),
                     "labels": bought,
                     "updated": changed,
                     "harmful": harmful,
@@ -316,6 +319,14 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
     if cfg.get("oracle"):
         out += _oracle_rows(trace, champ0, build, X, y, cfg, costs, out[0] if out else {})
     return out
+
+
+def _weighted(err: float, fn: float, fp: float, cfg: dict) -> float:
+    """Decision cost per item in units of `decision_error`: the error rate, or, when the configuration
+    prices misses and false alarms differently (Amendment 35), miss_weight x misses + fa_weight x false
+    alarms (both per item)."""
+    wm, wf = cfg.get("miss_weight", 1.0), cfg.get("fa_weight", 1.0)
+    return err if wm == wf == 1.0 else wm * fn + wf * fp
 
 
 def _oracle_rows(trace, champ0, build, X, y, cfg, costs, proto) -> list[dict]:
@@ -346,9 +357,12 @@ def _oracle_rows(trace, champ0, build, X, y, cfg, costs, proto) -> list[dict]:
         if (mask, i) not in perf:
             m, test = model(mask), trace[i][1]
             pred = m.proba(X[test]) >= m.threshold
+            yt = y[test]
             perf[(mask, i)] = (
-                float(balanced_accuracy_score(y[test], pred)),
-                float(np.mean(pred != y[test])),
+                float(balanced_accuracy_score(yt, pred)),
+                _weighted(
+                    float(np.mean(pred != yt)), float(np.mean(~pred & (yt == 1))), float(np.mean(pred & (yt == 0))), cfg
+                ),
             )
         return perf[(mask, i)]
 
@@ -778,14 +792,23 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
        1 - delta every bound in the stream holds at once, whenever the rule stops.
     4. Deploy as soon as the lower bound on the saving over the periods left covers one harmful update;
        stop without deploying as soon as the upper bound cannot. Probe labels also train later candidates.
-    Works for any number of classes (both wrong counts zero). Returns (labels, model or None, extra)."""
-    from .anytime import gain_bounds, looks
+    Works for any number of classes (both wrong counts zero). Returns (labels, model or None, extra).
+
+    Amendment 35 (cost-weighted): when misses and false alarms are priced differently (miss_weight,
+    fa_weight), each disagreement is one of four cells (which model says defect, which is right), each
+    with its own value, and each cell's count is bounded the same way (level split over four cells)."""
+    from .anytime import gain_bounds, hypergeom_bounds, looks
 
     v, rng = st["v"], st["rng"]
     s, k, delta = int(v["s"]), int(v["k"]), float(v["delta"])
     price, R = costs["verified_label"], cfg["last_bucket"] - t + 1
     H = cfg["horizon_items"] * costs["decision_error"]
     harm = costs["harmful_update"]
+    wm, wf = float(cfg.get("miss_weight", 1.0)), float(cfg.get("fa_weight", 1.0))
+    if v.get("symmetric"):  # ablation: the rule ignores the prices of misses and false alarms
+        wm = wf = 1.0
+    weighted = not (wm == wf == 1.0)
+    wmax = max(wm, wf)
     extra = {"rec_D": float("nan"), "rec_est": float("nan"), "rec_lo": float("nan"), "rec_true": float("nan")}
     sched = looks(k)
     level = delta / (_decisions(cfg) * len(sched))
@@ -798,18 +821,38 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     D = N / len(U)
     yt = y[U].astype(bool)
     extra["rec_D"] = round(D, 5)
-    extra["rec_true"] = round(float(np.mean(pd_ != yt) - np.mean(pc != yt)), 5)
-    st["last_hi"] = D
-    if N == 0 or D * H * R < harm:
+    if weighted:  # true saving per item on the pool, in decision-cost units
+        cost_f = wm * np.mean(~pd_ & yt) + wf * np.mean(pd_ & ~yt)
+        cost_g = wm * np.mean(~pc & yt) + wf * np.mean(pc & ~yt)
+        extra["rec_true"] = round(float(cost_f - cost_g), 5)
+    else:
+        extra["rec_true"] = round(float(np.mean(pd_ != yt) - np.mean(pc != yt)), 5)
+    st["last_hi"] = D * wmax
+    if N == 0 or D * wmax * H * R < harm:
         return s, None, extra
     order = rng.permutation(dis)[: min(k, N)]
-    right_c = (cand.proba(X[order]) >= cand.threshold) == y[order].astype(bool)
+    yo = y[order].astype(bool)
+    says = cand.proba(X[order]) >= cand.threshold  # on a disagreement the deployed model says the opposite
+    right_c = says == yo
+    # cells (weighted): candidate says defect and is right (+wm), says defect and is wrong (-wf),
+    # says good and is right (+wf), says good and is wrong (-wm)
+    cells = [(says & yo, wm), (says & ~yo, -wf), (~says & ~yo, wf), (~says & yo, -wm)]
     n_used, ok = 0, False
     for n in [m for m in sched if m < len(order)] + [len(order)]:
-        wins = int(np.sum(right_c[:n]))
-        lo, hi = gain_bounds(N, n, wins, n - wins, level)
         n_used = n
-        extra["rec_est"], extra["rec_lo"] = round(D * (2 * wins / n - 1), 5), round(D * lo, 5)
+        if weighted:
+            lo_sum = hi_sum = 0.0
+            for mask, val in cells:
+                c_lo, c_hi = hypergeom_bounds(N, n, int(np.sum(mask[:n])), level / 4)
+                lo_sum += val * (c_lo if val > 0 else c_hi)
+                hi_sum += val * (c_hi if val > 0 else c_lo)
+            lo, hi = lo_sum / N, hi_sum / N
+            est = sum(val * float(np.mean(mask[:n])) for mask, val in cells)
+        else:
+            wins = int(np.sum(right_c[:n]))
+            lo, hi = gain_bounds(N, n, wins, n - wins, level)
+            est = 2 * wins / n - 1
+        extra["rec_est"], extra["rec_lo"] = round(D * est, 5), round(D * lo, 5)
         st["last_hi"] = max(D * hi, 0.0)
         if D * lo * H * R >= harm:
             ok = True

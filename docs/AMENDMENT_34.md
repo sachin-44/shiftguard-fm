@@ -58,3 +58,35 @@ practice. Variants (`params.yaml` amendment34 design_grid): delta 0.10 with k = 
 delta 0.20 with k = 80. **Rule fixed now:** the variant with the highest recovered share of the oracle's
 saving, averaged over the two practice streams (ties: the earlier variant in the grid), is chosen
 (`buy_check.design`).
+
+## Part 2: the declared test (added after the practice runs, before any test seed was run)
+
+**Practice result** (`results/amendment34/design.json`, 36 streams per practice stream): recovered share
+of the oracle's saving, CLEAR-10 / camera traps: delta 0.10 with k = 40: -0.98 / 0.57; k = 80: -0.90 /
+0.63; **k = 160: -0.34 / 0.69**; delta 0.20 with k = 80: -0.65 / 0.40. The rule picks **buy_d10_k160**
+(mean 0.175). For reference on the same practice streams: the frozen Amendment 32 rule -0.27 / 0.48,
+DISCERN -7.75 / 0.54, ease.ml/ci -7.07 / -0.04, RAR -1.99 / 0.15. On the practice camera traps the rule
+made 0.31 harmful updates per stream (balanced accuracy down by more than a point on the next period),
+the oracle 0.25, DISCERN 0.64.
+
+**Test.** Fresh seeds, the earlier test labels of each stream: CLEAR-10 3600-3609 (cosplay, dress,
+hockey, laptop, racing, soccer, sweater), camera traps 3700-3709 (Amendment 30's seven test labels),
+Snapshot Serengeti 3800-3809 (Amendment 33's seven labels; no longer untouched, since Amendment 33 ran an
+earlier rule on them). Unit: the seed (mean over labels and the four conditions). Wilcoxon signed-rank,
+Holm over the twelve predictions (family ZH, `params.yaml` amendment34 declared):
+
+1-4. Camera traps: the rule costs less per stream than never updating, DISCERN, ease.ml/ci and RAR.
+5-8. Snapshot Serengeti: the same four.
+9. CLEAR-10: the rule costs at most 1% more than never updating (non-inferiority; never updating was
+   close to the oracle on CLEAR-10's practice streams).
+10-12. CLEAR-10: the rule costs less than DISCERN, ease.ml/ci and RAR.
+
+Point predictions: recovered share at least 0.25 on the camera traps and on Snapshot Serengeti; on
+every stream, the share of streams with any deployment whose true gain on the pool it was judged on is
+below zero is at most delta = 0.10 (Theorem 1's event, `docs/THEORY.md`).
+
+**Failure** is any of the twelve predictions not holding; it is reported as it falls. The comparison
+with the Amendment 32 rule, the harmful updates by the balanced-accuracy criterion and the miss and
+false-alarm split are reported without a prediction. The test is run once and then repeated on the same
+seeds on whichever machines GitHub assigns, with one processor feature set (no AVX-512 code paths in
+NumPy) added to the earlier pinning, to measure whether reruns are now identical.

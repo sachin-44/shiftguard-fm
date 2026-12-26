@@ -634,3 +634,23 @@ amendment34:
     - {name: a32, kind: a32, s: 50, k: 40, a: 0.20, reuse: true, priced: true}   # Amendment 32, frozen
     - {name: discern, kind: discern, s: 50, k: 200, eps: 0.01, delta: 0.05}
     - {name: easeml, kind: easeml, s: 50, tol: 0.01, delta: 0.05}
+  # Chosen by the rule fixed in docs/AMENDMENT_34.md before the practice runs (results/amendment34/design.json)
+  chosen: {name: buy_d10_k160, kind: buy, s: 50, k: 160, delta: 0.10}
+  seeds:                  # never used before
+    amendment29: [3600, 3601, 3602, 3603, 3604, 3605, 3606, 3607, 3608, 3609]
+    amendment30: [3700, 3701, 3702, 3703, 3704, 3705, 3706, 3707, 3708, 3709]
+    amendment33: [3800, 3801, 3802, 3803, 3804, 3805, 3806, 3807, 3808, 3809]
+  declared:               # [stream, kind, A, B, predicted sign of A - B]; buy = the chosen variant
+    - [amendment30, cost, buy, no_update, -1]
+    - [amendment30, cost, buy, discern, -1]
+    - [amendment30, cost, buy, easeml, -1]
+    - [amendment30, cost, buy, rar, -1]
+    - [amendment33, cost, buy, no_update, -1]
+    - [amendment33, cost, buy, discern, -1]
+    - [amendment33, cost, buy, easeml, -1]
+    - [amendment33, cost, buy, rar, -1]
+    - [amendment29, noninf, buy, no_update, -1]
+    - [amendment29, cost, buy, discern, -1]
+    - [amendment29, cost, buy, easeml, -1]
+    - [amendment29, cost, buy, rar, -1]
+  point: {recovered_share: 0.25}

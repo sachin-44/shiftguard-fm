@@ -1,0 +1,31 @@
+"""Copy Amendment 34 and 35 CSVs from the amendment34-results branch into results/amendment34/<base>/<sub>/.
+A folder is named <base>_<class>_<seed>[_design|_rep]; bases are matched by their known names."""
+
+import subprocess
+from pathlib import Path
+
+BASES = ("amendment29", "amendment30", "amendment33", "a35_m2ad_light", "a35_m2ad_view", "a35_realiad")
+
+
+def main() -> None:
+    subprocess.run(["git", "fetch", "-q", "origin", "amendment34-results"], check=True)
+    ls = subprocess.run(
+        ["git", "ls-tree", "-r", "-z", "--name-only", "origin/amendment34-results"], capture_output=True, text=True
+    )
+    n = 0
+    for f in filter(None, ls.stdout.split("\0")):
+        part, name = f.split("/", 1)
+        if not name.endswith(".csv"):
+            continue
+        base = next(b for b in sorted(BASES, key=len, reverse=True) if part.startswith(b + "_"))
+        sub = "design" if part.endswith("_design") else "runs_b" if part.endswith("_rep") else "runs"
+        d = Path("results", "amendment34", base, sub)
+        d.mkdir(parents=True, exist_ok=True)
+        blob = subprocess.run(["git", "show", f"origin/amendment34-results:{f}"], capture_output=True, check=True)
+        (d / name).write_bytes(blob.stdout)
+        n += 1
+    print(n, "files")
+
+
+if __name__ == "__main__":
+    main()
