@@ -87,6 +87,17 @@ D_j H R_j < C. After a period whose upper bound times H x R cannot pay for s lab
 it buys nothing more. So the premium is a few purchases, each bounded by the possible saving itself
 divided by kappa: the price of finding out.
 
+**Remark 6 (when to buy is free; Amendment 42).** Theorem 1 conditions only on the probe's random order,
+which is drawn afresh at each check, independently of the labels. So it holds for any rule that decides
+from the past alone whether and how much to buy in a period: a smaller purchase (s = 25), waiting after
+checks that did not deploy, or skipping. Skipped periods remove events from the union bound and never add
+any, so the level delta / (2 J |Lambda|) stays valid. When no update would pay, the premium over never
+updating is the label spend: at most J (s + 8) labels for a rule that buys every period, and at most
+(1 + log2 J)(s + 8) for the doubling wait of Amendment 42 (after j failed checks it waits 2^(j-1) - 1
+periods, so it checks at most 1 + log2 J times in J periods). The wait buys a smaller premium at the
+price of noticing a later drift up to 2^(j-1) periods late; which side wins is an empirical question,
+settled for Amendment 42 on practice data.
+
 **What is not guaranteed.** Theorems 1 and 2 are about the pool the candidate was judged on. If the next
 periods drift, a candidate that was better on the newest pool can be worse later, and the deployment
 can be counted harmful by the evaluation's balanced-accuracy criterion; Corollary 3's oracle also
