@@ -101,3 +101,6 @@ docs/RESULTS_AMENDMENT_32.md, for both dispatches.
 *Note added after the runs (25 Dec 2026), wording only:* the "two independent dispatches" above are the
 same test on the same seeds, run twice on whichever machines GitHub assigned. The repeat checks that
 machine differences do not change the result; it is not independent evidence.
+
+
+*Correction added 26 Dec 2026 (after the runs; the declared test is unchanged):* the "to our knowledge" sentence above is wrong. Labelling only the disagreements to bound one model's gain over another is Kääriäinen's (2005) identity, used by ease.ml/ci (Renggli et al., 2019) and DISCERN (Balachandran, arXiv 2609.17560, 2026), which certifies a given candidate from disagreement labels with anytime-valid verdicts. What this amendment adds is pricing the decision whether to buy the update at all; see `docs/NOVELTY_CHECK.md`.

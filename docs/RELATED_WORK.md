@@ -46,3 +46,14 @@ label-free drift signal fires. ShiftGuard-FM differs in four ways a reader can c
    cost.
 
 Full citations are in `docs/paper/iclr/refs.bib`.
+
+## Comparing a candidate with the deployed model from disagreement labels (added 26 Dec 2026)
+
+Kääriäinen (COLT 2005) first used the fact that two models' errors differ only where they disagree;
+ease.ml/ci (Renggli et al., MLSys 2019), active comparison (Sawade et al., NeurIPS 2012) and online
+active model selection (Karimi et al., AISTATS 2021) build on it. DISCERN (Balachandran, arXiv
+2609.17560) labels only disagreements and gives anytime-valid no-regression verdicts for a given
+candidate, with matching label bounds. Release gates in 2026 certify slice-wise non-regression
+(2609.13714), scoped change (2611.04192) or real improvement (2610.29515); for test-time adaptation the
+flip-set paper (2612.34865) and PORTAL (2610.37658) choose per batch. What remains ours is set out in
+[`NOVELTY_CHECK.md`](NOVELTY_CHECK.md).

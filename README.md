@@ -321,7 +321,10 @@ per stream; none of our earlier policies, nor RAR, UPF or CARA-CT, captured any 
 ([`docs/RESULTS_AMENDMENT_31.md`](docs/RESULTS_AMENDMENT_31.md)). Amendment 32 estimates, before deploying,
 how much error an update would recover: only on the images where a candidate and the deployed model
 disagree can their error rates differ, so it labels up to 40 of those and bounds the recoverable error
-D(2q - 1) exactly, deploying only when the bound pays for a harmful update's risk. On fresh seeds all seven
+D(2q - 1) exactly, deploying only when the bound pays for a harmful update's risk. The disagreement identity and labelling only disagreements are not new (Kääriäinen 2005;
+ease.ml/ci; DISCERN, arXiv 2609.17560, certifies a given candidate this way with anytime-valid verdicts);
+what is ours is deciding whether an update is worth buying at all, with labels, harm and the remaining
+horizon priced together ([`docs/NOVELTY_CHECK.md`](docs/NOVELTY_CHECK.md)). On fresh seeds all seven
 declared predictions held (Holm p = 0.014), and again when the test was repeated on the same seeds on other machines: it recovered 39% (CLEAR-10) and 56%
 (camera traps) of the oracle's saving and cost 17.9 and 63.2 less per stream than never updating, and less
 than RAR and a plain statistical gate. Against us: it made more harmful updates than never updating, it

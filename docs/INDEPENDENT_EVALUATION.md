@@ -178,6 +178,10 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
 
 **Not supported, or against the project:**
 
+0. **The A32 method's statistics are not new.** Labelling only disagreements to compare a candidate
+   with the deployed model is prior work (Kääriäinen 2005; ease.ml/ci 2019; DISCERN 2026, which the
+   paper did not cite until 26 Dec 2026). What remains is the priced decision whether to buy an update
+   (`docs/NOVELTY_CHECK.md`).
 1. **On real shifts, never updating (with the review rule) is usually as cheap or cheaper.** The
    observed advantage is fewer harmful promotions than update-seeking policies; its value over never
    updating, which makes no harmful promotion by construction, is unresolved.
