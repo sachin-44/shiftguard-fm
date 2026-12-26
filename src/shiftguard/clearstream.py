@@ -854,6 +854,8 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     st["last_hi"] = D * wmax
     if N == 0 or D * wmax * H * R < harm:
         return s, None, extra
+    if v.get("check") == "discern":  # Amendment 43: DISCERN's check inside the buy, stop and deploy rule
+        return _discern_check(st, v, cand, current, dis, N, D, X, y, cfg, wm, wf, H, R, harm, s, extra)
     kappa = v.get("kappa")
     if kappa is not None:  # Amendment 39: no fixed cap; the schedule runs to every disagreement and is fixed
         sched = looks(N)  # before any label is seen (N is known without labels), so the union bound holds
@@ -861,6 +863,7 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     order = rng.permutation(dis)[: N if kappa is not None else min(k, N)]
     yo = y[order].astype(bool)
     says = cand.proba(X[order]) >= cand.threshold  # on a disagreement the deployed model says the opposite
+    says_all = cand.proba(X[dis]) >= cand.threshold  # every disagreement's group, known without labels
     right_c = says == yo
     # cells (weighted): candidate says defect and is right (+wm), says defect and is wrong (-wf),
     # says good and is right (+wf), says good and is wrong (-wm)
@@ -868,7 +871,20 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     n_used, ok = 0, False
     for n in [m for m in sched if m < len(order)] + [len(order)]:
         n_used = n
-        if weighted:
+        if weighted and v.get("strat"):  # Amendment 43: two counts, one per group known without labels
+            lo_sum = hi_sum = 0.0
+            for grp, val_right, val_wrong in ((says, wm, -wf), (~says, wf, -wm)):
+                Ng = int(np.sum(says_all == (grp is says)))  # group size on all N disagreements
+                ng = int(np.sum(grp[:n]))
+                if Ng == 0:
+                    continue
+                r = int(np.sum((grp & (says == yo))[:n]))  # right in this group among the first n
+                r_lo, r_hi = hypergeom_bounds(Ng, ng, r, level / 2) if ng else (0, Ng)
+                lo_sum += val_right * r_lo + val_wrong * (Ng - r_lo)
+                hi_sum += val_right * r_hi + val_wrong * (Ng - r_hi)
+            lo, hi = lo_sum / N, hi_sum / N
+            est = sum(val * float(np.mean(mask[:n])) for mask, val in cells)
+        elif weighted:
             lo_sum = hi_sum = 0.0
             for mask, val in cells:
                 c_lo, c_hi = hypergeom_bounds(N, n, int(np.sum(mask[:n])), level / 4)
@@ -895,6 +911,41 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     if v.get("reuse", True):
         st["rows"], st["labels"] = np.r_[st["rows"], probe], np.r_[st["labels"], y[probe]]
     return s + n_used, (cand if ok else None), extra
+
+
+def _discern_check(st, v, cand, current, dis, N, D, X, y, cfg, wm, wf, H, R, harm, s, extra) -> tuple:
+    """Amendment 43: the check of DISCERN (Balachandran, arXiv 2609.17560; predictable plug-in empirical-
+    Bernstein confidence sequence on the price-weighted loss difference, disagreements drawn with
+    replacement, a repeat free), with Amendment 34's decisions: deploy when the lower bound on the saving
+    over the periods left covers one harmful update, stop when the upper bound cannot, or at k distinct
+    labels. Anytime-valid, so the level is delta / periods, with no looks to split over."""
+    from .anytime import PrPlEB
+
+    rng, k = st["rng"], int(v["k"])
+    B = max(wm, wf)
+    cs, seen, ok = PrPlEB(float(v["delta"]) / _decisions(cfg)), {}, False
+    while True:
+        i = int(dis[rng.integers(N)])
+        if i not in seen:
+            if len(seen) >= k:
+                break
+            says = bool(cand.proba(X[i : i + 1])[0] >= cand.threshold)
+            seen[i] = _loss_diff(says, bool(y[i]), wm, wf)
+        lo, hi = cs.update((seen[i] + B) / (2 * B))
+        g_lo, g_hi = D * (B - 2 * B * hi), D * (B - 2 * B * lo)  # saving per item: minus the loss difference
+        if len(seen) == N:
+            g = -D * float(np.mean(list(seen.values())))
+            g_lo = g_hi = g
+        extra["rec_lo"] = round(g_lo, 5)
+        st["last_hi"] = max(g_hi, 0.0)
+        if g_lo * H * R >= harm:
+            ok = True
+            break
+        if g_hi * H * R < harm or len(seen) == N:
+            break
+    labelled = np.array(sorted(seen), int)
+    st["rows"], st["labels"] = np.r_[st["rows"], labelled], np.r_[st["labels"], y[labelled]]
+    return s + len(seen), (cand if ok else None), extra
 
 
 def _gate_weights(v: dict, cfg: dict) -> tuple[float, float]:

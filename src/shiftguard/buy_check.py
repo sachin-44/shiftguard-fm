@@ -29,6 +29,7 @@ INSPECT = {
     "a35_m2ad_light": "M2AD, ten illuminations",
     "a35_m2ad_view": "M2AD, twelve camera views",
     "a35_realiad": "Real-IAD, five cameras",
+    "a35_realiad_new": "Real-IAD, ten untouched categories",
 }
 INSPECT_SOURCES = (
     "m2ad_light",
@@ -45,8 +46,8 @@ OPEN = {
 def variants(sub: str) -> list[dict]:
     P = load_params()
     a = P[AMD]
-    if sub.endswith(("39", "42")):  # Amendments 39 and 42; Amendment 34's chosen rule kept beside them
-        b = P["amendment39" if sub.endswith("39") else "amendment42"]
+    if sub.endswith(("39", "42", "43")):  # Amendments 39, 42, 43; Amendment 34's chosen rule kept beside them
+        b = P[{"39": "amendment39", "42": "amendment42", "43": "amendment43"}[sub[-2:]]]
         own = b["design_grid"] if sub.startswith("design") else [b["chosen"]]
         return own + [a["chosen"]] + a["others"]
     own = a["design_grid"] if sub == "design" else [a["chosen"]]
@@ -65,6 +66,10 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
             if sub.endswith("42")
             else variants("runs") + a35["others"] + [p["amendment39"]["chosen"]]
         )
+    if sub.endswith("43"):  # Amendment 43: misses priced everywhere, price-aware DISCERN and ease.ml/ci beside
+        a43 = p["amendment43"]
+        cfg.update(miss_weight=a43["miss_weight"], fa_weight=a43["fa_weight"])
+        cfg["recover"] = variants(sub) + p["amendment41"]["others"]
     if sub.startswith("a41"):  # Amendment 41: DISCERN and ease.ml/ci told the prices too; a price sweep
         a41 = p["amendment41"]
         cfg["recover"] = cfg["recover"] + a41["others"]
@@ -129,15 +134,15 @@ def load(base: str, sub: str, amd: str = AMD) -> pd.DataFrame:
     return df
 
 
-def design42() -> dict:
+def design42(amd: str = "amendment42", sub: str = "design42") -> dict:
     """Amendment 42's choice on practice data (docs/AMENDMENT_42.md): highest recovered share averaged over
     CLEAR-10 and the camera traps among its three variants and Amendment 34's chosen rule; ties go to the
     candidate that buys fewer labels."""
     P = load_params()
-    cands = [P[AMD]["chosen"]["name"]] + [v["name"] for v in P["amendment42"]["design_grid"]]
+    cands = [P[AMD]["chosen"]["name"]] + [v["name"] for v in P[amd]["design_grid"]]
     out: dict = {}
     for base in PRACTICE:
-        df = load(base, "design42")
+        df = load(base, sub)
         if not len(df):
             return {"missing": base}
         sc = stream_cost(df)
@@ -154,8 +159,8 @@ def design42() -> dict:
     labels = {c: float(np.mean([out[b]["labels_per_stream"][c] for b in PRACTICE])) for c in cands}
     out["mean_recovered_share_both"] = both
     out["chosen"] = max(cands, key=lambda c: (both[c], -labels[c]))
-    path("results", "amendment42", "design.json").parent.mkdir(parents=True, exist_ok=True)
-    path("results", "amendment42", "design.json").write_text(json.dumps(out, indent=2))
+    path("results", amd, "design.json").parent.mkdir(parents=True, exist_ok=True)
+    path("results", amd, "design.json").write_text(json.dumps(out, indent=2))
     return out
 
 
@@ -214,6 +219,7 @@ STUDIES = {  # amendment: (results folder, streams, declared predictions, family
         ("amendment42", "declared"),
         "family_ZN",
     ),
+    "amendment43": ("amendment34", INSPECT, ("amendment43", "declared"), "family_ZO"),
     "amendment41": ("amendment34", INSPECT, ("amendment41", "declared"), "family_ZM"),
     "amendment39": (
         "amendment34",
@@ -238,6 +244,9 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     c39 = P["amendment39"]["chosen"]["name"]
     ren.update({f"rec_{c39}": "buy2", f"buy_{c39}": "buy2"})
     ren.update({f"rec_{v['name']}": v["name"] for v in P["amendment41"]["others"]})
+    c43 = P["amendment43"].get("chosen")
+    if c43 and c43["name"] != a["chosen"]["name"]:
+        ren.update({f"rec_{c43['name']}": "buy4"})
     c42 = P["amendment42"].get("chosen")
     if c42 and c42["name"] != a["chosen"]["name"]:
         ren.update({f"rec_{c42['name']}": "buy3", f"buy_{c42['name']}": "buy3"})

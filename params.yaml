@@ -870,3 +870,43 @@ amendment42:
     - [amendment30, cost, buy3, no_update, -1]
     - [amendment33, cost, buy3, no_update, -1]
     - [a35_realiad, cost, buy3, no_update, -1]
+a35_realiad_new:
+  # Amendment 43: ten of the twenty Real-IAD categories no buy-rule run has touched, drawn with
+  # numpy default_rng(4343) from the sorted remainder before any run (none picked by us)
+  dataset: realiad
+  first_bucket: 1
+  last_bucket: 5
+  test_classes: [mounts, porcelain_doll, regulator, switch, terminalblock, toy, transistor1, usb, usb_adaptor, woodstick]
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
+amendment43:
+  # docs/AMENDMENT_43.md: a tighter check for priced misses; three variants, chosen on practice data
+  miss_weight: 10           # on every stream of this amendment, practice included
+  fa_weight: 1
+  design_seeds: [100, 101, 102]
+  design_grid:              # beside Amendment 34's chosen rule, which stays a candidate
+    - {name: strat, kind: buy, s: 50, k: 160, delta: 0.10, strat: true}
+    - {name: strat_k16, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16}
+    - {name: dcheck, kind: buy, s: 50, k: 200, delta: 0.10, check: discern}
+  seeds:                    # never used before
+    a35_m2ad_light: [6100, 6101, 6102, 6103, 6104, 6105, 6106, 6107, 6108, 6109]
+    a35_m2ad_view: [6200, 6201, 6202, 6203, 6204, 6205, 6206, 6207, 6208, 6209]
+    a35_realiad: [6300, 6301, 6302, 6303, 6304, 6305, 6306, 6307, 6308, 6309]
+    a35_realiad_new: [6400, 6401, 6402, 6403, 6404, 6405, 6406, 6407, 6408, 6409]
+  declared:                 # family ZO: [world, kind, A, B, sign]; buy4 = the chosen variant
+    - [a35_m2ad_light, cost, buy4, discern_w, -1]
+    - [a35_m2ad_light, cost, buy4, easeml_w, -1]
+    - [a35_m2ad_light, cost, buy4, buy, -1]
+    - [a35_m2ad_view, cost, buy4, discern_w, -1]
+    - [a35_m2ad_view, cost, buy4, easeml_w, -1]
+    - [a35_m2ad_view, cost, buy4, buy, -1]
+    - [a35_realiad, cost, buy4, discern_w, -1]
+    - [a35_realiad, cost, buy4, easeml_w, -1]
+    - [a35_realiad, cost, buy4, buy, -1]
+    - [a35_realiad_new, cost, buy4, discern_w, -1]
+    - [a35_realiad_new, cost, buy4, easeml_w, -1]
+    - [a35_realiad_new, cost, buy4, buy, -1]

@@ -11,6 +11,7 @@ BASES = (
     "a35_m2ad_light",
     "a35_m2ad_view",
     "a35_realiad",
+    "a35_realiad_new",
     "a40_acs",
     "a40_arxiv",
 )
@@ -44,6 +45,8 @@ def main() -> None:
                 "runs39": "runs39",
                 "design42": "design42",
                 "runs42": "runs42",
+                "design43": "design43",
+                "runs43": "runs43",
             }.get(tail, "runs")
         )
         d = Path("results", "amendment36" if "_MANYCLASS_" in part else "amendment34", base, sub)

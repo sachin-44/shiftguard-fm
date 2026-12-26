@@ -147,35 +147,35 @@ jobs:
           key: m2ad-dinov2-v1-shard-9
           fail-on-cache-miss: true
       - name: Restore Real-IAD features, shard 0
-        if: steps.which.outputs.base == 'a35_realiad'
+        if: startsWith(steps.which.outputs.base, 'a35_realiad')
         uses: actions/cache/restore@v4
         with:
           path: /tmp/a5cache
           key: realiad-dinov2-v1-shard-0-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
           fail-on-cache-miss: true
       - name: Restore Real-IAD features, shard 1
-        if: steps.which.outputs.base == 'a35_realiad'
+        if: startsWith(steps.which.outputs.base, 'a35_realiad')
         uses: actions/cache/restore@v4
         with:
           path: /tmp/a5cache
           key: realiad-dinov2-v1-shard-1-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
           fail-on-cache-miss: true
       - name: Restore Real-IAD features, shard 2
-        if: steps.which.outputs.base == 'a35_realiad'
+        if: startsWith(steps.which.outputs.base, 'a35_realiad')
         uses: actions/cache/restore@v4
         with:
           path: /tmp/a5cache
           key: realiad-dinov2-v1-shard-2-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
           fail-on-cache-miss: true
       - name: Restore Real-IAD features, shard 3
-        if: steps.which.outputs.base == 'a35_realiad'
+        if: startsWith(steps.which.outputs.base, 'a35_realiad')
         uses: actions/cache/restore@v4
         with:
           path: /tmp/a5cache
           key: realiad-dinov2-v1-shard-3-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
           fail-on-cache-miss: true
       - name: Restore Real-IAD features, shard 4
-        if: steps.which.outputs.base == 'a35_realiad'
+        if: startsWith(steps.which.outputs.base, 'a35_realiad')
         uses: actions/cache/restore@v4
         with:
           path: /tmp/a5cache
@@ -235,7 +235,7 @@ jobs:
           ITEM: ${{ matrix.item }}
         run: |
           IFS=: read -r BASE CLS SEED MODE <<< "$ITEM"
-          SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b; [ "$MODE" = "smoke" ] && SUB=smoke; [[ "$MODE" == sens_* ]] && SUB="$MODE"; [[ "$MODE" == *39 ]] && SUB="$MODE"; [[ "$MODE" == a41* ]] && SUB="$MODE"; [[ "$MODE" == *42 ]] && SUB="$MODE"
+          SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b; [ "$MODE" = "smoke" ] && SUB=smoke; [[ "$MODE" == sens_* ]] && SUB="$MODE"; [[ "$MODE" == *39 ]] && SUB="$MODE"; [[ "$MODE" == a41* ]] && SUB="$MODE"; [[ "$MODE" == *42 ]] && SUB="$MODE"; [[ "$MODE" == *43 ]] && SUB="$MODE"
           grep -m1 "model name" /proc/cpuinfo | tee /tmp/out/cpu.txt
           python -c "import numpy; numpy.show_runtime()" | head -30 || true
           if [ "$CLS" = MANYCLASS ]; then  # Amendment 36: every label at once
