@@ -17,7 +17,7 @@ Retraining on every drift alarm wastes effort when the change is harmless (a dim
 make things worse when the new labels are bad or the new model ships broken. ShiftGuard-FM uses a
 fixed, readable decision table, a promotion gate (golden set, gain, label noise, packaged-artifact
 parity) and automatic rollback. Its thresholds are tuned on separate seeds and frozen, then tested
-in six pre-registered stages, each committed before its runs and each on seeds never used before:
+in pre-registered stages (v1 and Amendments 1 to 38), each committed before its runs and each on seeds never used before:
 v1 ([`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md), seeds 300–309); Amendment 1
 ([`docs/AMENDMENT_1.md`](docs/AMENDMENT_1.md), after two external reviews: a priced operational
 cost, label-matched baselines, seeds 400–409, a leave-one-category-out analysis and a second,
@@ -746,11 +746,17 @@ pip install -r requirements.lock -r requirements-torch.txt && pip install -e . -
 dvc repro            # download VisA (1.9 GB) → splits + leakage audit → fetch DINOv2/ResNet18 features
                      # (checksummed) + handcrafted features → offline experiments → tuning (tuning seeds)
                      # → label-rule check → confirmatory replay (seeds 300-309) → registry → monitoring → tables
-pytest -q            # 60 tests: data, shifts, model, controller, drift, simulation, statistics, registry, API, amendments
+pytest -q            # 79 test functions: data, shifts, model, controller, drift, simulation, statistics, registry, API, amendments
 make lint            # ruff check + ruff format --check (same as CI)
 make gate            # release gate on the golden set (same check CI runs)
 make mlflow          # browse runs and the model registry at http://localhost:5000
+make lifecycle       # needs data/processed and data/features first (dvc repro, or the release files)
 ```
+
+**Lifecycle demo, recorded run (seed 402).** In the `lens_dirt` stream the rule R1 rolled v2 back to v1
+at batch 19 on about 50 checked images with about 6 defects, but v2 was the better model on the hidden
+test images (balanced accuracy 0.808 against 0.753): that rollback was a false alarm, and the demo shows
+the mechanism, not a correct decision.
 
 **DINOv2 and ResNet18 features.** Embedding 4,709 images under 9 shifts is too slow for a laptop
 CPU, so the `extract-features` GitHub Actions workflow does it once (CPU runners, DINOv2 pinned to

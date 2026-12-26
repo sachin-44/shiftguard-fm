@@ -189,13 +189,13 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
    camera traps); A32's win rests on test labels used in earlier rounds (seeds fresh), and A33's
    unseen-stream win is on wildlife photographs, not an inspection line.
 3. **Label costs dominate:** the rule that buys no labels beat every policy that buys them (A10).
-4. Five declared hypotheses failed outright (A14's fix, A17, A22, A26, A30), and several stages
+4. Six declared hypotheses failed outright (A14's fix, A17, A22, A26, A30, A31), and several stages
    held only partly (A1, A2, A4, A5, A8 to A10).
 
 # A7. Main weaknesses an evaluator should weigh
 
 - **No real inspection stream.** VisA and KSDD2 shifts are simulated; the real industrial shifts
-  (MVTec AD 2, Real-IAD, M2AD) are single changes; the two long streams are everyday photos and
+  (MVTec AD 2, Real-IAD, M2AD) are single changes; the three long streams are everyday photos and
   camera-trap photos, not an inspection line. We did not find and evaluate a public long-running
   inspection stream with measured label costs.
 - **Closest operational methods run late and adapted.** RAR, UPF, CARA-CT, reject-all and a plain
@@ -214,7 +214,7 @@ or per stream as stated in Part B; negative differences favour ShiftGuard's vari
   0.1 per label or review) are declared; their sensitivity is reported, and the review price
   changes the DINOv2 cost conclusion.
 - **Seeds re-split the same images,** so intervals describe split variation, not dataset variation.
-- **Adaptive sequence of stages.** Each stage was pre-registered, but the sequence of thirty
+- **Adaptive sequence of stages.** Each stage was pre-registered, but the sequence of
   stages was chosen after seeing earlier results. Many methods (the review variant, the
   nearest-neighbour test, the review rule, the calibrated check, the price check) were designed
   after a failure and tested only on later seeds. The whole programme is therefore exposed to a
@@ -257,7 +257,7 @@ workflow. The other datasets' features are rebuilt by their workflows from publi
 - `docs/paper/iclr/shiftguard_fm_iclr.pdf`: the 9-page conference-format paper with appendices.
 - `docs/AMENDMENT_1.md` to `docs/AMENDMENT_30.md`: each declaration, with its commit.
 - `docs/RESULTS_AMENDMENT_*.md` and `results/amendment*/analysis.json`: every result.
-- `docs/REVIEWER_OBJECTIONS.md`: 44 objections and their status.
+- `docs/REVIEWER_OBJECTIONS.md`: 56 objections and their status.
 - `docs/claims.yaml` and `scripts/verify_claims.py`: the number check run in CI.
 
 \newpage
