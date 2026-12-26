@@ -74,3 +74,15 @@ By condition (never update / oracle / rule / A32): full/clean: 946.4 / 785.0 / 8
 
 - CLEAR-10, non-inferiority to never updating: the rule cost 17.7 less per stream on average, but 4 of 10 seeds cost more, and the one-sided test (raw p 0.032) did not survive Holm (0.097).
 - Against DISCERN on the camera traps (+0.4 per stream) and on Snapshot Serengeti (-9.6) the costs were not distinguishable. DISCERN, used as a promotion gate on a candidate refitted every period, recovered about the same share of the oracle's saving there (0.53 and 0.67 against 0.53 and 0.75), with 2.2 to 2.3 times the labels and 2.3 to 2.5 times the harmful updates per stream. On CLEAR-10, where updating rarely pays, DISCERN cost 50.2 more per stream than the rule.
+
+## Do reruns now give identical numbers?
+
+No. A repeat of 63 of the 210 test jobs on the same seeds (GitHub assigned the machines) gave equal
+per-period costs in 95.5% (CLEAR-10), 76.6% (camera traps) and 87.2% (Snapshot Serengeti) of rows.
+Switching off NumPy's AVX-512 code paths, on top of one pinned OpenBLAS routine set and one thread, did
+not remove the differences. They come almost entirely from the machine type: where the run and its
+repeat landed on different processors, 17.5% of a stream's rows differed on average; on the same
+processor type, 1.9% (16 pairs; 14 of them identical). The decision procedures are exact; the logistic
+fits underneath them are not bit-identical across processors, and a tiny change in a fitted model can
+change a later decision. Conclusions are drawn on the seed level, where the repeat agrees with the run
+(`results/amendment34/runs_b`).
