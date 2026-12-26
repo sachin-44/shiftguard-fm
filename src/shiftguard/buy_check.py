@@ -34,7 +34,11 @@ INSPECT_SOURCES = (
     "m2ad_light",
     "m2ad_view",
     "realiad",
-)  # Serengeti has no practice labels: its seven labels are test labels
+)
+OPEN = {
+    "a40_acs": "US census survey (California), 2014-2023",
+    "a40_arxiv": "arXiv papers, 2015-2024",
+}  # Serengeti has no practice labels: its seven labels are test labels
 
 
 def variants(sub: str) -> list[dict]:
@@ -55,7 +59,9 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
     if base in INSPECT:  # Amendment 35: the frozen chosen rule, misses priced, plus its symmetric ablation
         a35 = p["amendment35"]
         cfg.update(miss_weight=a35["miss_weight"], fa_weight=a35["fa_weight"])
-        cfg["recover"] = variants("runs") + a35["others"]
+        cfg["recover"] = variants("runs") + a35["others"] + [p["amendment39"]["chosen"]]
+    if base in OPEN:  # Amendment 40: both rules (Amendments 34 and 39) on the open non-image streams
+        cfg["recover"] = variants("runs") + [p["amendment39"]["chosen"]]
     return p, cfg
 
 
@@ -147,6 +153,12 @@ STUDIES = {  # amendment: (results folder, streams, declared predictions, family
     "amendment34": ("amendment34", BASES, ("amendment34", "declared"), "family_ZH"),
     "amendment35": ("amendment34", INSPECT, ("amendment35_declared",), "family_ZI"),
     "amendment36": ("amendment36", BASES, ("amendment36", "declared"), "family_ZJ"),
+    "amendment39": (
+        "amendment34",
+        {**INSPECT, **OPEN, "a40_arxiv_many": "arXiv papers, every label"},
+        ("amendment39", "declared"),
+        "family_ZL",
+    ),
 }
 
 
@@ -161,10 +173,12 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     declared = P[dkey[0]] if len(dkey) == 1 else P[dkey[0]][dkey[1]]
     ren = {f"rec_{a['chosen']['name']}": "buy", **{f"rec_{v['name']}": v["name"] for v in a["others"]}}
     ren.update({f"rec_{v['name']}": v["name"] for v in P["amendment35"]["others"]})
+    c39 = P["amendment39"]["chosen"]["name"]
+    ren.update({f"rec_{c39}": "buy2", f"buy_{c39}": "buy2"})
     res: dict = {"declared_in": f"docs/AMENDMENT_{study[9:]}.md", "sub": sub}
     fam = []
     for base, name in bases.items():
-        df = load(base, sub, folder)
+        df = load("a40_arxiv", sub + "39", "amendment36") if base == "a40_arxiv_many" else load(base, sub, folder)
         if not len(df):
             continue
         df = df.replace({"policy": ren})

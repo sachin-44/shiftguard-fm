@@ -767,6 +767,21 @@ amendment39:
     - {name: b2_k1, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 1}
     - {name: b2_k4, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 4}
     - {name: b2_k16, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 16}
+  # Chosen by the rule fixed in docs/AMENDMENT_39.md before the practice runs (results/amendment34/design39.json)
+  chosen: {name: b2_k16, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 16}
+  declared:               # family ZL: [world, kind, A, B, sign]; buy2 = the chosen rule (unseen data only)
+    - [a35_m2ad_light, cost, buy2, no_update, -1]
+    - [a35_m2ad_light, cost, buy2, discern, -1]
+    - [a35_m2ad_view, cost, buy2, no_update, -1]
+    - [a35_m2ad_view, cost, buy2, discern, -1]
+    - [a35_realiad, cost, buy2, no_update, -1]
+    - [a35_realiad, cost, buy2, discern, -1]
+    - [a40_acs, cost, buy2, no_update, -1]
+    - [a40_acs, cost, buy2, discern, -1]
+    - [a40_arxiv, cost, buy2, no_update, -1]
+    - [a40_arxiv, cost, buy2, discern, -1]
+    - [a40_arxiv_many, cost, buy2, no_update, -1]
+    - [a40_arxiv_many, cost, buy2, discern, -1]
 opendata:
   # Amendment 40 (src/shiftguard/opendata.py): open, non-image streams
   acs:
@@ -783,3 +798,28 @@ opendata:
     n_labels: 10
     per_class_year: 600
     sample_seed: 4041
+a40_acs:
+  dataset: acs
+  first_bucket: 1
+  last_bucket: 9
+  test_classes: [income, employed, insured]
+  seeds: [4800, 4801, 4802, 4803, 4804, 4805, 4806, 4807, 4808, 4809]   # never used before
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
+a40_arxiv:
+  dataset: arxiv
+  first_bucket: 1
+  last_bucket: 10
+  test_classes: all       # the ten most frequent primary categories, fixed by counts when the data is built
+  seeds: [4900, 4901, 4902, 4903, 4904, 4905, 4906, 4907, 4908, 4909]   # never used before
+  many_seeds: [4950, 4951, 4952, 4953, 4954, 4955, 4956, 4957, 4958, 4959]
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
