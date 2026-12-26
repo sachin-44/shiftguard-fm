@@ -229,8 +229,13 @@ jobs:
           SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b; [ "$MODE" = "smoke" ] && SUB=smoke
           grep -m1 "model name" /proc/cpuinfo | tee /tmp/out/cpu.txt
           python -c "import numpy; numpy.show_runtime()" | head -30 || true
-          python -m shiftguard.buy_check run --base "$BASE" --classes "$CLS" --seeds "$SEED" --sub "$SUB"
-          cp results/amendment34/$BASE/$SUB/*.csv /tmp/out/
+          if [ "$CLS" = MANYCLASS ]; then  # Amendment 36: every label at once
+            python -m shiftguard.mcstream run --base "$BASE" --seeds "$SEED" --sub "$SUB"
+            cp results/amendment36/$BASE/$SUB/*.csv /tmp/out/
+          else
+            python -m shiftguard.buy_check run --base "$BASE" --classes "$CLS" --seeds "$SEED" --sub "$SUB"
+            cp results/amendment34/$BASE/$SUB/*.csv /tmp/out/
+          fi
       - name: Publish to the amendment34-results branch
         env:
           ITEM: ${{ matrix.item }}
