@@ -201,7 +201,7 @@ jobs:
             mkdir -p data/external/m2ad
             for f in /tmp/a7cache/shard_*.tgz; do tar -C data/external/m2ad -xzf "$f"; done
             python -m shiftguard.m2ad combine
-          elif [ "$BASE" = a35_realiad ]; then
+          elif [[ "$BASE" == a35_realiad* ]]; then
             if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
             mkdir -p data/external/realiad
             for f in /tmp/a5cache/shard_*.enc; do
