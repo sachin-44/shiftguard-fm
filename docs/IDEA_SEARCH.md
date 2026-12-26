@@ -153,3 +153,25 @@ ATC (Garg et al. 2022), agreement on the line (Baek et al. 2022).
 | 2 | Price-blind comparisons pick the wrong winner | Ghunaim et al. 2023, Prabhu et al. 2023 | low | medium | dropped (tautology) |
 | 3 | Cost-versus-labels frontier | DISCERN | low | low | not run |
 | S | One shared check for many deployed models | VAPA | low | low | dropped |
+
+### Result of kill test C
+
+| Practice world | protocol | rule | DISCERN, priced | never update | best possible | rule's first deploys worse next period |
+|---|---|---|---|---|---|---|
+| M2AD lighting (120 streams) | lag 1 | 19,778 | 17,984 | 22,475 | 14,279 | 34% |
+| M2AD lighting | lag 0 | 18,033 | 14,662 | 22,475 | 12,940 | 4% |
+| CLEAR-10 (36 streams) | lag 1 | 1,173 | 1,193 | 1,221 | 1,036 | 44% (9 deploys) |
+| CLEAR-10 | lag 0 | 1,156 | 1,217 | 1,221 | 1,045 | 25% (8 deploys) |
+
+T passes all three bars (worse-next share 34% to 4%, rule 8.8% cheaper on M2AD, CLEAR-10 1.5% cheaper).
+It is a protocol result for every policy: price-aware DISCERN gains more from it (18.5%) than the rule.
+Declared and run as Amendment 45. Its main-conference potential is low (checking on the served
+condition is expected to help); its value is for the course: a measured, large, honest correction to
+how every earlier stage of this project evaluated updates.
+
+### Conclusion of the second round
+
+Ten candidates listed; S dropped; T survives its kill test and goes to a declared test; M is real (15%
+to 48% of first deployments counted harmful only because balanced accuracy fell while the priced error
+improved) but costs under 1% at the declared prices; L, D and R not run. None has main-conference
+potential on what exists here. T and M are worth course marks.
