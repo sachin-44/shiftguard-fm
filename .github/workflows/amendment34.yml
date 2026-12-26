@@ -226,7 +226,7 @@ jobs:
           ITEM: ${{ matrix.item }}
         run: |
           IFS=: read -r BASE CLS SEED MODE <<< "$ITEM"
-          SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b; [ "$MODE" = "smoke" ] && SUB=smoke
+          SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b; [ "$MODE" = "smoke" ] && SUB=smoke; [[ "$MODE" == sens_* ]] && SUB="$MODE"
           grep -m1 "model name" /proc/cpuinfo | tee /tmp/out/cpu.txt
           python -c "import numpy; numpy.show_runtime()" | head -30 || true
           if [ "$CLS" = MANYCLASS ]; then  # Amendment 36: every label at once

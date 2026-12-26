@@ -18,15 +18,9 @@ def main() -> None:
         if not name.endswith(".csv"):
             continue
         base = next(b for b in sorted(BASES, key=len, reverse=True) if part.startswith(b + "_"))
-        sub = (
-            "design"
-            if part.endswith("_design")
-            else "runs_b"
-            if part.endswith("_rep")
-            else "smoke"
-            if part.endswith("_smoke")
-            else "runs"
-        )
+        tail = part.rsplit("_", 1)[-1]
+        sens = part.split("_sens_", 1)[1] if "_sens_" in part else None
+        sub = f"sens_{sens}" if sens else {"design": "design", "rep": "runs_b", "smoke": "smoke"}.get(tail, "runs")
         d = Path("results", "amendment36" if "_MANYCLASS_" in part else "amendment34", base, sub)
         d.mkdir(parents=True, exist_ok=True)
         blob = subprocess.run(["git", "show", f"origin/amendment34-results:{f}"], capture_output=True, check=True)

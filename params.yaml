@@ -732,3 +732,19 @@ amendment36:
     - [amendment33, cost, buy, always_update, -1]
     - [amendment33, cost, buy, discern, -1]
     - [amendment33, cost, buy, easeml, -1]
+amendment37:
+  # docs/AMENDMENT_37.md: Amendment 34's chosen rule, frozen, with one setting changed at a time
+  seeds:
+    amendment30: [4500, 4501, 4502]
+    amendment33: [4600, 4601, 4602]
+  cells:
+    harm10: {harmful_update: 10}
+    harm100: {harmful_update: 100}
+    label002: {verified_label: 0.02}
+    label05: {verified_label: 0.5}
+    horizon400: {horizon_items: 400}
+    horizon6400: {horizon_items: 6400}
+    budget_small: {s: 25, k: 80}
+    budget_large: {s: 100, k: 320}
+    window: {update_kind: window}
+    miss10: {miss_weight: 10.0, fa_weight: 1.0}

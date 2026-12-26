@@ -54,8 +54,22 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
     return p, cfg
 
 
+def sens_cell(p: dict, cfg: dict, cell: str) -> None:
+    """Amendment 37: change one setting from the declared defaults (params amendment37 cells)."""
+    ch = load_params()["amendment37"]["cells"][cell]
+    for k, v in ch.items():
+        if k in ("harmful_update", "verified_label"):
+            p["costs"] = {**p["costs"], k: v}
+        elif k in ("s", "k"):
+            cfg["recover"] = [{**r, k: v} if r.get("kind") == "buy" else r for r in cfg["recover"]]
+        else:
+            cfg[k] = v
+
+
 def run(base: str, classes, seeds, sub: str) -> None:
-    p, cfg = cfg_for(base, sub)
+    p, cfg = cfg_for(base, "runs" if sub.startswith("sens_") else sub)
+    if sub.startswith("sens_"):
+        sens_cell(p, cfg, sub[5:])
     inspect = cfg.get("dataset") in INSPECT_SOURCES
     if not inspect:
         man, X = cs.load_data(cfg.get("backbone", "dinov2_vits14"), cfg.get("dataset", "clear10"))

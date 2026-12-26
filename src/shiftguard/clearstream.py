@@ -768,7 +768,10 @@ def _buy_labels(st, t, pool, build, X, y, cfg, noisy, s):
     if noisy:
         flip = rng.random(len(new)) < cfg["contamination"]
         lab[flip] = 1 - lab[flip]
-    st["rows"], st["labels"] = np.r_[st["rows"], new], np.r_[st["labels"], lab]
+    if cfg.get("update_kind") == "window":  # Amendment 37: refit on this period's labels only
+        st["rows"], st["labels"] = new, lab
+    else:
+        st["rows"], st["labels"] = np.r_[st["rows"], new], np.r_[st["labels"], lab]
     cand = build(st["rows"], st["labels"], f"{st['v']['name']}-{t}")
     return cand, np.setdiff1d(pool, new)
 
