@@ -61,3 +61,8 @@ prices) on the pool it was judged on is below zero is at most 0.10.
 **Failure** is any prediction not holding, reported as it falls. Without a prediction: the symmetric
 ablation, the recovered share of the oracle's saving, misses and false alarms, and harmful updates by
 the balanced-accuracy criterion.
+
+*Note added 26 Dec 2026, before any test seed of this amendment finished:* the test runs were stopped
+after two jobs had started and before any result was read, so that Amendment 39's rule (priced stopping,
+chosen on practice data) can run beside Amendment 34's in the same jobs. Amendment 39's part 2 will add
+its own predictions on these worlds; the twelve predictions above are unchanged.
