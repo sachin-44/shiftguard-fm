@@ -72,3 +72,28 @@ budget is a tuning result, and Amendment 44 already shows its outline.
 
 **Conclusion.** None of the three candidates survives. No question built on what exists here has
 main-conference potential that this search could find.
+
+## Second, wider round (requested 26 Dec, 19:59 UTC)
+
+Written before any number of this round was computed.
+
+**An odd pattern in our own runs.** In Amendment 43 on M2AD lighting, 94 of the rule's 324 deployments
+were counted harmful, although every one of them made fewer (priced) errors on the pool it was judged
+on. The pool is period t-1's unlabelled images; harm is a fall of more than one point of balanced
+accuracy on period t's test images. Two causes are possible: the gain does not carry to the next period
+(time), or the gate certifies the priced error while harm is judged by balanced accuracy (metric).
+
+**Kill test A (the transfer gap), thresholds fixed now.** For each world, take the rule's first
+deployment in each stream (its previous model is the starting model, whose next-period error never
+updating logs). Split those first deployments into: next-period priced error worse (time), next-period
+priced error better but balanced accuracy down more than a point (metric), and neither. Candidate T
+(a promotion guarantee that carries to the next period) survives if, on at least two worlds, at least
+10% of first deployments have worse next-period priced error. Candidate M (certify every class, or the
+harm criterion itself) survives if, on at least two worlds, at least 10% of first deployments fall in
+the metric case.
+
+**Kill test B (shared drift across categories).** Within a world, seed and condition, take each
+category's hindsight-oracle choice to update at each period. Candidate S (one shared check for many
+deployed models) survives if the mean pairwise agreement in when the oracle updates, beyond what
+independent categories with the same update rates would give (Cohen's kappa), is at least 0.2 on at
+least two worlds.
