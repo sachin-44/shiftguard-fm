@@ -1,0 +1,37 @@
+# Amendment 40: fetch the open non-image streams (US census survey one-year person files for California;
+# arXiv metadata, CC0) and build their features into Actions caches. Only aggregate counts are printed.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [acs, arxiv]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.lock
+      - name: Fetch and build
+        env:
+          PYTHONPATH: src
+          PART: ${{ matrix.part }}
+        run: |
+          python -m shiftguard.opendata $PART-fetch
+          python -m shiftguard.opendata $PART-build
+          rm -rf data/external/$PART/raw
+          ls -la data/external/$PART
+          sha256sum data/external/$PART/manifest.csv data/external/$PART/features.npz
+      - name: Save features
+        uses: actions/cache/save@v4
+        with:
+          path: data/external/${{ matrix.part }}
+          key: opendata-${{ matrix.part }}-v1

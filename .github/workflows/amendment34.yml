@@ -181,6 +181,13 @@ jobs:
           path: /tmp/a5cache
           key: realiad-dinov2-v1-shard-4-${{ hashFiles('src/shiftguard/realiad.py', 'src/shiftguard/features.py') }}
           fail-on-cache-miss: true
+      - name: Restore open-data features
+        if: startsWith(steps.which.outputs.base, 'a40_')
+        uses: actions/cache/restore@v4
+        with:
+          path: data/external/${{ steps.which.outputs.base == 'a40_acs' && 'acs' || 'arxiv' }}
+          key: opendata-${{ steps.which.outputs.base == 'a40_acs' && 'acs' || 'arxiv' }}-v1
+          fail-on-cache-miss: true
       - name: Features
         env:
           PYTHONPATH: src
@@ -188,7 +195,9 @@ jobs:
           BASE: ${{ steps.which.outputs.base }}
         run: |
           mkdir -p data/external /tmp/out
-          if [ "$BASE" = a35_m2ad_light ] || [ "$BASE" = a35_m2ad_view ]; then
+          if [[ "$BASE" == a40_* ]]; then
+            echo "open data restored from the cache"
+          elif [ "$BASE" = a35_m2ad_light ] || [ "$BASE" = a35_m2ad_view ]; then
             mkdir -p data/external/m2ad
             for f in /tmp/a7cache/shard_*.tgz; do tar -C data/external/m2ad -xzf "$f"; done
             python -m shiftguard.m2ad combine

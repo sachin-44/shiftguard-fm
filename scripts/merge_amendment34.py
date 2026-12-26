@@ -4,7 +4,16 @@ A folder is named <base>_<class>_<seed>[_design|_rep]; bases are matched by thei
 import subprocess
 from pathlib import Path
 
-BASES = ("amendment29", "amendment30", "amendment33", "a35_m2ad_light", "a35_m2ad_view", "a35_realiad")
+BASES = (
+    "amendment29",
+    "amendment30",
+    "amendment33",
+    "a35_m2ad_light",
+    "a35_m2ad_view",
+    "a35_realiad",
+    "a40_acs",
+    "a40_arxiv",
+)
 
 
 def main() -> None:
