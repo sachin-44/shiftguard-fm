@@ -35,3 +35,40 @@ label-free version is dropped.
 For candidate 2, the kill test: re-price existing runs offline (exact for policies that ignore prices)
 and count ranking flips among policies that are all told the prices. If the only flips involve
 policies that ignore the prices, the claim is a tautology and the candidate is dropped.
+
+## Results
+
+**Candidate 1, ceiling.** Perfect triage (the rule only on streams whose hindsight oracle saves at
+least 1%, never updating elsewhere) against the rule as run:
+
+| World | streams | worth maintaining | rule | perfect triage | gain |
+|---|---|---|---|---|---|
+| practice CLEAR-10 | 36 | 25% | 165.8 | 159.6 | 3.7% |
+| practice WCS | 36 | 36% | 877.9 | 863.7 | 1.6% |
+| CLEAR-10 | 280 | 35% | 270.2 | 263.0 | 2.6% |
+| WCS | 280 | 39% | 760.5 | 754.2 | 0.8% |
+| Snapshot Serengeti | 280 | 45% | 927.4 | 929.7 | -0.3% |
+| census | 120 | 59% | 2,720.9 | 2,723.2 | -0.1% |
+| arXiv | 400 | 66% | 1,507.6 | 1,506.3 | 0.1% |
+| M2AD lighting | 400 | 86% | 19,600.9 | 19,575.2 | 0.1% |
+| M2AD views | 400 | 93% | 25,551.8 | 25,524.2 | 0.1% |
+| Real-IAD | 400 | 67% | 7,770.0 | 7,627.8 | 1.8% |
+| Real-IAD, untouched | 400 | 42% | 5,844.6 | 5,712.4 | 2.3% |
+
+Only practice CLEAR-10 passes the 3% bar, so the test goes on to (c). The rule already stops after one
+check that cannot pay, so even a triage that knows the future saves at most 3.7%.
+
+**Candidate 1, label-free signal.** Spearman correlation between the predicted error rise at the first
+decision (logged by the drift gates) and the oracle saving per stream: 0.25 on practice CLEAR-10 (only
+16 of 36 streams have it; p 0.35) and 0.58 on practice WCS. Below 0.3 on CLEAR-10: **dropped.**
+
+**Candidate 2, from existing runs.** The ranking flips found so far (Amendments 41 and 44) all involve a
+policy that ignores the price that changed: DISCERN and ease.ml/ci without the miss price (Amendment
+41), and DISCERN, which never uses the label price (Amendment 44). Among policies that use every price,
+no flip has been observed. By the rule fixed above, the claim is a tautology: **dropped.**
+
+**Candidate 3** was ranked last before any test and is not run: a frontier traced by sweeping DISCERN's
+budget is a tuning result, and Amendment 44 already shows its outline.
+
+**Conclusion.** None of the three candidates survives. No question built on what exists here has
+main-conference potential that this search could find.
