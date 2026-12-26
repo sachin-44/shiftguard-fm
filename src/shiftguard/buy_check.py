@@ -34,6 +34,7 @@ INSPECT_SOURCES = (
     "m2ad_light",
     "m2ad_view",
     "realiad",
+    "acs",
 )
 OPEN = {
     "a40_acs": "US census survey (California), 2014-2023",
