@@ -42,6 +42,8 @@ def main() -> None:
                 "smoke": "smoke",
                 "design39": "design39",
                 "runs39": "runs39",
+                "design42": "design42",
+                "runs42": "runs42",
             }.get(tail, "runs")
         )
         d = Path("results", "amendment36" if "_MANYCLASS_" in part else "amendment34", base, sub)
