@@ -619,3 +619,18 @@ amendment33:
     - [amendment33, cost, rec, rar, -1]
     - [amendment33, cost, rec, stat_gate, -1]
     - [amendment33, cost, rec, cost_gate, -1]
+amendment34:
+  # docs/AMENDMENT_34.md: the priced buy rule with a guarantee over the whole stream (clearstream._buy_decide):
+  # exact finite-pool bounds at a declared schedule of looks, level delta over the stream; labels on the
+  # disagreements; buy, probe and deploy priced against one harmful update and the periods left. Against
+  # DISCERN and ease.ml/ci as promotion gates, the frozen Amendment 32 rule and the earlier baselines.
+  design_seeds: [100, 101, 102]
+  design_grid:
+    - {name: buy_d10_k40, kind: buy, s: 50, k: 40, delta: 0.10}
+    - {name: buy_d10_k80, kind: buy, s: 50, k: 80, delta: 0.10}
+    - {name: buy_d10_k160, kind: buy, s: 50, k: 160, delta: 0.10}
+    - {name: buy_d20_k80, kind: buy, s: 50, k: 80, delta: 0.20}
+  others:                 # run beside the chosen variant in practice and test
+    - {name: a32, kind: a32, s: 50, k: 40, a: 0.20, reuse: true, priced: true}   # Amendment 32, frozen
+    - {name: discern, kind: discern, s: 50, k: 200, eps: 0.01, delta: 0.05}
+    - {name: easeml, kind: easeml, s: 50, tol: 0.01, delta: 0.05}

@@ -1,0 +1,142 @@
+# Amendment 34 (docs/AMENDMENT_34.md): the priced buy rule with a stream-level guarantee, DISCERN and
+# ease.ml/ci gates, on CLEAR-10, the WCS camera traps or Snapshot Serengeti; results to amendment34-results.
+
+on:
+  workflow_dispatch:
+    inputs:
+      items:
+        description: JSON list of base:class:seed[:design|rep] for the matrix
+        default: '["amendment29:baseball:100:design"]'
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.lock
+      - name: Which stream
+        id: which
+        env:
+          ITEM: ${{ matrix.item }}
+        run: echo "base=${ITEM%%:*}" >> "$GITHUB_OUTPUT"
+      - name: Restore encrypted wcs features, part 0
+        if: steps.which.outputs.base == 'amendment30'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wcscache
+          key: wcs-dinov2-v1-p0
+          fail-on-cache-miss: true
+      - name: Restore encrypted wcs features, part 1
+        if: steps.which.outputs.base == 'amendment30'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wcscache
+          key: wcs-dinov2-v1-p1
+          fail-on-cache-miss: true
+      - name: Restore encrypted wcs features, part 2
+        if: steps.which.outputs.base == 'amendment30'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/wcscache
+          key: wcs-dinov2-v1-p2
+          fail-on-cache-miss: true
+      - name: Restore encrypted serengeti features, part 0
+        if: steps.which.outputs.base == 'amendment33'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/sgcache
+          key: serengeti-dinov2-v1-p0
+          fail-on-cache-miss: true
+      - name: Restore encrypted serengeti features, part 1
+        if: steps.which.outputs.base == 'amendment33'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/sgcache
+          key: serengeti-dinov2-v1-p1
+          fail-on-cache-miss: true
+      - name: Restore encrypted serengeti features, part 2
+        if: steps.which.outputs.base == 'amendment33'
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/sgcache
+          key: serengeti-dinov2-v1-p2
+          fail-on-cache-miss: true
+      - name: Features
+        env:
+          PYTHONPATH: src
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          BASE: ${{ steps.which.outputs.base }}
+        run: |
+          mkdir -p data/external /tmp/out
+          if [ "$BASE" = amendment29 ]; then
+            git fetch -q origin clear10-features
+            mkdir -p data/external/clear10/features
+            for f in $(git ls-tree --name-only origin/clear10-features); do
+              git show "origin/clear10-features:$f" > "data/external/clear10/features/$f"
+            done
+            python -m shiftguard.clear10 combine
+          else
+            if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing"; exit 1; fi
+            if [ "$BASE" = amendment30 ]; then C=/tmp/wcscache; K=wcs; else C=/tmp/sgcache; K=serengeti; fi
+            for f in $C/*.enc; do
+              openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external -xzf -
+            done
+            python -m shiftguard.wcs combine --key $K
+          fi
+      - name: Run
+        env:
+          PYTHONPATH: src
+          # one maths routine set, no AVX-512 code paths in numpy and one thread on every runner
+          OPENBLAS_CORETYPE: Haswell
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          NPY_DISABLE_CPU_FEATURES: "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
+          ITEM: ${{ matrix.item }}
+        run: |
+          IFS=: read -r BASE CLS SEED MODE <<< "$ITEM"
+          SUB=runs; [ "$MODE" = "design" ] && SUB=design; [ "$MODE" = "rep" ] && SUB=runs_b
+          grep -m1 "model name" /proc/cpuinfo | tee /tmp/out/cpu.txt
+          python -c "import numpy; numpy.show_runtime()" | head -30 || true
+          python -m shiftguard.buy_check run --base "$BASE" --classes "$CLS" --seeds "$SEED" --sub "$SUB"
+          cp results/amendment34/$BASE/$SUB/*.csv /tmp/out/
+      - name: Publish to the amendment34-results branch
+        env:
+          ITEM: ${{ matrix.item }}
+        run: |
+          DEST="$(echo "$ITEM" | tr ':' '_')"
+          printf '{"commit": "%s", "run_id": "%s", "item": "%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$ITEM" > /tmp/out/provenance.json
+          git config user.name "ShiftGuard-FM"
+          git config user.email "shiftguard-fm@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            rm -rf /tmp/pub
+            if git fetch -q origin amendment34-results; then
+              git worktree add -q /tmp/pub FETCH_HEAD
+              git -C /tmp/pub checkout -q -B amendment34-results
+            else
+              git worktree add -q --orphan -b amendment34-results /tmp/pub
+            fi
+            mkdir -p "/tmp/pub/$DEST" && cp -r /tmp/out/. "/tmp/pub/$DEST/"
+            git -C /tmp/pub add -A
+            git -C /tmp/pub commit -q -m "Amendment 34: $DEST (run $GITHUB_RUN_ID)"
+            if git -C /tmp/pub push -q origin amendment34-results; then exit 0; fi
+            git worktree remove --force /tmp/pub
+            git branch -D amendment34-results || true
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

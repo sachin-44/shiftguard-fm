@@ -239,7 +239,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
         )
         rdec = (
             {
-                k: _recover_decide(st, deployed[k], t, pool, build, X, y, cfg, p["costs"], noisy)
+                k: DECIDE[st["v"].get("kind", "a32")](st, deployed[k], t, pool, build, X, y, cfg, p["costs"], noisy)
                 for k, st in rstate.items()
             }
             if cand is not None
@@ -743,3 +743,148 @@ def _recover_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
     # priced: deploy only when the lower bound on the saving over the periods left covers one harmful update
     ok = lo * H * R >= costs["harmful_update"] if v.get("priced") else q_lo > 0.5
     return s + n, (cand if ok else None), extra
+
+
+def _buy_labels(st, t, pool, build, X, y, cfg, noisy, s):
+    """Buy `s` training labels from the newest period (wrong at the contamination rate on noisy streams),
+    refit a candidate on every label this policy holds, and return it with the pool's unlabelled rest."""
+    rng = st["rng"]
+    new = np.sort(rng.choice(pool, s, replace=False))
+    lab = y[new].copy()
+    if noisy:
+        flip = rng.random(len(new)) < cfg["contamination"]
+        lab[flip] = 1 - lab[flip]
+    st["rows"], st["labels"] = np.r_[st["rows"], new], np.r_[st["labels"], lab]
+    cand = build(st["rows"], st["labels"], f"{st['v']['name']}-{t}")
+    return cand, np.setdiff1d(pool, new)
+
+
+def _decisions(cfg) -> int:
+    """Number of periods at which labels are on offer: the stream-level error budget is split over these."""
+    return cfg["last_bucket"] - cfg["first_bucket"] - 1
+
+
+def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
+    """Amendment 34 (docs/AMENDMENT_34.md): the priced buy rule with a guarantee over the whole stream.
+
+    1. Skip the period (buy nothing) when the last upper bound on the saving, over the periods left,
+       cannot pay for the training labels and the smallest probe.
+    2. Otherwise buy `s` training labels and refit a candidate. On the newest period's remaining images
+       the disagreement share D is known without labels; only there can the error rates differ.
+    3. Probe only when D x items x periods left could cover the price of one harmful update (a gain can be
+       at most D). Then label disagreements one at a time without replacement, looking at the declared
+       schedule 8, 16, 32, ... up to `k`, and bound the per-disagreement gain p+ - p- exactly from the
+       finite pool (hypergeometric), at level delta / (periods x looks): with probability at least
+       1 - delta every bound in the stream holds at once, whenever the rule stops.
+    4. Deploy as soon as the lower bound on the saving over the periods left covers one harmful update;
+       stop without deploying as soon as the upper bound cannot. Probe labels also train later candidates.
+    Works for any number of classes (both wrong counts zero). Returns (labels, model or None, extra)."""
+    from .anytime import gain_bounds, looks
+
+    v, rng = st["v"], st["rng"]
+    s, k, delta = int(v["s"]), int(v["k"]), float(v["delta"])
+    price, R = costs["verified_label"], cfg["last_bucket"] - t + 1
+    H = cfg["horizon_items"] * costs["decision_error"]
+    harm = costs["harmful_update"]
+    extra = {"rec_D": float("nan"), "rec_est": float("nan"), "rec_lo": float("nan"), "rec_true": float("nan")}
+    sched = looks(k)
+    level = delta / (_decisions(cfg) * len(sched))
+    if st.get("last_hi") is not None and st["last_hi"] * H * R <= (s + sched[0]) * price:
+        return 0, None, extra
+    cand, U = _buy_labels(st, t, pool, build, X, y, cfg, noisy, s)
+    pc, pd_ = cand.proba(X[U]) >= cand.threshold, current.proba(X[U]) >= current.threshold
+    dis = U[pc != pd_]
+    N = len(dis)
+    D = N / len(U)
+    yt = y[U].astype(bool)
+    extra["rec_D"] = round(D, 5)
+    extra["rec_true"] = round(float(np.mean(pd_ != yt) - np.mean(pc != yt)), 5)
+    st["last_hi"] = D
+    if N == 0 or D * H * R < harm:
+        return s, None, extra
+    order = rng.permutation(dis)[: min(k, N)]
+    right_c = (cand.proba(X[order]) >= cand.threshold) == y[order].astype(bool)
+    n_used, ok = 0, False
+    for n in [m for m in sched if m < len(order)] + [len(order)]:
+        wins = int(np.sum(right_c[:n]))
+        lo, hi = gain_bounds(N, n, wins, n - wins, level)
+        n_used = n
+        extra["rec_est"], extra["rec_lo"] = round(D * (2 * wins / n - 1), 5), round(D * lo, 5)
+        st["last_hi"] = max(D * hi, 0.0)
+        if D * lo * H * R >= harm:
+            ok = True
+            break
+        if D * hi * H * R < harm:
+            break
+    probe = order[:n_used]
+    if v.get("reuse", True):
+        st["rows"], st["labels"] = np.r_[st["rows"], probe], np.r_[st["labels"], y[probe]]
+    return s + n_used, (cand if ok else None), extra
+
+
+def _discern_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
+    """DISCERN (Balachandran, arXiv 2609.17560) as a promotion gate on a candidate refitted every period.
+    Tier 0: SAFE(eps) with no labels when B x D < eps (B = 1 for 0/1 loss; D is exact on the pool).
+    Tier 1: label disagreements drawn with replacement (a repeat costs nothing), keep the predictable
+    plug-in empirical-Bernstein confidence sequence for the per-disagreement loss difference, and stop at
+    SAFE(eps) (upper end of D x interval below eps) or REGRESSION (lower end above 0), or when `k`
+    distinct items are labelled or all disagreements are (then the pool's loss difference is exact).
+    Promote on SAFE. Level delta over the stream, split evenly over the periods (its Proposition 12)."""
+    from .anytime import PrPlEB
+
+    v, rng = st["v"], st["rng"]
+    s, k, eps = int(v["s"]), int(v["k"]), float(v["eps"])
+    level = float(v["delta"]) / _decisions(cfg)
+    cand, U = _buy_labels(st, t, pool, build, X, y, cfg, noisy, s)
+    pc, pd_ = cand.proba(X[U]) >= cand.threshold, current.proba(X[U]) >= current.threshold
+    dis = U[pc != pd_]
+    N, D = len(dis), len(dis) / len(U)
+    extra = {"rec_D": round(D, 5)}
+    if D < eps:  # Tier 0
+        return s, cand, extra
+    cs, seen, safe = PrPlEB(level), {}, None
+    while safe is None:
+        i = int(dis[rng.integers(N)])
+        if i not in seen:
+            if len(seen) >= k:
+                break
+            seen[i] = float((pd_[np.searchsorted(U, i)] == bool(y[i])) - (pc[np.searchsorted(U, i)] == bool(y[i])))
+        lo, hi = cs.update((seen[i] + 1) / 2)  # loss(candidate) - loss(deployed) in [-1, 1], mapped to [0, 1]
+        if len(seen) == N:
+            delta_exact = D * float(np.mean(list(seen.values())))
+            safe = delta_exact < eps
+        elif D * (2 * hi - 1) < eps:
+            safe = True
+        elif D * (2 * lo - 1) > 0:
+            safe = False
+    labelled = np.array(sorted(seen), int)
+    st["rows"], st["labels"] = np.r_[st["rows"], labelled], np.r_[st["labels"], y[labelled]]
+    return s + len(seen), (cand if safe else None), extra
+
+
+def _easeml_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
+    """ease.ml/ci (Renggli et al., MLSys 2019), condition `n - o > 0 +/- tol` in fp-free mode, on a
+    candidate refitted every period. Active labelling: only the disagreements need labels; Hoeffding on
+    the per-disagreement difference in [-1, 1] gives m = 2 D^2 ln(2 / delta') / tol^2 labels for half-width
+    tol on n - o, with delta' = delta / periods (non-adaptive union over the commits). Labels are drawn
+    without replacement; m >= the number of disagreements means all are labelled and n - o is exact.
+    Pass (promote) iff the estimate minus tol is above 0."""
+    v, rng = st["v"], st["rng"]
+    s, tol, delta = int(v["s"]), float(v["tol"]), float(v["delta"]) / _decisions(cfg)
+    cand, U = _buy_labels(st, t, pool, build, X, y, cfg, noisy, s)
+    pc, pd_ = cand.proba(X[U]) >= cand.threshold, current.proba(X[U]) >= current.threshold
+    dis = U[pc != pd_]
+    N, D = len(dis), len(dis) / len(U)
+    extra = {"rec_D": round(D, 5)}
+    if N == 0:
+        return s, None, extra
+    m = int(np.ceil(2 * D**2 * np.log(2 / delta) / tol**2))
+    probe = rng.permutation(dis)[: min(m, N)]
+    z = (cand.proba(X[probe]) >= cand.threshold) == y[probe].astype(bool)
+    est = D * float(np.mean(2 * z - 1))
+    passed = est - (0.0 if len(probe) == N else tol) > 0
+    st["rows"], st["labels"] = np.r_[st["rows"], probe], np.r_[st["labels"], y[probe]]
+    return s + len(probe), (cand if passed else None), extra
+
+
+DECIDE = {"a32": _recover_decide, "buy": _buy_decide, "discern": _discern_decide, "easeml": _easeml_decide}
