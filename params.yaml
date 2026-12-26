@@ -748,3 +748,15 @@ amendment37:
     budget_large: {s: 100, k: 320}
     window: {update_kind: window}
     miss10: {miss_weight: 10.0, fa_weight: 1.0}
+amendment38:
+  # docs/AMENDMENT_38.md: Amendment 34's chosen rule, frozen, with a second backbone (CLIP ViT-B/16) on CLEAR-10
+  seeds: [4700, 4701, 4702, 4703, 4704, 4705, 4706, 4707, 4708, 4709]   # never used before
+  declared:               # family ZK: [stream, kind, A, B, sign]
+    - [binary, noninf, buy, no_update, -1]
+    - [binary, cost, buy, discern, -1]
+    - [binary, cost, buy, easeml, -1]
+    - [binary, cost, buy, rar, -1]
+    - [manyclass, noninf, buy, no_update, -1]
+    - [manyclass, cost, buy, discern, -1]
+    - [manyclass, cost, buy, easeml, -1]
+    - [manyclass, cost, buy, always_update, -1]
