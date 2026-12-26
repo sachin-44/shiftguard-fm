@@ -34,6 +34,8 @@ def main() -> None:
         sub = (
             f"sens_{sens}"
             if sens
+            else tail
+            if tail.startswith("a41")
             else {
                 "design": "design",
                 "rep": "runs_b",

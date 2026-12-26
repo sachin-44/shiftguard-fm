@@ -159,6 +159,12 @@ STUDIES = {  # amendment: (results folder, streams, declared predictions, family
     "amendment34": ("amendment34", BASES, ("amendment34", "declared"), "family_ZH"),
     "amendment35": ("amendment34", INSPECT, ("amendment35_declared",), "family_ZI"),
     "amendment36": ("amendment36", BASES, ("amendment36", "declared"), "family_ZJ"),
+    "amendment38": (
+        "amendment34",
+        {"binary": "CLEAR-10, CLIP, one class at a time", "manyclass": "CLEAR-10, CLIP, every class"},
+        ("amendment38", "declared"),
+        "family_ZK",
+    ),
     "amendment41": ("amendment34", INSPECT, ("amendment41", "declared"), "family_ZM"),
     "amendment39": (
         "amendment34",
@@ -186,7 +192,12 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     res: dict = {"declared_in": f"docs/AMENDMENT_{study[9:]}.md", "sub": sub}
     fam = []
     for base, name in bases.items():
-        df = load("a40_arxiv", sub + "39", "amendment36") if base == "a40_arxiv_many" else load(base, sub, folder)
+        src = {
+            "a40_arxiv_many": ("a40_arxiv", sub + "39", "amendment36"),
+            "binary": ("amendment28", sub, "amendment34"),
+            "manyclass": ("amendment28", sub, "amendment36"),
+        }.get(base, (base, sub, folder))
+        df = load(*src)
         if not len(df):
             continue
         df = df.replace({"policy": ren})
