@@ -947,3 +947,21 @@ amendment44:
     - [a35_m2ad_light, 3, buy5, no_update, -1]
     - [a35_m2ad_view, 3, buy5, no_update, -1]
     - [a35_realiad_new, 3, buy5, no_update, -1]
+amendment45:
+  # docs/AMENDMENT_45.md: check (and buy labels) on the period about to be served (lag 0) or on the
+  # period just past (lag 1, every run before this); every policy alike
+  seeds:                  # never used before
+    a35_m2ad_light: [7000, 7001, 7002, 7003, 7004]
+    a35_m2ad_view: [7100, 7101, 7102, 7103, 7104]
+    a35_realiad_new: [7200, 7201, 7202, 7203, 7204]
+    a40_acs: [7300, 7301, 7302, 7303, 7304, 7305, 7306, 7307, 7308, 7309]
+    a40_arxiv: [7400, 7401, 7402, 7403, 7404]
+  declared:               # family ZQ: [world, policy, kind]; cost: lag 0 cheaper; noninf: lag 0 at most 2% dearer
+    - [a35_m2ad_light, rec_strat_k16, cost]
+    - [a35_m2ad_light, rec_discern_w, cost]
+    - [a35_m2ad_view, rec_strat_k16, cost]
+    - [a35_m2ad_view, rec_discern_w, cost]
+    - [a35_realiad_new, rec_strat_k16, cost]
+    - [a35_realiad_new, rec_discern_w, cost]
+    - [a40_acs, rec_strat_k16, noninf]
+    - [a40_arxiv, rec_strat_k16, noninf]

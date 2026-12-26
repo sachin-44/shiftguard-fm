@@ -66,9 +66,10 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
             if sub.endswith("42")
             else variants("runs") + a35["others"] + [p["amendment39"]["chosen"]]
         )
-    if sub.startswith("design45"):  # idea search, kill test T: check on the period that will be served
+    if "45_lag" in sub:  # idea search, kill test T: check on the period that will be served
         a43 = p["amendment43"]
-        cfg.update(miss_weight=a43["miss_weight"], fa_weight=a43["fa_weight"])
+        if base in INSPECT or sub.startswith("design"):  # misses priced on inspection and on practice data
+            cfg.update(miss_weight=a43["miss_weight"], fa_weight=a43["fa_weight"])
         cfg["recover"] = [a43["chosen"], p[AMD]["chosen"]] + p["amendment41"]["others"]
         cfg["pool_lag"] = int(sub.rsplit("lag", 1)[1])
         return p, cfg
@@ -361,6 +362,61 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     }
     path("results", study, f"analysis_{sub}.json").parent.mkdir(parents=True, exist_ok=True)
     path("results", study, f"analysis_{sub}.json").write_text(json.dumps(res, indent=2))
+    return res
+
+
+def analyse45() -> dict:
+    """Amendment 45 (docs/AMENDMENT_45.md): checking on the served period (lag 0) against the previous
+    period (lag 1), every policy alike; unit = one category on one seed; Wilcoxon, Holm (family ZQ)."""
+    from scipy import stats
+
+    from .stats import holm
+
+    a = load_params()["amendment45"]
+    res: dict = {"declared_in": "docs/AMENDMENT_45.md"}
+    unit: dict = {}
+    for base in a["seeds"]:
+        for lag in (0, 1):
+            df = load(base, f"runs45_lag{lag}")
+            if not len(df):
+                continue
+            sc = stream_cost(df)
+            unit[(base, lag)] = sc.groupby(level=["seed", "target"]).mean()
+            res[f"{base}@lag{lag}"] = {
+                "streams": int(len(sc)),
+                "mean_cost": sc.mean().round(1).to_dict(),
+                "harmful_per_stream": df.groupby("policy").harmful.sum().div(len(sc)).round(3).to_dict(),
+                "labels_per_stream": df.groupby("policy").labels.sum().div(len(sc)).round(1).to_dict(),
+            }
+    fam = []
+    for base, pol, kind in a["declared"]:
+        if (base, 0) not in unit or (base, 1) not in unit:
+            continue
+        x0, x1 = unit[(base, 0)][pol], unit[(base, 1)][pol]
+        idx = x0.index.intersection(x1.index)
+        d = (x0.loc[idx] - x1.loc[idx]).to_numpy()
+        if kind == "noninf":
+            pv = float(stats.wilcoxon(d - 0.02 * x1.loc[idx].to_numpy(), alternative="less").pvalue)
+        else:
+            pv = float(stats.wilcoxon(d).pvalue) if np.any(d != 0) else 1.0
+        fam.append(
+            {
+                "base": base,
+                "policy": pol,
+                "kind": kind,
+                "mean_diff_lag0_minus_lag1": round(float(d.mean()), 2),
+                "units_lag0_dearer": int((d > 0).sum()),
+                "n_units": len(d),
+                "p_value": pv,
+            }
+        )
+    for r, pa in zip(fam, holm([r["p_value"] for r in fam]), strict=True):
+        r["p_holm"] = pa
+        r["as_predicted"] = bool(pa < 0.05 and (r["kind"] == "noninf" or r["mean_diff_lag0_minus_lag1"] < 0))
+    res["family_ZQ"] = fam
+    res["supported"] = all(r["as_predicted"] for r in fam) if fam else None
+    path("results", "amendment45", "analysis.json").parent.mkdir(parents=True, exist_ok=True)
+    path("results", "amendment45", "analysis.json").write_text(json.dumps(res, indent=2))
     return res
 
 
