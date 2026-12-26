@@ -76,6 +76,17 @@ So Proposition 2's 16 log(2 J |Lambda| / delta) / Delta^2 is within a constant a
 in J |Lambda| (the price of validity over the whole stream) of the best possible; DISCERN's matching
 bounds (its Theorems 5 and 6) are the same calculation for a fixed tolerance.
 
+**Proposition 5 (the premium when no update pays; Amendment 39's priced stopping).** Theorem 1 holds for
+any stopping rule that only looks at the declared schedule, so it holds for priced stopping. Suppose no
+candidate in the stream would pay (every true G_j x H x R_j < C). On the event of Theorem 1 the rule
+deploys nothing, so its cost exceeds never updating's by exactly its label spend. In a period where it
+buys, it spends s labels and then, at each look, continues only while D_j x upper x H x R_j - C is at
+least kappa times the price of the next labels; since that best-case value is at most
+D_j x H x R_j - C, the probe costs at most (D_j H R_j - C) / kappa plus one look, and stops at once when
+D_j H R_j < C. After a period whose upper bound times H x R cannot pay for s labels and the first look,
+it buys nothing more. So the premium is a few purchases, each bounded by the possible saving itself
+divided by kappa: the price of finding out.
+
 **What is not guaranteed.** Theorems 1 and 2 are about the pool the candidate was judged on. If the next
 periods drift, a candidate that was better on the newest pool can be worse later, and the deployment
 can be counted harmful by the evaluation's balanced-accuracy criterion; Corollary 3's oracle also
