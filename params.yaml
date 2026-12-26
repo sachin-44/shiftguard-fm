@@ -767,3 +767,19 @@ amendment39:
     - {name: b2_k1, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 1}
     - {name: b2_k4, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 4}
     - {name: b2_k16, kind: buy, s: 50, k: 160, delta: 0.10, kappa: 16}
+opendata:
+  # Amendment 40 (src/shiftguard/opendata.py): open, non-image streams
+  acs:
+    dir: data/external/acs
+    state: ca
+    years: [2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023]   # no standard 2020 one-year file
+    per_year: 12000
+    sample_seed: 4040
+    tasks: [income, employed, insured]
+  arxiv:
+    dir: data/external/arxiv
+    first_year: 2015
+    last_year: 2024
+    n_labels: 10
+    per_class_year: 600
+    sample_seed: 4041

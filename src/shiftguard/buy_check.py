@@ -82,14 +82,19 @@ def run(base: str, classes, seeds, sub: str) -> None:
     d.mkdir(parents=True, exist_ok=True)
     for seed in seeds:
         for target in classes:
-            if inspect:  # Amendment 35: one stream per product category, target "defect"
+            if inspect and cfg["dataset"] == "acs":  # Amendment 40: one stream per question, target "yes"
+                from .opendata import acs_table
+
+                man, X = acs_table(target)
+            elif inspect:  # Amendment 35: one stream per product category, target "defect"
                 from .inspect_stream import category_table
 
                 man, X = category_table(cfg["dataset"], target)
             rows = []
             for start in cfg["starts"]:
                 for noisy in (False, True):
-                    rows += cs.unit(p, man, X, "defect" if inspect else target, seed, noisy, cfg, start)
+                    pos = "yes" if cfg.get("dataset") == "acs" else "defect"
+                    rows += cs.unit(p, man, X, pos if inspect else target, seed, noisy, cfg, start)
                     print(seed, target, start, noisy, flush=True)
             out = pd.DataFrame(rows)
             if inspect:

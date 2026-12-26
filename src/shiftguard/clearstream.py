@@ -74,6 +74,10 @@ def load_data(backbone: str = "dinov2_vits14", dataset: str = "clear10"):
         from .wcs import stream_table
 
         return stream_table(backbone, key="serengeti")
+    if dataset == "arxiv":  # Amendment 40: arXiv metadata, years as periods, frozen TF-IDF + SVD features
+        from .opendata import arxiv_table
+
+        return arxiv_table()
     if dataset == "fmow":  # Amendment 30: years as periods (src/shiftguard/fmow.py)
         from .fmow import stream_table
 
