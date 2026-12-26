@@ -128,6 +128,36 @@ def load(base: str, sub: str, amd: str = AMD) -> pd.DataFrame:
     return df
 
 
+def design42() -> dict:
+    """Amendment 42's choice on practice data (docs/AMENDMENT_42.md): highest recovered share averaged over
+    CLEAR-10 and the camera traps among its three variants and Amendment 34's chosen rule; ties go to the
+    candidate that buys fewer labels."""
+    P = load_params()
+    cands = [P[AMD]["chosen"]["name"]] + [v["name"] for v in P["amendment42"]["design_grid"]]
+    out: dict = {}
+    for base in PRACTICE:
+        df = load(base, "design42")
+        if not len(df):
+            return {"missing": base}
+        sc = stream_cost(df)
+        out[base] = {
+            "streams": int(len(sc)),
+            "mean_cost": sc.mean().round(2).to_dict(),
+            "recovered_share": {c: round(recovered(sc, f"rec_{c}"), 3) for c in cands},
+            "labels_per_stream": {
+                c: round(float(df[df.policy == f"rec_{c}"].labels.sum() / len(sc)), 1) for c in cands
+            },
+            "harmful_per_stream": df.groupby("policy").harmful.sum().div(len(sc)).round(3).to_dict(),
+        }
+    both = {c: round(float(np.mean([out[b]["recovered_share"][c] for b in PRACTICE])), 3) for c in cands}
+    labels = {c: float(np.mean([out[b]["labels_per_stream"][c] for b in PRACTICE])) for c in cands}
+    out["mean_recovered_share_both"] = both
+    out["chosen"] = max(cands, key=lambda c: (both[c], -labels[c]))
+    path("results", "amendment42", "design.json").parent.mkdir(parents=True, exist_ok=True)
+    path("results", "amendment42", "design.json").write_text(json.dumps(out, indent=2))
+    return out
+
+
 def design() -> dict:
     """Practice seeds and labels only (CLEAR-10 and the camera traps): every policy's mean cost and
     recovered share; the variant with the highest recovered share averaged over the two streams wins
@@ -169,6 +199,20 @@ STUDIES = {  # amendment: (results folder, streams, declared predictions, family
         ("amendment38", "declared"),
         "family_ZK",
     ),
+    "amendment42": (
+        "amendment34",
+        {
+            "amendment29": "CLEAR-10 (DINOv2)",
+            "clip_binary": "CLEAR-10, CLIP, one class at a time",
+            "clip_many": "CLEAR-10, CLIP, every class",
+            "arxiv_many": "arXiv papers, every label",
+            "amendment30": "WCS camera traps",
+            "amendment33": "Snapshot Serengeti",
+            "a35_realiad": "Real-IAD, five cameras",
+        },
+        ("amendment42", "declared"),
+        "family_ZN",
+    ),
     "amendment41": ("amendment34", INSPECT, ("amendment41", "declared"), "family_ZM"),
     "amendment39": (
         "amendment34",
@@ -193,6 +237,9 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
     c39 = P["amendment39"]["chosen"]["name"]
     ren.update({f"rec_{c39}": "buy2", f"buy_{c39}": "buy2"})
     ren.update({f"rec_{v['name']}": v["name"] for v in P["amendment41"]["others"]})
+    c42 = P["amendment42"].get("chosen")
+    if c42 and c42["name"] != a["chosen"]["name"]:
+        ren.update({f"rec_{c42['name']}": "buy3", f"buy_{c42['name']}": "buy3"})
     res: dict = {"declared_in": f"docs/AMENDMENT_{study[9:]}.md", "sub": sub}
     fam = []
     for base, name in bases.items():
@@ -200,6 +247,9 @@ def analyse(sub: str = "runs", study: str = "amendment34") -> dict:
             "a40_arxiv_many": ("a40_arxiv", sub + "39", "amendment36"),
             "binary": ("amendment28", sub, "amendment34"),
             "manyclass": ("amendment28", sub, "amendment36"),
+            "clip_binary": ("amendment28", sub, "amendment34"),
+            "clip_many": ("amendment28", sub, "amendment36"),
+            "arxiv_many": ("a40_arxiv", sub, "amendment36"),
         }.get(base, (base, sub, folder))
         df = load(*src)
         if not len(df):
