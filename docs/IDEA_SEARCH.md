@@ -106,3 +106,50 @@ previous period's images (as in every run so far, `lag1`) or from the period abo
 first deployments that are worse on the next test images and costs at least 3% less than the lag-1
 rule, and on CLEAR-10 costs at most 2% more. If T survives, the question becomes whether a guarantee can
 be stated for the served period when its labels come late, and that needs its own declaration.
+
+### Results of kill tests A and B
+
+**A, first deployments of the rule (Amendment 34's rule; Amendment 43's on the inspection worlds):**
+
+| World | first deploys | worse next period | better, balanced accuracy down | transfer (median next gain / pool gain) |
+|---|---|---|---|---|
+| CLEAR-10 | 58 | 21% | 16% | 0.68 |
+| WCS | 79 | 14% | 32% | 0.64 |
+| Serengeti | 98 | 2% | 29% | 1.00 |
+| census | 61 | 3% | 18% | 0.96 |
+| arXiv | 134 | 1% | 48% | 1.03 |
+| M2AD lighting | 142 | 30% | 13% | 0.64 |
+| M2AD views | 223 | 35% | 18% | 0.36 |
+| Real-IAD | 222 | 27% | 15% | 0.25 |
+| Real-IAD, untouched | 157 | 36% | 15% | 0.06 |
+
+Every one of these deployments had a positive gain on the pool it was judged on. T and M both pass
+their 10% bar. Where a period is a year (Serengeti, census, arXiv) the gain carries almost fully; where
+a period is a new lighting, view or camera, much of it does not. M's cost effect is small at the
+declared prices: removing every harmful update would save 25 per harmful update, under 1% of the cost
+per stream on the inspection worlds.
+
+**B, shared drift.** Cohen's kappa for when the oracle updates, between categories of one world on the
+same seed and condition: 0.05 to 0.12 on all nine worlds; Spearman correlation of pool gains between
+categories: -0.15 to 0.28. Below 0.2 everywhere: **S dropped.**
+
+### The candidate list (second round)
+
+Read in full: DISCERN (earlier). Read through a full-text summary: RAR, CARA, VAPA, SBS (forward-gated
+replacement), change envelopes, reliability under temporal shift, an empirical retraining-policy study,
+budget-aware IoT labelling. Known from earlier reading, abstracts only now: positive-congruent training
+(Yan et al. 2021), tracking the risk of a deployed model (Podkopaev and Ramdas 2022), weighted conformal
+prediction (Tibshirani et al. 2019), PAC prediction sets under covariate shift (Park et al. 2022),
+ATC (Garg et al. 2022), agreement on the line (Baek et al. 2022).
+
+| # | Candidate | Closest work | Main conf. | Course | Status |
+|---|---|---|---|---|---|
+| T | A promotion check for the period to be served; past-pool certificates mislead under condition shifts | DISCERN, change envelopes, Podkopaev and Ramdas, weighted conformal | low to medium | high | kill test C running |
+| M | Gates certify priced error; harm is judged by balanced accuracy; certify both | positive-congruent training, DISCERN (any loss) | low | medium (a flaw in our own evaluation) | passes A; small cost effect |
+| L | Label-free gate from foundation-model features (agreement, ATC) | ATC, agreement on the line, GDE | medium | medium | not run: needs model outputs we did not keep |
+| D | Checks with late or wrong verification labels | noisy-label evaluation | low | low | not run |
+| R | Rollback with a guarantee after a harmful update | RAR, SBS | low | low | overlaps T |
+| 1 | Which streams are worth maintaining | VAPA, CARA | low | low | dropped |
+| 2 | Price-blind comparisons pick the wrong winner | Ghunaim et al. 2023, Prabhu et al. 2023 | low | medium | dropped (tautology) |
+| 3 | Cost-versus-labels frontier | DISCERN | low | low | not run |
+| S | One shared check for many deployed models | VAPA | low | low | dropped |
