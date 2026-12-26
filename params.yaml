@@ -892,6 +892,8 @@ amendment43:
     - {name: strat, kind: buy, s: 50, k: 160, delta: 0.10, strat: true}
     - {name: strat_k16, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16}
     - {name: dcheck, kind: buy, s: 50, k: 200, delta: 0.10, check: discern}
+  # Chosen by the rule in docs/AMENDMENT_43.md on practice data (results/amendment43/design.json)
+  chosen: {name: strat_k16, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16}
   seeds:                    # never used before
     a35_m2ad_light: [6100, 6101, 6102, 6103, 6104, 6105, 6106, 6107, 6108, 6109]
     a35_m2ad_view: [6200, 6201, 6202, 6203, 6204, 6205, 6206, 6207, 6208, 6209]
