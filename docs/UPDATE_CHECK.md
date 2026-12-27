@@ -10,9 +10,9 @@ differ. Prices are in false alarms (defaults: a miss 10, a label 0.1, a harmful 
 
 | `method` | What it runs | Source |
 |---|---|---|
-| `exact` | Our rule (Amendment 43): exact hypergeometric bounds at the looks 8, 16, 32, ..., separately where the candidate says defect and where it says good; deploy when the lower bound on the saving over the periods left covers one harmful update; stop when the upper bound cannot, or when the best case no longer pays for the next labels | Amendments 34 and 43 |
+| `exact` (default) | Our rule (Amendment 43): exact hypergeometric bounds at the looks 8, 16, 32, ..., separately where the candidate says defect and where it says good; deploy when the lower bound on the saving over the periods left covers one harmful update; stop when the upper bound cannot, or when the best case no longer pays for the next labels | Amendments 34 and 43 |
 | `discern` | DISCERN told the prices (Amendment 41): draws with replacement, predictable plug-in empirical-Bernstein confidence sequence; deploy on SAFE, keep on REGRESSION | Balachandran, arXiv 2609.17560 |
-| `auto` | `exact` when a label costs at least 2 false alarms, else `discern` | Amendment 44's crossover; under test as Amendment 46 |
+| `auto` | `exact` when a label costs at least 2 false alarms, else `discern` | Amendment 44's crossover; tested as Amendment 46, not supported |
 
 Each check is a copy of the experiment code's decision logic. `tests/test_update_check.py` runs both
 codes side by side on 36 worlds per check and requires the same decision and the same number of labels.
@@ -47,5 +47,7 @@ bound could not pay for any labels (that needs the previous check's answer: keep
 
 With misses at ten false alarms, price-aware DISCERN was 8-10% cheaper than our rule on M2AD at a
 label price of 0.1 and our rule was cheaper at 3 (Amendment 44); checking on the period about to be
-served helped both (Amendment 45). The `auto` choice is being tested on fresh seeds and prices never
-used before (Amendment 46).
+served helped both (Amendment 45). On fresh seeds and label prices never used before (0.3, 1.5 and 5;
+Amendment 46), picking by price was 4% to 9% cheaper than DISCERN alone on all three factory worlds,
+but only 3% to 4% cheaper than our rule alone on M2AD (not shown) and 5% dearer on Real-IAD, where our
+rule was cheaper at every price. So the system defaults to `exact`; `auto` stays available.

@@ -102,10 +102,11 @@ def test_labels_are_asked_for_and_the_loop_ends():
 
 
 def test_auto_picks_by_label_price():
-    assert pick_method(Prices(label=0.1)) == "discern"
-    assert pick_method(Prices(label=1.9)) == "discern"
-    assert pick_method(Prices(label=2.0)) == "exact"
-    assert pick_method(Prices(label=5.0)) == "exact"
+    assert pick_method(Prices(label=0.1)) == "exact"  # the default, after Amendment 46
+    assert pick_method(Prices(label=0.1), "auto") == "discern"
+    assert pick_method(Prices(label=1.9), "auto") == "discern"
+    assert pick_method(Prices(label=2.0), "auto") == "exact"
+    assert pick_method(Prices(label=5.0), "auto") == "exact"
     assert pick_method(Prices(label=5.0), "discern") == "discern"
 
 

@@ -12,8 +12,10 @@ can their errors differ (the identity goes back to Kaariainen 2005; DISCERN, Bal
   discern   DISCERN's check told the prices (Amendment 41): disagreements drawn with replacement, a
             predictable plug-in empirical-Bernstein confidence sequence on the price-weighted loss
             difference; deploys on SAFE (no regression beyond eps), keeps on REGRESSION.
-  auto      exact when a label costs at least `tau` false alarms, else discern (Amendment 46; tau = 2,
-            fixed on Amendment 44's runs, with a miss priced at ten false alarms).
+  auto      exact when a label costs at least `tau` false alarms, else discern (tau = 2, fixed on
+            Amendment 44's runs, with a miss priced at ten false alarms). Tested as Amendment 46 and not
+            supported: cheaper than discern alone on every world, not shown cheaper than exact alone, and
+            dearer on Real-IAD. So `exact` is the default and `auto` is offered, not chosen for you.
 
 Each check is a faithful copy of the code the experiments ran (`clearstream._buy_decide` and
 `clearstream._discern_decide`); tests/test_update_check.py checks that both reach the same decisions.
@@ -73,7 +75,7 @@ class Verdict:
         return asdict(self)
 
 
-def pick_method(prices: Prices, method: str = "auto", tau: float = TAU) -> str:
+def pick_method(prices: Prices, method: str = "exact", tau: float = TAU) -> str:
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}, got {method!r}")
     if method != "auto":
@@ -99,7 +101,7 @@ def check(
     items_per_period: int,
     periods_left: int,
     decisions: int = 1,
-    method: str = "auto",
+    method: str = "exact",
     seed: int = 0,
     delta: float | None = None,
     k: int | None = None,

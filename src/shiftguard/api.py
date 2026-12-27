@@ -119,7 +119,7 @@ class UpdateCheckIn(BaseModel):
     items_per_period: int = Field(..., ge=1)
     periods_left: int = Field(..., ge=1)
     decisions: int = Field(1, ge=1, description="checks sharing the error budget over the deployment")
-    method: Literal["auto", "exact", "discern"] = "auto"
+    method: Literal["auto", "exact", "discern"] = "exact"
     seed: int = 0
     prices: PricesIn = Field(default_factory=PricesIn)
 
