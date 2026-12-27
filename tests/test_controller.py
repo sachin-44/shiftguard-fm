@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from shiftguard import controller as C
-from shiftguard.model import fit_head
+from shiftguard.model import build_deployable, fit_head
 
 
 @pytest.mark.parametrize(
@@ -86,3 +86,26 @@ def test_feedback_noise_splits_folds_by_image():
     leaky = C.feedback_noise(Xb, yb, Xf, yf, fit, seed=0)
     grouped = C.feedback_noise(Xb, yb, Xf, yf, fit, seed=0, groups=ids)
     assert leaky < 0.15 < grouped  # splitting by row hides the noise; splitting by image finds it
+
+
+def test_gate_update_check_mode(trained):
+    """gate.mode update_check: the shipped update check decides the gain; the golden and noise checks stay."""
+    model, (X, y), (Xv, yv) = trained
+    rng = np.random.default_rng(3)
+    bad = np.where(rng.random(len(y)) < 0.4, 1 - y, y)  # a weak model: 40% of its training labels wrong
+    weak = build_deployable(fit_head(X, bad, 16, 1.0, 0), Xv, yv, "synthetic", review_rate=0.1, version="v0")
+    cfg = {
+        "mode": "update_check",
+        "golden_tolerance": 0.03,
+        "max_feedback_noise": 0.25,
+        "min_holdout_defects": 4,
+        "prices": {"miss": 1.0, "false_alarm": 1.0, "label": 0.1, "harmful_update": 25.0},
+        "items_per_period": 500,
+        "periods_left": 10,
+    }
+    same = C.gate(model, model, (Xv, yv), (Xv, yv), 0.05, cfg)
+    assert not same["passed"] and same["values"]["update_check"]["action"] == "keep"
+    better = C.gate(weak, model, (Xv, yv), (Xv, yv), 0.05, cfg)
+    assert better["passed"] and better["values"]["update_check"]["saving_lo"] > 0
+    worse = C.gate(model, weak, (Xv, yv), (Xv, yv), 0.05, cfg)
+    assert not worse["passed"]

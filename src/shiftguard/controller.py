@@ -173,6 +173,33 @@ def gate(champion, candidate, golden: tuple, holdout: tuple, noise: float, cfg: 
     }
     v["holdout_defects"] = int(np.sum(yh))
     enough = v["holdout_defects"] >= cfg.get("min_holdout_defects", 1) and v["holdout_defects"] < len(yh)
+    if cfg.get("mode") == "update_check":
+        # 27 Dec 2026: the shipped update check (update_check.py, our exact rule) in place of the tuned
+        # holdout gain: on the holdout's verified images the two models' disagreements are labelled already,
+        # so the rule runs to its verdict; deploy only when the lower bound on the saving over the batches
+        # left covers one harmful update. The golden and label-noise checks stay.
+        from .update_check import Prices, check
+
+        says_old = champion.proba(Xh) >= champion.threshold
+        says_new = candidate.proba(Xh) >= candidate.threshold
+        uc = check(
+            says_old,
+            says_new,
+            {i: bool(t) for i, t in enumerate(yh)},
+            prices=Prices(**cfg["prices"]),
+            items_per_period=int(cfg["items_per_period"]),
+            periods_left=max(int(cfg["periods_left"]), 1),
+            decisions=int(cfg.get("decisions", 1)),
+            method="exact",
+            seed=int(cfg.get("seed", 0)),
+        )
+        v["update_check"] = {k: uc.to_dict()[k] for k in ("action", "reason", "saving_lo", "saving_hi", "labelled")}
+        checks = {
+            "golden_ok": v["golden_candidate"] >= v["golden_champion"] - cfg["golden_tolerance"],
+            "gain_ok": bool(enough and uc.action == "deploy"),
+            "feedback_ok": bool(np.isfinite(v["feedback_noise"]) and v["feedback_noise"] <= cfg["max_feedback_noise"]),
+        }
+        return {"passed": all(checks.values()), "checks": checks, "values": v}
     if cfg.get("mode") == "certified":
         # Amendment 24: the certified rule of Amendment 23 inside the streaming controller. Promote only if
         # the golden check passes and the alpha-quantile of the paired, class-stratified bootstrap

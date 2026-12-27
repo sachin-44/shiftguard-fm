@@ -1,0 +1,41 @@
+{
+  "backbone": "dinov2_vits14",
+  "seed": 402,
+  "streams": {
+    "lens_dirt": {
+      "retrains": 1,
+      "promotions": 0,
+      "blocked": 1,
+      "rollbacks": 0,
+      "harmful_updates": 0
+    },
+    "jpeg": {
+      "retrains": 1,
+      "promotions": 0,
+      "blocked": 1,
+      "rollbacks": 0,
+      "harmful_updates": 0
+    }
+  },
+  "selection_rule": "first confirmatory seed with a promote-then-rollback stream and a blocked-candidate stream",
+  "final_champion": {
+    "version": "v1",
+    "artifact_sha256": "3e11099cdd3c3b14544686f1922a6f219135e74fe8363e40d957cbdc6a621ac8",
+    "batch": null,
+    "why": "stream end: back to the release"
+  },
+  "gate": "update_check",
+  "audit": {
+    "ok": true,
+    "records": 105,
+    "head_sha256": "1645b3fd4a0dfe91ebea94dca251e1057d047aa2acbb77550d7bd8f17496dc0a"
+  },
+  "stages_recorded": [
+    "block",
+    "decide",
+    "deploy",
+    "monitor",
+    "stream_start",
+    "validate"
+  ]
+}

@@ -1,7 +1,9 @@
 """One-command lifecycle demonstration with a tamper-evident audit log.
 
-    python -m shiftguard.lifecycle          # replay, deploy, roll back; writes results/lifecycle/
-    python -m shiftguard.lifecycle verify   # re-check the audit log's hash chain
+    python -m shiftguard.lifecycle                        # replay, deploy, roll back; writes results/lifecycle/
+    python -m shiftguard.lifecycle --gate update_check    # same streams, the shipped update check as the gate;
+                                                          # writes results/lifecycle_update_check/
+    python -m shiftguard.lifecycle verify [--gate ...]    # re-check the audit log's hash chain
 
 It replays two camera streams (VisA, the production DINOv2 backbone, ShiftGuard as frozen; seed and
 streams chosen by the rule in `pick_streams`: one stream where a candidate is promoted and later
@@ -34,6 +36,7 @@ from .config import load_params, path
 from .simulate import _json, available_backbone, build_world, frozen_params, make_stream, run_policy
 
 GENESIS = "0" * 64
+GATES = ("tuned", "update_check")
 
 
 def _sha(b: bytes) -> str:
@@ -61,9 +64,13 @@ class AuditLog:
             fh.write(line + "\n")
 
 
-def verify(f=None) -> dict:
+def _outdir(gate: str = "tuned"):
+    return path("results", "lifecycle" if gate == "tuned" else f"lifecycle_{gate}", "x").parent
+
+
+def verify(f=None, gate: str = "tuned") -> dict:
     """Recompute the chain; report the first broken record, if any."""
-    f = f or path("results", "lifecycle", "audit_log.jsonl")
+    f = f or _outdir(gate) / "audit_log.jsonl"
     prev = GENESIS
     for i, line in enumerate(f.read_text().splitlines()):
         rec = json.loads(line)
@@ -94,12 +101,18 @@ def pick_streams(p: dict, backbone: str) -> tuple[int, str, str]:
     raise RuntimeError("no confirmatory seed shows a rollback and a block")
 
 
-def main() -> dict:
+def main(gate: str = "tuned") -> dict:
+    """gate: "tuned" (the frozen gate every earlier run used) or "update_check" (the shipped check, on the
+    same seed and streams, which the tuned gate's selection rule picks)."""
+    if gate not in GATES:
+        raise ValueError(f"gate must be one of {GATES}")
     p = frozen_params(load_params())
     backbone = available_backbone(p)
     seed, roll_sc, block_sc = pick_streams(p, backbone)
+    if gate != "tuned":
+        p["controller"]["gate"]["mode"] = gate
     world = build_world(p, backbone, seed)
-    out = path("results", "lifecycle", "x").parent
+    out = _outdir(gate)
     art = out / "artifacts"
     art.mkdir(parents=True, exist_ok=True)
     log = AuditLog(out / "audit_log.jsonl")
@@ -175,6 +188,7 @@ def main() -> dict:
         "streams": summaries,
         "selection_rule": "first confirmatory seed with a promote-then-rollback stream and a blocked-candidate stream",
         "final_champion": json.loads((out / "champion.json").read_text()),
+        **({"gate": gate} if gate != "tuned" else {}),
         "audit": verify(out / "audit_log.jsonl"),
         "stages_recorded": sorted({json.loads(x)["stage"] for x in (out / "audit_log.jsonl").read_text().splitlines()}),
     }
@@ -184,8 +198,10 @@ def main() -> dict:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["verify"]:
-        r = verify()
+    args = sys.argv[1:]
+    g = args[args.index("--gate") + 1] if "--gate" in args else "tuned"
+    if args[:1] == ["verify"]:
+        r = verify(gate=g)
         print(json.dumps(r))
         sys.exit(0 if r["ok"] else 1)
-    main()
+    main(g)

@@ -43,6 +43,21 @@ split it over every period with labels on offer). Not included from the experime
 candidate (the caller's job), buying its training labels, and skipping a period when the last upper
 bound could not pay for any labels (that needs the previous check's answer: keep `saving_hi`).
 
+## In the controller and the lifecycle demo
+
+The streaming controller's promotion gate has a mode for it: `controller.gate.mode: update_check` in
+`params.yaml` (unset = the tuned gate every earlier stage used, which stays the default so that every
+earlier run reproduces). In that mode the gate keeps its golden-set and label-noise checks and replaces
+the tuned holdout-gain threshold with our exact rule on the holdout's verified images, priced from
+`costs` over the batches left.
+
+`make lifecycle` now replays the demo twice on the same seed and streams: `results/lifecycle/` with the
+tuned gate (unchanged: on this machine the code gives the same audit log with and without this change)
+and `results/lifecycle_update_check/` with the update check. On the dirty-lens stream the tuned gate
+promoted a candidate at batch 16 that was rolled back at batch 19; the update check blocks it at batch
+16, because even a candidate right on every disagreement could not pay for one harmful update over the
+batches left. On the JPEG stream both block the candidate.
+
 ## What the tests showed about these checks
 
 With misses at ten false alarms, price-aware DISCERN was 8-10% cheaper than our rule on M2AD at a

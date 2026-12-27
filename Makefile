@@ -33,3 +33,4 @@ verify:           ## recompute every pre-registered analysis and check every pap
 
 lifecycle:        ## one-command lifecycle demo: monitor, decide, validate, deploy, roll back, with a hash-chained audit log
 	PYTHONPATH=src python -m shiftguard.lifecycle && PYTHONPATH=src python -m shiftguard.lifecycle verify
+	PYTHONPATH=src python -m shiftguard.lifecycle --gate update_check && PYTHONPATH=src python -m shiftguard.lifecycle verify --gate update_check

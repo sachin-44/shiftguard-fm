@@ -377,6 +377,22 @@ def run_policy(
     cfg, ccfg = p["stream"], p["controller"]
     costs, bcfg = p["costs"], p["budget_rule"]
     kind = base_policy(policy)
+
+    def gate_cfg(t: int) -> dict:
+        """The gate's settings; the shipped update check (gate.mode update_check) also needs the prices,
+        the batch size and the batches left."""
+        g = ccfg["gate"]
+        if g.get("mode") != "update_check":
+            return g
+        e = costs["decision_error"]
+        prices = {
+            "miss": 1.0,
+            "false_alarm": 1.0,
+            "label": costs["verified_label"] / e,
+            "harmful_update": costs["harmful_update"] / e,
+        }
+        return {**g, "prices": prices, "items_per_period": cfg["batch_size"], "periods_left": cfg["n_batches"] - t}
+
     base_label_rate = cfg["label_rate"] if label_rate is None else label_rate
     a10 = p.get("amendment10", {})
     cost_only = name in ("sg_cost", "sg_cost_lean", "sg_lean")
@@ -791,7 +807,7 @@ def run_policy(
                         if not np.isfinite(c_ref):
                             c_ref = C.cost_per_item(champ, world.golden[0], *world.golden, costs)
                 else:
-                    gate_info = C.gate(champ, cand, golden, holdout, s.label_noise, ccfg["gate"])
+                    gate_info = C.gate(champ, cand, golden, holdout, s.label_noise, gate_cfg(t))
             if not gated or gate_info["passed"]:
                 deployed = cand
                 if is_failed_update and not fault_injected:
@@ -819,7 +835,7 @@ def run_policy(
             ready = elapsed >= shadow_batches and len(since) >= ccfg["min_labels"] // 2 and 0 < ys.sum() < len(ys)
             if ready:
                 Xs = np.stack([world.F[stream[bt]["variant"]][i] for bt, i, _ in since])
-                gate_info = C.gate(champ, shadow["deployed"], golden, (Xs, ys), shadow["noise"], ccfg["gate"])
+                gate_info = C.gate(champ, shadow["deployed"], golden, (Xs, ys), shadow["noise"], gate_cfg(t))
                 if gate_info["passed"]:
                     promote(shadow["cand"], shadow["deployed"], gate_info)
                 else:
