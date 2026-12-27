@@ -70,6 +70,9 @@ jobs:
           for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 2; done
           curl -sf localhost:8000/model
           curl -sf localhost:8000/controller/table
+          curl -sf -X POST localhost:8000/update/check -H 'content-type: application/json' \
+            -d '{"champion_says": [true, false, false, false], "candidate_says": [true, true, false, false], "items_per_period": 4, "periods_left": 1}'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/update/check -H 'content-type: application/json' -d '{"champion_says": [true], "candidate_says": [], "items_per_period": 4, "periods_left": 1}')" = 422
           pip install -q numpy==2.5.5 pillow==13.0.0 requests==2.34.2
           python scripts/smoke_predict.py http://localhost:8000
           docker logs sg
