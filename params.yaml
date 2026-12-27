@@ -965,3 +965,22 @@ amendment45:
     - [a35_realiad_new, rec_discern_w, cost]
     - [a40_acs, rec_strat_k16, noninf]
     - [a40_arxiv, rec_strat_k16, noninf]
+amendment46:
+  # docs/AMENDMENT_46.md: the system picks the check from the prices (tau fixed on Amendment 44's runs)
+  miss_weight: 10
+  fa_weight: 1
+  tau: 2                  # our rule when a label costs at least tau false alarms, else price-aware DISCERN
+  ours: {name: strat_k16, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16}
+  discern: {name: discern_w, kind: discern, s: 50, k: 200, eps: 0.01, delta: 0.05, weighted: true}
+  prices: [0.3, 1.5, 5]   # never used before
+  seeds:                  # never used before
+    a35_m2ad_light: [7500, 7501, 7502, 7503, 7504]
+    a35_m2ad_view: [7600, 7601, 7602, 7603, 7604]
+    a35_realiad_new: [7700, 7701, 7702, 7703, 7704]
+  declared:               # family ZR: [world, A, B]; A cheaper than B, cost summed over the prices
+    - [a35_m2ad_light, auto, strat_k16]
+    - [a35_m2ad_light, auto, discern_w]
+    - [a35_m2ad_view, auto, strat_k16]
+    - [a35_m2ad_view, auto, discern_w]
+    - [a35_realiad_new, auto, strat_k16]
+    - [a35_realiad_new, auto, discern_w]

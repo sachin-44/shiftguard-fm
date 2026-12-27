@@ -75,6 +75,12 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
         cfg["pool_lag"] = int(re.search(r"_lag(\d)", sub).group(1))
         cfg["l_diag"] = sub.endswith("_ldiag")  # idea search, kill test L (diagnostic columns only)
         return p, cfg
+    if "runs46" in sub:  # Amendment 46: the two checks the system picks between, a label's price from the sub
+        a46 = p["amendment46"]
+        cfg.update(miss_weight=a46["miss_weight"], fa_weight=a46["fa_weight"])
+        cfg["recover"] = [a46["ours"], a46["discern"]]
+        p["costs"] = {**p["costs"], "verified_label": float(sub.split("_p", 1)[1])}
+        return p, cfg
     if "44" in sub:  # Amendment 44: misses priced, a label's price from the sub ("runs44_p3" = 3)
         a44 = p["amendment44"]
         cfg.update(miss_weight=a44["miss_weight"], fa_weight=a44["fa_weight"])
@@ -419,6 +425,62 @@ def analyse45() -> dict:
     res["supported"] = all(r["as_predicted"] for r in fam) if fam else None
     path("results", "amendment45", "analysis.json").parent.mkdir(parents=True, exist_ok=True)
     path("results", "amendment45", "analysis.json").write_text(json.dumps(res, indent=2))
+    return res
+
+
+def analyse46() -> dict:
+    """Amendment 46 (docs/AMENDMENT_46.md): the price-picked check against each check alone; unit = one
+    category on one seed, its cost summed over the three label prices; Wilcoxon, Holm (family ZR)."""
+    from scipy import stats
+
+    from .stats import holm
+
+    a = load_params()["amendment46"]
+    ours, dis = f"rec_{a['ours']['name']}", f"rec_{a['discern']['name']}"
+    res: dict = {"declared_in": "docs/AMENDMENT_46.md", "tau": a["tau"]}
+    unit: dict = {}
+    for base in a["seeds"]:
+        parts = []
+        for price in a["prices"]:
+            df = load(base, f"runs46_p{price}")
+            if not len(df):
+                continue
+            sc = stream_cost(df)
+            u = sc.groupby(level=["seed", "target"]).mean()[[ours, dis, "no_update", "oracle"]]
+            u["auto"] = u[ours] if price >= a["tau"] else u[dis]
+            res[f"{base}@{price}"] = {"streams": int(len(sc)), **u.mean().round(1).to_dict()}
+            parts.append(u)
+        if len(parts) == len(a["prices"]):
+            tot = sum(parts)
+            unit[base] = tot.rename(columns={ours: a["ours"]["name"], dis: a["discern"]["name"]})
+            res[f"{base}@sum"] = unit[base].mean().round(1).to_dict()
+    fam = []
+    for base, x, y_ in a["declared"]:
+        if base not in unit:
+            continue
+        d = (unit[base][x] - unit[base][y_]).to_numpy()
+        pv = float(stats.wilcoxon(d).pvalue) if np.any(d != 0) else 1.0
+        fam.append(
+            {
+                "base": base,
+                "a": x,
+                "b": y_,
+                "mean_diff": round(float(d.mean()), 1),
+                "units_a_dearer": int((d > 0).sum()),
+                "n_units": int(len(d)),
+                "p_value": pv,
+            }
+        )
+    if fam:
+        ph = holm([f["p_value"] for f in fam])
+        for f, q in zip(fam, ph, strict=True):
+            f["p_holm"] = float(q)
+            f["as_predicted"] = bool(f["mean_diff"] < 0 and q < 0.05)
+    res["family_ZR"] = fam
+    res["supported"] = bool(len(fam) == len(a["declared"]) and all(f["as_predicted"] for f in fam))
+    out = path("results", "amendment46", "analysis.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(res, indent=2))
     return res
 
 
