@@ -175,3 +175,43 @@ Ten candidates listed; S dropped; T survives its kill test and goes to a declare
 to 48% of first deployments counted harmful only because balanced accuracy fell while the priced error
 improved) but costs under 1% at the declared prices; L, D and R not run. None has main-conference
 potential on what exists here. T and M are worth course marks.
+
+## Third round: the three ideas left untested (requested 27 Dec, 19:36 UTC)
+
+Papers checked first. D: evaluating classifiers on test labels with known noise (Lam and Stork, IJCAI
+2003, abstract) and label errors that reorder benchmark rankings (Northcutt et al. 2021, abstract): a
+correction for known symmetric noise is old; nobody we found applies it inside a priced update check.
+R: continuous monitoring of risk violations under unknown shift (Timans et al. 2025, read through a full
+summary) flags when a deployed model breaks a risk level but leaves updating and rollback to future
+work; industry write-ups describe rollback without a guarantee. L: label-free selection of foundation
+models under shift (Larrea et al., Aug 2026, abstract: ranks candidate models without target labels,
+Spearman up to 0.94 on chest X-rays) and ATC, agreement on the line (earlier). None compares a refit
+candidate with the deployed model on the next period without labels inside a priced stream.
+
+Every kill test below is fixed before any number is computed. Existing runs: Amendment 45 (fresh seeds,
+both protocols), which no earlier kill test used.
+
+**Kill test D (wrong labels).** Every stream already runs twice, once with clean bought labels and once
+with 25% of them flipped. Under symmetric flips the measured gain of a candidate on the disagreement
+items shrinks by 1 - 2 x 0.25 = 0.5 but keeps its sign, so the rule's check stays valid and only loses
+power; a check told the flip rate could win the power back. Measure, for the rule, the saving against
+never updating in the flipped condition as a share of the saving in the clean condition, per world, at
+lag 1. D survives if the flipped condition keeps at most 70% of the clean saving on at least two of the
+three inspection worlds (room worth a correction). Main-conference value also needs price-aware DISCERN
+to lose as much or more.
+
+**Kill test R (rollback), ceiling first.** For the rule's first deployment on each stream, the model it
+replaced is the original model, whose cost every period is the never-update row. If that first
+deployment was harmful, a perfect rollback at the start of the next period would pay the never-update
+cost from then until the rule's next deployment, whenever that is lower. Sum that saving over streams as
+a share of the rule's total cost, per world, at lag 1. Later harmful deployments are not covered; their
+count is reported beside it. R survives if the ceiling is at least 3% on at least two of the three
+inspection worlds, since a real rollback rule would get perhaps half of it.
+
+**Kill test L (label-free gate), practice data only.** On the practice seeds (100-102) of M2AD lighting
+and CLEAR-10, at every period where the rule refits a candidate, score the candidate and the deployed
+model on the served period's unlabelled items with average-threshold confidence (ATC, threshold set on
+each model's own labelled training data) and take the difference as the label-free estimate of the
+gain. L survives if its Spearman correlation with the true gain on the served period's test items is at
+least 0.5 on both worlds and it gets the sign right on at least 75% of candidates whose true gain is
+more than 1 point either way.
