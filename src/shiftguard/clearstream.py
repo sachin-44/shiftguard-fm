@@ -876,20 +876,37 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     # says good and is right (+wf), says good and is wrong (-wm)
     cells = [(says & yo, wm), (says & ~yo, -wf), (~says & ~yo, wf), (~says & yo, -wm)]
     n_used, ok = 0, False
+    harm_d = harm * float(v.get("harm_mult", 1.0))  # Amendment 47: a higher bar for deploying
+    if v.get("ba_guard"):  # Amendment 47: defects and good items in the pool, from this period's bought labels
+        new_lab = st["labels"][-s:]
+        prev = (float(np.sum(new_lab)) + 1.0) / (len(new_lab) + 2.0)
+        P_hat, N_hat = max(prev * len(U), 1.0), max((1.0 - prev) * len(U), 1.0)
     for n in [m for m in sched if m < len(order)] + [len(order)]:
         n_used = n
+        ba_ok = True
         if weighted and v.get("strat"):  # Amendment 43: two counts, one per group known without labels
             lo_sum = hi_sum = 0.0
+            r_low, n_grp = {}, {}
             for grp, val_right, val_wrong in ((says, wm, -wf), (~says, wf, -wm)):
                 Ng = int(np.sum(says_all == (grp is says)))  # group size on all N disagreements
+                n_grp[grp is says] = Ng
                 ng = int(np.sum(grp[:n]))
                 if Ng == 0:
+                    r_low[grp is says] = 0
                     continue
                 r = int(np.sum((grp & (says == yo))[:n]))  # right in this group among the first n
                 r_lo, r_hi = hypergeom_bounds(Ng, ng, r, level / 2) if ng else (0, Ng)
+                r_low[grp is says] = r_lo
                 lo_sum += val_right * r_lo + val_wrong * (Ng - r_lo)
                 hi_sum += val_right * r_hi + val_wrong * (Ng - r_hi)
             lo, hi = lo_sum / N, hi_sum / N
+            if v.get("ba_guard"):  # lower bound on the change in balanced accuracy, from the same two counts
+                rd, rg = r_low[True], r_low[False]  # caught defects, and correctly passed good items
+                d_tpr = (rd - (n_grp[False] - rg)) / P_hat  # caught minus newly missed defects
+                d_tnr = (rg - (n_grp[True] - rd)) / N_hat  # fixed minus new false alarms
+                ba_lo = 0.5 * (d_tpr + d_tnr)
+                extra["rec_ba_lo"] = round(ba_lo, 5)
+                ba_ok = ba_lo >= -cfg["harm_margin"]
             est = sum(val * float(np.mean(mask[:n])) for mask, val in cells)
         elif weighted:
             lo_sum = hi_sum = 0.0
@@ -905,14 +922,14 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
             est = 2 * wins / n - 1
         extra["rec_est"], extra["rec_lo"] = round(D * est, 5), round(D * lo, 5)
         st["last_hi"] = max(D * hi, 0.0)
-        if D * lo * H * R >= harm or (v.get("deploy_at") == "gain" and D * lo > 0):  # Amendment 44
+        if ba_ok and (D * lo * H * R >= harm_d or (v.get("deploy_at") == "gain" and D * lo > 0)):  # A44, A47
             ok = True
             break
-        if D * hi * H * R < harm:
+        if D * hi * H * R < harm_d:
             break
         if kappa is not None:  # priced stopping: go on only if the best case still pays for the next labels
             nxt = next((m for m in sched if m > n), None)
-            if nxt is not None and D * hi * H * R - harm < kappa * (nxt - n) * price:
+            if nxt is not None and D * hi * H * R - harm_d < kappa * (nxt - n) * price:
                 break
     probe = order[:n_used]
     if v.get("reuse", True):

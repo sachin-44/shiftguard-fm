@@ -984,3 +984,18 @@ amendment46:
     - [a35_m2ad_view, auto, discern_w]
     - [a35_realiad_new, auto, strat_k16]
     - [a35_realiad_new, auto, discern_w]
+amendment47:
+  # docs/AMENDMENT_47.md: fewer harmful updates from the shipped rule at the same cost
+  miss_weight: 10
+  fa_weight: 1
+  design_seeds: [100, 101, 102]
+  base: {name: strat_k16, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16}
+  design_grid:
+    - {name: ba_guard, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16, ba_guard: true}
+    - {name: harm2, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16, harm_mult: 2}
+  practice: [amendment29, amendment30, a35_m2ad_light]
+  seeds:                  # never used before
+    a35_m2ad_light: [7800, 7801, 7802, 7803, 7804]
+    a35_m2ad_view: [7900, 7901, 7902, 7903, 7904]
+    a35_realiad_new: [8000, 8001, 8002, 8003, 8004]
+

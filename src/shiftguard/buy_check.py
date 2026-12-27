@@ -75,6 +75,11 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
         cfg["pool_lag"] = int(re.search(r"_lag(\d)", sub).group(1))
         cfg["l_diag"] = sub.endswith("_ldiag")  # idea search, kill test L (diagnostic columns only)
         return p, cfg
+    if "47" in sub and sub.startswith(("design47", "runs47")):  # Amendment 47: the base rule and its variants
+        a47 = p["amendment47"]
+        cfg.update(miss_weight=a47["miss_weight"], fa_weight=a47["fa_weight"])
+        cfg["recover"] = [a47["base"]] + (a47["design_grid"] if sub.startswith("design") else [a47["chosen"]])
+        return p, cfg
     if "runs46" in sub:  # Amendment 46: the two checks the system picks between, a label's price from the sub
         a46 = p["amendment46"]
         cfg.update(miss_weight=a46["miss_weight"], fa_weight=a46["fa_weight"])
@@ -426,6 +431,38 @@ def analyse45() -> dict:
     path("results", "amendment45", "analysis.json").parent.mkdir(parents=True, exist_ok=True)
     path("results", "amendment45", "analysis.json").write_text(json.dumps(res, indent=2))
     return res
+
+
+def design47() -> dict:
+    """Amendment 47's choice on practice data (docs/AMENDMENT_47.md): variants within 1% of the base rule's
+    cost (ratio averaged over the practice worlds); of those, the fewest harmful updates per stream."""
+    a = load_params()["amendment47"]
+    base = a["base"]["name"]
+    cands = [base] + [v["name"] for v in a["design_grid"]]
+    out: dict = {}
+    for w in a["practice"]:
+        df = load(w, "design47")
+        if not len(df):
+            return {"missing": w}
+        sc = stream_cost(df)
+        n = len(sc)
+        out[w] = {
+            "streams": n,
+            "mean_cost": {c: round(float(sc[f"rec_{c}"].mean()), 2) for c in cands},
+            "harmful_per_stream": {c: round(float(df[df.policy == f"rec_{c}"].harmful.sum() / n), 4) for c in cands},
+            "labels_per_stream": {c: round(float(df[df.policy == f"rec_{c}"].labels.sum() / n), 1) for c in cands},
+        }
+    ratio = {
+        c: float(np.mean([out[w]["mean_cost"][c] / out[w]["mean_cost"][base] for w in a["practice"]])) for c in cands
+    }
+    harm = {c: float(np.mean([out[w]["harmful_per_stream"][c] for w in a["practice"]])) for c in cands}
+    ok = [c for c in cands if ratio[c] <= 1.01]
+    out["cost_ratio"] = {c: round(r, 4) for c, r in ratio.items()}
+    out["harmful_mean"] = {c: round(h, 4) for c, h in harm.items()}
+    out["chosen"] = min(ok, key=lambda c: (harm[c], ratio[c]))
+    path("results", "amendment47", "design.json").parent.mkdir(parents=True, exist_ok=True)
+    path("results", "amendment47", "design.json").write_text(json.dumps(out, indent=2))
+    return out
 
 
 def analyse46() -> dict:
