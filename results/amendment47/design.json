@@ -1,0 +1,67 @@
+{
+  "amendment29": {
+    "streams": 36,
+    "mean_cost": {
+      "strat_k16": 1173.23,
+      "ba_guard": 1215.98,
+      "harm2": 1067.66
+    },
+    "harmful_per_stream": {
+      "strat_k16": 0.0,
+      "ba_guard": 0.0556,
+      "harm2": 0.0
+    },
+    "labels_per_stream": {
+      "strat_k16": 140.0,
+      "ba_guard": 121.2,
+      "harm2": 121.9
+    }
+  },
+  "amendment30": {
+    "streams": 36,
+    "mean_cost": {
+      "strat_k16": 3003.7,
+      "ba_guard": 3000.36,
+      "harm2": 2974.3
+    },
+    "harmful_per_stream": {
+      "strat_k16": 0.2778,
+      "ba_guard": 0.2222,
+      "harm2": 0.3056
+    },
+    "labels_per_stream": {
+      "strat_k16": 722.1,
+      "ba_guard": 670.2,
+      "harm2": 765.6
+    }
+  },
+  "a35_m2ad_light": {
+    "streams": 120,
+    "mean_cost": {
+      "strat_k16": 19691.58,
+      "ba_guard": 20464.7,
+      "harm2": 20320.03
+    },
+    "harmful_per_stream": {
+      "strat_k16": 0.175,
+      "ba_guard": 0.175,
+      "harm2": 0.2
+    },
+    "labels_per_stream": {
+      "strat_k16": 206.6,
+      "ba_guard": 316.0,
+      "harm2": 237.7
+    }
+  },
+  "cost_ratio": {
+    "strat_k16": 1.0,
+    "ba_guard": 1.0249,
+    "harm2": 0.9774
+  },
+  "harmful_mean": {
+    "strat_k16": 0.1509,
+    "ba_guard": 0.1509,
+    "harm2": 0.1685
+  },
+  "chosen": "strat_k16"
+}

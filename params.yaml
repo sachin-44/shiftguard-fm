@@ -994,6 +994,9 @@ amendment47:
     - {name: ba_guard, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16, ba_guard: true}
     - {name: harm2, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16, harm_mult: 2}
   practice: [amendment29, amendment30, a35_m2ad_light]
+  # Chosen by the rule in docs/AMENDMENT_47.md on practice data (results/amendment47/design.json): the base
+  # rule itself, so no fresh test runs
+  chosen: {name: strat_k16, kind: buy, s: 50, k: 160, delta: 0.10, strat: true, kappa: 16}
   seeds:                  # never used before
     a35_m2ad_light: [7800, 7801, 7802, 7803, 7804]
     a35_m2ad_view: [7900, 7901, 7902, 7903, 7904]

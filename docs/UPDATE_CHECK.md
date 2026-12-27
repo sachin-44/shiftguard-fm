@@ -43,6 +43,15 @@ split it over every period with labels on offer). Not included from the experime
 candidate (the caller's job), buying its training labels, and skipping a period when the last upper
 bound could not pay for any labels (that needs the previous check's answer: keep `saving_hi`).
 
+## Which items to check
+
+Pass the items of the period about to be served (the new lighting, camera or view), not the period just
+past, whenever a few of them can be labelled before the rest are served. On Amendment 45's fresh test
+this cut our rule's harmful updates per stream by 40% to 71% and its cost by 5% to 9% on the factory
+datasets; on yearly census and arXiv streams it made no difference (about 1%). Two tighter bars on the
+rule itself (a balanced-accuracy guard and a doubled harm bar) did not cut harmful updates on practice
+data (Amendment 47).
+
 ## In the controller and the lifecycle demo
 
 The streaming controller's promotion gate has a mode for it: `controller.gate.mode: update_check` in
