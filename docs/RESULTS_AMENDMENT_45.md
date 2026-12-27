@@ -41,7 +41,7 @@ Amendment 41. Harmful = updates per stream that cut balanced accuracy by more th
 ## What it means
 
 1. On the inspection worlds, buying labels on the period about to be served lowers cost for every
-   policy: the rule by 7% to 9%, price-aware DISCERN by 10% to 19%, and harmful updates fall by half or
+   policy: the rule by 5% to 9%, price-aware DISCERN by 10% to 19%, and harmful updates fall by half or
    more for both.
 2. Most of the gain comes from fresher training data, not from the check itself. Updating every period
    with no check gains as much or more at lag 0 (M2AD lighting 22,169 to 17,440, views 25,947 to
@@ -50,7 +50,7 @@ Amendment 41. Harmful = updates per stream that cut balanced accuracy by more th
    here as found.
 3. On year-long periods (census, arXiv) the protocol changes cost by about 1%, as expected when
    consecutive periods look alike.
-4. It does not change the standing of our rule: at lag 0 price-aware DISCERN is still 4% to 18%
+4. It does not change the standing of our rule: at lag 0 price-aware DISCERN is still 3% to 19%
    cheaper on the inspection worlds, and the two tie on census and arXiv, where the rule uses a third
    to a half of DISCERN's labels.
 5. Reading: when a new lighting, view or camera arrives, label a small sample of it before deciding;
