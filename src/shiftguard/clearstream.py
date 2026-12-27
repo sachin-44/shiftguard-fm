@@ -162,6 +162,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
             ),
             "rows": np.array([], int),
             "labels": np.array([], int),
+            "cal": (X[base["cal"]], y[base["cal"]]),
         }
         for i, v in enumerate(cfg.get("recover", []))
     }
@@ -845,6 +846,12 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
     D = N / len(U)
     yt = y[U].astype(bool)
     extra["rec_D"] = round(D, 5)
+    if cfg.get("l_diag"):  # idea search, kill test L: a label-free estimate of the gain (ATC), checked
+        Xc, yc = st["cal"]
+        e_cur = atc_increase(current, Xc, yc, X[U]) + float(np.mean((current.proba(Xc) >= current.threshold) != yc))
+        e_cand = atc_increase(cand, Xc, yc, X[U]) + float(np.mean((cand.proba(Xc) >= cand.threshold) != yc))
+        extra["l_est"] = round(e_cur - e_cand, 5)
+        extra["l_true"] = round(float(np.mean(pd_ != yt) - np.mean(pc != yt)), 5)
     if weighted:  # true saving per item on the pool, in decision-cost units
         cost_f = wm * np.mean(~pd_ & yt) + wf * np.mean(pd_ & ~yt)
         cost_g = wm * np.mean(~pc & yt) + wf * np.mean(pc & ~yt)

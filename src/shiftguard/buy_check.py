@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 
 import numpy as np
 import pandas as pd
@@ -71,7 +72,8 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
         if base in INSPECT or sub.startswith("design"):  # misses priced on inspection and on practice data
             cfg.update(miss_weight=a43["miss_weight"], fa_weight=a43["fa_weight"])
         cfg["recover"] = [a43["chosen"], p[AMD]["chosen"]] + p["amendment41"]["others"]
-        cfg["pool_lag"] = int(sub.rsplit("lag", 1)[1])
+        cfg["pool_lag"] = int(re.search(r"_lag(\d)", sub).group(1))
+        cfg["l_diag"] = sub.endswith("_ldiag")  # idea search, kill test L (diagnostic columns only)
         return p, cfg
     if "44" in sub:  # Amendment 44: misses priced, a label's price from the sub ("runs44_p3" = 3)
         a44 = p["amendment44"]
