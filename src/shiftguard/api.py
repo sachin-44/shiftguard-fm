@@ -14,6 +14,7 @@ import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 import joblib
 import numpy as np
@@ -23,6 +24,7 @@ from pydantic import BaseModel, Field
 
 from . import __version__
 from . import controller as C
+from . import update_check as UC
 from .config import ROOT
 
 
@@ -100,6 +102,44 @@ class SignalsIn(BaseModel):
     in_cooldown: bool = False
 
 
+class PricesIn(BaseModel):
+    miss: float = Field(10.0, ge=0, description="price of a missed defect, in false alarms")
+    false_alarm: float = Field(1.0, ge=0)
+    label: float = Field(0.1, ge=0, description="price of one verified label, in false alarms")
+    harmful_update: float = Field(25.0, ge=0)
+
+
+MAX_ITEMS = 200_000
+
+
+class UpdateCheckIn(BaseModel):
+    champion_says: list[bool] = Field(..., max_length=MAX_ITEMS, description="deployed model, True = defect")
+    candidate_says: list[bool] = Field(..., max_length=MAX_ITEMS)
+    labels: dict[int, bool] = Field(default_factory=dict, description="true labels gathered so far, by item")
+    items_per_period: int = Field(..., ge=1)
+    periods_left: int = Field(..., ge=1)
+    decisions: int = Field(1, ge=1, description="checks sharing the error budget over the deployment")
+    method: Literal["auto", "exact", "discern"] = "auto"
+    seed: int = 0
+    prices: PricesIn = Field(default_factory=PricesIn)
+
+
+def _model():
+    m = STATE["model"]
+    if m is None:
+        raise HTTPException(503, "no model loaded")
+    return m
+
+
+def _features(batch: FeatureBatch, n_features: int) -> np.ndarray:
+    X = np.asarray(batch.features, dtype=np.float32)
+    if X.ndim != 2 or X.shape[0] == 0 or X.shape[1] != n_features:
+        raise HTTPException(422, f"expected one or more rows of {n_features} features")
+    if not np.all(np.isfinite(X)):
+        raise HTTPException(422, "features must be finite numbers")
+    return X
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok" if STATE["model"] is not None else "no-model", "version": __version__}
@@ -107,7 +147,7 @@ def health() -> dict:
 
 @app.get("/model")
 def model_info() -> dict:
-    m = STATE["model"]
+    m = _model()
     return {
         "source": STATE["source"],
         "version": m.version,
@@ -126,8 +166,8 @@ def predict(file: UploadFile = File(...)) -> dict:  # sync: FastAPI runs it in a
     except Exception as e:  # noqa: BLE001
         raise HTTPException(400, f"not an image: {e}") from e
     t0 = time.perf_counter()
+    m = _model()
     X = featurize(np.asarray(img, dtype=np.uint8))
-    m = STATE["model"]
     p = m.proba(X)
     return {
         "p_defect": float(p[0]),
@@ -139,10 +179,8 @@ def predict(file: UploadFile = File(...)) -> dict:  # sync: FastAPI runs it in a
 
 @app.post("/predict/features")
 def predict_features(batch: FeatureBatch) -> dict:
-    m = STATE["model"]
-    X = np.asarray(batch.features, dtype=np.float32)
-    if X.ndim != 2 or X.shape[1] != m.n_features:
-        raise HTTPException(422, f"expected rows of {m.n_features} features")
+    m = _model()
+    X = _features(batch, m.n_features)
     p = m.proba(X)
     return {"p_defect": p.tolist(), "decision": m.decide(p).tolist(), "model_version": m.version}
 
@@ -151,7 +189,7 @@ def predict_features(batch: FeatureBatch) -> dict:
 def drift(batch: FeatureBatch) -> dict:
     if STATE["monitor"] is None:
         raise HTTPException(503, "no drift monitor exported; run the registry stage")
-    r = STATE["monitor"].check(np.asarray(batch.features, dtype=np.float32))
+    r = STATE["monitor"].check(_features(batch, _model().n_features))
     return {"drift": r["drift"], "drift_share": r["drift_share"]}
 
 
@@ -172,3 +210,25 @@ def decide(s: SignalsIn) -> dict:
     )
     rule, action = C.decide(sig, s.in_cooldown)
     return {"rule": rule, "action": action}
+
+
+@app.post("/update/check")
+def update_check(req: UpdateCheckIn) -> dict:
+    """Should a retrained candidate replace the deployed model? Send both models' decisions on the new
+    period's unlabelled items and the labels gathered so far; the answer is deploy, keep, or label with
+    the next items to label (see shiftguard.update_check)."""
+    try:
+        v = UC.check(
+            req.champion_says,
+            req.candidate_says,
+            req.labels,
+            prices=UC.Prices(**req.prices.model_dump()),
+            items_per_period=req.items_per_period,
+            periods_left=req.periods_left,
+            decisions=req.decisions,
+            method=req.method,
+            seed=req.seed,
+        )
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    return v.to_dict()

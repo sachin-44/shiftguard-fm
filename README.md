@@ -406,7 +406,7 @@ flowchart LR
 | DVC | Reproducible pipeline `prepare → fetch_features + features → train → tune → check → stream → registry → monitor → report` (`dvc.yaml`, `params.yaml`); `fetch_features` downloads the DINOv2 / ResNet18 files and checks them against SHA-256 pins |
 | MLflow | Experiment tracking for every offline run and every stream replay; Model Registry with `champion` and `previous` aliases, promotion and rollback |
 | Evidently AI | Data-drift and classification-performance reports; independent cross-check of the controller's drift test |
-| FastAPI | `/predict` (image), `/predict/features`, `/monitor/drift`, `/controller/decide`, `/model`, `/health` |
+| FastAPI | `/predict` (image), `/predict/features`, `/monitor/drift`, `/controller/decide`, `/update/check` (should a retrained model replace the deployed one; [docs/UPDATE_CHECK.md](docs/UPDATE_CHECK.md)), `/model`, `/health` |
 | Streamlit | Console: inspect an image, replay a scenario, see registry history and Evidently reports |
 | Docker / Compose | API and console images; optional MLflow tracking server |
 | GitHub Actions | CI: Ruff lint and format check, pytest, a model release gate on the golden set (validation images), Docker build with DINOv2 weights baked in, and a smoke test that sends a real image to `/predict` and checks it against the published features. Also `extract-features` (DINOv2 / ResNet18 embeddings, published as a checksummed release), `benchmark` (latency) and `screenshots` (demo images of the running services) |
