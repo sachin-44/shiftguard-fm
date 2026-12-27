@@ -215,3 +215,30 @@ each model's own labelled training data) and take the difference as the label-fr
 gain. L survives if its Spearman correlation with the true gain on the served period's test items is at
 least 0.5 on both worlds and it gets the sign right on at least 75% of candidates whose true gain is
 more than 1 point either way.
+
+### Results of the third round
+
+**D, wrong labels: dropped.** Share of the rule's clean-label saving (against never updating) kept when
+25% of bought labels are flipped, Amendment 45 lag 1: M2AD lighting 1.39, M2AD views 0.72, Real-IAD new
+1.61 (bar: at most 0.70 on two of three). The flipped condition did not cost the rule its savings on any
+factory world. Outside the bar, arXiv kept only 0.29 (DISCERN 0.52), census 0.67; at lag 0 the factory
+shares were 1.28, 0.76 and 0.73.
+
+**R, rollback: dropped.** Ceiling of a perfect rollback of harmful first deployments, as a share of the
+rule's cost, lag 1: M2AD lighting 0.55%, views 0.07%, Real-IAD new 0.13%, census 0.02%, arXiv 0.01%
+(bar: 3% on two of three). First deployments are 16 of 40, 29 of 76 and 24 of 42 of the harmful
+updates on the factory worlds, so even covering all of them would stay near 1%. Most harmful updates
+(judged by balanced accuracy) cost little in the declared prices, as candidate M already showed.
+
+**L, label-free gate: dropped.** On M2AD lighting practice seeds (30 jobs, 219 candidates), the ATC
+estimate of the candidate's gain correlated -0.24 with the true gain on the served period (clean
+labels -0.32, flipped -0.26) and got the sign right on 36% of the 203 candidates whose true gain was
+more than 1 point either way (bar: correlation at least 0.5 and sign right on 75%, on both worlds).
+The label-free estimate points the wrong way more often than not: a candidate refit on the new
+condition looks less confident there than the deployed model while being more accurate. The CLEAR-10
+half was stopped once M2AD lighting failed, since the bar needs both. True gain here is measured on the
+served period's unlabelled training-split items (the same items the estimate sees), not its test split.
+
+**Conclusion of the third round.** All three fail their kill tests. Across three rounds, fourteen
+candidates: one (T, checking the period that will be served) passed and was tested on fresh seeds
+(Amendment 45, 6 of 8); none has main-conference potential on the data and compute available here.
