@@ -169,7 +169,7 @@ On the two long real streams, a hindsight oracle that picks the cheapest buy-and
 \textbf{Statistical conclusion.} Seeds re-split the same images, so intervals describe split variation, and the pooled bounds on false promotions (Amendments~23 and~25) treat candidates that share images, shifts and seeds as independent. Several methods were designed after seeing earlier results; each was tested only on fresh seeds; Amendment~32's test labels had been used before, so Amendment~33 ran it frozen on an unseen dataset.
 
 \section{Conclusion}
-Gating cuts harmful updates and a price-set reject rule makes inspection cheap. On real long streams updating can pay, and pricing the update from labels on the disagreements tells a deployment whether it will: that recovered 39\% to 63\% of the best possible saving, including on an unseen stream.
+Gating cuts harmful updates and a price-set reject rule makes inspection cheap. On real long streams updating can pay, and pricing the update from labels on the disagreements tells a deployment whether it will: that recovered 39\% to 63\% of the best possible saving, including on an unseen stream. Checking on the period to be served helped every policy on factory images (Appendix~\ref{app:a45}).
 
 \section*{Reproducibility statement}
 Code, all thirty-three pre-registrations, frozen thresholds, per-run CSVs with provenance and the scripts that regenerate every number, table and figure are provided as anonymised supplementary material. \texttt{make verify} recomputes every analysis from the per-run files and checks every number stated in this paper against them; it runs in continuous integration. All experiments ran on free CPU runners; all backbone weights and all datasets except Real-IAD are public and checksummed. Real-IAD is research-only and gated; its images and features are not redistributed, and its numbers reproduce with one's own access through the released workflow.
@@ -503,6 +503,34 @@ Amendment~32's test labels had appeared in earlier rounds, so the method, copied
 
 
 
+
+\section{Checking the period that will be served (Amendment 45)}\label{app:a45}
+Up to Amendment~44 every policy bought its labels, refit its candidate and ran its check on the period just past (lag~1), then served the next period. On the factory worlds a period is a new lighting, view or camera, and in earlier runs 27\% to 36\% of the rule's first deployments made the next period worse. Amendment~45 (\texttt{docs/AMENDMENT\_45.md}, committed before any run) moves the labels on offer, the training labels and every check to the training split of the period about to be served (lag~0), for every policy, baselines included; cost is still counted on that period's test split. It reads as: items of the new condition arrive first, a few labels come back quickly, and the decision is made before the rest are served. When labels come back only after a period, lag~0 is not available. The rule tested is Amendment~43's, a later form of the Section~\ref{sec:recover} rule that prices a missed defect at ten false alarms and bounds the gain separately on the disagreements where the candidate says defect and where it says good; DISCERN and ease.ml/ci are told the same prices. Fresh seeds: M2AD lighting 7000--7004, M2AD views 7100--7104, ten Real-IAD categories no earlier stage used 7200--7204 (ten categories each), the ACS census survey 7300--7309 (three targets) and arXiv abstracts 7400--7404 (ten categories), the last two with one period per year. Eight predictions, Holm over eight, Wilcoxon over units of one category on one seed.
+
+The amendment was \textbf{not supported} as declared: six of eight predictions held. The rule and DISCERN each cost less at lag~0 on all three factory worlds (Holm $p$ from $<0.001$ to $0.017$). On census (+1.1\%) and arXiv (+1.0\%) the mean change lay inside the declared 2\% margin, but the test could not show it (Holm $p=0.45$ each). Most of the gain comes from fresher training data rather than from the check: updating every period with no check also became much cheaper at lag~0 (Table~\ref{tab:a45}), and so did the hindsight oracle. The finding does not change our rule's standing: at lag~0 DISCERN is still 3\% to 19\% cheaper on the factory worlds, and the two tie on the yearly streams, where the rule buys a third to a half of DISCERN's labels. Disclosure: 220 jobs were first dispatched on the commit before the amendment's code; their outputs were removed and the same items rerun before any result was read (\texttt{docs/RESULTS\_AMENDMENT\_45.md}).
+\begin{table}[H]
+\centering
+\caption{Amendment~45 (fresh seeds): mean declared cost per stream when labels are bought and checked on the period just past (lag~1) or on the period about to be served (lag~0), and the rule's harmful updates per stream. 200 streams per world and protocol (census 120).}
+\label{tab:a45}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+World & Lag & Never update & Update always & Rule (A43) & DISCERN, priced & Oracle & Rule harmful \\
+\midrule
+M2AD lighting & 1 & 22{,}607 & 22{,}169 & 19{,}450 & 17{,}837 & 14{,}491 & 0.20 \\
+ & 0 & 22{,}612 & 17{,}440 & 17{,}657 & 14{,}390 & 12{,}775 & 0.12 \\
+M2AD views & 1 & 29{,}422 & 25{,}947 & 25{,}755 & 23{,}705 & 18{,}605 & 0.38 \\
+ & 0 & 29{,}418 & 21{,}772 & 24{,}449 & 20{,}196 & 16{,}466 & 0.11 \\
+Real-IAD (new) & 1 & 6{,}716 & 8{,}592 & 5{,}879 & 5{,}870 & 5{,}305 & 0.21 \\
+ & 0 & 6{,}718 & 5{,}914 & 5{,}457 & 5{,}274 & 4{,}904 & 0.08 \\
+Census & 1 & 3{,}057 & 3{,}214 & 2{,}774 & 2{,}747 & 2{,}625 & 0.11 \\
+ & 0 & 3{,}057 & 3{,}228 & 2{,}804 & 2{,}731 & 2{,}579 & 0.09 \\
+arXiv & 1 & 1{,}853 & 2{,}715 & 1{,}530 & 1{,}542 & 1{,}408 & 0.25 \\
+ & 0 & 1{,}853 & 2{,}582 & 1{,}545 & 1{,}511 & 1{,}386 & 0.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Choosing the nearest-neighbour drift test (Amendment 6)}\label{app:nn}
 Eight variants (nearest neighbour $k\in\{1,5\}$, window mean or median, $\alpha\in\{0.01,0.001\}$) were compared on VisA tuning seeds 100--102 only, never-update policy, DINOv2 (Table~\ref{tab:nndesign}). The chosen variant raised no pre-change alarm and flagged each harmful synthetic shift at least as often as the K-S rule; the mean-based variants raised pre-change alarms and $k=5$ raised alarms under benign lighting. Disclosure: the design table includes heavy blur, which the first pre-registration held out from design. No Real-IAD, MVTec AD~2 or KSDD2 data was used.

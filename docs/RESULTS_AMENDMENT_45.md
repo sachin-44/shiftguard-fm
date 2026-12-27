@@ -41,8 +41,8 @@ Amendment 41. Harmful = updates per stream that cut balanced accuracy by more th
 ## What it means
 
 1. On the inspection worlds, buying labels on the period about to be served lowers cost for every
-   policy: the rule by 5% to 9%, price-aware DISCERN by 10% to 19%, and harmful updates fall by half or
-   more for both.
+   policy: the rule by 5% to 9%, price-aware DISCERN by 10% to 19%, and harmful updates per stream fall by
+   40% to 71% for the rule and 42% to 53% for DISCERN.
 2. Most of the gain comes from fresher training data, not from the check itself. Updating every period
    with no check gains as much or more at lag 0 (M2AD lighting 22,169 to 17,440, views 25,947 to
    21,772, Real-IAD 8,592 to 5,914), and the hindsight oracle also gets cheaper. A candidate trained on
