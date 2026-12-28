@@ -117,17 +117,18 @@ def _feat(model, x):
     return torch.cat([f["x_norm_clstoken"], f["x_norm_patchtokens"].mean(1)], dim=1)
 
 
-def train_backbone(kind: str, X: np.ndarray, y: np.ndarray, cfg: dict, seed: int) -> tuple:
-    """Train LoRA or full fine-tuning (+ linear head); returns (predict_fn, trainable_params, seconds)."""
+def train_backbone(kind: str, X: np.ndarray, y: np.ndarray, cfg: dict, seed: int, device: str = "cpu") -> tuple:
+    """Train LoRA or full fine-tuning (+ linear head); returns (predict_fn, trainable_params, seconds).
+    device "cuda" is for Amendment 49; every earlier stage ran on the CPU (the default)."""
     import torch
 
     from .features import IMAGENET_MEAN, IMAGENET_STD, load_backbone
 
     torch.manual_seed(seed)
-    model = load_backbone("dinov2_vits14").train()
+    model = load_backbone("dinov2_vits14").to(device).train()
     if kind == "lora":
         model = _lora(torch, model, cfg["lora_rank"], cfg["lora_alpha"], cfg.get("lora_init", "rank"))
-    head = torch.nn.Linear(768, 2)
+    head = torch.nn.Linear(768, 2).to(device)
     groups = [{"params": list(head.parameters()), "lr": cfg["head_lr"]}]
     bb = [p_ for p_ in model.parameters() if p_.requires_grad]
     groups.append({"params": bb, "lr": cfg["lora_lr"] if kind == "lora" else cfg["full_lr"]})
@@ -136,7 +137,7 @@ def train_backbone(kind: str, X: np.ndarray, y: np.ndarray, cfg: dict, seed: int
     w = torch.tensor(
         [len(y) / (2 * max((y == 0).sum(), 1)), len(y) / (2 * max((y == 1).sum(), 1))], dtype=torch.float32
     )
-    lossf = torch.nn.CrossEntropyLoss(weight=w)
+    lossf = torch.nn.CrossEntropyLoss(weight=w.to(device))
     rng = np.random.default_rng([1617, seed])
     t0 = time.process_time()
     w0 = time.perf_counter()
@@ -144,8 +145,8 @@ def train_backbone(kind: str, X: np.ndarray, y: np.ndarray, cfg: dict, seed: int
         order = rng.permutation(len(y))
         for i in range(0, len(order), cfg["batch_size"]):
             idx = order[i : i + cfg["batch_size"]]
-            xb = _tensor(torch, X[idx], IMAGENET_MEAN, IMAGENET_STD)
-            loss = lossf(head(_feat(model, xb)), torch.from_numpy(y[idx]).long())
+            xb = _tensor(torch, X[idx], IMAGENET_MEAN, IMAGENET_STD).to(device)
+            loss = lossf(head(_feat(model, xb)), torch.from_numpy(y[idx]).long().to(device))
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -156,8 +157,8 @@ def train_backbone(kind: str, X: np.ndarray, y: np.ndarray, cfg: dict, seed: int
         out = []
         with torch.inference_mode():
             for i in range(0, len(imgs), 64):
-                z = head(_feat(model, _tensor(torch, imgs[i : i + 64], IMAGENET_MEAN, IMAGENET_STD)))
-                out.append(torch.softmax(z, 1)[:, 1].numpy())
+                z = head(_feat(model, _tensor(torch, imgs[i : i + 64], IMAGENET_MEAN, IMAGENET_STD).to(device)))
+                out.append(torch.softmax(z, 1)[:, 1].cpu().numpy())
         return np.concatenate(out)
 
     return predict, n_train, secs

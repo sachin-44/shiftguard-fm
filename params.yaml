@@ -1016,6 +1016,20 @@ amendment48:
     - [a35_m2ad_light, rec_discern_w, rec_strat_k16, cost]
     - [a35_m2ad_view, rec_discern_w, rec_strat_k16, cost]
     - [a35_realiad_new, rec_strat_k16, rec_discern_w, noninf]
+amendment49:
+  # docs/AMENDMENT_49.md: the update decision with fully fine-tuned candidates (GPU), against frozen-head
+  # candidates on the same streams; src/shiftguard/ftstream.py
+  seeds: [8400, 8401]                 # never used before
+  worlds:
+    a35_m2ad_light: {first_bucket: 1, last_bucket: 10}
+    a35_m2ad_view: {first_bucket: 1, last_bucket: 12}
+  s: 50                               # training labels bought per period, as the rule and DISCERN buy
+  miss_weight: 10
+  fa_weight: 1
+  horizon_items: 1600
+  harm_margin: 0.01
+  smoke_s: 10                         # CPU rehearsal only: labels per period, images per period and split
+  smoke_per_bucket: 24
 serving:
   # The shipped system's own settings (27 Dec 2026; docs/UPDATE_CHECK.md). Every pre-registered experiment
   # keeps `controller.gate` (no mode: the tuned gate), so their runs reproduce unchanged.

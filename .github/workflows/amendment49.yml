@@ -1,0 +1,50 @@
+# Amendment 49 (docs/AMENDMENT_49.md): CPU rehearsal of the fine-tuned-candidate stream (a few images per
+# period, one epoch). The full runs need a GPU and are not run here. Only aggregate costs and timings
+# are printed; no per-image score leaves the runner.
+
+on:
+  workflow_dispatch:
+    inputs:
+      items:
+        description: JSON list of world:category:seed
+        default: '["a35_m2ad_light:Bird:100"]'
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        item: ${{ fromJSON(inputs.items) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -r requirements-torch.txt
+          pip install numpy==2.5.5 pandas==2.3.3 pillow==13.0.0 scikit-image==0.26.0 scipy==1.18.1 joblib==1.6.0 pyyaml==6.0.4 requests huggingface_hub==2.8.0 scikit-learn==1.10.0
+      - name: Rehearse (CPU, smoke size)
+        env:
+          PYTHONPATH: src
+          ITEM: ${{ matrix.item }}
+        run: |
+          IFS=: read -r WORLD CAT SEED <<< "$ITEM"
+          grep -m1 "model name" /proc/cpuinfo
+          python -m shiftguard.ftstream generate --world "$WORLD" --category "$CAT" --seed "$SEED" --device cpu --smoke
+          python -m shiftguard.ftstream decide --smoke
+          python - <<'PY'
+          import glob, json, numpy as np
+          for f in glob.glob("results/amendment49/smoke/*.npz"):
+              z = np.load(f, allow_pickle=True)
+              print(json.dumps({"file": f.split("/")[-1], "n_images": int(z["n_images"][0]),
+                                "candidates": int(len(z["steps"])),
+                                "train_plus_infer_seconds": [round(float(s), 1) for s in z["seconds"]],
+                                "embed_seconds": round(float(z["embed_seconds"][0]), 1)}))
+          PY
