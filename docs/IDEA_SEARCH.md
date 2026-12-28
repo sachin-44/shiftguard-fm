@@ -325,3 +325,29 @@ Keeping DISCERN's check labels out of training cut its lead by 21% on lighting a
 at least half on both). So label volume explains part of the lead on views and little of it on
 lighting, where DISCERN still buys six times as many labels as the rule and deploys on a weaker test.
 DISCERN's edge is mostly its decision, not its labels as training data.
+
+## Candidate B: a benchmark for deciding model updates under real shift (declared 28 Dec, after W and V)
+
+**Claim.** No public benchmark scores update policies (keep, buy labels, refit, check, deploy) on real
+time- or condition-ordered image streams under a declared price for misses, false alarms, labels and
+harmful updates, against a hindsight oracle, with label delay as an axis. ShiftGuard's harness already
+does this on seven worlds (VisA simulated; M2AD lighting and views; Real-IAD new categories; CLEAR-10;
+WCS camera traps; Snapshot Serengeti; census and arXiv as non-image controls), with ten policies
+including DISCERN, ease.ml/ci, RAR, UPF and CARA.
+
+**Prior work searched (28 Dec, three wordings).** OCRR (arXiv 2605.03153; text intent streams, recovery
+after corrections, no prices or oracle); Dasari, *When to Retrain* (arXiv 2608.19488; tabular, labels
+assumed immediate, no label prices, no oracle, names label delay as future work); InCLAD (arXiv
+2610.15032; task-incremental anomaly detection, no deploy decision, no prices); Continual-MEGA (arXiv
+2506.00956; continual anomaly detection); Wild-Time and CLEAR (temporal shift benchmarks for learning
+methods, not for deploy decisions). None scores deploy decisions under prices against an oracle.
+
+**Kill test B, fixed now.** Two parts were computed from existing result files before this declaration
+and are stated as such: (B2) headroom: at lag 1 the best of ten policies recovers at most 75% of the
+oracle's saving on at least three of the five Amendment 45 worlds; seen: 59%, 56%, 60%, 72%, 73% (pass);
+(B3) the best policy changes with the label price or the label delay; seen: price-aware DISCERN best at
+a label price of 0.1, our rule best at 3 (Amendment 44), and the gap between checked and unchecked
+updating shrinks at lag 0 (pass). The untested part: (B4) a fresh, strict review of the benchmark's case
+(no access to our earlier ratings; given the claims, the evidence and the closest papers; asked for
+reasons to reject) scores it at least 6 of 10 for the NeurIPS Datasets and Benchmarks track. Below 6,
+B is dropped as a main-conference route and kept only as the course system's evaluation.
