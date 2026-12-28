@@ -79,6 +79,10 @@ def load_data(backbone: str = "dinov2_vits14", dataset: str = "clear10"):
         from .opendata import arxiv_table
 
         return arxiv_table()
+    if dataset == "camit":  # idea search round 4: CaMiT car models, years 2007-2023 as periods
+        from .camit import stream_table
+
+        return stream_table()
     if dataset == "fmow":  # Amendment 30: years as periods (src/shiftguard/fmow.py)
         from .fmow import stream_table
 

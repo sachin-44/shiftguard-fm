@@ -208,6 +208,12 @@ jobs:
               openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:HF_TOKEN -in "$f" | tar -C data/external/realiad -xzf -
             done
             python -m shiftguard.realiad combine
+          elif [ "$BASE" = a50_camit ]; then
+            git fetch -q origin camit-features
+            mkdir -p data/external/camit
+            for f in $(git ls-tree --name-only origin/camit-features); do
+              git show "origin/camit-features:$f" > "data/external/camit/$f"
+            done
           elif [ "$BASE" = amendment29 ]; then
             git fetch -q origin clear10-features
             mkdir -p data/external/clear10/features

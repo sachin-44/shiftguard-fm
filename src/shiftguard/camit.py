@@ -107,25 +107,22 @@ def targets(man: pd.DataFrame, n: int = 10) -> list[int]:
     )
 
 
-def stream_table(n_targets: int = 10, others_train: int = 3000, others_test: int = 1000, seed: int = 5050):
-    """Periods are years (2007 = 1 ... 2023 = 17). Each year keeps every image of the target models and a
-    fixed random sample of the other models' images (the same for every run), so a stream is one target
-    model against everything else, as CLEAR-10's streams are."""
+def stream_table(n_targets: int = 13, per_train: int = 4000, per_test: int = 1000, seed: int = 5050):
+    """Periods are years (2007 = 1 ... 2023 = 17). Each year keeps a fixed random sample of its images
+    (the same for every run, drawn before any result was seen), so the stream size is close to CLEAR-10's;
+    a stream is one of the declared target models against every other image, as CLEAR-10's streams are."""
     man, X = load()
     tg = set(targets(man, n_targets))
     rng = np.random.default_rng(seed)
     keep = []
     for (_year, split), g in man.groupby(["year", "split"]):
-        own = g.index[g.label.isin(tg)].to_numpy()
-        rest = g.index[~g.label.isin(tg)].to_numpy()
-        k = others_train if split == "train" else others_test
-        keep.append(own)
-        keep.append(rng.choice(rest, min(k, len(rest)), replace=False))
+        k = per_train if split == "train" else per_test
+        keep.append(rng.choice(g.index.to_numpy(), min(k, len(g)), replace=False))
     keep = np.sort(np.concatenate(keep))
     m = man.loc[keep].reset_index(drop=True)
     out = pd.DataFrame(
         {
-            "label": np.where(m.label.isin(tg), "m_" + m.label.astype(str), "other"),
+            "label": np.where(m.label.isin(tg), m.label.astype(str), "other"),
             "bucket": m.year - m.year.min() + 1,
             "split": m.split,
         }

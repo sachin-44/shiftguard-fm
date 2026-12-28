@@ -417,3 +417,21 @@ free CPU runners available, no candidate beats price-aware DISCERN at ordinary l
 question that 2026 work has not reached. The routes left need decisions that are the user's: GPU hours
 for updates of the backbone itself (where an update can gain and harm far more than a refit head), and
 datasets with slow real drift, many periods and real label delays.
+
+## Candidate C: slow real drift over many periods (CaMiT, declared 28 Dec before any run on it)
+
+**Why.** Every real-shift world so far is either a single condition change (M2AD, Real-IAD) or ten
+periods of everyday photos (CLEAR-10). Slow drift over many periods is the setting where checking an
+update before deploying should matter most often, and the review of B named it as missing. CaMiT
+(docs/DRIFT_DATASETS.md) gives 17 years (2007-2023) of photos of 190 car models with the authors'
+DINOv2 ViT-S features (CC BY-NC-SA 4.0, not gated; features pulled by the `camit-features` workflow).
+Base `a50_camit` (params.yaml): a fixed sample of 4,000 training and 1,000 test images a year; one
+stream per car model against every other image; practice models fiat_500, skoda_fabia, nissan_gtr (the
+11th to 13th most frequent); the ten most frequent kept for a later fresh-seed test.
+
+**Kill test C, fixed now.** Amendment 45's lag-1 protocol with misses at ten false alarms (sub
+`design45_lag1`), practice seeds 100-102, the three practice models (9 jobs, 36 streams). C passes if
+(1) our rule recovers at least 25% of the hindsight oracle's saving over never updating, and (2) our
+rule's mean cost is at most price-aware DISCERN's. If both hold, a fresh-seed amendment on the ten
+test models follows; if (1) holds and (2) fails, CaMiT joins as a world but does not change the
+comparison with DISCERN; if (1) fails, CaMiT is reported and not pursued.

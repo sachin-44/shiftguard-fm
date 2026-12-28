@@ -827,6 +827,22 @@ a40_arxiv:
   nn_boot: 20000
   nn_window: 100
   atc_n: 500
+a50_camit:
+  # Idea search round 4 (docs/IDEA_SEARCH.md, candidate C): CaMiT car models by year, 2007-2023 (17 periods),
+  # the authors' DINOv2 ViT-S features; 4,000 training and 1,000 test images a year, fixed sample
+  dataset: camit
+  first_bucket: 1
+  last_bucket: 17
+  design_classes: [fiat_500, skoda_fabia, nissan_gtr]     # practice: the 11th to 13th most frequent models
+  test_classes: [subaru_impreza, porsche_911, bmw_3_series, bentley_continental, mitsubishi_lancer_evolution, ford_mustang, land_rover_defender, honda_civic, volkswagen_golf, chevrolet_corvette]   # the ten most frequent
+  design_seeds: [100, 101, 102]
+  seeds: [8500, 8501, 8502, 8503, 8504]   # never used before
+  triggered: true
+  cost_aware: true
+  nn_alpha: 0.01
+  nn_boot: 20000
+  nn_window: 100
+  atc_n: 500
 amendment41:
   # docs/AMENDMENT_41.md: DISCERN and ease.ml/ci told the prices (their loss at miss_weight / fa_weight)
   others:

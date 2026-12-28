@@ -14,6 +14,7 @@ BASES = (
     "a35_realiad_new",
     "a40_acs",
     "a40_arxiv",
+    "a50_camit",
 )
 
 
