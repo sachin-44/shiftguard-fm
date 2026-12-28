@@ -56,6 +56,16 @@ def variants(sub: str) -> list[dict]:
 
 
 def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
+    if sub.startswith("killv"):  # idea search round 4, kill test V: the same checks with and without reuse
+        p, cfg = cfg_for(base, "design45_lag1")
+        rule, dis = p["amendment46"]["ours"], p["amendment46"]["discern"]
+        cfg["recover"] = [
+            rule,
+            {**rule, "name": rule["name"] + "_noreuse", "reuse": False},
+            dis,
+            {**dis, "name": dis["name"] + "_noreuse", "reuse": False},
+        ]
+        return p, cfg
     if "48" in sub:  # Amendment 48: Amendment 45's lag-1 runs with the second head (one hidden layer)
         p, cfg = cfg_for(base, sub.replace("48", "45_lag1"))
         p["model"] = {**p["model"], "head": p["amendment48"]["head"]}

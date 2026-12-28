@@ -275,3 +275,14 @@ unweighted mean) and `w_iw` (served share, importance-weighted mean), plus the w
 size as a share of the probe (`w_ess`). Among candidates whose true gain is more than 0.01 either way,
 W passes only if, on both worlds: (1) `w_iw` gets the sign right at least 10 points more often than
 `w_dsc`; and (2) the median `w_ess` is at least 0.2. Otherwise W is dropped and recorded here.
+
+**Kill test V, fixed before any run.** Question: is DISCERN's edge over our rule on M2AD mostly the
+extra labels it buys being used to train later candidates, rather than its check? Runs: Amendment 45's
+lag-1 protocol, misses at ten false alarms, practice seeds 100-102, all ten categories, M2AD lighting and
+M2AD views (sub `killv`, 60 jobs), with four policies: our rule (`strat_k16`) and price-aware DISCERN
+(`discern_w`), each as run so far (check labels also train later candidates) and with `reuse: false`
+(check labels used only for the check). V passes on a world if DISCERN's mean cost advantage over the
+rule without reuse is at most half its advantage with reuse (or DISCERN is no longer cheaper); it passes
+only if it passes on both worlds. If V fails, it is dropped. If it passes, the finding is that the
+check's labels are worth more as training data than as evidence, and the next candidate is a rule that
+prices labels for what they add to the candidate.

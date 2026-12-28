@@ -1082,7 +1082,8 @@ def _discern_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
         elif D * (2 * B * lo - B) > 0:
             safe = False
     labelled = np.array(sorted(seen), int)
-    st["rows"], st["labels"] = np.r_[st["rows"], labelled], np.r_[st["labels"], y[labelled]]
+    if v.get("reuse", True):  # idea search round 4, kill test V: "reuse: false" keeps check labels out of training
+        st["rows"], st["labels"] = np.r_[st["rows"], labelled], np.r_[st["labels"], y[labelled]]
     return s + len(seen), (cand if safe else None), extra
 
 
