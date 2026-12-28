@@ -3202,3 +3202,178 @@
   path: served.blocked
   fmt: '{:.0f}'
   text: '20'
+- id: a48_held
+  file: results/amendment48/analysis.json
+  path: family_ZS{as_predicted=True}.len
+  fmt: '{:.0f} of 6'
+  text: 4 of 6
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_t1_diff
+  file: results/amendment48/analysis.json
+  path: family_ZS[base=a35_m2ad_light,a=rec_strat_k16,b=no_update].mean_diff
+  fmt: '{:.1f}'
+  text: '-3387.7'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_t2_diff
+  file: results/amendment48/analysis.json
+  path: family_ZS[base=a35_m2ad_view,a=rec_strat_k16,b=no_update].mean_diff
+  fmt: '{:.1f}'
+  text: '-5088.7'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_t3_diff
+  file: results/amendment48/analysis.json
+  path: family_ZS[base=a35_realiad_new,a=rec_strat_k16,b=no_update].mean_diff
+  fmt: '{:.1f}'
+  text: '-1289.5'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_t4_diff
+  file: results/amendment48/analysis.json
+  path: family_ZS[base=a35_m2ad_light,a=rec_discern_w,b=rec_strat_k16].mean_diff
+  fmt: '{:.1f}'
+  text: '-3086.2'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_t5_diff
+  file: results/amendment48/analysis.json
+  path: family_ZS[base=a35_m2ad_view,a=rec_discern_w,b=rec_strat_k16].mean_diff
+  fmt: '{:.1f}'
+  text: '-177.7'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_t6_diff
+  file: results/amendment48/analysis.json
+  path: family_ZS[base=a35_realiad_new,a=rec_strat_k16,b=rec_discern_w].mean_diff
+  fmt: '{:.1f}'
+  text: '-244.2'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_light_no_update
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_light.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '24911'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_light_always_update
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_light.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '22325'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_light_rec_strat_k16
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_light.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '21523'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_light_rec_discern_w
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_light.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '18437'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_light_tuned_gate
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_light.mean_cost.tuned_gate
+  fmt: '{:.0f}'
+  text: '24873'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_light_oracle
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_light.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '14952'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_view_no_update
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_view.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '30099'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_view_always_update
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_view.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '27950'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_view_rec_strat_k16
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_view.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '25010'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_view_rec_discern_w
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_view.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '24832'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_view_tuned_gate
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_view.mean_cost.tuned_gate
+  fmt: '{:.0f}'
+  text: '28557'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_m2ad_view_oracle
+  file: results/amendment48/analysis.json
+  path: a35_m2ad_view.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '19340'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_realiad_new_no_update
+  file: results/amendment48/analysis.json
+  path: a35_realiad_new.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '7796'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_realiad_new_always_update
+  file: results/amendment48/analysis.json
+  path: a35_realiad_new.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '8418'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_realiad_new_rec_strat_k16
+  file: results/amendment48/analysis.json
+  path: a35_realiad_new.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '6506'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_realiad_new_rec_discern_w
+  file: results/amendment48/analysis.json
+  path: a35_realiad_new.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '6750'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_realiad_new_tuned_gate
+  file: results/amendment48/analysis.json
+  path: a35_realiad_new.mean_cost.tuned_gate
+  fmt: '{:.0f}'
+  text: '7675'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
+- id: a48_a35_realiad_new_oracle
+  file: results/amendment48/analysis.json
+  path: a35_realiad_new.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '5668'
+  in:
+  - docs/RESULTS_AMENDMENT_48.md
