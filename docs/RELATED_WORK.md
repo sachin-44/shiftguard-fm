@@ -57,3 +57,24 @@ candidate, with matching label bounds. Release gates in 2026 certify slice-wise 
 (2609.13714), scoped change (2611.04192) or real improvement (2610.29515); for test-time adaptation the
 flip-set paper (2612.34865) and PORTAL (2610.37658) choose per batch. What remains ours is set out in
 [`NOVELTY_CHECK.md`](NOVELTY_CHECK.md).
+
+## Checked 28 Dec 2026
+
+Three newer works are close to the question of when an update is worth deploying.
+
+- **Mondal et al., *When Can Old Evaluations Certify a New Model? Label-Efficient Release Decisions
+  under Evaluator Drift*, arXiv 2609.32267 (Sept 2026).** Decides when evidence from earlier
+  evaluations can still certify a new release, with labels priced, using a portfolio of monitors that
+  needed 47% to 74% of the labels of a prediction-powered monitor. Closest to our served-period finding
+  (Amendment 45: check on the period that will be served, not the one just past). It is not evaluated on
+  time-ordered streams with a deploy-or-wait decision each period.
+- **Kuboyama, *How Many Labels Does Model Choice Need?*, arXiv 2609.18622 (Sept 2026).** Label
+  certificates for choosing between frozen models from one fixed pool; no drift and no horizon.
+- **Choi, *Adapt to the Light, Not to the Defects: Anchored Threshold Recalibration for Visual Anomaly
+  Detection*, arXiv 2612.09701 (Dec 2026).** Moves the decision threshold without labels under real
+  lighting change on M2AD, the dataset we use; it does not decide whether to retrain or deploy a
+  candidate, and reports no label costs.
+
+None of the three changes our standing: the disagreement-labelling idea is DISCERN's and earlier, and
+at ordinary label prices DISCERN given our prices costs less than our rule on M2AD (Amendments 41, 43
+and 44). Our rule is cheaper only when a label costs about as much as three false alarms (Amendment 44).
