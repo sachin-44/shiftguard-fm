@@ -11,7 +11,7 @@ Written before the fresh-seed run below; the seen-seed numbers were computed fir
 - `served`: the same, when labels for the coming four batches (100 items) can be had in time
   (`served_label_delay: 0`), so the check runs on the period about to be served.
 
-**Seen seeds (already used: the confirmatory seeds 400-409, 100 runs each).**
+**Seen seeds (already used: the confirmatory seeds 400-409, 100 runs each; results/system_e2e/summary_400-409.json).**
 
 | gate | cost per run | harmful updates | promotions | rollbacks | blocked |
 |---|---|---|---|---|---|
