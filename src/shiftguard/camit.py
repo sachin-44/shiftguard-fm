@@ -25,6 +25,22 @@ from .config import load_params, path
 NAME = re.compile(r"features_(train|test)_(\d{4})\.pt$")
 
 
+def _pick(d, name: str):
+    """The feature matrix and the label vector of one file, whatever the dictionary's keys are called:
+    the only two-dimensional floating tensor and the only one-dimensional integer one of equal length."""
+    import torch
+
+    items = d.items() if isinstance(d, dict) else enumerate(d)
+    desc = {str(k): (type(v).__name__, tuple(getattr(v, "shape", ())), str(getattr(v, "dtype", ""))) for k, v in items}
+    feats = [v for v in (d.values() if isinstance(d, dict) else d) if torch.is_tensor(v) and v.ndim == 2]
+    labs = [v for v in (d.values() if isinstance(d, dict) else d) if torch.is_tensor(v) and v.ndim == 1]
+    labs = [v for v in labs if not torch.is_floating_point(v)] or labs
+    if len(feats) != 1 or len(labs) != 1 or len(feats[0]) != len(labs[0]):
+        raise SystemExit(f"{name}: cannot tell features from labels: {desc}")
+    print(name, desc, flush=True)
+    return feats[0].float().numpy().astype(np.float16), labs[0].numpy().astype(np.int16)
+
+
 def convert(src: Path, out: Path) -> None:
     import torch
 
@@ -36,8 +52,7 @@ def convert(src: Path, out: Path) -> None:
             continue
         split, year = m.group(1), int(m.group(2))
         d = torch.load(f, map_location="cpu", weights_only=True)
-        X = d["features"].float().numpy().astype(np.float16)
-        y = d["labels"].numpy().astype(np.int16)
+        X, y = _pick(d, f.name)
         np.savez_compressed(out / f"{split}_{year}.npz", features=X, labels=y)
         rows.append({"split": split, "year": year, "n": len(y), "dim": X.shape[1], "classes": int(len(np.unique(y)))})
         print(rows[-1], flush=True)
@@ -80,3 +95,36 @@ if __name__ == "__main__":
         convert(a.src, a.out)
     else:
         summary()
+
+
+def targets(man: pd.DataFrame, n: int = 10) -> list[int]:
+    """The declared stream targets: the n car models with the most training images over all years."""
+    return (
+        man[man.split == "train"].groupby("label").size().sort_values(ascending=False, kind="stable").index[:n].tolist()
+    )
+
+
+def stream_table(n_targets: int = 10, others_train: int = 3000, others_test: int = 1000, seed: int = 5050):
+    """Periods are years (2007 = 1 ... 2023 = 17). Each year keeps every image of the target models and a
+    fixed random sample of the other models' images (the same for every run), so a stream is one target
+    model against everything else, as CLEAR-10's streams are."""
+    man, X = load()
+    tg = set(targets(man, n_targets))
+    rng = np.random.default_rng(seed)
+    keep = []
+    for (_year, split), g in man.groupby(["year", "split"]):
+        own = g.index[g.label.isin(tg)].to_numpy()
+        rest = g.index[~g.label.isin(tg)].to_numpy()
+        k = others_train if split == "train" else others_test
+        keep.append(own)
+        keep.append(rng.choice(rest, min(k, len(rest)), replace=False))
+    keep = np.sort(np.concatenate(keep))
+    m = man.loc[keep].reset_index(drop=True)
+    out = pd.DataFrame(
+        {
+            "label": np.where(m.label.isin(tg), "m" + m.label.astype(str), "other"),
+            "bucket": m.year - m.year.min() + 1,
+            "split": m.split,
+        }
+    )
+    return out, X[keep]

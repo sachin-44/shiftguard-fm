@@ -22,13 +22,26 @@ jobs:
         run: |
           pip install -r requirements-torch.txt
           pip install numpy==2.5.5 pandas==2.3.3 pyyaml==6.0.4
+      - name: Restore the extracted embeddings
+        id: raw
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/camit
+          key: camit-dinov2s-raw-v1
       - name: Extract DINOv2 ViT-S embeddings only
+        if: steps.raw.outputs.cache-hit != 'true'
         run: |
           REV=$(python -c "import yaml;print(yaml.safe_load(open('params.yaml'))['external']['camit']['revision'])")
           mkdir -p /tmp/camit
           curl -sSL --retry 5 "https://huggingface.co/datasets/fredericlin/CaMiT-embeddings/resolve/$REV/embeddings.tar.gz" \
             | tar -xzf - -C /tmp/camit --wildcards 'embeddings/dinov2_s/*'
           ls -la /tmp/camit/embeddings/dinov2_s | head -40
+      - name: Keep the extracted embeddings for reruns
+        if: steps.raw.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/camit
+          key: camit-dinov2s-raw-v1
       - name: Convert
         env:
           PYTHONPATH: src
