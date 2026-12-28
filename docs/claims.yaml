@@ -2480,3 +2480,725 @@
   fmt: '{:.1%}'
   text: '78.8%'
   in: [docs/paper/iclr/shiftguard_fm_iclr.tex]
+# Stages 34 to 46 and the shipped system (added 28 Dec 2026)
+- id: a34_held
+  file: results/amendment34/analysis_runs.json
+  path: family_ZH{as_predicted=True}.len
+  fmt: '{:.0f} of 12'
+  text: 9 of 12
+  in:
+  - docs/RESULTS_AMENDMENT_34.md
+- id: a34_n
+  file: results/amendment34/analysis_runs.json
+  path: family_ZH.len
+  fmt: '{:.0f}'
+  text: '12'
+- id: a35_held
+  file: results/amendment35/analysis_runs.json
+  path: family_ZI{as_predicted=True}.len
+  fmt: All {:.0f}
+  text: All 12
+  in:
+  - docs/RESULTS_AMENDMENT_35.md
+- id: a35_n
+  file: results/amendment35/analysis_runs.json
+  path: family_ZI.len
+  fmt: '{:.0f}'
+  text: '12'
+- id: a36_held
+  file: results/amendment36/analysis_runs.json
+  path: family_ZJ{as_predicted=True}.len
+  fmt: '{:.0f} of 12'
+  text: 5 of 12
+  in:
+  - docs/RESULTS_AMENDMENT_36.md
+- id: a36_n
+  file: results/amendment36/analysis_runs.json
+  path: family_ZJ.len
+  fmt: '{:.0f}'
+  text: '12'
+- id: a38_held
+  file: results/amendment38/analysis_runs.json
+  path: family_ZK{as_predicted=True}.len
+  fmt: '{:.0f} of 8'
+  text: 6 of 8
+  in:
+  - docs/RESULTS_AMENDMENT_38.md
+- id: a38_n
+  file: results/amendment38/analysis_runs.json
+  path: family_ZK.len
+  fmt: '{:.0f}'
+  text: '8'
+- id: a39_held
+  file: results/amendment39/analysis_runs.json
+  path: family_ZL{as_predicted=True}.len
+  fmt: '{:.0f} of 12'
+  text: 8 of 12
+  in:
+  - docs/RESULTS_AMENDMENT_39.md
+- id: a39_n
+  file: results/amendment39/analysis_runs.json
+  path: family_ZL.len
+  fmt: '{:.0f}'
+  text: '12'
+- id: a41_held
+  file: results/amendment41/analysis_a41.json
+  path: family_ZM{as_predicted=True}.len
+  fmt: '{:.0f} of 6'
+  text: 0 of 6
+  in:
+  - docs/RESULTS_AMENDMENT_41.md
+- id: a41_n
+  file: results/amendment41/analysis_a41.json
+  path: family_ZM.len
+  fmt: '{:.0f}'
+  text: '6'
+- id: a42_held
+  file: results/amendment42/analysis_runs42.json
+  path: family_ZN{as_predicted=True}.len
+  fmt: '{:.0f} of 11'
+  text: 5 of 11
+  in:
+  - docs/RESULTS_AMENDMENT_42.md
+- id: a42_n
+  file: results/amendment42/analysis_runs42.json
+  path: family_ZN.len
+  fmt: '{:.0f}'
+  text: '11'
+- id: a43_held
+  file: results/amendment43/analysis_runs43.json
+  path: family_ZO{as_predicted=True}.len
+  fmt: '{:.0f} of 12'
+  text: 0 of 12
+  in:
+  - docs/RESULTS_AMENDMENT_43.md
+- id: a43_n
+  file: results/amendment43/analysis_runs43.json
+  path: family_ZO.len
+  fmt: '{:.0f}'
+  text: '12'
+- id: a44_held
+  file: results/amendment44/analysis.json
+  path: family_ZP{as_predicted=True}.len
+  fmt: '{:.0f} of 14'
+  text: 8 of 14
+  in:
+  - docs/RESULTS_AMENDMENT_44.md
+- id: a44_n
+  file: results/amendment44/analysis.json
+  path: family_ZP.len
+  fmt: '{:.0f}'
+  text: '14'
+- id: a45_held
+  file: results/amendment45/analysis.json
+  path: family_ZQ{as_predicted=True}.len
+  fmt: '{:.0f} of 8'
+  text: 6 of 8
+  in:
+  - docs/RESULTS_AMENDMENT_45.md
+- id: a45_n
+  file: results/amendment45/analysis.json
+  path: family_ZQ.len
+  fmt: '{:.0f}'
+  text: '8'
+- id: a46_held
+  file: results/amendment46/analysis.json
+  path: family_ZR{as_predicted=True}.len
+  fmt: '{:.0f} of 6'
+  text: 3 of 6
+  in:
+  - docs/RESULTS_AMENDMENT_46.md
+- id: a46_n
+  file: results/amendment46/analysis.json
+  path: family_ZR.len
+  fmt: '{:.0f}'
+  text: '6'
+- id: a45_a35_m2ad_light_lag1_no_update
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag1.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '22607'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag1_always_update
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag1.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '22169'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag1_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag1.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '19450'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag1_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag1.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '17837'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag1_oracle
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag1.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '14491'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag1_harm
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag1.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.20'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag0_no_update
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag0.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '22612'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag0_always_update
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag0.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '17440'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag0_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag0.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '17657'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag0_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag0.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '14390'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag0_oracle
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag0.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '12775'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_light_lag0_harm
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_light@lag0.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.12'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag1_no_update
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag1.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '29422'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag1_always_update
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag1.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '25947'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag1_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag1.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '25755'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag1_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag1.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '23705'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag1_oracle
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag1.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '18605'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag1_harm
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag1.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.38'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag0_no_update
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag0.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '29418'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag0_always_update
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag0.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '21772'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag0_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag0.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '24449'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag0_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag0.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '20196'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag0_oracle
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag0.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '16466'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_m2ad_view_lag0_harm
+  file: results/amendment45/analysis.json
+  path: a35_m2ad_view@lag0.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.11'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag1_no_update
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag1.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '6716'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag1_always_update
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag1.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '8592'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag1_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag1.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '5879'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag1_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag1.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '5870'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag1_oracle
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag1.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '5305'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag1_harm
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag1.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.21'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag0_no_update
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag0.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '6718'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag0_always_update
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag0.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '5914'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag0_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag0.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '5457'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag0_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag0.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '5274'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag0_oracle
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag0.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '4904'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a35_realiad_new_lag0_harm
+  file: results/amendment45/analysis.json
+  path: a35_realiad_new@lag0.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.08'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag1_no_update
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag1.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '3057'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag1_always_update
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag1.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '3214'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag1_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag1.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '2774'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag1_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag1.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '2747'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag1_oracle
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag1.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '2625'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag1_harm
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag1.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.11'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag0_no_update
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag0.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '3057'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag0_always_update
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag0.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '3228'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag0_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag0.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '2804'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag0_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag0.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '2731'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag0_oracle
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag0.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '2579'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_acs_lag0_harm
+  file: results/amendment45/analysis.json
+  path: a40_acs@lag0.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.09'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag1_no_update
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag1.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '1853'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag1_always_update
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag1.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '2715'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag1_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag1.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '1530'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag1_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag1.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '1542'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag1_oracle
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag1.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '1408'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag1_harm
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag1.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.25'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag0_no_update
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag0.mean_cost.no_update
+  fmt: '{:.0f}'
+  text: '1853'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag0_always_update
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag0.mean_cost.always_update
+  fmt: '{:.0f}'
+  text: '2582'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag0_rec_strat_k16
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag0.mean_cost.rec_strat_k16
+  fmt: '{:.0f}'
+  text: '1545'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag0_rec_discern_w
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag0.mean_cost.rec_discern_w
+  fmt: '{:.0f}'
+  text: '1511'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag0_oracle
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag0.mean_cost.oracle
+  fmt: '{:.0f}'
+  text: '1386'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_a40_arxiv_lag0_harm
+  file: results/amendment45/analysis.json
+  path: a40_arxiv@lag0.harmful_per_stream.rec_strat_k16
+  fmt: '{:.2f}'
+  text: '0.26'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: a45_noninf_holm
+  file: results/amendment45/analysis.json
+  path: family_ZQ[base=a40_acs].p_holm
+  fmt: '{:.2f}'
+  text: '0.45'
+  in:
+  - docs/paper/iclr/shiftguard_fm_iclr.tex
+- id: e2e_400-409_tuned_cost_per_run
+  file: results/system_e2e/summary_400-409.json
+  path: tuned.cost_per_run
+  fmt: '{:.2f}'
+  text: '107.63'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_400-409_tuned_harmful_updates
+  file: results/system_e2e/summary_400-409.json
+  path: tuned.harmful_updates
+  fmt: '{:.0f}'
+  text: '2'
+- id: e2e_400-409_tuned_promotions
+  file: results/system_e2e/summary_400-409.json
+  path: tuned.promotions
+  fmt: '{:.0f}'
+  text: '15'
+- id: e2e_400-409_tuned_rollbacks
+  file: results/system_e2e/summary_400-409.json
+  path: tuned.rollbacks
+  fmt: '{:.0f}'
+  text: '4'
+- id: e2e_400-409_tuned_blocked
+  file: results/system_e2e/summary_400-409.json
+  path: tuned.blocked
+  fmt: '{:.0f}'
+  text: '8'
+- id: e2e_400-409_update_check_cost_per_run
+  file: results/system_e2e/summary_400-409.json
+  path: update_check.cost_per_run
+  fmt: '{:.2f}'
+  text: '107.54'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_400-409_update_check_harmful_updates
+  file: results/system_e2e/summary_400-409.json
+  path: update_check.harmful_updates
+  fmt: '{:.0f}'
+  text: '0'
+- id: e2e_400-409_update_check_promotions
+  file: results/system_e2e/summary_400-409.json
+  path: update_check.promotions
+  fmt: '{:.0f}'
+  text: '1'
+- id: e2e_400-409_update_check_rollbacks
+  file: results/system_e2e/summary_400-409.json
+  path: update_check.rollbacks
+  fmt: '{:.0f}'
+  text: '1'
+- id: e2e_400-409_update_check_blocked
+  file: results/system_e2e/summary_400-409.json
+  path: update_check.blocked
+  fmt: '{:.0f}'
+  text: '26'
+- id: e2e_400-409_served_cost_per_run
+  file: results/system_e2e/summary_400-409.json
+  path: served.cost_per_run
+  fmt: '{:.2f}'
+  text: '106.96'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_400-409_served_harmful_updates
+  file: results/system_e2e/summary_400-409.json
+  path: served.harmful_updates
+  fmt: '{:.0f}'
+  text: '0'
+- id: e2e_400-409_served_promotions
+  file: results/system_e2e/summary_400-409.json
+  path: served.promotions
+  fmt: '{:.0f}'
+  text: '4'
+- id: e2e_400-409_served_rollbacks
+  file: results/system_e2e/summary_400-409.json
+  path: served.rollbacks
+  fmt: '{:.0f}'
+  text: '3'
+- id: e2e_400-409_served_blocked
+  file: results/system_e2e/summary_400-409.json
+  path: served.blocked
+  fmt: '{:.0f}'
+  text: '21'
+- id: e2e_9100-9109_tuned_cost_per_run
+  file: results/system_e2e/summary_9100-9109.json
+  path: tuned.cost_per_run
+  fmt: '{:.2f}'
+  text: '120.51'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_9100-9109_tuned_harmful_updates
+  file: results/system_e2e/summary_9100-9109.json
+  path: tuned.harmful_updates
+  fmt: '{:.0f}'
+  text: '0'
+- id: e2e_9100-9109_tuned_promotions
+  file: results/system_e2e/summary_9100-9109.json
+  path: tuned.promotions
+  fmt: '{:.0f}'
+  text: '15'
+- id: e2e_9100-9109_tuned_rollbacks
+  file: results/system_e2e/summary_9100-9109.json
+  path: tuned.rollbacks
+  fmt: '{:.0f}'
+  text: '4'
+- id: e2e_9100-9109_tuned_blocked
+  file: results/system_e2e/summary_9100-9109.json
+  path: tuned.blocked
+  fmt: '{:.0f}'
+  text: '9'
+- id: e2e_9100-9109_update_check_cost_per_run
+  file: results/system_e2e/summary_9100-9109.json
+  path: update_check.cost_per_run
+  fmt: '{:.2f}'
+  text: '121.73'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_9100-9109_update_check_harmful_updates
+  file: results/system_e2e/summary_9100-9109.json
+  path: update_check.harmful_updates
+  fmt: '{:.0f}'
+  text: '0'
+- id: e2e_9100-9109_update_check_promotions
+  file: results/system_e2e/summary_9100-9109.json
+  path: update_check.promotions
+  fmt: '{:.0f}'
+  text: '5'
+- id: e2e_9100-9109_update_check_rollbacks
+  file: results/system_e2e/summary_9100-9109.json
+  path: update_check.rollbacks
+  fmt: '{:.0f}'
+  text: '2'
+- id: e2e_9100-9109_update_check_blocked
+  file: results/system_e2e/summary_9100-9109.json
+  path: update_check.blocked
+  fmt: '{:.0f}'
+  text: '22'
+- id: e2e_9100-9109_served_cost_per_run
+  file: results/system_e2e/summary_9100-9109.json
+  path: served.cost_per_run
+  fmt: '{:.2f}'
+  text: '121.42'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_9100-9109_served_harmful_updates
+  file: results/system_e2e/summary_9100-9109.json
+  path: served.harmful_updates
+  fmt: '{:.0f}'
+  text: '0'
+- id: e2e_9100-9109_served_promotions
+  file: results/system_e2e/summary_9100-9109.json
+  path: served.promotions
+  fmt: '{:.0f}'
+  text: '7'
+- id: e2e_9100-9109_served_rollbacks
+  file: results/system_e2e/summary_9100-9109.json
+  path: served.rollbacks
+  fmt: '{:.0f}'
+  text: '3'
+- id: e2e_9100-9109_served_blocked
+  file: results/system_e2e/summary_9100-9109.json
+  path: served.blocked
+  fmt: '{:.0f}'
+  text: '20'

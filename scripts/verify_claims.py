@@ -9,6 +9,8 @@ Needs PyYAML only.
 
 Path syntax: dotted keys; a list is entered with [key=value,key=value] (first match), e.g.
   dinov2_vits14.family[metric=operational_cost,a=sg_patience,b=static].mean_diff
+A list is filtered to every match with {key=value} and counted with .len, e.g. the predictions that
+held in a declared family: family_ZO{as_predicted=True}.len
 """
 
 from __future__ import annotations
@@ -22,10 +24,20 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SEL = re.compile(r"^(?P<key>[^\[]*)\[(?P<cond>[^\]]+)\]$")
+ALL = re.compile(r"^(?P<key>[^{]*)\{(?P<cond>[^}]+)\}$")
 
 
 def get(obj, dotted: str):
-    for part in re.split(r"\.(?![^\[]*\])", dotted):
+    for part in re.split(r"\.(?![^\[{]*[\]}])", dotted):
+        m = ALL.match(part)
+        if m:  # key{k=v,...}: every match, e.g. a family's held predictions, counted with .len
+            obj = obj[m["key"]] if m["key"] else obj
+            conds = dict(c.split("=", 1) for c in m["cond"].split(","))
+            obj = [o for o in obj if all(str(o.get(k)) == v for k, v in conds.items())]
+            continue
+        if part == "len":
+            obj = len(obj)
+            continue
         m = SEL.match(part)
         if m:
             if m["key"]:
