@@ -51,3 +51,19 @@ was built for, the same rule cost 14% to 26% less than the tuned gate on Amendme
 (`params.yaml: serving.gate_mode`); a deployment like the VisA simulation, with short horizons and small
 batches, does slightly better with `gate_mode: tuned`, one setting away.
 
+
+## Final declared check (seeds 9200-9219, declared 28 Dec 2026 before any run)
+
+The weakness study (28 Dec) asks for one last test of the shipped system on seeds never used, with
+every claim in one family and nothing changed after seeing results. Code and settings as at this
+commit. Twenty seeds (200 runs per gate), so a 1% difference is easier to see than with ten.
+
+Family SE (Holm over three; unit = one run, paired by seed and scenario; Wilcoxon signed-rank):
+1. The shipped default (`update_check`) costs at most 1% more than the old tuned gate (non-inferiority:
+   one-sided test on cost difference minus 1% of the tuned gate's cost, below zero).
+2. The shipped default makes no more harmful updates than the tuned gate (one-sided, fewer or equal:
+   held if its total is at most the tuned gate's and the test of "more" is not significant).
+3. The shipped default makes no more rollbacks than the tuned gate (same form as 2).
+
+Supported if all three hold. Reported beside them, not tested: the `served` gate. The earlier fresh check
+(seeds 9100-9109) failed prediction 1 at +1.01%; this check can repeat or reverse that.
