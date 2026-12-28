@@ -47,7 +47,12 @@ estimate, not a measurement: the first stream on the GPU will be timed and the r
 stream takes over 20 minutes. Kaggle's free allowance (30 GPU hours a week) would cover it.
 
 **How to run it** (`scripts/kaggle_amendment49.py`). On a GPU machine with a copy of this repository:
-install the requirements, then `python scripts/kaggle_amendment49.py --part 0 --parts 4` and so on for
+install `requirements.lock` (keeping the machine's own GPU PyTorch; do not install requirements-torch.txt, which is the CPU build), then `python scripts/kaggle_amendment49.py --part 0 --parts 4` and so on for
 parts 1 to 3 (about 2 to 3 hours each, resumable). M2AD is read from its public Hugging Face page; no
 token is needed. Only `results/amendment49/decide_part*.csv` (costs per period and policy) comes back
 into the repository; per-image scores stay on the machine.
+
+**The user's steps** (none is taken until he says so): give the GPU hours; put a copy of this private
+repository on the GPU machine, either by uploading a downloaded zip of it as a private Kaggle dataset or
+by adding a read-only GitHub token as a Kaggle secret; start the four parts; bring back the four
+`decide_part*.csv` files (or let a session push them).
