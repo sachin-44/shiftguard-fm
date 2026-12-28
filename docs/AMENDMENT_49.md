@@ -35,4 +35,19 @@ the first setting where the priced rule beats DISCERN at an ordinary label price
 tests, not tested: each policy's share of the oracle's saving, harmful updates and labels per stream,
 for both kinds. Failure: any prediction not holding, reported as it falls.
 
-**Compute.** To be filled in from the CPU rehearsal before any GPU run (below).
+**Compute.** CPU rehearsal (workflow run 52369452134, practice seed 100, M2AD lighting, Bird, 24
+images per period and split, one epoch, 10 labels per period; its costs are not used): the whole
+pipeline ran end to end, 9 candidates of each kind, 38 to 55 seconds per fine-tuned candidate (training
+plus scoring 480 images) and 40 seconds to embed. A full stream scores about 12,000 images per
+candidate and trains on about 500 to 950 images for 3 epochs. From Amendment 16's measured CPU speed
+(61 ms per image to score) and a GPU being some 30 to 50 times faster for this model, one candidate
+takes roughly 30 to 60 seconds on a T4 or P100, one stream (9 or 11 candidates plus loading the
+images) about 6 to 12 minutes, and all 40 streams **about 5 to 8 GPU hours; allow 10**. This is an
+estimate, not a measurement: the first stream on the GPU will be timed and the rest stopped if one
+stream takes over 20 minutes. Kaggle's free allowance (30 GPU hours a week) would cover it.
+
+**How to run it** (`scripts/kaggle_amendment49.py`). On a GPU machine with a copy of this repository:
+install the requirements, then `python scripts/kaggle_amendment49.py --part 0 --parts 4` and so on for
+parts 1 to 3 (about 2 to 3 hours each, resumable). M2AD is read from its public Hugging Face page; no
+token is needed. Only `results/amendment49/decide_part*.csv` (costs per period and policy) comes back
+into the repository; per-image scores stay on the machine.
