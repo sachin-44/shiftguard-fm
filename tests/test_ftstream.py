@@ -34,15 +34,28 @@ def _fake(tmp_path, world="a35_m2ad_light"):
         bought=np.array(bought, dtype=object),
         P_ft=P,
         P_fz=P[::-1].copy(),
+        P_lora=P.copy(),
     )
     return f, p
 
 
 def test_decide_runs_every_policy_and_the_oracle_is_cheapest(tmp_path):
     f, p = _fake(tmp_path)
-    for kind in ("ft", "fz"):
+    for kind in ("ft", "lora", "fz"):
         r = decide(f, kind, "a35_m2ad_light", p)
         tot = r.groupby("policy").cost.sum()
         assert set(tot.index) == {"no_update", "always_update", "rule", "discern", "oracle"}
         assert tot["oracle"] <= tot.min() + 1e-9
         assert r.groupby("policy").period.nunique().eq(9).all()  # periods 2 to 10
+
+
+def test_safety_columns_describe_each_candidate_whether_or_not_promoted(tmp_path):
+    f, p = _fake(tmp_path)
+    r = decide(f, "ft", "a35_m2ad_light", p)
+    pol = r[r.policy != "oracle"]
+    dec = pol[pol.decision]
+    assert dec.cand_harmful.isin([0.0, 1.0]).all() and dec.cand_useful.isin([0.0, 1.0]).all()
+    assert not (dec.cand_harmful.astype(bool) & dec.cand_useful.astype(bool)).any()
+    assert not pol[pol.policy == "no_update"].promoted.any()
+    alw = dec[dec.policy == "always_update"]
+    assert alw.promoted.all() and (alw.harmful == alw.cand_harmful.astype(bool)).all()

@@ -56,3 +56,44 @@ into the repository; per-image scores stay on the machine.
 repository on the GPU machine, either by uploading a downloaded zip of it as a private Kaggle dataset or
 by adding a read-only GitHub token as a Kaggle secret; start the four parts; bring back the four
 `decide_part*.csv` files (or let a session push them).
+
+## Addendum of 29 Dec 2026, committed before any GPU run
+
+Written after the user's brief of 29 Dec made safe updating the centre of the project and the faculty's
+title report asked for static and fine-tuning baselines. Nothing below was chosen after seeing a result:
+no run of this amendment beyond the toy CPU rehearsal exists.
+
+**A third candidate kind.** (lora) the same DINOv2 ViT-S/14 with rank-8 LoRA adapters and a linear
+head, Amendment 17's chosen LoRA recipe (grid g4: learning rate 3e-4, 6 epochs, batch 32), trained on
+the same images and labels as (ft) and (fz). The comparison is then frozen head, LoRA and full
+fine-tuning, each with never update as the static baseline, on the same streams.
+
+**Safety endpoints** (reported for every kind and policy; denominators stated with each figure).
+For each decision period, the candidate is called *harmful* if, promoted, its balanced accuracy on
+that period's test images would fall more than 0.01 below the model serving before the decision, and
+*useful* if it would rise more than 0.01; this is recorded whether or not the policy promoted it.
+1. P(promote | harmful candidate): promotions of harmful candidates / harmful candidates.
+2. P(harmful | promote): harmful promotions / promotions.
+3. Useful-candidate recall: promotions of useful candidates / useful candidates.
+4. Harmful updates per stream, and the share of streams with at least one harmful update.
+5. Labels and cost per stream, and the share of the oracle's saving, as declared above.
+Never update has no promotions; it is never called safer for that alone, and every safety comparison is
+read beside useful-candidate recall.
+
+**Two more predictions, added to family ZT (Holm over six).**
+5. and 6. With fine-tuned (ft) candidates, our rule makes fewer harmful updates per stream than
+   price-aware DISCERN, on M2AD lighting and on M2AD views (one-sided Wilcoxon over the 20 units of
+   each world, units as above). Basis: Amendment 48, where DISCERN made 2 to 3 times as many harmful
+   updates on M2AD. A pass is claimed as "safer" only if our rule's useful-candidate recall is no more
+   than 10 points below DISCERN's on that world; otherwise it is reported as "fewer harmful updates at
+   the price of missing useful ones".
+
+**Run order and guards.** Streams run seed by seed (all of seed 8400 first), so a run cut short leaves
+whole seeds. The run stops after its first stream if that stream took over 20 minutes, and starts no
+new stream after 9 hours; the total stays within about 10 GPU hours unless the user agrees to more. If
+only seed 8400 finishes, the tests run over its 10 units per world and are reported as such.
+
+**Where it runs.** A private notebook on the user's Kaggle account, with this repository's code as a
+private Kaggle dataset (no data, tokens or results inside). M2AD is read from its public Hugging Face
+page. The per-period decision table comes back through the run's log (gzipped, between two marker
+lines) and is committed under results/amendment49/.

@@ -118,11 +118,13 @@ def generate(world: str, cat: str, seed: int, device: str = "cuda", smoke: bool 
     t0 = time.perf_counter()
     F = embed(load_backbone("dinov2_vits14", device=device), "dinov2_vits14", imgs, device)
     t_embed = time.perf_counter() - t0
-    ft_cfg = {**p["amendment16"], **p["amendment17"]["grid"][p["amendment17"]["chosen"]["full"]]}
+    grid, chosen = p["amendment17"]["grid"], p["amendment17"]["chosen"]
+    ft_cfg = {**p["amendment16"], **grid[chosen["full"]]}
+    lo_cfg = {**p["amendment16"], **grid[chosen["lora"]]}  # addendum of 29 Dec: Amendment 17's chosen LoRA
     if smoke:
-        ft_cfg["epochs"] = 1
+        ft_cfg["epochs"] = lo_cfg["epochs"] = 1
     steps = [wb["first_bucket"]] + sorted(bought)
-    P_ft, P_fz, secs = [], [], []
+    P_ft, P_fz, P_lo, secs, secs_lo = [], [], [], [], []
     rows = base["fit"]
     for t in steps:
         if t in bought:
@@ -131,9 +133,16 @@ def generate(world: str, cat: str, seed: int, device: str = "cuda", smoke: bool 
         predict, _, _ = train_backbone("full", imgs[rows], y[rows], ft_cfg, seed + t, device)
         P_ft.append(predict(imgs).astype(np.float32))
         secs.append(time.perf_counter() - w0)
+        w0 = time.perf_counter()
+        predict, _, _ = train_backbone("lora", imgs[rows], y[rows], lo_cfg, seed + t, device)
+        P_lo.append(predict(imgs).astype(np.float32))
+        secs_lo.append(time.perf_counter() - w0)
         head = fit_head(F[rows], y[rows], p["model"]["pca_components"], p["model"]["C"], seed + t)
         P_fz.append(head.predict_proba(F)[:, 1].astype(np.float32))
-        print(f"{world} {cat} {seed} t={t}: {len(rows)} training images, {secs[-1]:.0f}s", flush=True)
+        print(
+            f"{world} {cat} {seed} t={t}: {len(rows)} training images, full {secs[-1]:.0f}s, lora {secs_lo[-1]:.0f}s",
+            flush=True,
+        )
     out = path("results", "amendment49", "smoke" if smoke else "probs", "x").parent
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
@@ -147,7 +156,9 @@ def generate(world: str, cat: str, seed: int, device: str = "cuda", smoke: bool 
         bought=np.array([bought.get(t, np.array([], int)) for t in steps], dtype=object),
         P_ft=np.stack(P_ft),
         P_fz=np.stack(P_fz),
+        P_lora=np.stack(P_lo),
         seconds=np.array(secs),
+        seconds_lora=np.array(secs_lo),
         embed_seconds=np.array([t_embed]),
         n_images=np.array([len(m)]),
     )
@@ -202,7 +213,28 @@ def decide(f, kind: str, world: str, p: dict | None = None) -> pd.DataFrame:
         _, ba_prev = _period_cost(models[prev], idx, y, wm, wf, horizon)
         harmful = bool(deployed_new and ba < ba_prev - margin)
         cost = c + labels * price + harmful * harm_price
-        rows.append({"period": t, "policy": policy, "cost": cost, "labels": labels, "harmful": harmful, "ba": ba})
+        # addendum of 29 Dec (safety endpoints): what this period's candidate would have done if promoted,
+        # against the model serving before the decision, whether or not it was promoted
+        cand = cand_at.get(t)
+        if cand is None:
+            cand_harmful = cand_useful = np.nan
+        else:
+            _, ba_c = _period_cost(models[cand], idx, y, wm, wf, horizon)
+            cand_harmful, cand_useful = float(ba_c < ba_prev - margin), float(ba_c > ba_prev + margin)
+        rows.append(
+            {
+                "period": t,
+                "policy": policy,
+                "cost": cost,
+                "labels": labels,
+                "harmful": harmful,
+                "ba": ba,
+                "decision": cand is not None,
+                "promoted": bool(deployed_new),
+                "cand_harmful": cand_harmful,
+                "cand_useful": cand_useful,
+            }
+        )
 
     for policy in ("no_update", "always_update", "rule", "discern"):
         dep = 0
