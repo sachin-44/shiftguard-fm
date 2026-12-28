@@ -35,10 +35,13 @@ def _pick(d, name: str):
     feats = [v for v in (d.values() if isinstance(d, dict) else d) if torch.is_tensor(v) and v.ndim == 2]
     labs = [v for v in (d.values() if isinstance(d, dict) else d) if torch.is_tensor(v) and v.ndim == 1]
     labs = [v for v in labs if not torch.is_floating_point(v)] or labs
+    if not labs and isinstance(d, dict) and isinstance(d.get("labels"), list):  # the release keeps a list
+        labs = [d["labels"]]
     if len(feats) != 1 or len(labs) != 1 or len(feats[0]) != len(labs[0]):
         raise SystemExit(f"{name}: cannot tell features from labels: {desc}")
-    print(name, desc, flush=True)
-    return feats[0].float().numpy().astype(np.float16), labs[0].numpy().astype(np.int16)
+    lab = labs[0].numpy() if torch.is_tensor(labs[0]) else np.asarray(labs[0])
+    print(name, desc, "label examples:", [str(v) for v in lab[:3]], flush=True)
+    return feats[0].float().numpy().astype(np.float16), lab.astype(str)
 
 
 def convert(src: Path, out: Path) -> None:
@@ -65,7 +68,7 @@ def load(d: Path | None = None) -> tuple[pd.DataFrame, np.ndarray]:
     for f in sorted(d.glob("*_*.npz")):
         split, year = f.stem.split("_")
         z = np.load(f)
-        parts.append(pd.DataFrame({"split": split, "year": int(year), "label": z["labels"].astype(int)}))
+        parts.append(pd.DataFrame({"split": split, "year": int(year), "label": z["labels"].astype(str)}))
         feats.append(z["features"].astype(np.float32))
     return pd.concat(parts, ignore_index=True), np.concatenate(feats)
 
@@ -122,7 +125,7 @@ def stream_table(n_targets: int = 10, others_train: int = 3000, others_test: int
     m = man.loc[keep].reset_index(drop=True)
     out = pd.DataFrame(
         {
-            "label": np.where(m.label.isin(tg), "m" + m.label.astype(str), "other"),
+            "label": np.where(m.label.isin(tg), "m_" + m.label.astype(str), "other"),
             "bucket": m.year - m.year.min() + 1,
             "split": m.split,
         }
