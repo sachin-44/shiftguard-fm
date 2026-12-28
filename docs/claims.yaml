@@ -3377,3 +3377,38 @@
   text: '5668'
   in:
   - docs/RESULTS_AMENDMENT_48.md
+- id: e2e_9200-9219_tuned_cost
+  file: results/system_e2e/summary_9200-9219.json
+  path: tuned.cost_per_run
+  fmt: '{:.2f}'
+  text: '110.41'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_9200-9219_update_check_cost
+  file: results/system_e2e/summary_9200-9219.json
+  path: update_check.cost_per_run
+  fmt: '{:.2f}'
+  text: '109.81'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_9200-9219_served_cost
+  file: results/system_e2e/summary_9200-9219.json
+  path: served.cost_per_run
+  fmt: '{:.2f}'
+  text: '110.05'
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_final_rel
+  file: results/system_e2e/analysis_9200-9219.json
+  path: family_SE[claim=cost at most 1% above tuned].rel_diff
+  fmt: abs:{:.2%}
+  text: 0.54%
+  in:
+  - docs/SYSTEM_E2E.md
+- id: e2e_final_held
+  file: results/system_e2e/analysis_9200-9219.json
+  path: family_SE{held=True}.len
+  fmt: '{:.0f} of 3'
+  text: 3 of 3
+  in:
+  - docs/SYSTEM_E2E.md

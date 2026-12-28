@@ -1,0 +1,31 @@
+{
+  "declared_in": "docs/SYSTEM_E2E.md",
+  "seeds": "9200-9219",
+  "family_SE": [
+    {
+      "claim": "cost at most 1% above tuned",
+      "mean_diff": -0.594,
+      "rel_diff": -0.0054,
+      "p_value": 1.8186535787241925e-22,
+      "p_holm": 5.455960736172578e-22,
+      "held": true
+    },
+    {
+      "claim": "no more harmful_updates than tuned",
+      "total_tuned": 3,
+      "total_shipped": 1,
+      "p_value": 0.9213503964748575,
+      "p_holm": 1.0,
+      "held": true
+    },
+    {
+      "claim": "no more rollbacks than tuned",
+      "total_tuned": 15,
+      "total_shipped": 4,
+      "p_value": 0.9995444405614231,
+      "p_holm": 1.0,
+      "held": true
+    }
+  ],
+  "supported": true
+}

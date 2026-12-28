@@ -74,3 +74,22 @@ seeds 9100-9109 this declared test of prediction 1 would pass even though the to
 not the total. So the total-cost ratio is reported beside it, and prediction 1 is read as held only if
 the test passes and the total is at most 1% higher. Analysis: `PYTHONPATH=src python scripts/system_e2e.py
 analyse 9200-9219`.
+
+## Result of the final declared check (seeds 9200-9219; results/system_e2e/analysis_9200-9219.json)
+
+**Supported: 3 of 3 predictions held.**
+
+| gate | cost per run | harmful updates | promotions | rollbacks | blocked |
+|---|---|---|---|---|---|
+| tuned (old default) | 110.41 | 3 | 43 | 15 | 20 |
+| update_check (shipped default) | 109.81 | 1 | 6 | 4 | 69 |
+| served (not tested) | 110.05 | 0 | 4 | 3 | 71 |
+
+1. Cost at most 1% higher: **held**. The shipped default cost 0.54% less in total (0.59 per run), and
+   the declared test passed (Holm p < 0.001).
+2. No more harmful updates: **held** (1 against 3).
+3. No more rollbacks: **held** (4 against 15).
+
+Across the two fresh checks (30 seeds, 300 runs per gate), the shipped default costs about the same as
+the old gate (+1.01% on 9100-9109, -0.54% on 9200-9219) and promotes far less, with fewer rollbacks
+both times and harmful updates no higher.
