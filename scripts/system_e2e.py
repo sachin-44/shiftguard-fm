@@ -80,5 +80,56 @@ def main(seeds: list[int]) -> dict:
     return summ
 
 
+def analyse(tag: str) -> dict:
+    """Family SE (docs/SYSTEM_E2E.md, final declared check): the shipped default against the old tuned
+    gate, unit = one run paired by seed and scenario; Wilcoxon signed-rank, Holm over three."""
+    from scipy import stats
+
+    from shiftguard.stats import holm
+
+    out = path("results", "system_e2e", "x").parent
+    df = pd.read_csv(out / f"runs_{tag}.csv")
+    w = df.pivot_table(index=["seed", "scenario"], columns="gate", values=list(KEYS[:3] + ("rollbacks",)))
+    fam = []
+    c_t, c_u = w["operational_cost"]["tuned"], w["operational_cost"]["update_check"]
+    d = (c_u - c_t - 0.01 * c_t).to_numpy()
+    fam.append(
+        {
+            "claim": "cost at most 1% above tuned",
+            "mean_diff": round(float((c_u - c_t).mean()), 3),
+            "rel_diff": round(float(c_u.sum() / c_t.sum() - 1), 4),
+            "p_value": float(stats.wilcoxon(d, alternative="less").pvalue),
+        }
+    )
+    for k in ("harmful_updates", "rollbacks"):
+        dk = (w[k]["update_check"] - w[k]["tuned"]).to_numpy()
+        pv = float(stats.wilcoxon(dk, alternative="greater").pvalue) if np.any(dk != 0) else 1.0
+        fam.append(
+            {
+                "claim": f"no more {k} than tuned",
+                "total_tuned": int(w[k]["tuned"].sum()),
+                "total_shipped": int(w[k]["update_check"].sum()),
+                "p_value": pv,
+            }
+        )
+    for r, ph in zip(fam, holm([r["p_value"] for r in fam]), strict=True):
+        r["p_holm"] = ph
+    fam[0]["held"] = bool(fam[0]["p_holm"] < 0.05 and fam[0]["rel_diff"] <= 0.01)  # and the total, as declared
+    for r in fam[1:]:
+        r["held"] = bool(r["total_shipped"] <= r["total_tuned"] and r["p_holm"] >= 0.05)
+    res = {
+        "declared_in": "docs/SYSTEM_E2E.md",
+        "seeds": tag,
+        "family_SE": fam,
+        "supported": all(r["held"] for r in fam),
+    }
+    (out / f"analysis_{tag}.json").write_text(json.dumps(res, indent=2))
+    print(json.dumps(res, indent=1))
+    return res
+
+
 if __name__ == "__main__":
-    main([int(a) for a in sys.argv[1:]])
+    if sys.argv[1:2] == ["analyse"]:
+        analyse(sys.argv[2])
+    else:
+        main([int(a) for a in sys.argv[1:]])

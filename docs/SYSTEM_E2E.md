@@ -67,3 +67,10 @@ Family SE (Holm over three; unit = one run, paired by seed and scenario; Wilcoxo
 
 Supported if all three hold. Reported beside them, not tested: the `served` gate. The earlier fresh check
 (seeds 9100-9109) failed prediction 1 at +1.01%; this check can repeat or reverse that.
+
+Note added before any result of this check was seen (28 Dec, while the runs were going): on the earlier
+seeds 9100-9109 this declared test of prediction 1 would pass even though the total cost there was
+1.01% higher, because most paired runs are equal and the signed-rank test asks about the typical run,
+not the total. So the total-cost ratio is reported beside it, and prediction 1 is read as held only if
+the test passes and the total is at most 1% higher. Analysis: `PYTHONPATH=src python scripts/system_e2e.py
+analyse 9200-9219`.
