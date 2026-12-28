@@ -201,6 +201,8 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
         cand = None
         if t - 1 > first:  # period t-1 brought new images: every updating policy buys the same labels
             pool = np.nonzero((b == t - cfg.get("pool_lag", 1)) & (sp == "train"))[0]  # lag 0: Idea search T
+            if cfg.get("w_diag"):  # idea search round 4, kill test W: the served period's unlabelled items
+                cfg["_next_pool"] = np.nonzero((b == t) & (sp == "train"))[0]
             lab = np.sort(rng.choice(pool, cfg["n_labels"], replace=False))
             labels = y[lab].copy()
             if noisy:
@@ -783,6 +785,57 @@ def _recover_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
     return s + n, (cand if ok else None), extra
 
 
+def _w_diag(st, cand, current, dis, U, X, y, cfg, wm, wf, t) -> dict:
+    """Idea search round 4, kill test W (docs/IDEA_SEARCH.md): estimate the candidate's gain on the period
+    about to be served from labels on the period just past, three ways, and record the true gain there.
+
+    unw: the past pool's disagreement share x mean gain per labelled disagreement (what the rule uses);
+    dsc: the served period's disagreement share (known without labels) x the same mean gain;
+    iw:  the served period's share x an importance-weighted mean gain, the weights from a classifier that
+         tells the past pool's disagreements from the served period's (both known without labels).
+    The probe is the first 160 of a fixed random order of the past disagreements, drawn with its own
+    generator so the rule's own draws are unchanged. Diagnostic columns only; no decision uses them."""
+    from sklearn.decomposition import PCA
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+
+    out = {k: float("nan") for k in ("w_true", "w_unw", "w_dsc", "w_iw", "w_ess", "w_dnext")}
+    nxt = cfg.get("_next_pool")
+    if nxt is None or len(nxt) == 0:
+        return out
+    pc_n = cand.proba(X[nxt]) >= cand.threshold
+    pd_n = current.proba(X[nxt]) >= current.threshold
+    yn = y[nxt].astype(bool)
+    cost_f = wm * np.mean(~pd_n & yn) + wf * np.mean(pd_n & ~yn)
+    cost_g = wm * np.mean(~pc_n & yn) + wf * np.mean(pc_n & ~yn)
+    out["w_true"] = round(float(cost_f - cost_g), 5)
+    dis_n = nxt[pc_n != pd_n]
+    D, Dn = len(dis) / len(U), len(dis_n) / len(nxt)
+    out["w_dnext"] = round(Dn, 5)
+    rng = np.random.default_rng([4848, int(t), len(dis), len(dis_n)])
+    probe = rng.permutation(dis)[:160]
+    says = cand.proba(X[probe]) >= cand.threshold
+    yo = y[probe].astype(bool)
+    val = np.where(says, np.where(yo, wm, -wf), np.where(yo, -wm, wf))  # gain per labelled disagreement
+    out["w_unw"] = round(float(D * val.mean()), 5)
+    out["w_dsc"] = round(float(Dn * val.mean()), 5)
+    if len(dis_n) < 10 or len(dis) < 10:
+        return out
+    Z = np.vstack([X[dis], X[dis_n]])
+    lab = np.r_[np.zeros(len(dis)), np.ones(len(dis_n))]
+    Zs = StandardScaler().fit_transform(Z)
+    Zp = PCA(n_components=min(32, len(Z) - 1), random_state=0).fit_transform(Zs)
+    clf = LogisticRegression(C=1.0, max_iter=2000).fit(Zp, lab)
+    pos = {int(i): j for j, i in enumerate(dis)}
+    pr = clf.predict_proba(Zp[[pos[int(i)] for i in probe]])[:, 1]
+    w = np.clip(pr / np.clip(1 - pr, 1e-6, None), 0, 50) * (len(dis) / len(dis_n))
+    if w.sum() <= 0:
+        return out
+    out["w_iw"] = round(float(Dn * np.sum(w * val) / np.sum(w)), 5)
+    out["w_ess"] = round(float(w.sum() ** 2 / np.sum(w**2) / len(w)), 4)
+    return out
+
+
 def _buy_labels(st, t, pool, build, X, y, cfg, noisy, s):
     """Buy `s` training labels from the newest period (wrong at the contamination rate on noisy streams),
     refit a candidate on every label this policy holds, and return it with the pool's unlabelled rest."""
@@ -860,6 +913,8 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
         extra["rec_true"] = round(float(cost_f - cost_g), 5)
     else:
         extra["rec_true"] = round(float(np.mean(pd_ != yt) - np.mean(pc != yt)), 5)
+    if cfg.get("w_diag") and N > 0:
+        extra.update(_w_diag(st, cand, current, dis, U, X, y, cfg, wm, wf, t))
     st["last_hi"] = D * wmax
     if N == 0 or D * wmax * H * R < harm:
         return s, None, extra

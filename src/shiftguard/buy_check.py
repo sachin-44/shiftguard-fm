@@ -78,6 +78,7 @@ def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
         cfg["recover"] = [a43["chosen"], p[AMD]["chosen"]] + p["amendment41"]["others"]
         cfg["pool_lag"] = int(re.search(r"_lag(\d)", sub).group(1))
         cfg["l_diag"] = sub.endswith("_ldiag")  # idea search, kill test L (diagnostic columns only)
+        cfg["w_diag"] = sub.endswith("_wdiag")  # idea search round 4, kill test W (diagnostic columns only)
         return p, cfg
     if "47" in sub and sub.startswith(("design47", "runs47")):  # Amendment 47: the base rule and its variants
         a47 = p["amendment47"]

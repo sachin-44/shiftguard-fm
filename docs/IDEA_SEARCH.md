@@ -242,3 +242,36 @@ served period's unlabelled training-split items (the same items the estimate see
 **Conclusion of the third round.** All three fail their kill tests. Across three rounds, fourteen
 candidates: one (T, checking the period that will be served) passed and was tested on fresh seeds
 (Amendment 45, 6 of 8); none has main-conference potential on the data and compute available here.
+
+## Fourth round (requested 28 Dec 2026, 17:00 UTC: aim for a main-conference result by Jan 31)
+
+Prior work searched first (28 Dec): DISCERN's own limitations section says it does not cover a
+deployment distribution other than the audited pool ("Under distribution shift there is no fixed
+Delta to certify"; its drift guarantee is for a weighted average over the stream), and names live
+traffic as future work. Mondal et al. (arXiv 2609.32267) certify releases when evaluator errors drift,
+by betting on current trusted labels; they do not reweight past labels to a new input distribution or
+compare two models on their disagreements. Importance-weighted validation under covariate shift is old
+(Sugiyama et al., IWCV, 2007) and weighted conformal prediction (Tibshirani et al. 2019) gives coverage
+under covariate shift, but neither is applied to a candidate-versus-deployed comparison on
+disagreements with a priced deploy decision. Test & Roll (Feit and Berman 2019) gives the
+profit-maximising size of a test before rolling out; it is the obvious prior work for any priced
+stopping theorem here.
+
+| # | Candidate | Closest work | Kill test |
+|---|---|---|---|
+| W | Certify the update for the period it will serve, from labels on the period just past, by reweighting the labelled disagreements to the served period's disagreements (both sets known without labels) | DISCERN (limitation), IWCV, weighted conformal, Mondal et al. | below |
+| V | The value of a check's labels is mostly as training data (DISCERN's edge is label volume) | Amendment 44's note; active learning under drift | after W |
+| P | A priced stopping theorem: when a horizon-priced fixed-look rule beats an anytime-valid one | Test & Roll; Bayesian sequential testing | alongside, proof checked by simulation |
+
+**Kill test W, fixed before any run.** Why W matters: on the factory worlds 27% to 36% of the rule's
+first deployments made the next period worse (candidate T); checking on the served period fixed much of
+it (Amendment 45) but needs that period's labels in time. W asks whether unlabelled items of the coming
+period, which arrive before its labels, are enough. Runs: Amendment 45's lag-1 protocol with diagnostic
+columns only (sub `design45_lag1_wdiag`, no decision changes), practice seeds 100-102, all ten
+categories, on M2AD lighting and M2AD views (60 jobs). For every candidate the rule refits, record the
+true gain on the served period's unlabelled training-split items (`w_true`, priced, miss 10) and three
+estimates from the same 160 labelled past disagreements: `w_unw` (past share), `w_dsc` (served share,
+unweighted mean) and `w_iw` (served share, importance-weighted mean), plus the weights' effective sample
+size as a share of the probe (`w_ess`). Among candidates whose true gain is more than 0.01 either way,
+W passes only if, on both worlds: (1) `w_iw` gets the sign right at least 10 points more often than
+`w_dsc`; and (2) the median `w_ess` is at least 0.2. Otherwise W is dropped and recorded here.
