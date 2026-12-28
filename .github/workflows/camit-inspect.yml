@@ -1,0 +1,33 @@
+# CaMiT (Hugging Face fredericlin/CaMiT-embeddings, CC BY-NC-SA 4.0, no gate): list the release's files
+# and the members of its embeddings archive (names and sizes only), before any feature is used.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Files of the release
+        run: |
+          pip install huggingface_hub==2.8.0
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          api = HfApi()
+          info = api.dataset_info("fredericlin/CaMiT-embeddings", files_metadata=True)
+          print("sha", info.sha, "gated", info.gated, "card licence", (info.card_data or {}).get("license"))
+          for s in info.siblings:
+              print(s.rfilename, s.size)
+          PY
+      - name: Members of embeddings.tar.gz (streamed, nothing kept)
+        run: |
+          curl -sSL --retry 5 "https://huggingface.co/datasets/fredericlin/CaMiT-embeddings/resolve/main/embeddings.tar.gz" \
+            | tar -tzvf - | awk '{print $3, $6}' | tee /tmp/members.txt | head -400
+          echo "members: $(wc -l < /tmp/members.txt)"
