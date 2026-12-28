@@ -286,3 +286,21 @@ rule without reuse is at most half its advantage with reuse (or DISCERN is no lo
 only if it passes on both worlds. If V fails, it is dropped. If it passes, the finding is that the
 check's labels are worth more as training data than as evidence, and the next candidate is a rule that
 prices labels for what they add to the candidate.
+
+**Result of kill test W: dropped.** Practice seeds 100-102, 60 jobs (`scripts/idea_kill_w.py`,
+results/idea_search/kill_w.json). Share of candidates whose served-period gain got the right sign,
+among those with a true gain above 0.01 either way and a weighted estimate:
+
+| world | candidates | past share (rule) | served share, unweighted | served share, weighted | median ESS |
+|---|---|---|---|---|---|
+| M2AD lighting | 196 | 80.1% | 80.1% | 78.6% | 0.27 |
+| M2AD views | 287 | 70.4% | 70.4% | 68.6% | 0.18 |
+
+Reweighting the labelled past disagreements towards the served period's disagreements got the sign
+right slightly less often on both worlds (bar: 10 points more), and on views the weights kept under a
+fifth of the probe's effective size (bar: 0.2). The rank correlation with the true gain rose a little
+on lighting (0.75 to 0.76) and fell on views (0.60 to 0.54). Using the served period's disagreement
+share instead of the past one changes no sign by construction and raised the correlation on both worlds.
+Reading: on these worlds the past labels' estimate of the per-disagreement gain is mostly right in
+sign; what goes wrong on the served period is not fixed by reweighting inputs in the frozen feature
+space.
