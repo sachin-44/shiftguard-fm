@@ -364,3 +364,21 @@ DomainNet streams; DARE, arXiv 2611.10313; CARA's own hindsight oracle). Its est
 suggested change (price-free frontiers, real backbone updates on GPU, gradual-drift streams, a
 maintained package with hidden test streams): 6 to 7 on that track, and main track unrealistic without
 a method or theorem that beats DISCERN. The review is kept in docs/REVIEW_2026-12-28_benchmark.md.
+
+## Candidate K: more than one candidate per period (declared 28 Dec, after the review of B)
+
+**Why.** The review of B pointed out that every result so far, the oracle's included, uses one
+candidate per period (a refit on every label bought so far). On the factory worlds a period is a new
+condition, so a candidate trained on the newest labels only might fit the next condition better than
+one that mixes all earlier conditions. If a second, cheap candidate often beats the usual one, a check
+that picks between candidates on their disagreements could beat DISCERN's single-candidate check. Prior
+work for picking among candidates with few labels: Okanovic et al. (AISTATS 2025), consensus-driven
+active model selection (arXiv 2507.23771); for retraining windows: Amendment 37's window variant and
+the concept-drift literature on window size.
+
+**Kill test K (ceiling first), fixed before any run.** Amendment 45's lag-1 protocol with diagnostic
+columns only (sub `design45_lag1_kdiag`), practice seeds 100-102, all ten categories, M2AD lighting and
+views (60 jobs). For each candidate the rule refits, record the true priced gain on the served period's
+unlabelled items of the usual candidate (`k_cum`) and of a window candidate built from the first
+period's images plus this period's labels only (`k_win`). K passes only if, on both worlds, the mean of
+max(k_cum, k_win) exceeds the mean of k_cum by at least 30% of the mean of |k_cum|. Otherwise dropped.

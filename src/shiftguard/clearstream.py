@@ -201,7 +201,7 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
         cand = None
         if t - 1 > first:  # period t-1 brought new images: every updating policy buys the same labels
             pool = np.nonzero((b == t - cfg.get("pool_lag", 1)) & (sp == "train"))[0]  # lag 0: Idea search T
-            if cfg.get("w_diag"):  # idea search round 4, kill test W: the served period's unlabelled items
+            if cfg.get("w_diag") or cfg.get("k_diag"):  # idea search round 4, kill tests W and K: served items
                 cfg["_next_pool"] = np.nonzero((b == t) & (sp == "train"))[0]
             lab = np.sort(rng.choice(pool, cfg["n_labels"], replace=False))
             labels = y[lab].copy()
@@ -785,6 +785,24 @@ def _recover_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tup
     return s + n, (cand if ok else None), extra
 
 
+def _k_diag(st, cand, current, build, X, y, cfg, wm, wf, s, t) -> dict:
+    """Idea search round 4, kill test K (docs/IDEA_SEARCH.md): the true priced gain on the served period's
+    unlabelled items of the usual candidate (every label so far) and of a window candidate (the first
+    period's images plus this period's labels only). Diagnostic columns only; no decision uses them."""
+    out = {"k_cum": float("nan"), "k_win": float("nan")}
+    nxt = cfg.get("_next_pool")
+    if nxt is None or len(nxt) == 0 or len(st["rows"]) < s:
+        return out
+    win = build(st["rows"][-s:], st["labels"][-s:], f"win-{t}")
+    yn = y[nxt].astype(bool)
+    pd_n = current.proba(X[nxt]) >= current.threshold
+    cost_f = wm * np.mean(~pd_n & yn) + wf * np.mean(pd_n & ~yn)
+    for key, m in (("k_cum", cand), ("k_win", win)):
+        pc = m.proba(X[nxt]) >= m.threshold
+        out[key] = round(float(cost_f - (wm * np.mean(~pc & yn) + wf * np.mean(pc & ~yn))), 5)
+    return out
+
+
 def _w_diag(st, cand, current, dis, U, X, y, cfg, wm, wf, t) -> dict:
     """Idea search round 4, kill test W (docs/IDEA_SEARCH.md): estimate the candidate's gain on the period
     about to be served from labels on the period just past, three ways, and record the true gain there.
@@ -915,6 +933,8 @@ def _buy_decide(st, current, t, pool, build, X, y, cfg, costs, noisy) -> tuple:
         extra["rec_true"] = round(float(np.mean(pd_ != yt) - np.mean(pc != yt)), 5)
     if cfg.get("w_diag") and N > 0:
         extra.update(_w_diag(st, cand, current, dis, U, X, y, cfg, wm, wf, t))
+    if cfg.get("k_diag"):  # idea search round 4, kill test K: a second candidate from this period's labels only
+        extra.update(_k_diag(st, cand, current, build, X, y, cfg, wm, wf, s, t))
     st["last_hi"] = D * wmax
     if N == 0 or D * wmax * H * R < harm:
         return s, None, extra
