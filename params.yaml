@@ -208,6 +208,10 @@ external:
     annotation_file: meta_unsupervised.json   # the archive's only file; train and test lists pooled
     categories: all                    # every category in the release, none picked by us
     dir: data/external/m2ad
+  camit:                               # CaMiT car models by year (fredericlin/CaMiT-embeddings, CC BY-NC-SA 4.0)
+    repo_id: fredericlin/CaMiT-embeddings
+    revision: 4973f6cd732b6b541aef07603cbfeb44a1231205   # listed by the camit-inspect workflow, 28 Dec 2026
+    dir: data/external/camit
   m2ad_view:                           # camera change: views 1-6 before, 7-12 after
     dir: data/external/m2ad_view
     reference_conditions: [ref]
