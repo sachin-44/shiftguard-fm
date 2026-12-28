@@ -6,7 +6,7 @@ rule). Fresh seeds, misses at ten false alarms for every policy, a label priced 
 alarms. 200 streams per world and price; the test unit is one category on one seed (50 per world).
 Analysis: results/amendment44/analysis.json.
 
-**Verdict: not supported, 7 of 14 held.**
+**Verdict: not supported, 8 of 14 held.** (Corrected 28 Dec 2026: this line first said 7; the analysis file and the list below have always counted 8.)
 
 Mean cost per stream (lower is better); "DISCERN" is the cheaper of its two budgets on that world and
 price, chosen on the test data itself.
