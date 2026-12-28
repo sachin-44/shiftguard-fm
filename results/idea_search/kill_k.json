@@ -1,0 +1,22 @@
+{
+ "a35_m2ad_light": {
+  "jobs": 30,
+  "candidates": 203,
+  "mean_cum": -0.2762,
+  "mean_win": -0.2641,
+  "mean_best": -0.1552,
+  "share_win_better": 0.212,
+  "lift_over_cum": 0.147,
+  "pass": false
+ },
+ "a35_m2ad_view": {
+  "jobs": 29,
+  "candidates": 291,
+  "mean_cum": 0.1332,
+  "mean_win": 0.1231,
+  "mean_best": 0.3389,
+  "share_win_better": 0.299,
+  "lift_over_cum": 0.331,
+  "pass": true
+ }
+}

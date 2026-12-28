@@ -382,3 +382,18 @@ views (60 jobs). For each candidate the rule refits, record the true priced gain
 unlabelled items of the usual candidate (`k_cum`) and of a window candidate built from the first
 period's images plus this period's labels only (`k_win`). K passes only if, on both worlds, the mean of
 max(k_cum, k_win) exceeds the mean of k_cum by at least 30% of the mean of |k_cum|. Otherwise dropped.
+
+**Result of kill test K: dropped.** 59 of 60 practice jobs (the last, an M2AD views job, cannot change
+the lighting result; `scripts/idea_kill_k.py`, results/idea_search/kill_k.json). True priced gain per
+item on the served period, mean over the candidates the rule refit:
+
+| world | candidates | usual candidate | window candidate | better of the two (hindsight) | window better | lift |
+|---|---|---|---|---|---|---|
+| M2AD lighting | 203 | -0.276 | -0.264 | -0.155 | 21% | 15% |
+| M2AD views | 291 | 0.133 | 0.123 | 0.339 | 30% | 33% |
+
+Even picking the better candidate with hindsight lifts the gain by 15% of its size on lighting (bar:
+30% on both worlds). A second candidate trained on the newest labels only is no better on average than
+the usual one, and is better in a fifth to a third of periods. Note: on lighting at lag 1 the usual
+candidate's mean gain on the served period is negative; checks matter there because most candidates
+would make the next lighting worse.
