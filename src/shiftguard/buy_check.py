@@ -56,6 +56,10 @@ def variants(sub: str) -> list[dict]:
 
 
 def cfg_for(base: str, sub: str) -> tuple[dict, dict]:
+    if "48" in sub:  # Amendment 48: Amendment 45's lag-1 runs with the second head (one hidden layer)
+        p, cfg = cfg_for(base, sub.replace("48", "45_lag1"))
+        p["model"] = {**p["model"], "head": p["amendment48"]["head"]}
+        return p, cfg
     p = frozen_params(load_params())
     cfg = {**p["amendment19"], **p["amendment26"], **p[base], "baselines": True, "oracle": True}
     cfg["recover"] = variants(sub)
@@ -433,6 +437,63 @@ def analyse45() -> dict:
     return res
 
 
+def analyse48() -> dict:
+    """Amendment 48 (docs/AMENDMENT_48.md): Amendment 45's lag-1 comparison with a second head type
+    (one hidden layer); unit = one category on one seed; Wilcoxon, Holm (family ZS)."""
+    from scipy import stats
+
+    from .stats import holm
+
+    a = load_params()["amendment48"]
+    res: dict = {"declared_in": "docs/AMENDMENT_48.md", "head": a["head"]}
+    unit: dict = {}
+    for base in a["seeds"]:
+        df = load(base, "runs48")
+        if not len(df):
+            continue
+        sc = stream_cost(df)
+        unit[base] = sc.groupby(level=["seed", "target"]).mean()
+        m = sc.mean()
+        gap = m["no_update"] - m["oracle"]
+        res[base] = {
+            "streams": int(len(sc)),
+            "mean_cost": m.round(1).to_dict(),
+            "recovered_share": {k: round(float((m["no_update"] - v) / gap), 3) for k, v in m.items()} if gap else {},
+            "harmful_per_stream": df.groupby("policy").harmful.sum().div(len(sc)).round(3).to_dict(),
+            "labels_per_stream": df.groupby("policy").labels.sum().div(len(sc)).round(1).to_dict(),
+        }
+    fam = []
+    for base, pa, pb, kind in a["declared"]:
+        if base not in unit:
+            continue
+        xa, xb = unit[base][pa], unit[base][pb]
+        d = (xa - xb).to_numpy()
+        if kind == "noninf":  # a at most 2% dearer than b
+            pv = float(stats.wilcoxon(d - 0.02 * xb.to_numpy(), alternative="less").pvalue)
+        else:  # a cheaper than b
+            pv = float(stats.wilcoxon(d).pvalue) if np.any(d != 0) else 1.0
+        fam.append(
+            {
+                "base": base,
+                "a": pa,
+                "b": pb,
+                "kind": kind,
+                "mean_diff": round(float(d.mean()), 2),
+                "units_a_dearer": int((d > 0).sum()),
+                "n_units": len(d),
+                "p_value": pv,
+            }
+        )
+    for r, ph in zip(fam, holm([r["p_value"] for r in fam]), strict=True):
+        r["p_holm"] = ph
+        r["as_predicted"] = bool(ph < 0.05 and (r["kind"] == "noninf" or r["mean_diff"] < 0))
+    res["family_ZS"] = fam
+    res["supported"] = all(r["as_predicted"] for r in fam) if len(fam) == len(a["declared"]) else None
+    path("results", "amendment48", "analysis.json").parent.mkdir(parents=True, exist_ok=True)
+    path("results", "amendment48", "analysis.json").write_text(json.dumps(res, indent=2))
+    return res
+
+
 def design47() -> dict:
     """Amendment 47's choice on practice data (docs/AMENDMENT_47.md): variants within 1% of the base rule's
     cost (ratio averaged over the practice worlds); of those, the fewest harmful updates per stream."""
@@ -586,7 +647,7 @@ def analyse44() -> dict:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", nargs="?", default="analyse", choices=["run", "design", "analyse"])
+    ap.add_argument("cmd", nargs="?", default="analyse", choices=["run", "design", "analyse", "analyse48"])
     ap.add_argument("--base", default="amendment29")
     ap.add_argument("--classes", nargs="+", default=[])
     ap.add_argument("--seeds", nargs="+", type=int, default=[])
@@ -596,6 +657,8 @@ if __name__ == "__main__":
         run(a.base, a.classes, a.seeds, a.sub)
     elif a.cmd == "design":
         print(json.dumps(design(), indent=2))
+    elif a.cmd == "analyse48":
+        print(json.dumps(analyse48()["family_ZS"], indent=2))
     else:
         for study, (folder, bases, _, family) in STUDIES.items():
             for sub in ("runs", "runs_b"):

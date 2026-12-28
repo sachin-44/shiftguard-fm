@@ -7,11 +7,13 @@ being auto-accepted or auto-rejected.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.decomposition import PCA
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.frozen import FrozenEstimator
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -21,29 +23,42 @@ from sklearn.metrics import (
     f1_score,
     roc_auc_score,
 )
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 DECISIONS = ("normal", "defect", "review")
 
 
-def make_head(n_features: int, pca_components: int, C: float, seed: int) -> Pipeline:
+def make_head(n_features: int, pca_components: int, C: float, seed: int, kind: str = "logreg") -> Pipeline:
+    """The frozen-feature head: scaling, PCA, then a classifier.
+
+    kind "logreg" (every stage up to Amendment 47): logistic regression, classes balanced.
+    kind "mlp" (Amendment 48, docs/AMENDMENT_48.md): one hidden layer of 64 ReLU units, scikit-learn's
+    default settings otherwise, fixed before any run; classes are balanced by the weights in fit_head."""
     # params.yaml keeps the familiar inverse strength C; scikit-learn 1.10 takes alpha = 1 / C
     k = min(pca_components, n_features)
-    return Pipeline(
-        [
-            ("scale", StandardScaler()),
-            ("pca", PCA(n_components=k, random_state=seed)),
-            (
-                "clf",
-                LogisticRegression(alpha=1.0 / C, class_weight="balanced", max_iter=5000, random_state=seed),
-            ),
-        ]
-    )
+    if kind == "logreg":
+        clf = LogisticRegression(alpha=1.0 / C, class_weight="balanced", max_iter=5000, random_state=seed)
+    elif kind == "mlp":
+        clf = MLPClassifier(hidden_layer_sizes=(64,), max_iter=200, random_state=seed)
+    else:
+        raise ValueError(f"unknown head kind {kind!r}")
+    return Pipeline([("scale", StandardScaler()), ("pca", PCA(n_components=k, random_state=seed)), ("clf", clf)])
 
 
-def fit_head(X, y, pca_components: int, C: float, seed: int, sample_weight=None) -> Pipeline:
-    head = make_head(X.shape[1], min(pca_components, len(X) - 1), C, seed)
+def fit_head(X, y, pca_components: int, C: float, seed: int, sample_weight=None, kind: str = "logreg") -> Pipeline:
+    head = make_head(X.shape[1], min(pca_components, len(X) - 1), C, seed, kind)
+    if kind == "mlp":  # class balance by weight, as class_weight="balanced" does for logistic regression
+        y = np.asarray(y)
+        cls, counts = np.unique(y, return_counts=True)
+        bal = dict(zip(cls, len(y) / (len(cls) * counts), strict=True))
+        w = np.array([bal[v] for v in y])
+        sample_weight = w if sample_weight is None else w * np.asarray(sample_weight)
+        with warnings.catch_warnings():  # 200 steps, fixed in advance; not converging is expected
+            warnings.simplefilter("ignore", ConvergenceWarning)
+            head.fit(X, y, clf__sample_weight=sample_weight)
+        return head
     head.fit(X, y, clf__sample_weight=sample_weight)
     return head
 
@@ -179,7 +194,15 @@ def calibrated_deployable(
     Amendment 1: when X_base / y_base (the golden-gate images) are given, the baseline metrics
     that the controller and the gate compare against are measured there, on images that neither
     fitted, calibrated nor thresholded the model."""
-    head = fit_head(X_tr, y_tr, mcfg["pca_components"], mcfg["C"], seed, sample_weight=sample_weight)
+    head = fit_head(
+        X_tr,
+        y_tr,
+        mcfg["pca_components"],
+        mcfg["C"],
+        seed,
+        sample_weight=sample_weight,
+        kind=mcfg.get("head", "logreg"),
+    )
     cal = calibrate(head, X_val, y_val)
     rr = mcfg["review_rate"] if review_rate is None else review_rate
     return build_deployable(cal, X_val, y_val, backbone, rr, version, X_base, y_base)

@@ -1001,6 +1001,21 @@ amendment47:
     a35_m2ad_light: [7800, 7801, 7802, 7803, 7804]
     a35_m2ad_view: [7900, 7901, 7902, 7903, 7904]
     a35_realiad_new: [8000, 8001, 8002, 8003, 8004]
+amendment48:
+  # docs/AMENDMENT_48.md: Amendment 45's lag-1 runs with a second head type, one hidden layer of 64 ReLU
+  # units (src/shiftguard/model.py make_head kind "mlp"), fixed before any run; no design stage
+  head: mlp
+  seeds:                  # never used before
+    a35_m2ad_light: [8100, 8101, 8102, 8103, 8104]
+    a35_m2ad_view: [8200, 8201, 8202, 8203, 8204]
+    a35_realiad_new: [8300, 8301, 8302, 8303, 8304]
+  declared:               # family ZS: [world, a, b, kind]; cost: a cheaper than b; noninf: a at most 2% dearer than b
+    - [a35_m2ad_light, rec_strat_k16, no_update, cost]
+    - [a35_m2ad_view, rec_strat_k16, no_update, cost]
+    - [a35_realiad_new, rec_strat_k16, no_update, cost]
+    - [a35_m2ad_light, rec_discern_w, rec_strat_k16, cost]
+    - [a35_m2ad_view, rec_discern_w, rec_strat_k16, cost]
+    - [a35_realiad_new, rec_strat_k16, rec_discern_w, noninf]
 serving:
   # The shipped system's own settings (27 Dec 2026; docs/UPDATE_CHECK.md). Every pre-registered experiment
   # keeps `controller.gate` (no mode: the tuned gate), so their runs reproduce unchanged.

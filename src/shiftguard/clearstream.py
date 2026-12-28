@@ -137,7 +137,9 @@ def unit(p, man, X, target: str, seed: int, noisy: bool, cfg: dict, start: str =
 
     def noise_fit(Xa, ya):
         w = np.r_[np.ones(len(base["fit"])), np.full(len(ya) - len(base["fit"]), cfg["verified_weight"])]
-        return fit_head(Xa, ya, mcfg["pca_components"], mcfg["C"], seed, sample_weight=w)
+        return fit_head(
+            Xa, ya, mcfg["pca_components"], mcfg["C"], seed, sample_weight=w, kind=mcfg.get("head", "logreg")
+        )
 
     def noise(rows, labels):
         v = C.feedback_noise(X[base["fit"]], y[base["fit"]], X[rows], labels, noise_fit, seed=seed)
