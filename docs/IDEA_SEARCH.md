@@ -397,3 +397,23 @@ Even picking the better candidate with hindsight lifts the gain by 15% of its si
 the usual one, and is better in a fifth to a third of periods. Note: on lighting at lag 1 the usual
 candidate's mean gain on the served period is negative; checks matter there because most candidates
 would make the next lighting worse.
+
+**P, the stopping theorem: not pursued beyond a check of what it could add (28 Dec).** The statement
+we could prove is that any check whose stopping does not depend on the stakes (deployment value over
+the periods left, divided by the label price), as DISCERN at a fixed level and tolerance does, has
+excess cost over the best priced rule that grows without bound as that ratio goes to zero (it buys
+labels when nothing is worth checking) or to infinity (it stops at a sample size that does not grow
+with the stakes, where the best rule's grows like the ratio to the power 2/3). Both halves are known:
+the first is the reason for Test & Roll (Feit and Berman 2019), the second is the T^(2/3) scaling in The
+Challenger (arXiv 2512.18390) and in Bayesian sequential testing. Predicting Amendment 44's crossover
+(one to three false alarms per label on M2AD) from it would need the distribution of per-disagreement
+gains fitted on the same runs, so it would not be a test. It stays a remark, not a contribution.
+
+## State after round 4 (28 Dec, 22:00 UTC)
+
+Five more candidates (W, V, P, B, K) were tried and dropped, each against a bar written before its
+runs or, for B, a fresh strict review (4/10 benchmarks track, 2-3/10 main track). On the data and the
+free CPU runners available, no candidate beats price-aware DISCERN at ordinary label prices or opens a
+question that 2026 work has not reached. The routes left need decisions that are the user's: GPU hours
+for updates of the backbone itself (where an update can gain and harm far more than a refit head), and
+datasets with slow real drift, many periods and real label delays.
