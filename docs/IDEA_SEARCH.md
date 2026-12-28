@@ -351,3 +351,16 @@ updating shrinks at lag 0 (pass). The untested part: (B4) a fresh, strict review
 (no access to our earlier ratings; given the claims, the evidence and the closest papers; asked for
 reasons to reject) scores it at least 6 of 10 for the NeurIPS Datasets and Benchmarks track. Below 6,
 B is dropped as a main-conference route and kept only as the course system's evaluation.
+
+**Result of kill test B: dropped as a main-conference route.** A fresh reviewer (a separate session
+with no access to our earlier ratings, given the summary above and asked for reasons to reject, 12 web
+searches) scored it 4 of 10 for the NeurIPS Datasets and Benchmarks track (bar: 6) and 2 to 3 of 10 as
+a main-track paper. Its main reasons: the leaderboard is set by prices we declared (the ranking flips
+inside the swept range); the oracle is bounded by our own candidate generator, so "headroom" is not
+what is achievable; frozen heads only; the two flagship real-shift sets cannot be redistributed; lag 0
+borders on training on the served period; and closer 2026 work than we had found (Drift2Act, arXiv
+2603.08578, prices labels and models label delay with rollback and retrain actions on WILDS and
+DomainNet streams; DARE, arXiv 2611.10313; CARA's own hindsight oracle). Its estimate with every
+suggested change (price-free frontiers, real backbone updates on GPU, gradual-drift streams, a
+maintained package with hidden test streams): 6 to 7 on that track, and main track unrealistic without
+a method or theorem that beats DISCERN. The review is kept in docs/REVIEW_2026-12-28_benchmark.md.
