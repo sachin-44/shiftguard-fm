@@ -22,3 +22,32 @@ Written before the fresh-seed run below; the seen-seed numbers were computed fir
 **Fresh check, declared now (seeds 9100-9109, never used before; exploratory, no Holm family).**
 Predictions, summed over the 100 runs of each gate: (1) the shipped default costs at most 1% more than
 the old default; (2) it makes no more harmful updates; (3) it makes no more rollbacks.
+
+## Result of the fresh check (seeds 9100-9109; `scripts/system_e2e.py`, results/system_e2e/)
+
+**2 of 3 predictions held.**
+
+| gate | cost per run | harmful updates | promotions | rollbacks | blocked |
+|---|---|---|---|---|---|
+| tuned (old default) | 120.51 | 0 | 15 | 4 | 9 |
+| update_check (shipped default) | 121.73 | 0 | 5 | 2 | 22 |
+| served | 121.42 | 0 | 7 | 3 | 20 |
+
+1. Cost at most 1% higher: **not held**. The shipped default cost 1.01% more (1.22 per run; dearer in 7
+   runs, cheaper in 1, equal in 92; paired Wilcoxon p = 0.039), almost all of it on heavy blur
+   (161.2 against 172.3), where updates the tuned gate let through paid off.
+2. No more harmful updates: **held** (0 and 0).
+3. No more rollbacks: **held** (2 against 4).
+
+Checking on the coming batches did not change the picture on these streams (0.75% dearer than the old
+default; cheaper in 1 run, dearer in 15).
+
+## What this means for the default
+
+On these short simulated streams (24 batches of 25 images) the new check behaves almost like never
+updating and costs about 1% more than the tuned gate, with fewer rollbacks. On the long real streams it
+was built for, the same rule cost 14% to 26% less than the tuned gate on Amendment 45's fresh seeds
+(M2AD lighting and views, Real-IAD, census, arXiv). The shipped default is the new check
+(`params.yaml: serving.gate_mode`); a deployment like the VisA simulation, with short horizons and small
+batches, does slightly better with `gate_mode: tuned`, one setting away.
+

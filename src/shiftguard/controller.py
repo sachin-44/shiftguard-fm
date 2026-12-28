@@ -180,6 +180,12 @@ def gate(champion, candidate, golden: tuple, holdout: tuple, noise: float, cfg: 
         # left covers one harmful update. The golden and label-noise checks stay.
         from .update_check import Prices, check
 
+        served = cfg.get("checked_on") == "served"
+        v["checked_on"] = "served" if served else "past"
+        if served:  # only the disagreements the check asks for are labelled: no holdout scores, no defect floor
+            v["holdout_champion"] = v["holdout_candidate"] = float("nan")
+            v["holdout_defects"] = None
+            enough = True
         says_old = champion.proba(Xh) >= champion.threshold
         says_new = candidate.proba(Xh) >= candidate.threshold
         uc = check(

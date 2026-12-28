@@ -139,3 +139,33 @@ def test_ddm_baselines_run_and_only_ddm_gate_is_gated():
         assert out["retrains"] <= out["ddm_alarms"]
         if policy == "ddm_gate":
             assert all(r["gate"] is not None for r in log if r["action"] == C.RETRAIN and r["gate"] is not None)
+
+
+def _gate_events(w, mode_cfg):
+    import copy
+
+    w2 = copy.copy(w)
+    w2.p = copy.deepcopy(w.p)
+    w2.p["controller"]["gate"].update(mode_cfg)
+    seen = []
+    for scenario in ("blur", "heavy_blur", "lens_dirt", "jpeg"):
+        stream = make_stream(w2, scenario, 0)
+        out, _ = run_policy(
+            w2, stream, scenario, "shiftguard", 0, on_event=lambda k, t, m, i: seen.append((k, t, i.get("gate")))
+        )
+    return [(t, g) for k, t, g in seen if k in ("promote", "block") and g is not None]
+
+
+def test_shipped_check_runs_on_the_coming_batches_only_when_their_labels_come_back_in_time():
+    w = world()
+    past = _gate_events(w, {"mode": "update_check", "check_on": "auto", "served_label_delay": 2})
+    served = _gate_events(w, {"mode": "update_check", "check_on": "auto", "served_label_delay": 0, "served_batches": 4})
+    assert past and served
+    assert {g["values"]["checked_on"] for _, g in past} == {"past"}
+    last = w.p["stream"]["n_batches"] - 1
+    assert "served" in {g["values"]["checked_on"] for _, g in served}
+    for t, g in served:
+        if g["values"]["checked_on"] == "past":  # fallback only when no batch is left to serve
+            assert t >= last
+        else:  # labels came only from the disagreements the check asked for
+            assert g["values"]["holdout_defects"] is None

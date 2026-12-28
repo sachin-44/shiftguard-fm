@@ -1,8 +1,9 @@
 """One-command lifecycle demonstration with a tamper-evident audit log.
 
-    python -m shiftguard.lifecycle                        # replay, deploy, roll back; writes results/lifecycle/
-    python -m shiftguard.lifecycle --gate update_check    # same streams, the shipped update check as the gate;
-                                                          # writes results/lifecycle_update_check/
+    python -m shiftguard.lifecycle                 # the shipped system (params serving: the update check);
+                                                   # writes results/lifecycle_update_check/
+    python -m shiftguard.lifecycle --gate tuned    # the original demo with the old tuned gate, pinned by name;
+                                                   # writes results/lifecycle/
     python -m shiftguard.lifecycle verify [--gate ...]    # re-check the audit log's hash chain
 
 It replays two camera streams (VisA, the production DINOv2 backbone, ShiftGuard as frozen; seed and
@@ -101,16 +102,24 @@ def pick_streams(p: dict, backbone: str) -> tuple[int, str, str]:
     raise RuntimeError("no confirmatory seed shows a rollback and a block")
 
 
-def main(gate: str = "tuned") -> dict:
-    """gate: "tuned" (the frozen gate every earlier run used) or "update_check" (the shipped check, on the
-    same seed and streams, which the tuned gate's selection rule picks)."""
+def main(gate: str | None = None) -> dict:
+    """gate: "update_check" (the shipped system's default, params serving.gate_mode) or "tuned" (the frozen
+    gate every earlier run used; the original demo, results/lifecycle/). Both replay the same seed and
+    streams, which the tuned gate's selection rule picks."""
+    p = frozen_params(load_params())
+    gate = gate or p.get("serving", {}).get("gate_mode", "tuned")
     if gate not in GATES:
         raise ValueError(f"gate must be one of {GATES}")
-    p = frozen_params(load_params())
     backbone = available_backbone(p)
     seed, roll_sc, block_sc = pick_streams(p, backbone)
     if gate != "tuned":
-        p["controller"]["gate"]["mode"] = gate
+        sv = p["serving"]
+        p["controller"]["gate"].update(
+            mode=gate,
+            check_on=sv["check_on"],
+            served_label_delay=sv["served_label_delay"],
+            served_batches=sv["served_batches"],
+        )
     world = build_world(p, backbone, seed)
     out = _outdir(gate)
     art = out / "artifacts"
@@ -199,9 +208,9 @@ def main(gate: str = "tuned") -> dict:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    g = args[args.index("--gate") + 1] if "--gate" in args else "tuned"
+    g = args[args.index("--gate") + 1] if "--gate" in args else None
     if args[:1] == ["verify"]:
-        r = verify(gate=g)
+        r = verify(gate=g or load_params().get("serving", {}).get("gate_mode", "tuned"))
         print(json.dumps(r))
         sys.exit(0 if r["ok"] else 1)
     main(g)

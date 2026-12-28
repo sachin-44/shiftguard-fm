@@ -393,6 +393,20 @@ def run_policy(
         }
         return {**g, "prices": prices, "items_per_period": cfg["batch_size"], "periods_left": cfg["n_batches"] - t}
 
+    def served_items(t: int):
+        """The coming batches' items and QA labels, when the gate checks on the period about to be served
+        and their labels come back in time (gate.check_on served or auto, served_label_delay 0); else None,
+        and the gate falls back to the held-out recent labels (the period just past)."""
+        g = ccfg["gate"]
+        if g.get("mode") != "update_check" or g.get("check_on", "past") == "past":
+            return None
+        if g.get("served_label_delay", cfg["label_delay"]) > 0 or t + 1 >= len(stream):
+            return None
+        nxt = stream[t + 1 : t + 1 + int(g.get("served_batches", 1))]
+        Xn = np.concatenate([world.F[c["variant"]][c["items"]] for c in nxt])
+        yn = np.concatenate([c["y_feedback"] for c in nxt])
+        return Xn, yn
+
     base_label_rate = cfg["label_rate"] if label_rate is None else label_rate
     a10 = p.get("amendment10", {})
     cost_only = name in ("sg_cost", "sg_cost_lean", "sg_lean")
@@ -807,7 +821,12 @@ def run_policy(
                         if not np.isfinite(c_ref):
                             c_ref = C.cost_per_item(champ, world.golden[0], *world.golden, costs)
                 else:
-                    gate_info = C.gate(champ, cand, golden, holdout, s.label_noise, gate_cfg(t))
+                    g, coming = gate_cfg(t), served_items(t)
+                    if coming is not None:  # the shipped system: check on the batches about to be served
+                        gate_info = C.gate(champ, cand, golden, coming, s.label_noise, {**g, "checked_on": "served"})
+                        counts["verified_labels"] += int(gate_info["values"]["update_check"]["labelled"])
+                    else:
+                        gate_info = C.gate(champ, cand, golden, holdout, s.label_noise, g)
             if not gated or gate_info["passed"]:
                 deployed = cand
                 if is_failed_update and not fault_injected:
@@ -972,6 +991,7 @@ def build_world(p: dict, backbone: str, seed: int, categories: list[str] | None 
         "splits_amendment23.csv",
         "splits_amendment24.csv",
         "splits_amendment25.csv",
+        "splits_system.csv",  # scripts/system_e2e.py: fresh seeds for the shipped system's check
     ):  # later seeds
         if col not in splits and (proc / extra).exists():
             splits = pd.read_csv(proc / extra)

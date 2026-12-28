@@ -54,18 +54,22 @@ data (Amendment 47).
 
 ## In the controller and the lifecycle demo
 
-The streaming controller's promotion gate has a mode for it: `controller.gate.mode: update_check` in
-`params.yaml` (unset = the tuned gate every earlier stage used, which stays the default so that every
-earlier run reproduces). In that mode the gate keeps its golden-set and label-noise checks and replaces
-the tuned holdout-gain threshold with our exact rule on the holdout's verified images, priced from
-`costs` over the batches left.
+The shipped system's settings are `params.yaml: serving`: `gate_mode: update_check` (the default since
+28 Dec 2026; `tuned` is the old gate), `check_on: auto`, `served_label_delay` and `served_batches`. With
+`check_on: auto` the controller checks a retrained candidate on the coming batches (labelling only the
+disagreements the check asks for, at the label price) when a requested label comes back in time
+(`served_label_delay: 0`), and otherwise on the held-out recent labels, the period just past. Each
+check's audit record says which (`checked_on: served` or `past`). Every pre-registered experiment keeps
+`controller.gate` without a mode, the tuned gate, so their runs reproduce unchanged.
 
-`make lifecycle` now replays the demo twice on the same seed and streams: `results/lifecycle/` with the
-tuned gate (unchanged: on this machine the code gives the same audit log with and without this change)
-and `results/lifecycle_update_check/` with the update check. On the dirty-lens stream the tuned gate
-promoted a candidate at batch 16 that was rolled back at batch 19; the update check blocks it at batch
-16, because even a candidate right on every disagreement could not pay for one harmful update over the
-batches left. On the JPEG stream both block the candidate.
+`make lifecycle` replays the demo twice on the same seed and streams: `python -m shiftguard.lifecycle`
+is the shipped system (`results/lifecycle_update_check/`), and `--gate tuned` is the original demo
+(`results/lifecycle/`), which on this machine gives the same audit log as before these changes. On the
+dirty-lens stream the tuned gate promoted a candidate at batch 16 that was rolled back at batch 19; the
+update check blocks it at batch 16. On the JPEG stream both block the candidate. On these streams labels
+come back two batches late, so the demo's checks run on the period just past.
+
+End to end on the controller's own simulated streams, see `docs/SYSTEM_E2E.md`.
 
 ## What the tests showed about these checks
 

@@ -1001,4 +1001,12 @@ amendment47:
     a35_m2ad_light: [7800, 7801, 7802, 7803, 7804]
     a35_m2ad_view: [7900, 7901, 7902, 7903, 7904]
     a35_realiad_new: [8000, 8001, 8002, 8003, 8004]
+serving:
+  # The shipped system's own settings (27 Dec 2026; docs/UPDATE_CHECK.md). Every pre-registered experiment
+  # keeps `controller.gate` (no mode: the tuned gate), so their runs reproduce unchanged.
+  gate_mode: update_check   # the controller's promotion check in the shipped system (tuned: the old gate)
+  check_on: auto            # served: check on the coming batch; past: on held-out recent labels;
+                            # auto: the coming batch when its labels can be had in time, else the past
+  served_label_delay: 2     # batches before a requested label for a coming item comes back (as stream.label_delay)
+  served_batches: 4         # how many coming batches (100 items) the served check labels from
 

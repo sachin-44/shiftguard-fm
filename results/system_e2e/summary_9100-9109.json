@@ -1,0 +1,32 @@
+{
+  "served": {
+    "runs": 100,
+    "cost_per_run": 121.416,
+    "harmful_updates": 0,
+    "promotions": 7,
+    "blocked": 20,
+    "rollbacks": 3,
+    "retrains": 27,
+    "verified_labels": 45390
+  },
+  "tuned": {
+    "runs": 100,
+    "cost_per_run": 120.507,
+    "harmful_updates": 0,
+    "promotions": 15,
+    "blocked": 9,
+    "rollbacks": 4,
+    "retrains": 24,
+    "verified_labels": 45177
+  },
+  "update_check": {
+    "runs": 100,
+    "cost_per_run": 121.729,
+    "harmful_updates": 0,
+    "promotions": 5,
+    "blocked": 22,
+    "rollbacks": 2,
+    "retrains": 27,
+    "verified_labels": 45177
+  }
+}
