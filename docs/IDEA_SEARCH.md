@@ -312,3 +312,16 @@ retraining and switching, an optimal evaluation time of order T^(1/(1+alpha)) un
 learning curve, near-oracle regret for a T^(2/3) stopping scale, and a look-ahead rule. With Test &
 Roll, this leaves little that is new in a priced stopping theorem for one candidate; P stays a side
 result at most.
+
+**Result of kill test V: dropped.** Practice seeds 100-102, 60 jobs, 120 streams per world
+(`scripts/idea_kill_v.py`, results/idea_search/kill_v.json). Mean cost per stream:
+
+| world | rule | rule, no reuse | DISCERN | DISCERN, no reuse | never | oracle | DISCERN's lead with / without reuse |
+|---|---|---|---|---|---|---|---|
+| M2AD lighting | 19,760 | 19,891 | 17,854 | 18,389 | 22,487 | 14,278 | 1,907 / 1,502 |
+| M2AD views | 25,578 | 25,837 | 23,579 | 24,969 | 28,974 | 18,575 | 1,999 / 868 |
+
+Keeping DISCERN's check labels out of training cut its lead by 21% on lighting and 57% on views (bar:
+at least half on both). So label volume explains part of the lead on views and little of it on
+lighting, where DISCERN still buys six times as many labels as the rule and deploys on a weaker test.
+DISCERN's edge is mostly its decision, not its labels as training data.

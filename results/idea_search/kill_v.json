@@ -1,0 +1,44 @@
+{
+ "a35_m2ad_light": {
+  "jobs": 30,
+  "streams": 120,
+  "mean_cost": {
+   "rec_strat_k16": 19760.3,
+   "rec_strat_k16_noreuse": 19891.2,
+   "rec_discern_w": 17853.7,
+   "rec_discern_w_noreuse": 18388.8,
+   "no_update": 22486.7,
+   "oracle": 14277.9
+  },
+  "labels_per_stream": {
+   "rec_strat_k16": 214.6,
+   "rec_strat_k16_noreuse": 234.7,
+   "rec_discern_w": 1373.9,
+   "rec_discern_w_noreuse": 1362.8
+  },
+  "discern_advantage_with_reuse": 1906.6,
+  "discern_advantage_without_reuse": 1502.4,
+  "pass": false
+ },
+ "a35_m2ad_view": {
+  "jobs": 30,
+  "streams": 120,
+  "mean_cost": {
+   "rec_strat_k16": 25578.2,
+   "rec_strat_k16_noreuse": 25836.6,
+   "rec_discern_w": 23579.0,
+   "rec_discern_w_noreuse": 24969.1,
+   "no_update": 28974.0,
+   "oracle": 18575.0
+  },
+  "labels_per_stream": {
+   "rec_strat_k16": 333.3,
+   "rec_strat_k16_noreuse": 313.7,
+   "rec_discern_w": 1591.3,
+   "rec_discern_w_noreuse": 1683.3
+  },
+  "discern_advantage_with_reuse": 1999.2,
+  "discern_advantage_without_reuse": 867.5,
+  "pass": true
+ }
+}
