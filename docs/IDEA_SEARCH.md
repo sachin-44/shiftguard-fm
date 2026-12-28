@@ -304,3 +304,11 @@ share instead of the past one changes no sign by construction and raised the cor
 Reading: on these worlds the past labels' estimate of the per-disagreement gain is mostly right in
 sign; what goes wrong on the served period is not fixed by reweighting inputs in the frozen feature
 space.
+
+**Prior work found for P (28 Dec).** Digalakis, Pérignon, Saurin and Sentenac, *The Challenger: When Do
+New Data Sources Justify Switching Machine Learning Models?* (arXiv 2512.18390): a sequential switch,
+discard or continue decision for a challenger trained on a growing sample, with costs per sample,
+retraining and switching, an optimal evaluation time of order T^(1/(1+alpha)) under a power-law
+learning curve, near-oracle regret for a T^(2/3) stopping scale, and a look-ahead rule. With Test &
+Roll, this leaves little that is new in a priced stopping theorem for one candidate; P stays a side
+result at most.
