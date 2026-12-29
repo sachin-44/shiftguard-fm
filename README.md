@@ -937,7 +937,23 @@ docs/REGISTRATION.md           title and abstract for registration
   Cao et al., *Visual Anomaly Detection under Complex View-Illumination Interplay: A Large-Scale
   Benchmark*, arXiv:2505.10996, 2025. Only aggregate results are in this repository.
 - **CLEAR-10** (Lin et al., NeurIPS 2021 Datasets and Benchmarks; Hugging Face
-  `elvishelvis6/CLEAR-Continual_Learning_Benchmark`), CC BY 4.0. Only results are in this repository.
+  `elvishelvis6/CLEAR-Continual_Learning_Benchmark`), CC BY 4.0. The branch `clear10-features` holds
+  embeddings computed from its photographs and the photograph numbers, shared under the same licence;
+  no photograph is in this repository.
 - **WCS Camera Traps** (Wildlife Conservation Society, hosted by LILA BC; the source of the iWildCam
   benchmarks, Beery et al., 2020), Community Data License Agreement, permissive variant 1.0. Only
+  results are in this repository.
+- **CaMiT** (Lin et al., *CaMiT: A Time-Aware Car Model Dataset for Classification and Generation*,
+  arXiv:2510.17626, 2025; Hugging Face `fredericlin/CaMiT-embeddings`), CC BY-NC-SA 4.0, non-commercial use. The
+  branch `camit-features` holds the authors' DINOv2 ViT-S embeddings, converted to half precision and
+  split by year; they are shared under the same licence. No photograph is in this repository.
+- **Snapshot Serengeti** (Swanson et al., *Snapshot Serengeti, high-frequency annotated camera trap
+  images of 40 mammalian species in an African savanna*, Scientific Data 2, 150026, 2015; hosted by
+  LILA BC), Community Data License Agreement, permissive variant. Only results are in this repository.
+- **FMoW-Time** (Christie et al., *Functional Map of the World*, CVPR 2018; the WILDS version), Functional
+  Map of the World Challenge Public License. Only results are in this repository.
+- **American Community Survey** public-use microdata (US Census Bureau, one-year person files for
+  California). Source: U.S. Census Bureau, American Community Survey. Only results are in this
+  repository; the data are not used to identify any person.
+- **arXiv metadata** (snapshot on Hugging Face, `librarian-bots/arxiv-metadata-snapshot`, CC0 1.0). Only
   results are in this repository.

@@ -1,5 +1,5 @@
 # CaMiT: extract only the authors' DINOv2 ViT-S embeddings from the release archive (streamed), convert
-# them to float16 .npz per year and split, and publish them to the private `camit-features` branch.
+# them to float16 .npz per year and split, and publish them to the public `camit-features` branch.
 # Licence CC BY-NC-SA 4.0 (non-commercial research); no image is downloaded.
 
 on:
